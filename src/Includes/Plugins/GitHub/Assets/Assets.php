@@ -74,7 +74,27 @@ final class Assets extends RootAssets {
      * @return array The updated asset bundle.
      */
     public function register_frontend_assets( array $assets, string $context = 'frontend' ): array {
-       
+        if ( 'frontend' !== $context ) {
+            return $assets;
+        }
+
+        return $assets;
+    }
+
+    /**
+     * Add the crossorigin attribute to a registered GitHub script.
+     *
+     * @param string $tag The complete script tag.
+     * @param string $handle The registered script handle.
+     * @param string $src The script source URL.
+     * @return string
+     */
+    public function add_crossorigin_attribute( string $tag, string $handle, string $src ): string {
+        if ('projectpress-github-plugin-settings' === $handle) {
+            $tag = '<script src="' . esc_url( $src ) . '" crossorigin="anonymous"></script>' . "\n";
+        }
+
+        return $tag;
     }
 
 }

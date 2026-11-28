@@ -402,7 +402,7 @@ final class Project {
 				<?php printf(
         esc_html(
             /* translators: %d: Number of projects found. */
-            __n("%d project found.", "%d projects found.", $total, "projectpress"),
+            _n("%d project found.", "%d projects found.", $total, "projectpress"),
         ),
         $total,
     ); ?>
