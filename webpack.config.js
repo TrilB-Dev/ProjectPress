@@ -266,12 +266,12 @@ module.exports = [
           to: 'src/Assets/dist/css/dataTables/select.bootstrap5.min.css',
         },
         {
-          from: 'node_modules/datatables.net-datetime/dist/dataTables.datetime.min.js',
-          to: 'src/Assets/dist/js/dataTables/dataTables.datetime.min.js',
+          from: 'node_modules/datatables.net-datetime/dist/dataTables.dateTime.min.js',
+          to: 'src/Assets/dist/js/dataTables/dataTables.dateTime.min.js',
         },
         {
-          from: 'node_modules/datatables.net-datetime/dist/dataTables.datetime.min.css',
-          to: 'src/Assets/dist/css/dataTables/dataTables.datetime.min.css',
+          from: 'node_modules/datatables.net-datetime/dist/dataTables.dateTime.min.css',
+          to: 'src/Assets/dist/css/dataTables/dataTables.dateTime.min.css',
         }
       ]),
     ],
