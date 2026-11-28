@@ -6,28 +6,1698 @@
  */
 namespace ProjectPress\Includes\Core;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
+use ProjectPress\Includes\Settings\SettingsManager;
+use ProjectPress\Includes\Functions\Helpers\DBHelper;
+use ProjectPress\Includes\Functions\Helpers\LoggerHelper;
+
+if (!defined("ABSPATH")) {
+    exit();
 }
 
 final class Defaults {
-	public const PROJECT_STATUS_DEFAULT = 'planning';
-	public const PROJECT_PRIORITY_DEFAULT = 'normal';
-	public const PROJECT_VISIBILITY_DEFAULT = 'private';
+    /**
+     * Constructor for the Defaults class.
+     *
+     * @since 1.0.0
+     */
+    public function __construct() {
+        // Initialize default values here.
+    }
+    /**
+     * Install all default values for the plugin.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public static function install_defaults(): void {
+        //self::default_changelog_category();
+        //self::default_file_type();
+        self::default_project_status();
+        self::default_project_priority();
+        self::default_project_labels();
+        self::default_project_types();
+        self::default_project_categories();
+        self::default_document_type();
+        //self::default_tags();
+        //self::default_licences();
+    }
+    /**
+     * Install the default settings for the plugin.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public static function install_default_settings(): void {
+        $default_settings = self::default_settings();
 
-	public static function project_statuses(): array {
-		return array( 'planning', 'pending', 'active', 'on_hold', 'in_review', 'completed', 'cancelled', 'archived' );
-	}
+        foreach ($default_settings as $section => $settings) {
+            $existing = SettingsManager::get_group($section);
+            $group_settings = is_array($existing) ? $existing : [];
 
-	public static function project_priorities(): array {
-		return array( 'low', 'normal', 'high', 'urgent' );
-	}
+            foreach ($settings as $key => $value) {
+                if (!array_key_exists($key, $group_settings)) {
+                    $group_settings[$key] = $value;
+                }
+            }
 
-	public static function project_visibilities(): array {
-		return array( 'private', 'team', 'public' );
-	}
+            SettingsManager::set_group($section, $group_settings);
+        }
+    }
+    /**
+     * Get the plugin default settings.
+     *
+     * @return array<string, array<string, mixed>>
+     * @since 1.0.0
+     */
+    public static function default_settings(): array {
+        return [
+            "setup" => [
+                "first_install_complete" => false,
+                "onboarding_steps_complete" => 0,
+            ],
+            "general" => [
+                "root_name" => "ModPress",
+                "root_description" => "",
+                "archive_title" => "",
+                "archive_description" => "",
+                "root_slug" => "modpress",
+                "category_slug" => "",
+                "tag_slug" => "",
+                "permalink" => "%mod_root%/%mod_type%/%mod_post%",
+                "enable_schema" => true,
+            ],
+            "layout" => [
+                "show_search" => true,
+                "show_toc" => true,
+                "show_breadcrumbs" => true,
+                "show_last_updated" => true,
+                "show_author" => false,
+                "show_reading_time" => false,
+                "show_feedback" => true,
+                "show_related_pages" => true,
+                "related_pages_count" => 4,
+                "search_placeholder" => "",
+                "search_button_text" => __("Search", "modpress"),
+                "search_scope" => "all",
+                "search_no_results_message" => "",
+                "search_results_count" => 10,
+                "search_min_chars" => 2,
+                "search_live_results" => true,
+                "show_sidebar" => true,
+                "sidebar_position" => "left",
+                "sidebar_width" => 280,
+                "sidebar_sticky" => true,
+                "sidebar_show_categories" => true,
+                "sidebar_show_category_count" => false,
+                "sidebar_expand_categories" => true,
+                "sidebar_show_page_count" => false,
+                "page_show_title" => true,
+                "page_show_toc" => true,
+                "page_toc_position" => "sidebar",
+                "toc_min_level" => 2,
+                "toc_max_level" => 4,
+                "page_show_navigation" => true,
+                "reading_time_wpm" => 200,
+            ],
+            "access" => [],
+            "tools" => [
+                "debug_logging" => false,
+                "console_logging" => false,
+            ],
+        ];
+    }
+    /**
+     * Reset the default groups by deleting and recreating the groups table.
+     *
+     * @return bool True on success, false on failure.
+     * @since 1.0.0
+     */
+    public static function reset_group_defaults(): bool {
+        self::delete_default_terms();
 
-	public static function install_defaults(): void {
-		// Reserved for idempotent installation data. Canonical values live above.
-	}
+        if (DBHelper::table_exists("groups")) {
+            DBHelper::drop_table("groups");
+        }
+
+        Schema::register_tables();
+        if (!DBHelper::create_table("groups")) {
+            return false;
+        }
+
+        self::install_defaults();
+        return true;
+    }
+    /**
+     * Delete all default terms for the plugin's taxonomies.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    private static function delete_default_terms(): void {
+        $taxonomies = array_unique(
+            array_merge(get_taxonomies([], "names"), ["pp_document_type", "pp_project_status", "pp_project_priority"]),
+        );
+        foreach ($taxonomies as $taxonomy) {
+            if (0 !== strpos((string) $taxonomy, "pp_")) {
+                continue;
+            }
+
+            $terms = get_terms([
+                "taxonomy" => $taxonomy,
+                "hide_empty" => false,
+                "fields" => "ids",
+            ]);
+
+            if (is_wp_error($terms) || empty($terms)) {
+                continue;
+            }
+
+            foreach ($terms as $term_id) {
+                wp_delete_term((int) $term_id, $taxonomy);
+            }
+        }
+    }
+    /**
+     * Encode an array of parent IDs into a serialized string.
+     *
+     * @param array $ids The array of parent IDs.
+     * @return string|null The serialized string of parent IDs or null if empty.
+     * @since 1.0.0
+     */
+    private static function encode_parent_ids(array $ids = []): ?string {
+        $values = array_values(array_unique(array_filter(array_map("absint", $ids))));
+        return empty($values) ? null : serialize($values);
+    }
+    /**
+     * Get a map of term slugs to term IDs for a given taxonomy.
+     *
+     * @param string $taxonomy The taxonomy to retrieve terms for.
+     * @return array An associative array mapping term slugs to term IDs.
+     * @since 1.0.0
+     */
+    private static function get_term_id_map(string $taxonomy): array {
+        $terms = get_terms([
+            "taxonomy" => $taxonomy,
+            "hide_empty" => false,
+        ]);
+
+        if (is_wp_error($terms) || empty($terms)) {
+            return [];
+        }
+
+        $map = [];
+        foreach ($terms as $term) {
+            $map[$term->slug] = (int) $term->term_id;
+        }
+
+        return $map;
+    }
+
+    /**
+     * Define default Project statuses.
+     *
+     * This method inserts the default Project statuses into the database.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    private static function default_project_status(): void {
+        $project_status_options = [
+            "Planning" => [
+                "slug" => "planning",
+                "description" => "Project scope and plans are being defined.",
+                "_pp_colour" => "#6c757d",
+            ],
+            "Pending" => [
+                "slug" => "pending",
+                "description" => "Project is awaiting approval or commencement.",
+                "_pp_colour" => "#b45309",
+            ],
+            "Active" => [
+                "slug" => "active",
+                "description" => "Project work is in progress.",
+                "_pp_colour" => "#2563eb",
+            ],
+            "On Hold" => [
+                "slug" => "on_hold",
+                "description" => "Project work is temporarily paused.",
+                "_pp_colour" => "#c2410c",
+            ],
+            "In Review" => [
+                "slug" => "in_review",
+                "description" => "Project deliverables are awaiting review.",
+                "_pp_colour" => "#7c3aed",
+            ],
+            "Completed" => [
+                "slug" => "completed",
+                "description" => "Project work has been completed.",
+                "_pp_colour" => "#15803d",
+            ],
+            "Cancelled" => [
+                "slug" => "cancelled",
+                "description" => "Project has been discontinued.",
+                "_pp_colour" => "#b91c1c",
+            ],
+            "Archived" => [
+                "slug" => "archived",
+                "description" => "Project has been archived.",
+                "_pp_colour" => "#475569",
+            ],
+        ];
+        foreach ($project_status_options as $status => $data) {
+            if (!term_exists($status, "pp_project_status")) {
+                $result = wp_insert_term($status, "pp_project_status");
+                if (!is_wp_error($result)) {
+                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
+                } else {
+                    LoggerHelper::write_log(
+                        "ProjectPress: Failed to create project status term " .
+                            $status .
+                            ": " .
+                            $result->get_error_message(),
+                    );
+                }
+            }
+        }
+    }
+    /**
+     * Define default document types.
+     *
+     * This method inserts the default document types into the database.
+     * @return void
+     * @since 1.0.0
+     */
+    public static function default_document_type(): void {
+        $document_type_options = [
+            "Specification" => [
+                "slug" => "specification",
+                "description" => "Requirements, technical specifications and acceptance criteria.",
+                "_pp_colour" => "#2563eb",
+                "_pp_icon" => "fa-solid fa-file-lines",
+            ],
+            "Plan" => [
+                "slug" => "plan",
+                "description" => "Project, delivery and implementation plans.",
+                "_pp_colour" => "#7c3aed",
+                "_pp_icon" => "fa-solid fa-list-check",
+            ],
+            "Guide" => [
+                "slug" => "guide",
+                "description" => "Instructions, procedures and reference documentation.",
+                "_pp_colour" => "#0891b2",
+                "_pp_icon" => "fa-solid fa-book-open",
+            ],
+            "Report" => [
+                "slug" => "report",
+                "description" => "Progress, analysis and project outcome reports.",
+                "_pp_colour" => "#15803d",
+                "_pp_icon" => "fa-solid fa-chart-column",
+            ],
+            "Meeting Record" => [
+                "slug" => "meeting-record",
+                "description" => "Meeting agendas, minutes and recorded actions.",
+                "_pp_colour" => "#b45309",
+                "_pp_icon" => "fa-solid fa-clipboard",
+            ],
+            "Policy" => [
+                "slug" => "policy",
+                "description" => "Policies, standards and governance documentation.",
+                "_pp_colour" => "#475569",
+                "_pp_icon" => "fa-solid fa-scale-balanced",
+            ],
+        ];
+        foreach ($document_type_options as $type => $data) {
+            if (!term_exists($type, "pp_document_type")) {
+                $result = wp_insert_term($type, "pp_document_type");
+                if (!is_wp_error($result)) {
+                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
+                    update_term_meta($result["term_id"], "_pp_icon", $data["_pp_icon"]);
+                } else {
+                    LoggerHelper::write_log(
+                        "ProjectPress: Failed to create document type term " .
+                            $type .
+                            ": " .
+                            $result->get_error_message(),
+                    );
+                }
+            }
+        }
+    }
+    /**
+     * Define default project types.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    private static function default_project_types(): void {
+        $project_type_options = [
+            "Development" => [
+                "slug" => "development",
+                "description" => "Creating or extending software, products and systems.",
+                "_pp_colour" => "#2563eb",
+                "_pp_icon" => "fa-solid fa-code",
+            ],
+            "Implementation" => [
+                "slug" => "implementation",
+                "description" => "Introducing an existing solution, service or process.",
+                "_pp_colour" => "#0891b2",
+                "_pp_icon" => "fa-solid fa-gears",
+            ],
+            "Maintenance" => [
+                "slug" => "maintenance",
+                "description" => "Maintaining and improving existing products or services.",
+                "_pp_colour" => "#b45309",
+                "_pp_icon" => "fa-solid fa-screwdriver-wrench",
+            ],
+            "Research" => [
+                "slug" => "research",
+                "description" => "Investigating opportunities, requirements and possible solutions.",
+                "_pp_colour" => "#7c3aed",
+                "_pp_icon" => "fa-solid fa-magnifying-glass",
+            ],
+            "Migration" => [
+                "slug" => "migration",
+                "description" => "Moving data, systems or services between environments.",
+                "_pp_colour" => "#c2410c",
+                "_pp_icon" => "fa-solid fa-right-left",
+            ],
+            "Operational" => [
+                "slug" => "operational",
+                "description" => "Coordinating ongoing business or service activities.",
+                "_pp_colour" => "#15803d",
+                "_pp_icon" => "fa-solid fa-business-time",
+            ],
+        ];
+        foreach ($project_type_options as $type => $data) {
+            if (!term_exists($type, "pp_project_type")) {
+                $result = wp_insert_term($type, "pp_project_type");
+                if (!is_wp_error($result)) {
+                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
+                    update_term_meta($result["term_id"], "_pp_icon", $data["_pp_icon"]);
+                } else {
+                    LoggerHelper::write_log(
+                        "ProjectPress: Failed to create project type term " .
+                            $type .
+                            ": " .
+                            $result->get_error_message(),
+                    );
+                }
+            }
+        }
+    }
+    /**
+     * Set default project categories.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    private static function default_project_categories(): void {
+        $project_category_options = [
+            "Technology" => [
+                "slug" => "technology",
+                "description" => "Projects concerning software, infrastructure and digital systems.",
+                "_pp_colour" => "#2563eb",
+                "_pp_icon" => "fa-solid fa-laptop-code",
+            ],
+            "Operations" => [
+                "slug" => "operations",
+                "description" => "Projects concerning internal processes and service delivery.",
+                "_pp_colour" => "#15803d",
+                "_pp_icon" => "fa-solid fa-gears",
+            ],
+            "Marketing" => [
+                "slug" => "marketing",
+                "description" => "Projects concerning campaigns, promotion and audience engagement.",
+                "_pp_colour" => "#db2777",
+                "_pp_icon" => "fa-solid fa-bullhorn",
+            ],
+            "Design" => [
+                "slug" => "design",
+                "description" => "Projects concerning visual design and user experience.",
+                "_pp_colour" => "#7c3aed",
+                "_pp_icon" => "fa-solid fa-palette",
+            ],
+            "Finance" => [
+                "slug" => "finance",
+                "description" => "Projects concerning financial processes and management.",
+                "_pp_colour" => "#b45309",
+                "_pp_icon" => "fa-solid fa-coins",
+            ],
+            "Compliance" => [
+                "slug" => "compliance",
+                "description" => "Projects concerning regulatory obligations and organisational standards.",
+                "_pp_colour" => "#475569",
+                "_pp_icon" => "fa-solid fa-scale-balanced",
+            ],
+        ];
+        foreach ($project_category_options as $category => $data) {
+            if (!term_exists($category, "pp_project_category")) {
+                $result = wp_insert_term($category, "pp_project_category");
+                if (!is_wp_error($result)) {
+                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
+                    update_term_meta($result["term_id"], "_pp_icon", $data["_pp_icon"]);
+                } else {
+                    LoggerHelper::write_log(
+                        "ProjectPress: Failed to create project category term " .
+                            $category .
+                            ": " .
+                            $result->get_error_message(),
+                    );
+                }
+            }
+        }
+    }
+    /**
+     * Define default project labels.
+     *
+     * This method inserts the default project labels into the database.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    private static function default_project_labels(): void {
+        $project_label_options = [
+            "Internal" => [
+                "slug" => "internal",
+                "description" => "Work intended primarily for internal stakeholders.",
+                "_pp_colour" => "#475569",
+                "_pp_icon" => "fa-solid fa-building",
+            ],
+            "Client-facing" => [
+                "slug" => "client-facing",
+                "description" => "Work involving client deliverables or experiences.",
+                "_pp_colour" => "#2563eb",
+                "_pp_icon" => "fa-solid fa-handshake",
+            ],
+            "Cross-functional" => [
+                "slug" => "cross-functional",
+                "description" => "Work involving multiple departments or disciplines.",
+                "_pp_colour" => "#7c3aed",
+                "_pp_icon" => "fa-solid fa-people-group",
+            ],
+            "Innovation" => [
+                "slug" => "innovation",
+                "description" => "Work exploring new approaches, products or capabilities.",
+                "_pp_colour" => "#0891b2",
+                "_pp_icon" => "fa-solid fa-lightbulb",
+            ],
+            "Process Improvement" => [
+                "slug" => "process-improvement",
+                "description" => "Work improving the efficiency or quality of existing processes.",
+                "_pp_colour" => "#15803d",
+                "_pp_icon" => "fa-solid fa-arrow-trend-up",
+            ],
+            "External Dependency" => [
+                "slug" => "external-dependency",
+                "description" => "Work involving dependencies on external organisations or services.",
+                "_pp_colour" => "#b45309",
+                "_pp_icon" => "fa-solid fa-link",
+            ],
+        ];
+        foreach ($project_label_options as $label => $data) {
+            if (!term_exists($label, "pp_project_label")) {
+                $result = wp_insert_term($label, "pp_project_label");
+                if (!is_wp_error($result)) {
+                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
+                    update_term_meta($result["term_id"], "_pp_icon", $data["_pp_icon"]);
+                } else {
+                    LoggerHelper::write_log(
+                        "ProjectPress: Failed to create project label term " .
+                            $label .
+                            ": " .
+                            $result->get_error_message(),
+                    );
+                }
+            }
+        }
+    }
+    /**
+     * Define default project priorities.
+     *
+     * This method inserts the default project priorities into the database.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public static function default_project_priority(): void {
+        $priority_options = [
+            "Low" => [
+                "slug" => "low",
+                "description" => "Project has a low level of urgency.",
+                "_pp_colour" => "#6c757d",
+            ],
+            "Normal" => [
+                "slug" => "normal",
+                "description" => "Project follows standard scheduling and attention.",
+                "_pp_colour" => "#2563eb",
+            ],
+            "High" => [
+                "slug" => "high",
+                "description" => "Project requires elevated attention.",
+                "_pp_colour" => "#b45309",
+            ],
+            "Urgent" => [
+                "slug" => "urgent",
+                "description" => "Project requires immediate attention.",
+                "_pp_colour" => "#b91c1c",
+            ],
+        ];
+        foreach ($priority_options as $priority => $data) {
+            if (!term_exists($priority, "pp_project_priority")) {
+                $result = wp_insert_term($priority, "pp_project_priority");
+                if (!is_wp_error($result)) {
+                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
+                } else {
+                    LoggerHelper::write_log(
+                        "ProjectPress: Failed to create project priority term " .
+                            $priority .
+                            ": " .
+                            $result->get_error_message(),
+                    );
+                }
+            }
+        }
+    }
+    /**
+     * Define default changelog categories.
+     *
+     * This method inserts the default changelog categories into the database.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public static function default_changelog_category(): void {
+        $ChangeLogCategories = [
+            "Removed" => [
+                "slug" => "removed",
+                "description" => "Items that have been removed",
+                "category_color" => "#dc3545",
+            ],
+            "Added" => [
+                "slug" => "added",
+                "description" => "Items that have been added",
+                "category_color" => "#28a745",
+            ],
+            "Updated" => [
+                "slug" => "updated",
+                "description" => "Items that have been updated",
+                "category_color" => "#007cba",
+            ],
+            "Fixed" => [
+                "slug" => "fixed",
+                "description" => "Items that have been fixed",
+                "category_color" => "#fd7e14",
+            ],
+            "Improved" => [
+                "slug" => "improved",
+                "description" => "Items that have been improved",
+                "category_color" => "#6f42c1",
+            ],
+            "Security" => [
+                "slug" => "security",
+                "description" => "Security-related items",
+                "category_color" => "#e83e8c",
+            ],
+            "Performance" => [
+                "slug" => "performance",
+                "description" => "Performance-related items",
+                "category_color" => "#20c997",
+            ],
+            "Deprecated" => [
+                "slug" => "deprecated",
+                "description" => "Deprecated items",
+                "category_color" => "#6610f2",
+            ],
+            "Documentation" => [
+                "slug" => "documentation",
+                "description" => "Documentation-related items",
+                "category_color" => "#17a2b8",
+            ],
+            "Refactored" => [
+                "slug" => "refactored",
+                "description" => "Refactored items",
+                "category_color" => "#8b4513",
+            ],
+        ];
+        foreach ($ChangeLogCategories as $category => $data) {
+            if (!term_exists($category, "modpress_changelog_category")) {
+                $result = wp_insert_term($category, "modpress_changelog_category");
+                if (!is_wp_error($result)) {
+                    // Set the color for the category
+                    update_term_meta($result["term_id"], "category_color", $data["category_color"]);
+                } else {
+                    LoggerHelper::write_log(
+                        "ModPress: Failed to create category term " . $category . ": " . $result->get_error_message(),
+                    );
+                }
+            }
+        }
+    }
+    /**
+     * Define default file types.
+     *
+     * This method inserts the default file types into the database.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public static function default_file_type(): void {
+        $file_types = [
+            "3DS" => [
+                "slug" => "3ds",
+                "description" => "3D Studio Scene",
+            ],
+            "3G2" => [
+                "slug" => "3g2",
+                "description" => "3GPP2 Multimedia File",
+            ],
+            "3GP" => [
+                "slug" => "3gp",
+                "description" => "3GPP Multimedia File",
+            ],
+            "7Z" => [
+                "slug" => "7z",
+                "description" => "7-Zip Compressed File",
+            ],
+            "AAC" => [
+                "slug" => "aac",
+                "description" => "Advanced Audio Coding",
+            ],
+            "ACCDB" => [
+                "slug" => "accdb",
+                "description" => "Access 2007 Database",
+            ],
+            "AE" => [
+                "slug" => "ae",
+                "description" => "Adobe After Effects",
+            ],
+            "AEP" => [
+                "slug" => "aep",
+                "description" => "After Effects Project",
+            ],
+            "AEPX" => [
+                "slug" => "aepx",
+                "description" => "After Effects XML Project",
+            ],
+            "AI" => [
+                "slug" => "ai",
+                "description" => "Adobe Illustrator",
+            ],
+            "AIF" => [
+                "slug" => "aif",
+                "description" => "Audio Interchange File Format",
+            ],
+            "AIFF" => [
+                "slug" => "aiff",
+                "description" => "Audio Interchange File Format",
+            ],
+            "ALAC" => [
+                "slug" => "alac",
+                "description" => "Apple Lossless Audio Codec",
+            ],
+            "AMR" => [
+                "slug" => "amr",
+                "description" => "Adaptive Multi-Rate Codec",
+            ],
+            "AN" => [
+                "slug" => "an",
+                "description" => "Adobe Animate",
+            ],
+            "APK" => [
+                "slug" => "apk",
+                "description" => "Android Package",
+            ],
+            "APP" => [
+                "slug" => "app",
+                "description" => "Application Package",
+            ],
+            "AR" => [
+                "slug" => "ar",
+                "description" => "Adobe Aero",
+            ],
+            "ARJ" => [
+                "slug" => "arj",
+                "description" => "ARJ Compressed File",
+            ],
+            "ARW" => [
+                "slug" => "arw",
+                "description" => "Sony Digital Camera Image",
+            ],
+            "AU" => [
+                "slug" => "au",
+                "description" => "Adobe Audition",
+            ],
+            "AVI" => [
+                "slug" => "avi",
+                "description" => "Audio Video Interleave",
+            ],
+            "AZW" => [
+                "slug" => "azw",
+                "description" => "Amazon Kindle eBook",
+            ],
+            "BAK" => [
+                "slug" => "bak",
+                "description" => "Backup File",
+            ],
+            "BASH" => [
+                "slug" => "bash",
+                "description" => "Bash Script File",
+            ],
+            "BAT" => [
+                "slug" => "bat",
+                "description" => "Batch File",
+            ],
+            "BIN" => [
+                "slug" => "bin",
+                "description" => "OS Disk Image",
+            ],
+            "BLEND" => [
+                "slug" => "blend",
+                "description" => "Blender Project File",
+            ],
+            "BMP" => [
+                "slug" => "bmp",
+                "description" => "Blender Project File",
+            ],
+            "C" => [
+                "slug" => "c",
+                "description" => "C Source File",
+            ],
+            "C++" => [
+                "slug" => "c-plus-plus",
+                "description" => "C++ Source File",
+            ],
+            "C4D" => [
+                "slug" => "c4d",
+                "description" => "Cinema 4D Project",
+            ],
+            "CER" => [
+                "slug" => "cer",
+                "description" => "Internet Security Certificate",
+            ],
+            "CFG" => [
+                "slug" => "cfg",
+                "description" => "Configuration File",
+            ],
+            "CGI" => [
+                "slug" => "cgi",
+                "description" => "Common Gateway Interface Script",
+            ],
+            "CH" => [
+                "slug" => "ch",
+                "description" => "Adobe Character Animator",
+            ],
+            "CPP" => [
+                "slug" => "cpp",
+                "description" => "C++ Source Code",
+            ],
+            "CR2" => [
+                "slug" => "cr2",
+                "description" => "Canon Raw Image",
+            ],
+            "CRT" => [
+                "slug" => "crt",
+                "description" => "Security Certificate",
+            ],
+            "CS" => [
+                "slug" => "cs",
+                "description" => "C# Source File",
+            ],
+            "CSS" => [
+                "slug" => "css",
+                "description" => "Cascading Style Sheets",
+            ],
+            "CSV" => [
+                "slug" => "csv",
+                "description" => "Comma-Separated Values",
+            ],
+            "CUE" => [
+                "slug" => "cue",
+                "description" => "Disk Image Cue Sheet",
+            ],
+            "DAE" => [
+                "slug" => "dae",
+                "description" => "Digital Asset Exchange",
+            ],
+            "DB" => [
+                "slug" => "db",
+                "description" => "Database File",
+            ],
+            "DEB" => [
+                "slug" => "deb",
+                "description" => "Debian Software Package",
+            ],
+            "DJVU" => [
+                "slug" => "djvu",
+                "description" => "DjVu Document",
+            ],
+            "DLL" => [
+                "slug" => "dll",
+                "description" => "Dynamic Link Library",
+            ],
+            "DMG" => [
+                "slug" => "dmg",
+                "description" => "Apple Disk Image",
+            ],
+            "DN" => [
+                "slug" => "dn",
+                "description" => "Adobe Dimension Project",
+            ],
+            "DNG" => [
+                "slug" => "dng",
+                "description" => "Digital Negative Image",
+            ],
+            "DOC" => [
+                "slug" => "doc",
+                "description" => "Microsoft Word Document",
+            ],
+            "DOCX" => [
+                "slug" => "docx",
+                "description" => "Microsoft Word Open XML Document",
+            ],
+            "DRV" => [
+                "slug" => "drv",
+                "description" => "Device Driver",
+            ],
+            "DSD" => [
+                "slug" => "dsd",
+                "description" => "Super Audio CD",
+            ],
+            "DW" => [
+                "slug" => "dw",
+                "description" => "Autodesk Drawing File",
+            ],
+            "EPS" => [
+                "slug" => "eps",
+                "description" => "Encapsulated PostScript",
+            ],
+            "EPUB" => [
+                "slug" => "epub",
+                "description" => "ePublication File",
+            ],
+            "EXE" => [
+                "slug" => "exe",
+                "description" => "Executable File",
+            ],
+            "FBX" => [
+                "slug" => "fbx",
+                "description" => "Autodesk Filmbox Format",
+            ],
+            "FIG" => [
+                "slug" => "fig",
+                "description" => "Figma",
+            ],
+            "FLAC" => [
+                "slug" => "flac",
+                "description" => "Free Lossless Audio Codec",
+            ],
+            "FLV" => [
+                "slug" => "flv",
+                "description" => "Flash Video File",
+            ],
+            "FNT" => [
+                "slug" => "fnt",
+                "description" => "Font File",
+            ],
+            "FON" => [
+                "slug" => "fon",
+                "description" => "Font File",
+            ],
+            "FR" => [
+                "slug" => "fr",
+                "description" => "Adobe FrameMaker File",
+            ],
+            "GEOJSON" => [
+                "slug" => "geojson",
+                "description" => "Geographic JSON File",
+            ],
+            "GIF" => [
+                "slug" => "gif",
+                "description" => "Graphics Interchange Format",
+            ],
+            "GLB" => [
+                "slug" => "glb",
+                "description" => "GL Transmission Format (Binary)",
+            ],
+            "GLTF" => [
+                "slug" => "gltf",
+                "description" => "GL Transmission Format",
+            ],
+            "GPG" => [
+                "slug" => "gpg",
+                "description" => "GNU Privacy Guard File",
+            ],
+            "GPX" => [
+                "slug" => "gpx",
+                "description" => "GPS Exchange Format",
+            ],
+            "GZ" => [
+                "slug" => "gz",
+                "description" => "Gzip Compressed File",
+            ],
+            "H5" => [
+                "slug" => "h5",
+                "description" => "HDF5 File Format",
+            ],
+            "HDF5" => [
+                "slug" => "hdf5",
+                "description" => "Hierarchical Data Format",
+            ],
+            "HTM" => [
+                "slug" => "htm",
+                "description" => "HyperText Markup Language",
+            ],
+            "HTML" => [
+                "slug" => "html",
+                "description" => "HyperText Markup Language",
+            ],
+            "IC" => [
+                "slug" => "ic",
+                "description" => "Adobe InCopy",
+            ],
+            "ICO" => [
+                "slug" => "ico",
+                "description" => "Windows Icon File",
+            ],
+            "ID" => [
+                "slug" => "id",
+                "description" => "Adobe InDesign",
+            ],
+            "IMG" => [
+                "slug" => "img",
+                "description" => "Disk Image File",
+            ],
+            "INI" => [
+                "slug" => "ini",
+                "description" => "Initialization File",
+            ],
+            "ISO" => [
+                "slug" => "iso",
+                "description" => "Disc Image File",
+            ],
+            "JAVA" => [
+                "slug" => "java",
+                "description" => "Java Source File",
+            ],
+            "JPEG" => [
+                "slug" => "jpeg",
+                "description" => "JPEG Image",
+            ],
+            "JPG" => [
+                "slug" => "jpg",
+                "description" => "JPEG Image",
+            ],
+            "JS" => [
+                "slug" => "js",
+                "description" => "JavaScript File",
+            ],
+            "JSON" => [
+                "slug" => "json",
+                "description" => "JavaScript Object Notation",
+            ],
+            "JSX" => [
+                "slug" => "jsx",
+                "description" => "JavaScript XML",
+            ],
+            "KEY" => [
+                "slug" => "key",
+                "description" => "Apple Keynote File",
+            ],
+            "KML" => [
+                "slug" => "kml",
+                "description" => "Keyhole Markup Language",
+            ],
+            "KMZ" => [
+                "slug" => "kmz",
+                "description" => "Compressed KML File",
+            ],
+            "LOG" => [
+                "slug" => "log",
+                "description" => "Log File",
+            ],
+            "LOTTIE" => [
+                "slug" => "lottie",
+                "description" => "Lottie Animation File",
+            ],
+            "LR" => [
+                "slug" => "lr",
+                "description" => "Adobe Lightroom",
+            ],
+            "LRC" => [
+                "slug" => "lrc",
+                "description" => "Lyrics File - Adobe Audition",
+            ],
+            "LXO" => [
+                "slug" => "lxo",
+                "description" => "Luxology Modo Scene",
+            ],
+            "M4A" => [
+                "slug" => "m4a",
+                "description" => "MPEG-4 Audio",
+            ],
+            "M4V" => [
+                "slug" => "m4v",
+                "description" => "MPEG-4 Video",
+            ],
+            "MA" => [
+                "slug" => "ma",
+                "description" => "Autodesk Maya ASCII Scene",
+            ],
+            "MAT" => [
+                "slug" => "mat",
+                "description" => "MATLAB Data File",
+            ],
+            "MAX" => [
+                "slug" => "max",
+                "description" => "3ds Max Scene File",
+            ],
+            "MB" => [
+                "slug" => "mb",
+                "description" => "Maya Binary Scene File",
+            ],
+            "MDB" => [
+                "slug" => "mdb",
+                "description" => "Microsoft Access Database",
+            ],
+            "ME" => [
+                "slug" => "me",
+                "description" => "Adobe Media Encoder",
+            ],
+            "MKV" => [
+                "slug" => "mkv",
+                "description" => "Matroska Video File",
+            ],
+            "MO" => [
+                "slug" => "mo",
+                "description" => "Machine Object File",
+            ],
+            "MOBI" => [
+                "slug" => "mobi",
+                "description" => "Kindle eBook",
+            ],
+            "MOGRT" => [
+                "slug" => "mogrt",
+                "description" => "Motion Graphics Template",
+            ],
+            "MOV" => [
+                "slug" => "mov",
+                "description" => "Apple QuickTime Movie",
+            ],
+            "MP3" => [
+                "slug" => "mp3",
+                "description" => "MP3 Audio File",
+            ],
+            "MP4" => [
+                "slug" => "mp4",
+                "description" => "MPEG-4 Video File",
+            ],
+            "MPG" => [
+                "slug" => "mpg",
+                "description" => "MPEG Video File",
+            ],
+            "MSG" => [
+                "slug" => "msg",
+                "description" => "Outlook Email Message",
+            ],
+            "MSI" => [
+                "slug" => "msi",
+                "description" => "Microsoft Installer Package",
+            ],
+            "MTL" => [
+                "slug" => "mtl",
+                "description" => "Material Template Library",
+            ],
+            "NEF" => [
+                "slug" => "nef",
+                "description" => "Nikon Electronic Format",
+            ],
+            "OBB" => [
+                "slug" => "obb",
+                "description" => "Opaque Binary Blob",
+            ],
+            "OBJ" => [
+                "slug" => "obj",
+                "description" => "Wavefront 3D Object",
+            ],
+            "ODP" => [
+                "slug" => "odp",
+                "description" => "OpenDocument Presentation",
+            ],
+            "ODS" => [
+                "slug" => "ods",
+                "description" => "OpenDocument Spreadsheet",
+            ],
+            "ODT" => [
+                "slug" => "odt",
+                "description" => "OpenDocument Text",
+            ],
+            "OGG" => [
+                "slug" => "ogg",
+                "description" => "Ogg Vorbis Audio",
+            ],
+            "ONNX" => [
+                "slug" => "onnx",
+                "description" => "Open Neural Network Exchange",
+            ],
+            "OPUS" => [
+                "slug" => "opus",
+                "description" => "Opus Audio Format",
+            ],
+            "ORF" => [
+                "slug" => "orf",
+                "description" => "Olympus Raw File",
+            ],
+            "OST" => [
+                "slug" => "ost",
+                "description" => "Outlook Offline Data",
+            ],
+            "OTF" => [
+                "slug" => "otf",
+                "description" => "OpenType Font",
+            ],
+            "P" => [
+                "slug" => "p",
+                "description" => "PowerPoint Presentation",
+            ],
+            "PAT" => [
+                "slug" => "pat",
+                "description" => "Pattern File",
+            ],
+            "PB" => [
+                "slug" => "pb",
+                "description" => "TensorFlow Model File",
+            ],
+            "PCM" => [
+                "slug" => "pcm",
+                "description" => "Pulse-Code Modulation",
+            ],
+            "PDF" => [
+                "slug" => "pdf",
+                "description" => "Portable Document Format",
+            ],
+            "PEF" => [
+                "slug" => "pef",
+                "description" => "Pentax Raw Image",
+            ],
+            "PEM" => [
+                "slug" => "pem",
+                "description" => "Cryptographic Key File",
+            ],
+            "PFX" => [
+                "slug" => "pfx",
+                "description" => "Personal Information Exchange File",
+            ],
+            "PHP" => [
+                "slug" => "php",
+                "description" => "PHP Script",
+            ],
+            "PKG" => [
+                "slug" => "pkg",
+                "description" => "Mac OS X Installer",
+            ],
+            "PL" => [
+                "slug" => "pl",
+                "description" => "Adobe Prelude",
+            ],
+            "PLY" => [
+                "slug" => "ply",
+                "description" => "3D Scan File (Polygon File Format)",
+            ],
+            "PNG" => [
+                "slug" => "png",
+                "description" => "Portable Network Graphics",
+            ],
+            "PPT" => [
+                "slug" => "ppt",
+                "description" => "PowerPoint Presentation",
+            ],
+            "PPTX" => [
+                "slug" => "pptx",
+                "description" => "PowerPoint Open XML Presentation",
+            ],
+            "PR" => [
+                "slug" => "pr",
+                "description" => "Adobe Premiere Pro",
+            ],
+            "PRJ" => [
+                "slug" => "prj",
+                "description" => "Project Dependency File",
+            ],
+            "PRPROJ" => [
+                "slug" => "prproj",
+                "description" => "Premiere Pro Project",
+            ],
+            "PS" => [
+                "slug" => "ps",
+                "description" => "Adobe Photoshop",
+            ],
+            "PS1" => [
+                "slug" => "ps1",
+                "description" => "PowerShell Script",
+            ],
+            "PSC" => [
+                "slug" => "psc",
+                "description" => "Adobe Presenter Content",
+            ],
+            "PSD" => [
+                "slug" => "psd",
+                "description" => "Adobe Photoshop Document",
+            ],
+            "PSDT" => [
+                "slug" => "psdt",
+                "description" => "Photoshop Template",
+            ],
+            "PST" => [
+                "slug" => "pst",
+                "description" => "Outlook Email Backup",
+            ],
+            "PSX" => [
+                "slug" => "psx",
+                "description" => "Adobe Photoshop Extended",
+            ],
+            "PT" => [
+                "slug" => "pt",
+                "description" => "Microsoft PowerPoint File",
+            ],
+            "PTH" => [
+                "slug" => "pth",
+                "description" => "PyTorch Model File",
+            ],
+            "PTX" => [
+                "slug" => "ptx",
+                "description" => "Pro Tools Session File",
+            ],
+            "PY" => [
+                "slug" => "py",
+                "description" => "Python Script",
+            ],
+            "RAF" => [
+                "slug" => "raf",
+                "description" => "Fujifilm RAW File",
+            ],
+            "RAR" => [
+                "slug" => "rar",
+                "description" => "RAR Archive",
+            ],
+            "RAW" => [
+                "slug" => "raw",
+                "description" => "Raw Image File",
+            ],
+            "RB" => [
+                "slug" => "rb",
+                "description" => "Ruby Script",
+            ],
+            "RDATA" => [
+                "slug" => "rdata",
+                "description" => "R Language Data File",
+            ],
+            "RESUME" => [
+                "slug" => "resume",
+                "description" => "Resume File",
+            ],
+            "RM" => [
+                "slug" => "rm",
+                "description" => "RealMedia File",
+            ],
+            "RMVB" => [
+                "slug" => "rmvb",
+                "description" => "RealMedia Variable Bitrate",
+            ],
+            "RPM" => [
+                "slug" => "rpm",
+                "description" => "Red Hat Linux Package",
+            ],
+            "RTF" => [
+                "slug" => "rtf",
+                "description" => "Rich Text Format",
+            ],
+            "RU" => [
+                "slug" => "ru",
+                "description" => "Adobe Rush Project",
+            ],
+            "RVT" => [
+                "slug" => "rvt",
+                "description" => "Revit Project File",
+            ],
+            "SAFARIEXTZ" => [
+                "slug" => "safariextz",
+                "description" => "Safari Extension",
+            ],
+            "SAV" => [
+                "slug" => "sav",
+                "description" => "SPSS Data File",
+            ],
+            "SCPT" => [
+                "slug" => "scpt",
+                "description" => "AppleScript Script File",
+            ],
+            "SDF" => [
+                "slug" => "sdf",
+                "description" => "Structured Data File",
+            ],
+            "SFX" => [
+                "slug" => "sfx",
+                "description" => "Self-Extracting Archive",
+            ],
+            "SH" => [
+                "slug" => "sh",
+                "description" => "Shell Script",
+            ],
+            "SHP" => [
+                "slug" => "shp",
+                "description" => "ESRI Shapefile",
+            ],
+            "SKETCH" => [
+                "slug" => "sketch",
+                "description" => "Sketch Design File",
+            ],
+            "SKP" => [
+                "slug" => "skp",
+                "description" => "SketchUp File",
+            ],
+            "SLDPRT" => [
+                "slug" => "sldprt",
+                "description" => "SolidWorks Part File",
+            ],
+            "SLDX" => [
+                "slug" => "sldx",
+                "description" => "PowerPoint Slide Show File",
+            ],
+            "SP" => [
+                "slug" => "sp",
+                "description" => "Adobe Soundbooth Project",
+            ],
+            "SQL" => [
+                "slug" => "sql",
+                "description" => "Structured Query Language File",
+            ],
+            "STEP" => [
+                "slug" => "step",
+                "description" => "STEP 3D File Format",
+            ],
+            "STL" => [
+                "slug" => "stl",
+                "description" => "Stereolithography File",
+            ],
+            "SVG" => [
+                "slug" => "svg",
+                "description" => "Scalable Vector Graphics",
+            ],
+            "SWF" => [
+                "slug" => "swf",
+                "description" => "Shockwave Flash File",
+            ],
+            "SYS" => [
+                "slug" => "sys",
+                "description" => "System File",
+            ],
+            "TAR" => [
+                "slug" => "tar",
+                "description" => "Unix Archive File",
+            ],
+            "TEMP" => [
+                "slug" => "temp",
+                "description" => "Temporary File",
+            ],
+            "TFLITE" => [
+                "slug" => "tflite",
+                "description" => "TensorFlow Lite Model",
+            ],
+            "TGA" => [
+                "slug" => "tga",
+                "description" => "Targa Graphic File",
+            ],
+            "THMX" => [
+                "slug" => "thmx",
+                "description" => "Office Theme File",
+            ],
+            "TIF" => [
+                "slug" => "tif",
+                "description" => "Tagged Image File Format",
+            ],
+            "TIFF" => [
+                "slug" => "tiff",
+                "description" => "Tagged Image File Format",
+            ],
+            "TMP" => [
+                "slug" => "tmp",
+                "description" => "Temporary File",
+            ],
+            "TORRENT" => [
+                "slug" => "torrent",
+                "description" => "Torrent File",
+            ],
+            "TS" => [
+                "slug" => "ts",
+                "description" => "TypeScript File",
+            ],
+            "TSX" => [
+                "slug" => "tsx",
+                "description" => "TypeScript XML File",
+            ],
+            "TTF" => [
+                "slug" => "ttf",
+                "description" => "TrueType Font",
+            ],
+            "TXT" => [
+                "slug" => "txt",
+                "description" => "Text File",
+            ],
+            "USD" => [
+                "slug" => "usd",
+                "description" => "Pixar Universal Scene Description",
+            ],
+            "USDA" => [
+                "slug" => "usda",
+                "description" => "Pixar USD ASCII",
+            ],
+            "USDC" => [
+                "slug" => "usdc",
+                "description" => "Pixar USD ASCII",
+            ],
+            "USDZ" => [
+                "slug" => "usdz",
+                "description" => "Universal Scene Description Zip",
+            ],
+            "VHD" => [
+                "slug" => "vhd",
+                "description" => "Virtual Hard Disk (Microsoft)",
+            ],
+            "VHDX" => [
+                "slug" => "vhdx",
+                "description" => "Virtual Hard Disk Extended",
+            ],
+            "VOB" => [
+                "slug" => "vob",
+                "description" => "DVD Video File",
+            ],
+            "VTT" => [
+                "slug" => "vtt",
+                "description" => "Web Video Text Tracks",
+            ],
+            "W" => [
+                "slug" => "w",
+                "description" => "Microsoft Word File",
+            ],
+            "WAV" => [
+                "slug" => "wav",
+                "description" => "Waveform Audio File",
+            ],
+            "WEBM" => [
+                "slug" => "webm",
+                "description" => "Web Media File",
+            ],
+            "WEBP" => [
+                "slug" => "webp",
+                "description" => "Web Image Format",
+            ],
+            "WMA" => [
+                "slug" => "wma",
+                "description" => "Windows Media Audio",
+            ],
+            "WMV" => [
+                "slug" => "wmv",
+                "description" => "Windows Media Video",
+            ],
+            "WOFF" => [
+                "slug" => "woff",
+                "description" => "Web Open Font Format",
+            ],
+            "X" => [
+                "slug" => "x",
+                "description" => "Microsoft Excel Chart",
+            ],
+            "XCF" => [
+                "slug" => "xcf",
+                "description" => "GIMP Image File",
+            ],
+            "XD" => [
+                "slug" => "xd",
+                "description" => "Adobe XD",
+            ],
+            "XLS" => [
+                "slug" => "xls",
+                "description" => "Excel Spreadsheet",
+            ],
+            "XLSX" => [
+                "slug" => "xlsx",
+                "description" => "Excel Open XML Spreadsheet",
+            ],
+            "XML" => [
+                "slug" => "xml",
+                "description" => "eXtensible Markup Language",
+            ],
+            "YML" => [
+                "slug" => "yml",
+                "description" => "YAML Configuration File",
+            ],
+            "ZIP" => [
+                "slug" => "zip",
+                "description" => "ZIP Archive",
+            ],
+        ];
+
+        foreach ($file_types as $name => $data) {
+            if (!term_exists($name, "modpress_file_type")) {
+                $result = wp_insert_term($name, "modpress_file_type", [
+                    "slug" => $data["slug"],
+                    "description" => $data["description"],
+                ]);
+                if (is_wp_error($result)) {
+                    LoggerHelper::write_log(
+                        "ModPress: Failed to create file type term " . $name . ": " . $result->get_error_message(),
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * Define default tags.
+     *
+     * This method inserts the default tags into the database.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    private static function default_tags(): void {
+        $tags = [
+            "UI" => [
+                "slug" => "ui",
+            ],
+            "Graphics" => [
+                "slug" => "graphics",
+            ],
+            "Performance" => [
+                "slug" => "performance",
+            ],
+            "Balance" => [
+                "slug" => "balance",
+            ],
+            "Quality of Life" => [
+                "slug" => "quality-of-life",
+            ],
+            "Multiplayer" => [
+                "slug" => "multiplayer",
+            ],
+            "Single Player" => [
+                "slug" => "single-player",
+            ],
+            "Survival" => [
+                "slug" => "survival",
+            ],
+            "Roleplaying" => [
+                "slug" => "roleplaying",
+            ],
+            "Adventure" => [
+                "slug" => "adventure",
+            ],
+            "Simulation" => [
+                "slug" => "simulation",
+            ],
+            "Strategy" => [
+                "slug" => "strategy",
+            ],
+            "Action" => [
+                "slug" => "action",
+            ],
+            "Horror" => [
+                "slug" => "horror",
+            ],
+            "Comedy" => [
+                "slug" => "comedy",
+            ],
+            "Realism" => [
+                "slug" => "realism",
+            ],
+            "Fantasy" => [
+                "slug" => "fantasy",
+            ],
+            "Sci-Fi" => [
+                "slug" => "sci-fi",
+            ],
+            "Medieval" => [
+                "slug" => "medieval",
+            ],
+            "Modern" => [
+                "slug" => "modern",
+            ],
+        ];
+        foreach ($tags as $tag => $tag_data) {
+            if (!term_exists($tag, "modpress_tags")) {
+                $result = wp_insert_term($tag, "modpress_tags", ["slug" => $tags[$tag]["slug"]]);
+                if (is_wp_error($result)) {
+                    LoggerHelper::write_log(
+                        "ModPress: Failed to create tag term " . $tag . ": " . $result->get_error_message(),
+                    );
+                }
+            }
+        }
+    }
+    /**
+     * Register default licences.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    private static function default_licences(): void {
+        $licences = [
+            "GPL" => [
+                "slug" => "gpl",
+            ],
+            "GPLv2" => [
+                "slug" => "gplv2",
+                "parent" => "gpl",
+            ],
+            "GPLv3" => [
+                "slug" => "gplv3",
+                "parent" => "gpl",
+            ],
+            "MIT" => [
+                "slug" => "mit",
+            ],
+            "Creative Commons" => [
+                "slug" => "creative-commons",
+            ],
+            "Proprietary" => [
+                "slug" => "proprietary",
+            ],
+            "Public Domain" => [
+                "slug" => "public-domain",
+            ],
+            "Unlicensed" => [
+                "slug" => "unlicensed",
+            ],
+        ];
+        foreach ($licences as $licence => $licence_data) {
+            if (!term_exists($licence, "modpress_licences")) {
+                $result = wp_insert_term($licence, "modpress_licences", ["slug" => $licences[$licence]["slug"]]);
+                if (is_wp_error($result)) {
+                    LoggerHelper::write_log(
+                        "ModPress: Failed to create licence term " . $licence . ": " . $result->get_error_message(),
+                    );
+                }
+            }
+        }
+    }
 }

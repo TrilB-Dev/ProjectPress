@@ -1,1 +1,1 @@
-document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[data-projectpress-count]").forEach(e=>{e.classList.add("projectpress-count-ready")})});
+(()=>{"use strict";const e=()=>{"undefined"!=typeof document&&((e=document)=>{e&&"function"==typeof e.querySelectorAll&&e.querySelectorAll("[data-projectpress-count]").forEach(e=>{e&&e.classList&&e.classList.add("projectpress-count-ready")})})(document)};"undefined"!=typeof document&&("loading"===document.readyState?document.addEventListener("DOMContentLoaded",e,{once:!0}):e())})();

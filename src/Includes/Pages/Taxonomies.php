@@ -36,6 +36,8 @@ final class Taxonomies {
         self::create("pp_project_category", __("Project Categories", "projectpress"), true);
         self::create("pp_project_tag", __("Project Tags", "projectpress"), false);
         self::create("pp_project_label", __("Project Labels", "projectpress"), false);
+        self::create("pp_project_status", __("Project Statuses", "projectpress"), true);
+        self::create("pp_project_priority", __("Project Priorities", "projectpress"), true);
     }
     /**
      * Create a taxonomy if it doesn't exist.
