@@ -22,17 +22,40 @@ if (!defined("ABSPATH")) {
 }
 
 final class Requirements {
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 */
 	private ProjectPermissions $permissions;
+	/**
+	 * Requirement repository.
+	 *
+	 * @since 1.0.0
+	 */
 	private RequirementRepository $repository;
+	/**
+	 * Requirement service.
+	 *
+	 * @since 1.0.0
+	 */
 	private RequirementService $service;
-
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 */
 	public function __construct(?DomainProjectManager $projects = null, ?ProjectPermissions $permissions = null) {
 		$projects = $projects ?? DomainProjectManager::get_instance();
 		$this->permissions = $permissions ?? new ProjectPermissions();
 		$this->repository = new RequirementRepository();
 		$this->service = new RequirementService($this->repository, $projects->repository(), $this->permissions);
 	}
-
+	/**
+	 * Render the requirements workspace for a project.
+	 *
+	 * @since 1.0.0
+	 */
 	public function render(Project $project): void {
 		$items = $this->repository->for_project($project->get_id());
 		$can_edit = $this->permissions->can_edit($project);
@@ -151,7 +174,11 @@ final class Requirements {
 		</div>
 		<?php
 	}
-
+	/**
+	 * Handle saving a requirement.
+	 *
+	 * @since 1.0.0
+	 */
 	public function handle_save(): void {
 		check_admin_referer("projectpress_workspace_requirement_save");
 		$id = RequestHelper::integer($_POST, "project_id", 0);
@@ -164,6 +191,11 @@ final class Requirements {
 		$this->redirect($id, $result);
 	}
 
+	/**
+	 * Handle deleting a requirement.
+	 *
+	 * @since 1.0.0
+	 */
 	public function handle_delete(): void {
 		check_admin_referer("projectpress_workspace_requirement_delete");
 		$id = RequestHelper::integer($_POST, "project_id", 0);
@@ -178,7 +210,11 @@ final class Requirements {
 
 		$this->redirect($id, $this->service->delete($item));
 	}
-
+	/**
+	 * Redirect to the requirements tab of a project.
+	 *
+	 * @since 1.0.0
+	 */
 	private function redirect(int $id, $result): void {
 		$url = add_query_arg(
 			[
@@ -196,7 +232,11 @@ final class Requirements {
 		wp_safe_redirect($url);
 		exit();
 	}
-
+	/**
+	 * Humanise a string by replacing underscores with spaces and capitalising words.
+	 *
+	 * @since 1.0.0
+	 */
 	private function humanise(string $v): string {
 		return ucwords(str_replace("_", " ", $v));
 	}

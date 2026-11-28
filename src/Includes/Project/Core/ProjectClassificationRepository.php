@@ -10,7 +10,6 @@
 namespace ProjectPress\Includes\Project\Core;
 
 use ProjectPress\Includes\Core\WP\Database;
-use ProjectPress\Includes\Pages\Taxonomies;
 use WP_Error;
 
 if (!defined("ABSPATH")) {

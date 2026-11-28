@@ -9,8 +9,6 @@
 
 namespace ProjectPress\Admin\Manager\Projects;
 
-use ProjectPress\Includes\Pages\Taxonomies;
-
 if (!defined("ABSPATH")) {
     exit();
 }

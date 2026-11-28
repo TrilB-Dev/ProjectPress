@@ -9,7 +9,6 @@
 namespace ProjectPress\Includes\Project\Core;
 
 use ProjectPress\Includes\Core\WP\Database;
-use ProjectPress\Includes\Pages\Taxonomies;
 use Throwable;
 
 if (!defined("ABSPATH")) {
@@ -175,10 +174,10 @@ final class ProjectRepository {
         }
 
         $filters = [
-            "project_type" => Taxonomies::PROJECT_TYPE,
-            "project_category" => Taxonomies::PROJECT_CATEGORY,
-            "project_tag" => Taxonomies::PROJECT_TAG,
-            "project_label" => Taxonomies::PROJECT_LABEL,
+            "project_type" => "pp_project_type",
+            "project_category" => "pp_project_category",
+            "project_tag" => "pp_project_tag",
+            "project_label" => "pp_project_label",
         ];
         $i = 0;
         foreach ($filters as $key => $taxonomy) {
