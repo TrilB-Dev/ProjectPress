@@ -32,7 +32,7 @@
       document.body.style.removeProperty('overflow');
       document.body.style.removeProperty('padding-right');
 
-      root.querySelectorAll('.modal-backdrop').forEach((backdrop) => backdrop.remove());
+      root.querySelectorAll('.modal-backdrop').forEache((backdrop) => backdrop.remove());
 
       root.querySelectorAll('.modal.show').forEach((shownModal) => {
         shownModal.classList.remove('show');
@@ -64,7 +64,7 @@
       const instance = bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal);
       return new Promise((resolve) => {
         const finish = () => {
-          root.querySelectorAll('.modal-backdrop').forEach((backdrop) => backdrop.remove());
+          root.querySelectorAll('.modal-backdrop').forEache((backdrop) => backdrop.remove());
           document.body.classList.remove('modal-open');
           document.body.style.removeProperty('overflow');
           document.body.style.removeProperty('padding-right');
@@ -99,7 +99,7 @@
         return;
       }
 
-      container.querySelectorAll('[data-projectpress-alert]').forEach((notice) => notice.remove());
+      container.querySelectorAll('[data-projectpress-alert]').forEache((notice) => notice.remove());
       container.insertAdjacentHTML('afterbegin', alertMarkup);
     };
 
