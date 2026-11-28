@@ -17,7 +17,6 @@ use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Functions\Admin\FunctionsSidebar;
 use ProjectPress\Assets\Assets;
-use ProjectPress\Admin\Manager\Manager;
 use ProjectPress\Admin\Manager\Tools\ToolsManager;
 use ProjectPress\Admin\Manager\Dashboard\DashboardManager;
 use ProjectPress\Admin\Manager\Projects\ProjectManager;
@@ -82,7 +81,12 @@ final class Admin {
      * @since 1.0.0
      */
     private Assets $assets;
-
+    /**
+     * Constructor for the Admin class.
+     *
+     * @param Assets $assets The assets instance.
+     * @since 1.0.0
+     */
     public function __construct(Assets $assets) {
         $project_manager = new ProjectManager();
         $this->managers = [
@@ -119,7 +123,12 @@ final class Admin {
         ]);
         $this->loader->run();
     }
-
+    /**
+     * Register the admin menu for the plugin.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function register_admin_menu(): void {
         LoggerHelper::write_log("ProjectPress admin menu registration started.");
         try {
@@ -134,11 +143,24 @@ final class Admin {
             }
         }
     }
-
+    /**
+     * Render the dashboard route.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function render_dashboard(): void {
         $this->route_manager(RequestHelper::get_key("group", ""), RequestHelper::get_key("tab", ""));
     }
-
+    /**
+     * Route the request to the appropriate manager based on the group, tab, and form.
+     *
+     * @param string $group The group to route to.
+     * @param string $tab The tab within the group.
+     * @param string $form The form within the tab.
+     * @return void
+     * @since 1.0.0
+     */
     public function route_manager(string $group, string $tab = "", string $form = ""): void {
         $group = sanitize_key($group);
         $tab = sanitize_key($tab);
@@ -179,7 +201,12 @@ final class Admin {
             }
         }
     }
-
+    /**
+     * Dismiss the onboarding modal for the current user.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function dismiss_onboarding(): void {
         if (!AjaxHelper::authorized("projectpress_dismiss_onboarding", "manage_options")) {
             AjaxHelper::unauthorized(
@@ -215,12 +242,32 @@ final class Admin {
     public function render_project_workspace(string $tab = "", string $form = ""): void {
         $this->projects_manager->render_workspace($tab, $form);
     }
+    /**
+     * Render the settings route.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function render_settings(): void {
         $this->settings_manager->render();
     }
+    /**
+     * Render the tools route.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function render_tools(): void {
         $this->tools_manager->render();
     }
+    /**
+     * Get the capability for a given key with a fallback.
+     *
+     * @param string $key The settings key to retrieve the capability for.
+     * @param string $fallback The fallback capability if the key is not set or invalid.
+     * @return string The resolved capability.
+     * @since 1.0.0
+     */
     public function capability(string $key, string $fallback): string {
         $value = Settings::get($key, $fallback);
         $values = is_array($value) ? $value : [$value];

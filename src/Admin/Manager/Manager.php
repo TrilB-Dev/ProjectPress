@@ -81,7 +81,6 @@ abstract class Manager {
             $assets->register_page($page, $this->assets($bundle));
         }
     }
-
     /**
      * Build the asset definition for an admin bundle.
      *
@@ -111,7 +110,6 @@ abstract class Manager {
             ],
         ];
     }
-
     /**
      * Map the logical bundle name to the compiled asset file name.
      *
@@ -140,7 +138,6 @@ abstract class Manager {
 
         return $mapping[$bundle] ?? "admin." . $bundle;
     }
-
     /**
      * Map the logical bundle to the shared compiled CSS file.
      *
@@ -157,7 +154,6 @@ abstract class Manager {
 
         return "admin.ui";
     }
-
     /**
      * Render the shared admin page header.
      *
@@ -179,7 +175,6 @@ abstract class Manager {
 						</div>
 		<?php
     }
-
     /**
      * Render the shared admin page footer.
      *
@@ -190,7 +185,6 @@ abstract class Manager {
         Footer::render();
         echo "</div>";
     }
-
     /**
      * Render a dashboard statistic card.
      *

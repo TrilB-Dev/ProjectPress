@@ -33,7 +33,7 @@ const entries = {
     './src/Assets/js/bootstrap.js',
     './src/Assets/scss/bootstrap.scss',
   ],
-   'admin.ui': [
+  'admin.ui': [
     './src/Assets/js/admin.ui.js',
     './src/Assets/scss/admin.ui.scss'
   ],
@@ -44,8 +44,9 @@ const entries = {
   'admin.tools': './src/Assets/js/admin.tools.js',
   'admin.wpmedia': './src/Assets/js/admin.wpmedia.js',
   'admin.ajax': './src/Assets/js/admin.ajax.js',
-    
-  'wpoverride': './src/Assets/scss/wpoverride.scss'
+
+  'wpoverride': './src/Assets/scss/wpoverride.scss',
+  'chart': './src/Assets/js/chart.js'
 };
 
 const fontAwesomeEntries = {
@@ -152,6 +153,126 @@ module.exports = [
           from: 'node_modules/@trilbdev/bootstrap-select-country-data/dist/css/bs-country-data.min.css',
           to: 'src/Assets/dist/css/bs-country-data.min.css',
         },
+        {
+          from: 'node_modules/datatables.net-bs5/js/dataTables.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-bs5/css/dataTables.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/dataTables.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-autofill-bs5/js/autoFill.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/autoFill.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-autofill-bs5/css/autoFill.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/autoFill.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-buttons-bs5/js/buttons.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/buttons.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/buttons.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-colreorder-bs5/js/colReorder.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/colReorder.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-colreorder-bs5/css/colReorder.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/colReorder.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-columncontrol-bs5/js/columnControl.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/columnControl.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-columncontrol-bs5/css/columnControl.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/columnControl.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-fixedcolumns-bs5/js/fixedColumns.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/fixedColumns.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-fixedcolumns-bs5/css/fixedColumns.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/fixedColumns.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-fixedheader-bs5/js/fixedHeader.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/fixedHeader.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-fixedheader-bs5/css/fixedHeader.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/fixedHeader.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-keytable-bs5/js/keyTable.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/keyTable.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-keytable-bs5/css/keyTable.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/keyTable.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-responsive-bs5/js/responsive.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/responsive.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/responsive.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-rowgroup-bs5/js/rowGroup.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/rowGroup.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-rowgroup-bs5/css/rowGroup.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/rowGroup.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-rowreorder-bs5/js/rowReorder.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/rowReorder.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-rowreorder-bs5/css/rowReorder.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/rowReorder.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-scroller-bs5/js/scroller.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/scroller.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-scroller-bs5/css/scroller.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/scroller.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-searchbuilder-bs5/js/searchBuilder.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/searchBuilder.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-searchbuilder-bs5/css/searchBuilder.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/searchBuilder.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-select-bs5/js/select.bootstrap5.min.js',
+          to: 'src/Assets/dist/js/dataTables/select.bootstrap5.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-select-bs5/css/select.bootstrap5.min.css',
+          to: 'src/Assets/dist/css/dataTables/select.bootstrap5.min.css',
+        },
+        {
+          from: 'node_modules/datatables.net-datetime/dist/dataTables.datetime.min.js',
+          to: 'src/Assets/dist/js/dataTables/dataTables.datetime.min.js',
+        },
+        {
+          from: 'node_modules/datatables.net-datetime/dist/dataTables.datetime.min.css',
+          to: 'src/Assets/dist/css/dataTables/dataTables.datetime.min.css',
+        }
       ]),
     ],
   },
