@@ -32,6 +32,7 @@ final class SettingsManager extends Manager {
 	private SettingsAccess $access_page;
 	private SettingsNotifications $notifications_page;
 	private SettingsActivity $activity_page;
+	private SettingsTools $tools_page;
 	private SettingsPlugins $plugins_page;
 	private FunctionsSettings $settings_functions;
 	private FunctionsPlugins $plugin_functions;
@@ -44,6 +45,7 @@ final class SettingsManager extends Manager {
 		$this->access_page        = new SettingsAccess();
 		$this->notifications_page = new SettingsNotifications();
 		$this->activity_page      = new SettingsActivity();
+		$this->tools_page         = new SettingsTools();
 		$this->plugins_page       = new SettingsPlugins();
 		$this->plugin_functions   = new FunctionsPlugins();
 		$this->settings_functions = new FunctionsSettings( $this->plugin_functions );
@@ -60,6 +62,7 @@ final class SettingsManager extends Manager {
 		add_action( 'admin_post_projectpress_save_layout_settings', array( $this->settings_functions, 'layout_save' ) );
 		add_action( 'admin_post_projectpress_save_notifications_settings', array( $this->settings_functions, 'notifications_save' ) );
 		add_action( 'admin_post_projectpress_save_activity_settings', array( $this->settings_functions, 'activity_save' ) );
+		add_action( 'admin_post_projectpress_save_tools_settings', array( $this->settings_functions, 'tools_save' ) );
 	}
 
 	public function register_rest_routes(): void {
@@ -71,8 +74,7 @@ final class SettingsManager extends Manager {
 				'callback'            => array( $this, 'rest_get_tab' ),
 				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ) || current_user_can( 'projectpress_settings_general_view' ),
 				'args'                => array(
-					'tab'            => array( 'required' => true, 'sanitize_callback' => 'sanitize_key' ),
-					'layout_section' => array( 'required' => false, 'sanitize_callback' => 'sanitize_key' ),
+					'tab' => array( 'required' => true, 'sanitize_callback' => 'sanitize_key' ),
 				),
 			)
 		);
@@ -81,11 +83,10 @@ final class SettingsManager extends Manager {
 	}
 
 	public function rest_get_tab( WP_REST_Request $request ): WP_REST_Response {
-		$tab            = $this->normalize_tab( (string) $request->get_param( 'tab' ) );
-		$layout_section = SanitizationHelper::key( (string) ( $request->get_param( 'layout_section' ) ?: 'general' ), 'general' );
+		$tab = $this->normalize_tab( (string) $request->get_param( 'tab' ) );
 		ob_start();
-		$this->render_tab_content( $tab, $layout_section );
-		return rest_ensure_response( array( 'tab' => $tab, 'layout_section' => $layout_section, 'html' => (string) ob_get_clean() ) );
+		$this->render_tab_content( $tab );
+		return rest_ensure_response( array( 'tab' => $tab, 'html' => (string) ob_get_clean() ) );
 	}
 
 	public function register_assets( Assets $assets ): void {
@@ -94,8 +95,7 @@ final class SettingsManager extends Manager {
 	}
 
 	public function render(): void {
-		$tab            = $this->normalize_tab( SanitizationHelper::key( wp_unslash( $_GET['tab'] ?? 'general' ), 'general' ) );
-		$layout_section = SanitizationHelper::key( wp_unslash( $_GET['s'] ?? $_GET['layout_section'] ?? 'general' ), 'general' );
+		$tab = $this->normalize_tab( SanitizationHelper::key( wp_unslash( $_GET['tab'] ?? 'general' ), 'general' ) );
 		$this->header( __( 'Settings', 'projectpress' ) );
 		if ( ! empty( $_GET['settings_saved'] ) ) {
 			echo AlertHelper::get_admin_notice( isset( $_GET['settings_message'] ) ? rawurldecode( wp_unslash( $_GET['settings_message'] ) ) : __( 'ProjectPress settings saved successfully.', 'projectpress' ), 'success' );
@@ -103,7 +103,7 @@ final class SettingsManager extends Manager {
 			echo AlertHelper::get_admin_notice( isset( $_GET['settings_message'] ) ? rawurldecode( wp_unslash( $_GET['settings_message'] ) ) : __( 'Failed to save ProjectPress settings.', 'projectpress' ), 'error' );
 		}
 		echo '<div id="projectpress-settings-panel" data-current-tab="' . esc_attr( $tab ) . '">';
-		$this->render_tab_content( $tab, $layout_section );
+		$this->render_tab_content( $tab );
 		echo '</div>';
 		$this->footer();
 	}
@@ -118,10 +118,11 @@ final class SettingsManager extends Manager {
 		switch ( $tab ) {
 			case 'general': $this->general_page->render( $values ); break;
 			case 'projects': $this->projects_page->render( $values ); break;
-			case 'layout': $this->layout_page->render( $values, $layout_section ); break;
+			case 'layout': $this->layout_page->render( $values ); break;
 			case 'access': $this->access_page->render( $values ); break;
 			case 'notifications': $this->notifications_page->render( $values ); break;
 			case 'activity': $this->activity_page->render( $values ); break;
+			case 'tools': $this->tools_page->render( $values ); break;
 			default:
 				if ( $this->plugins_page->has_settings_page( $tab ) ) {
 					$this->plugins_page->render_settings_page( $tab, Settings::get_all() );
