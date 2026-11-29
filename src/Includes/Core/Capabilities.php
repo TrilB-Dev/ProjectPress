@@ -33,10 +33,18 @@ class Capabilities {
 
 			'projectpress_settings_general_view' => self::definition( 'ProjectPress Settings', 'View General Settings', 'Allows viewing general ProjectPress settings.' ),
 			'projectpress_settings_general_edit' => self::definition( 'ProjectPress Settings', 'Edit General Settings', 'Allows editing general ProjectPress settings.' ),
+			'projectpress_settings_projects_view' => self::definition( 'ProjectPress Settings', 'View Project Defaults', 'Allows viewing ProjectPress project default settings.' ),
+			'projectpress_settings_projects_edit' => self::definition( 'ProjectPress Settings', 'Edit Project Defaults', 'Allows editing ProjectPress project default settings.' ),
 			'projectpress_settings_layout_view' => self::definition( 'ProjectPress Settings', 'View Layout Settings', 'Allows viewing ProjectPress layout settings.' ),
 			'projectpress_settings_layout_edit' => self::definition( 'ProjectPress Settings', 'Edit Layout Settings', 'Allows editing ProjectPress layout settings.' ),
 			'projectpress_settings_access_view' => self::definition( 'ProjectPress Settings', 'View Access Controls', 'Allows viewing ProjectPress access controls.' ),
 			'projectpress_settings_access_edit' => self::definition( 'ProjectPress Settings', 'Edit Access Controls', 'Allows editing ProjectPress access controls.' ),
+			'projectpress_settings_notifications_view' => self::definition( 'ProjectPress Settings', 'View Notification Settings', 'Allows viewing ProjectPress notification settings.' ),
+			'projectpress_settings_notifications_edit' => self::definition( 'ProjectPress Settings', 'Edit Notification Settings', 'Allows editing ProjectPress notification settings.' ),
+			'projectpress_settings_activity_view' => self::definition( 'ProjectPress Settings', 'View Activity Settings', 'Allows viewing ProjectPress activity settings.' ),
+			'projectpress_settings_activity_edit' => self::definition( 'ProjectPress Settings', 'Edit Activity Settings', 'Allows editing ProjectPress activity settings.' ),
+			'projectpress_settings_tools_view' => self::definition( 'ProjectPress Settings', 'View Tools Settings', 'Allows viewing ProjectPress diagnostic settings.' ),
+			'projectpress_settings_tools_edit' => self::definition( 'ProjectPress Settings', 'Edit Tools Settings', 'Allows editing ProjectPress diagnostic settings.' ),
 			'projectpress_settings_security_view' => self::definition( 'ProjectPress Settings', 'View Security Settings', 'Allows viewing ProjectPress security settings.' ),
 			'projectpress_settings_security_edit' => self::definition( 'ProjectPress Settings', 'Edit Security Settings', 'Allows editing ProjectPress security settings.' ),
 			'projectpress_settings_plugins_view' => self::definition( 'ProjectPress Settings', 'View Plugin Settings', 'Allows viewing ProjectPress plugin settings.' ),
@@ -65,17 +73,10 @@ class Capabilities {
 	}
 
 	private static function definition( string $group, string $label, string $description ): array {
-		return array(
-			'group' => $group,
-			'label' => __( $label, 'projectpress' ),
-			'description' => __( $description, 'projectpress' ),
-		);
+		return array( 'group' => $group, 'label' => __( $label, 'projectpress' ), 'description' => __( $description, 'projectpress' ) );
 	}
 
-	public static function extend( array $definitions ): void {
-		self::$extensions = array_merge( self::$extensions, $definitions );
-		self::install();
-	}
+	public static function extend( array $definitions ): void { self::$extensions = array_merge( self::$extensions, $definitions ); self::install(); }
 
 	public static function install(): void {
 		$administrator = get_role( 'administrator' );
