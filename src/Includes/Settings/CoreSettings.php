@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Defines core settings groups and defaults.
+ * Define core settings groups and defaults.
  *
  * @since 1.0.0
  */
@@ -48,12 +48,17 @@ final class CoreSettings {
 				'workspace_show_activity'  => true,
 				'dashboard_show_summary'   => true,
 			),
-			Settings::ACCESS => array(),
+			Settings::ACCESS => array(
+				'create_projects'        => array( 'manage_options' ),
+				'manage_project_content' => array( 'manage_options' ),
+				'view_reports'           => array( 'manage_options' ),
+				'manage_plugins'         => array( 'manage_options' ),
+			),
 			Settings::NOTIFICATIONS => array(
-				'enabled'                 => true,
-				'assignment_notifications'=> true,
-				'due_date_notifications'  => true,
-				'milestone_notifications' => true,
+				'enabled'                  => true,
+				'assignment_notifications' => true,
+				'due_date_notifications'   => true,
+				'milestone_notifications'  => true,
 			),
 			Settings::ACTIVITY => array(
 				'enabled' => true,

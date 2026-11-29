@@ -1,6 +1,6 @@
 <?php
 /**
- * SettingsManager class.
+ * ProjectPress settings storage manager.
  *
  * @package ProjectPress
  * @subpackage Includes\Settings
@@ -11,378 +11,138 @@ namespace ProjectPress\Includes\Settings;
 
 use ProjectPress\Includes\Core\WP\Database;
 
-if (!defined("ABSPATH")) {
-    exit();
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 final class SettingsManager {
-    /**
-     * Registered setting groups.
-     *
-     * @var array<string, array<string, mixed>>
-     * @since 1.0.0
-     */
-    private static array $registered_groups = [];
-    /**
-     * Registered setting keys.
-     *
-     * @var array<string, string>
-     * @since 1.0.0
-     */
-    private static array $registered_keys = [];
-    /**
-     * Get the name of the settings table.
-     *
-     * @return string
-     * @since 1.0.0
-     */
-    public static function table_name(): string {
-        return Database::table_name("settings");
-    }
-    /**
-     * Install the settings table and initialize default settings.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    public static function install(): void {
-        Database::install();
+	private static array $registered_groups = array();
+	private static array $registered_keys   = array();
 
-        foreach (self::registered_defaults() as $group => $settings) {
-            $stored_settings = self::get_group($group);
+	public static function table_name(): string { return Database::table_name( 'settings' ); }
 
-            self::set_group($group, array_merge($settings, $stored_settings));
-        }
-    }
-    /**
-     * Get a setting by its key.
-     *
-     * @param string $key
-     * @param mixed $default
-     * @return mixed
-     */
-    public static function get(string $key, $default = null) {
-        foreach (self::get_all() as $settings) {
-            if (is_array($settings) && array_key_exists($key, $settings)) {
-                return $settings[$key];
-            }
-        }
-        return self::registered_default($key, $default);
-    }
-    /**
-     * Set a setting by its key.
-     *
-     * @param string $key
-     * @param mixed $value
-     * @return boolean
-     */
-    public static function set(string $key, $value): bool {
-        $group = self::group_for_key($key);
-        $settings = self::get_group($group) ?? [];
-        $settings[$key] = $value;
-        return self::set_group($group, $settings);
-    }
-    /**
-     * Delete a setting by its key.
-     *
-     * @param string $key
-     * @return boolean
-     */
-    public static function delete(string $key): bool {
-        $group = self::group_for_key($key);
-        $settings = self::get_group($group);
-        if (!is_array($settings) || !array_key_exists($key, $settings)) {
-            return false;
-        }
-        unset($settings[$key]);
-        return self::set_group($group, $settings);
-    }
-    /**
-     * Check if a setting exists.
-     *
-     * @param string $key
-     * @return bool
-     * @since 1.0.0
-     */
-    public static function has(string $key): bool {
-        foreach (self::get_all() as $settings) {
-            if (is_array($settings) && array_key_exists($key, $settings)) {
-                return true;
-            }
-        }
+	public static function install(): void {
+		Database::install();
+		CoreSettings::register();
+		self::migrate_legacy_settings();
+		foreach ( self::registered_defaults() as $group => $settings ) {
+			$stored = self::get_group( $group ) ?? array();
+			self::set_group( $group, array_merge( $settings, $stored ) );
+		}
+	}
 
-        return false;
-    }
-    /**
-     * Get all settings, including stored and default values.
-     *
-     * @return array
-     * @since 1.0.0
-     */
-    public static function get_all(): array {
-        global $wpdb;
-        $rows = $wpdb->get_results("SELECT setting_group, setting_value FROM " . self::table_name(), ARRAY_A);
-        $settings = self::registered_defaults();
+	public static function get( string $key, $default = null ) {
+		foreach ( self::get_all() as $settings ) {
+			if ( is_array( $settings ) && array_key_exists( $key, $settings ) ) { return $settings[ $key ]; }
+		}
+		return self::registered_default( $key, $default );
+	}
 
-        foreach ($rows ?: [] as $row) {
-            $group = self::logical_group($row["setting_group"]);
-            $stored = maybe_unserialize($row["setting_value"]);
+	public static function set( string $key, $value ): bool {
+		$group = self::group_for_key( $key );
+		$settings = self::get_group( $group ) ?? array();
+		$settings[ sanitize_key( $key ) ] = $value;
+		return self::set_group( $group, $settings );
+	}
 
-            if (!is_array($stored)) {
-                continue;
-            }
+	public static function delete( string $key ): bool {
+		$group = self::group_for_key( $key );
+		$settings = self::get_group( $group );
+		if ( ! is_array( $settings ) || ! array_key_exists( $key, $settings ) ) { return false; }
+		unset( $settings[ $key ] );
+		return self::set_group( $group, $settings );
+	}
 
-            $defaults = self::registered_defaults()[$group] ?? [];
-            $settings[$group] = array_merge($defaults, $stored);
-        }
+	public static function has( string $key ): bool {
+		foreach ( self::get_all() as $settings ) {
+			if ( is_array( $settings ) && array_key_exists( $key, $settings ) ) { return true; }
+		}
+		return false;
+	}
 
-        return $settings;
-    }
-    /**
-     * Get the default settings.
-     *
-     * @return array
-     * @since 1.0.0
-     */
-    public static function defaults(): array {
-        return [
-            "general" => [
-                "root_name" => "ProjectPress",
-                "root_description" => __("A searchable catalogue powered by ProjectPress.", "projectpress"),
-                "archive_title" => __("ProjectPress Catalogue", "projectpress"),
-                "archive_description" => __("Browse the ProjectPress catalogue.", "projectpress"),
-                "root_slug" => "catalogue",
-                "category_slug" => "catalogue-group",
-                "tag_slug" => "catalogue-tag",
-                "permalink" => "%root%/%mod_group%/%mod_tag%/%mod_page%",
-                "enable_schema" => true,
-            ],
-            "layout" => [
-                "show_search" => true,
-                "show_toc" => true,
-                "show_breadcrumbs" => true,
-                "show_last_updated" => true,
-                "show_author" => false,
-                "show_reading_time" => false,
-                "show_feedback" => true,
-                "show_related_pages" => true,
-                "related_pages_count" => 4,
-                "search_placeholder" => __("Search the catalogue", "projectpress"),
-                "search_button_text" => __("Search", "projectpress"),
-                "search_scope" => "all",
-                "search_no_results_message" => __("No catalogue entries found.", "projectpress"),
-                "search_results_count" => 10,
-                "search_min_chars" => 2,
-                "search_live_results" => true,
-                "show_sidebar" => true,
-                "sidebar_position" => "left",
-                "sidebar_width" => 280,
-                "sidebar_sticky" => true,
-                "sidebar_show_categories" => true,
-                "sidebar_show_category_count" => false,
-                "sidebar_expand_categories" => true,
-                "sidebar_show_page_count" => false,
-                "page_show_title" => true,
-                "page_show_toc" => true,
-                "page_toc_position" => "sidebar",
-                "toc_min_level" => 2,
-                "toc_max_level" => 4,
-                "page_show_navigation" => true,
-                "reading_time_wpm" => 200,
-            ],
-            "access" => [],
-            "tools" => [
-                "debug_logging" => false,
-                "console_logging" => false,
-            ],
-        ];
-    }
+	public static function get_all(): array {
+		global $wpdb;
+		$rows = $wpdb->get_results( 'SELECT setting_group, setting_value FROM ' . self::table_name(), ARRAY_A );
+		$settings = self::registered_defaults();
+		foreach ( $rows ?: array() as $row ) {
+			$group  = self::logical_group( $row['setting_group'] );
+			$stored = maybe_unserialize( $row['setting_value'] );
+			if ( ! is_array( $stored ) ) { continue; }
+			$settings[ $group ] = array_merge( $settings[ $group ] ?? array(), $stored );
+		}
+		return $settings;
+	}
 
-    /**
-     * Get the default settings.
-     *
-     * @return array
-     * @since 1.0.0
-     */
-    public static function get_group(string $group): ?array {
-        global $wpdb;
-        $group = self::normalize_group($group);
-        $value = $wpdb->get_var(
-            $wpdb->prepare(
-                "SELECT setting_value FROM " . self::table_name() . " WHERE setting_group = %s",
-                self::storage_group($group),
-            ),
-        );
-        $settings = $value === null ? null : maybe_unserialize($value);
+	public static function defaults(): array { return CoreSettings::defaults(); }
 
-        if (!is_array($settings)) {
-            return self::registered_defaults()[$group] ?? null;
-        }
+	public static function get_group( string $group ): ?array {
+		global $wpdb;
+		$group = self::normalize_group( $group );
+		$value = $wpdb->get_var( $wpdb->prepare( 'SELECT setting_value FROM ' . self::table_name() . ' WHERE setting_group = %s', self::storage_group( $group ) ) );
+		$stored = null === $value ? null : maybe_unserialize( $value );
+		if ( ! is_array( $stored ) ) { return self::registered_defaults()[ $group ] ?? null; }
+		return array_merge( self::registered_defaults()[ $group ] ?? array(), $stored );
+	}
 
-        $defaults = self::registered_defaults()[$group] ?? [];
-        return array_merge($defaults, $settings);
-    }
-    /**
-     * Set the settings for a specific group.
-     *
-     * @param string $group
-     * @param array $settings
-     * @return bool
-     * @since 1.0.0
-     */
-    public static function set_group(string $group, array $settings): bool {
-        global $wpdb;
-        return false !==
-            $wpdb->replace(
-                self::table_name(),
-                [
-                    "setting_group" => self::storage_group($group),
-                    "setting_value" => maybe_serialize($settings),
-                    "autoload" => "yes",
-                    "updated_at" => current_time("mysql"),
-                ],
-                ["%s", "%s", "%s", "%s"],
-            );
-    }
-    /**
-     * Register a settings group with default values.
-     *
-     * @param string $group
-     * @param array $defaults
-     * @return bool
-     * @since 1.0.0
-     */
-    public static function register_group(string $group, array $defaults = []): bool {
-        $group = self::normalize_group($group);
-        if ("" === $group) {
-            return false;
-        }
+	public static function set_group( string $group, array $settings ): bool {
+		global $wpdb;
+		return false !== $wpdb->replace( self::table_name(), array( 'setting_group' => self::storage_group( $group ), 'setting_value' => maybe_serialize( $settings ), 'autoload' => 'yes', 'updated_at' => current_time( 'mysql' ) ), array( '%s', '%s', '%s', '%s' ) );
+	}
 
-        self::$registered_groups[$group] = array_merge(self::$registered_groups[$group] ?? [], $defaults);
-        foreach ($defaults as $key => $default) {
-            $key = sanitize_key((string) $key);
-            if ("" !== $key) {
-                self::$registered_keys[$key] = $group;
-            }
-        }
-        return true;
-    }
-    /**
-     * Register a single setting key with a default value.
-     *
-     * @param string $key
-     * @param string $group
-     * @param mixed $default
-     * @return bool
-     * @since 1.0.0
-     */
-    public static function register_key(string $key, string $group, $default = null): bool {
-        $key = sanitize_key($key);
-        if ("" === $key || !self::register_group($group)) {
-            return false;
-        }
+	public static function register_group( string $group, array $defaults = array() ): bool {
+		$group = self::normalize_group( $group );
+		if ( '' === $group ) { return false; }
+		self::$registered_groups[ $group ] = array_merge( self::$registered_groups[ $group ] ?? array(), $defaults );
+		foreach ( $defaults as $key => $default ) {
+			$key = sanitize_key( (string) $key );
+			if ( '' !== $key ) { self::$registered_keys[ $key ] = $group; }
+		}
+		return true;
+	}
 
-        $group = self::normalize_group($group);
-        self::$registered_keys[$key] = $group;
-        self::$registered_groups[$group][$key] = $default;
-        return true;
-    }
-    /**
-     * Get the storage group name for a logical group.
-     *
-     * @param string $group
-     * @return string
-     * @since 1.0.0
-     */
-    private static function storage_group(string $group): string {
-        $group = self::normalize_group($group);
-        return str_starts_with($group, "projectpress_") ? $group : "projectpress_" . $group;
-    }
+	public static function register_key( string $key, string $group, $default = null ): bool {
+		$key = sanitize_key( $key );
+		if ( '' === $key || ! self::register_group( $group ) ) { return false; }
+		$group = self::normalize_group( $group );
+		self::$registered_keys[ $key ] = $group;
+		self::$registered_groups[ $group ][ $key ] = $default;
+		return true;
+	}
 
-    /**
-     * Get the logical group name from a storage group name.
-     *
-     * @param string $group
-     * @return string
-     * @since 1.0.0
-     */
-    private static function logical_group(string $group): string {
-        return str_starts_with($group, "projectpress_") ? substr($group, 10) : $group;
-    }
-    /**
-     * Get the logical group name for a given setting key.
-     *
-     * @param string $key
-     * @return string
-     * @since 1.0.0
-     */
-    private static function group_for_key(string $key): string {
-        $key = sanitize_key($key);
-        if (isset(self::$registered_keys[$key])) {
-            return self::$registered_keys[$key];
-        }
-        if (in_array($key, ["create_mods", "write_pages", "view_analytics", "manage_plugins"], true)) {
-            return "access";
-        }
-        if (str_contains($key, "layout")) {
-            return "layout";
-        }
-        if (str_contains($key, "access")) {
-            return "access";
-        }
-        if (str_contains($key, "tool")) {
-            return "tools";
-        }
-        return "general";
-    }
+	private static function migrate_legacy_settings(): void {
+		$access = self::get_raw_group( Settings::ACCESS );
+		$map = array( 'create_mods' => 'create_projects', 'write_pages' => 'manage_project_content', 'view_analytics' => 'view_reports' );
+		$changed = false;
+		foreach ( $map as $legacy => $current ) {
+			if ( ! array_key_exists( $current, $access ) && array_key_exists( $legacy, $access ) ) { $access[ $current ] = $access[ $legacy ]; }
+			if ( array_key_exists( $legacy, $access ) ) { unset( $access[ $legacy ] ); $changed = true; }
+		}
+		if ( $changed ) { self::set_group( Settings::ACCESS, $access ); }
+	}
 
-    /**
-     * Return core and extension defaults for activation and fallback reads.
-     *
-     * @return array<string, array<string, mixed>>
-     * @since 1.0.0
-     */
-    private static function registered_defaults(): array {
-        $defaults = self::defaults();
-        foreach (self::$registered_groups as $group => $settings) {
-            $defaults[$group] = array_merge($defaults[$group] ?? [], $settings);
-        }
+	private static function get_raw_group( string $group ): array {
+		global $wpdb;
+		$value = $wpdb->get_var( $wpdb->prepare( 'SELECT setting_value FROM ' . self::table_name() . ' WHERE setting_group = %s', self::storage_group( $group ) ) );
+		$stored = null === $value ? array() : maybe_unserialize( $value );
+		return is_array( $stored ) ? $stored : array();
+	}
 
-        return $defaults;
-    }
-    /**
-     * Get the registered default for a specific setting key.
-     *
-     * @param string $key
-     * @param mixed $fallback
-     * @return mixed
-     * @since 1.0.0
-     */
-    private static function registered_default(string $key, $fallback) {
-        $key = sanitize_key($key);
-        foreach (self::registered_defaults() as $settings) {
-            if (array_key_exists($key, $settings)) {
-                return $settings[$key];
-            }
-        }
-
-        return $fallback;
-    }
-    /**
-     * Normalize a group name by replacing dashes and spaces with underscores and removing the 'projectpress_' prefix if present.
-     *
-     * @param string $group
-     * @return string
-     * @since 1.0.0
-     */
-    private static function normalize_group(string $group): string {
-        $group = str_replace("-", "_", sanitize_key($group));
-        $group = str_replace(" ", "_", $group);
-
-        if (str_starts_with($group, "projectpress_")) {
-            return preg_replace("/^projectpress_/", "", $group) ?: $group;
-        }
-
-        return $group;
-    }
+	private static function storage_group( string $group ): string { $group = self::normalize_group( $group ); return 'projectpress_' . $group; }
+	private static function logical_group( string $group ): string { return str_starts_with( $group, 'projectpress_' ) ? substr( $group, 13 ) : $group; }
+	private static function group_for_key( string $key ): string { $key = sanitize_key( $key ); return self::$registered_keys[ $key ] ?? 'general'; }
+	private static function registered_defaults(): array {
+		$defaults = CoreSettings::defaults();
+		foreach ( self::$registered_groups as $group => $settings ) { $defaults[ $group ] = array_merge( $defaults[ $group ] ?? array(), $settings ); }
+		return $defaults;
+	}
+	private static function registered_default( string $key, $fallback ) {
+		$key = sanitize_key( $key );
+		foreach ( self::registered_defaults() as $settings ) { if ( array_key_exists( $key, $settings ) ) { return $settings[ $key ]; } }
+		return $fallback;
+	}
+	private static function normalize_group( string $group ): string {
+		$group = str_replace( '-', '_', sanitize_key( $group ) );
+		if ( str_starts_with( $group, 'projectpress_' ) ) { $group = substr( $group, 13 ); }
+		return $group;
+	}
 }
