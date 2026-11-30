@@ -24,7 +24,6 @@ final class SettingsManager {
 	public static function install(): void {
 		Database::install();
 		CoreSettings::register();
-		self::migrate_legacy_settings();
 		foreach ( self::registered_defaults() as $group => $settings ) {
 			$stored = self::get_group( $group ) ?? array();
 			self::set_group( $group, array_merge( $settings, $stored ) );
@@ -109,25 +108,7 @@ final class SettingsManager {
 		return true;
 	}
 
-	private static function migrate_legacy_settings(): void {
-		$access = self::get_raw_group( Settings::ACCESS );
-		$map = array( 'create_mods' => 'create_projects', 'write_pages' => 'manage_project_content', 'view_analytics' => 'view_reports' );
-		$changed = false;
-		foreach ( $map as $legacy => $current ) {
-			if ( ! array_key_exists( $current, $access ) && array_key_exists( $legacy, $access ) ) { $access[ $current ] = $access[ $legacy ]; }
-			if ( array_key_exists( $legacy, $access ) ) { unset( $access[ $legacy ] ); $changed = true; }
-		}
-		if ( $changed ) { self::set_group( Settings::ACCESS, $access ); }
-	}
-
-	private static function get_raw_group( string $group ): array {
-		global $wpdb;
-		$value = $wpdb->get_var( $wpdb->prepare( 'SELECT setting_value FROM ' . self::table_name() . ' WHERE setting_group = %s', self::storage_group( $group ) ) );
-		$stored = null === $value ? array() : maybe_unserialize( $value );
-		return is_array( $stored ) ? $stored : array();
-	}
-
-	private static function storage_group( string $group ): string { $group = self::normalize_group( $group ); return 'projectpress_' . $group; }
+	private static function storage_group( string $group ): string { return 'projectpress_' . self::normalize_group( $group ); }
 	private static function logical_group( string $group ): string { return str_starts_with( $group, 'projectpress_' ) ? substr( $group, 13 ) : $group; }
 	private static function group_for_key( string $key ): string { $key = sanitize_key( $key ); return self::$registered_keys[ $key ] ?? 'general'; }
 	private static function registered_defaults(): array {
@@ -142,7 +123,6 @@ final class SettingsManager {
 	}
 	private static function normalize_group( string $group ): string {
 		$group = str_replace( '-', '_', sanitize_key( $group ) );
-		if ( str_starts_with( $group, 'projectpress_' ) ) { $group = substr( $group, 13 ); }
-		return $group;
+		return str_starts_with( $group, 'projectpress_' ) ? substr( $group, 13 ) : $group;
 	}
 }
