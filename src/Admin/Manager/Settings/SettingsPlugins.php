@@ -15,6 +15,15 @@ use ProjectPress\Includes\Plugins\Plugins;
 use ProjectPress\Includes\Plugins\PluginInterface;
 use ProjectPress\Includes\Plugins\SettingsPageProviderInterface;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit();
+}
+
+/**
+ * Render registered internal and third-party plugin settings.
+ *
+ * @since 1.0.0
+ */
 final class SettingsPlugins {
     /**
      * Check if a settings page exists for the given slug.
@@ -30,6 +39,8 @@ final class SettingsPlugins {
      *
      * @param string $slug The slug of the settings page.
      * @param array $values The current values of the settings.
+     * @return void
+     * @since 1.0.0
      */
     public function render_settings_page( string $slug, array $values ): void {
         $page = $this->settings_pages()[ $slug ] ?? null;
@@ -114,6 +125,8 @@ final class SettingsPlugins {
      * Render the settings page for the given tab.
      *
      * @param string $tab The tab to render.
+     * @return void
+     * @since 1.0.0
      */
     public function render( string $tab ): void {
         if ( 'third-party' === $tab ) {
@@ -127,6 +140,7 @@ final class SettingsPlugins {
      * Get the registered settings pages from enabled plugins.
      *
      * @return array An associative array of registered settings pages.
+     * @since 1.0.0
      */
     private function settings_pages(): array {
         $pages = [];
@@ -145,6 +159,8 @@ final class SettingsPlugins {
     }
     /**
      * Render the ProjectPress plugins section.
+     *
+     * @return void
      * @since 1.0.0
      */
     private function render_projectpress_plugins(): void {
@@ -161,6 +177,8 @@ final class SettingsPlugins {
     }
     /**
      * Render the third-party plugins section.
+     *
+     * @return void
      * @since 1.0.0
      */
     private function render_third_party_plugins(): void {
@@ -170,17 +188,20 @@ final class SettingsPlugins {
         ?>
         <div class="row g-4">
             <?php foreach ( get_plugins() as $file => $plugin ) : ?>
-                <?php if ( function_exists( 'plugin_basename' ) && plugin_basename( PROJECTPRESS_FILE ) === $file ) { continue; } ?>
+                <?php if ( function_exists( 'plugin_basename' ) && plugin_basename( PROJECTPRESS_FILE ) === $file ) : ?>
+                    <?php continue; ?>
+                <?php endif; ?>
                 <?php $this->render_third_party_plugin_card( $file, $plugin ); ?>
             <?php endforeach; ?>
         </div>
         <?php
     }
     /**
-     * Render a card for a third-party plugin.
+     * Render a card for an internal ProjectPress plugin.
      *
-     * @param string $file The plugin file path.
-     * @param array $plugin The plugin data.
+     * @param PluginInterface $plugin Plugin instance.
+     * @return void
+     * @since 1.0.0
      */
     private function render_projectpress_plugin_card( $plugin ): void {
         $enabled = Plugins::get_instance()->is_plugin_enabled( $plugin->get_slug() );
@@ -192,21 +213,21 @@ final class SettingsPlugins {
             <article class="card projectpress-plugin-card shadow-sm h-100 w-100">
                 <div class="card-header d-flex align-items-center gap-2">
                     <?php /* translators: %s is the plugin name. */ ?>
-                    <?php echo FormFieldHelper::switch( 
-                        'projectpress-plugin-status', 
-                        '1', 
-                        '', 
-                        [ 
-                            'id' => 'projectpress-plugin-status-' . SanitizationHelper::key( $plugin->get_slug() ), 
-                            'checked' => $enabled, 
-                            'disabled' => ! $can_edit, 
-                            'data-projectpress-plugin-toggle' => 'true', 
-                            'data-plugin-slug' => $plugin->get_slug(), 
-                            'aria-label' => sprintf( 
-                                __( 'Enable %s', 'projectpress' ), 
-                                $plugin->get_name() 
-                            ) 
-                        ] 
+                    <?php echo FormFieldHelper::switch(
+                        'projectpress-plugin-status',
+                        '1',
+                        '',
+                        [
+                            'id' => 'projectpress-plugin-status-' . SanitizationHelper::key( $plugin->get_slug() ),
+                            'checked' => $enabled,
+                            'disabled' => ! $can_edit,
+                            'data-projectpress-plugin-toggle' => 'true',
+                            'data-plugin-slug' => $plugin->get_slug(),
+                            'aria-label' => sprintf(
+                                __( 'Enable %s', 'projectpress' ),
+                                $plugin->get_name()
+                            )
+                        ]
                     ); ?>
                     <span class="fw-semibold">
                         <?php echo esc_html( $plugin->get_name() ); ?>
@@ -230,16 +251,20 @@ final class SettingsPlugins {
                     <p class="card-text mb-3">
                         <span class="text-secondary">
                             <?php esc_html_e( 'Docs:', 'projectpress' ); ?>
-                        </span> <a href="<?php echo esc_url( $plugin->get_uri() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View documentation', 'projectpress' ); ?></a></p>
+                        </span>
+                        <a href="<?php echo esc_url( $plugin->get_uri() ); ?>" target="_blank" rel="noopener noreferrer">
+                            <?php esc_html_e( 'View documentation', 'projectpress' ); ?>
+                        </a>
+                    </p>
                     <?php if ( ! empty( $settings_page['fields'] ) ) : ?>
-                        <?php echo FormFieldHelper::button( 
-                            __( 'Settings', 'projectpress' ), 
-                            [ 
-                                'type' => 'button', 
-                                'class' => 'btn-primary mt-auto', 
-                                'data-bs-toggle' => 'modal', 
-                                'data-bs-target' => '#' . $modal_id 
-                            ] 
+                        <?php echo FormFieldHelper::button(
+                            __( 'Settings', 'projectpress' ),
+                            [
+                                'type' => 'button',
+                                'class' => 'btn-primary mt-auto',
+                                'data-bs-toggle' => 'modal',
+                                'data-bs-target' => '#' . $modal_id
+                            ]
                         ); ?>
                     <?php endif; ?>
                 </div>
@@ -252,10 +277,14 @@ final class SettingsPlugins {
         }
     }
     /**
-     * Render a card for a third-party plugin.
+     * Render the settings modal for an internal plugin.
      *
-     * @param string $file The plugin file path.
-     * @param array $plugin The plugin data.
+     * @param PluginInterface $plugin Plugin instance.
+     * @param array<string, mixed> $settings_page Settings page definition.
+     * @param string $modal_id Modal element identifier.
+     * @param bool $can_edit Whether plugin settings are editable.
+     * @return void
+     * @since 1.0.0
      */
     private function render_plugin_settings_modal( PluginInterface $plugin, array $settings_page, string $modal_id, bool $can_edit ): void {
         $values = Settings::get_group( SanitizationHelper::key( $settings_page['slug'] ), [] ) ?? [];
@@ -280,11 +309,11 @@ final class SettingsPlugins {
                                 <dd class="col-sm-9 mb-0"><?php echo esc_html( $plugin->get_license() ); ?></dd>
                             </dl>
                         </section>
-                        <form method="post" 
-                            id="projectpress-plugin-settings-form-<?php echo esc_attr( $modal_id ); ?>" 
-                            class="projectpress-plugin-settings-form" 
-                            data-plugin-settings-form="" 
-                            data-plugin-slug="<?php echo esc_attr( $plugin->get_slug() ); ?>" 
+                        <form method="post"
+                            id="projectpress-plugin-settings-form-<?php echo esc_attr( $modal_id ); ?>"
+                            class="projectpress-plugin-settings-form"
+                            data-plugin-settings-form=""
+                            data-plugin-slug="<?php echo esc_attr( $plugin->get_slug() ); ?>"
                             data-internal-mod-fields="">
                             <h3 class="h6 mb-3"><?php echo esc_html( $settings_page['title'] ?? $settings_page['label'] ); ?></h3>
                             <fieldset <?php disabled( ! $can_edit ); ?>>
@@ -293,23 +322,23 @@ final class SettingsPlugins {
                     </form>
                     </div>
                     <div class="modal-footer">
-                        <?php echo FormFieldHelper::button( 
-                            __( 'Cancel', 'projectpress' ), 
-                            [ 
-                                'type' => 'button', 
-                                'class' => 'btn-secondary', 
-                                'data-bs-dismiss' => 'modal' 
-                            ] 
+                        <?php echo FormFieldHelper::button(
+                            __( 'Cancel', 'projectpress' ),
+                            [
+                                'type' => 'button',
+                                'class' => 'btn-secondary',
+                                'data-bs-dismiss' => 'modal'
+                            ]
                         ); ?>
                         <?php if ( $can_edit ) : ?>
-                            <?php echo FormFieldHelper::button( 
-                                __( 'Save', 'projectpress' ), 
+                            <?php echo FormFieldHelper::button(
+                                __( 'Save', 'projectpress' ),
                                 [
                                     'type' => 'submit',
                                     'class' => 'btn-primary',
                                     'form' => 'projectpress-plugin-settings-form-' . $modal_id,
                                     'data-plugin-settings-save' => '',
-                                ] 
+                                ]
                             ); ?>
                         <?php endif; ?>
                     </div>
@@ -319,16 +348,37 @@ final class SettingsPlugins {
         <?php
     }
 
+    /**
+     * Check whether the current user can view an internal or third-party plugin.
+     *
+     * @param PluginInterface $plugin Plugin instance.
+     * @return bool Whether the plugin is viewable.
+     * @since 1.0.0
+     */
     private function can_view_plugin( PluginInterface $plugin ): bool {
         $capability = $this->is_internal_plugin( $plugin ) ? 'projectpress_settings_plugins_int_view' : 'projectpress_settings_plugins_ext_view';
         return current_user_can( $capability );
     }
 
+    /**
+     * Check whether the current user can edit a plugin's settings.
+     *
+     * @param PluginInterface $plugin Plugin instance.
+     * @return bool Whether plugin settings are editable.
+     * @since 1.0.0
+     */
     private function can_edit_plugin( PluginInterface $plugin ): bool {
         $capability = $this->is_internal_plugin( $plugin ) ? 'projectpress_settings_plugins_int_edit' : 'projectpress_settings_plugins_ext_edit';
         return current_user_can( $capability );
     }
 
+    /**
+     * Determine whether a plugin is part of ProjectPress core.
+     *
+     * @param PluginInterface $plugin Plugin instance.
+     * @return bool Whether the plugin is internal.
+     * @since 1.0.0
+     */
     private function is_internal_plugin( PluginInterface $plugin ): bool {
         return 0 === strpos( get_class( $plugin ), 'ProjectPress\\Includes\\Plugins\\' );
     }
@@ -481,17 +531,17 @@ final class SettingsPlugins {
                 $wrapper_attributes['data-projectpress-required-when'] = wp_json_encode( $condition['required'] );
             }
             $wrapper_attributes = FormFieldHelper::attributes_to_string( $wrapper_attributes );
-            $label = FormFieldHelper::label( 
-                $id, 
-                (string) ( $field['label'] ?? $key ), 
+            $label = FormFieldHelper::label(
+                $id,
+                (string) ( $field['label'] ?? $key ),
                 [
                     'tooltip' => (string) ( $field['tooltip'] ?? '' ),
-                    'tooltip_type' => SanitizationHelper::key( 
-                        $field['tooltip_type'] ?? 'question', 
-                        'question' 
+                    'tooltip_type' => SanitizationHelper::key(
+                        $field['tooltip_type'] ?? 'question',
+                        'question'
                     ),
                     'tooltip_icon' => (string) ( $field['tooltip_icon'] ?? '' ),
-                ] 
+                ]
             );
             if ( 'table' === $layout ) :
                 ?>
@@ -516,7 +566,7 @@ final class SettingsPlugins {
             endif;
 
             if ( 'table' === $layout && 'select' === $type ) {
-                echo FormFieldHelper::bootstrap_select( 
+                echo FormFieldHelper::bootstrap_select(
                     $name,
                     [
                         'data' => (array) ( $field['options'] ?? [] ),
@@ -526,39 +576,39 @@ final class SettingsPlugins {
                     ]
                 );
             } elseif ( 'table' === $layout && 'multiselect' === $type ) {
-                echo FormFieldHelper::bootstrap_multiselect( 
-                    $name, 
-                    [ 
-                        'id' => $id, 
-                        'data' => (array) ( $field['options'] ?? [] ), 
-                        'selected' => (array) $value, 
-                        'dropup_auto' => $field['dropup_auto'] ?? true, 
-                        'show_tick' => $field['show_tick'] ?? null, 
-                        'selection_indicator' => $field['selection_indicator'] ?? null, 
-                        'attributes' => $field['attributes'] ?? [] 
-                    ] 
+                echo FormFieldHelper::bootstrap_multiselect(
+                    $name,
+                    [
+                        'id' => $id,
+                        'data' => (array) ( $field['options'] ?? [] ),
+                        'selected' => (array) $value,
+                        'dropup_auto' => $field['dropup_auto'] ?? true,
+                        'show_tick' => $field['show_tick'] ?? null,
+                        'selection_indicator' => $field['selection_indicator'] ?? null,
+                        'attributes' => $field['attributes'] ?? []
+                    ]
                 );
             } elseif ( 'table' === $layout && 'text' === $type ) {
-                echo FormFieldHelper::input( 
-                    $name, 
-                    is_scalar( $value ) ? (string) $value : '', 
-                    [ 
-                        'id' => $id, 
-                        'type' => 'text' 
-                    ] 
+                echo FormFieldHelper::input(
+                    $name,
+                    is_scalar( $value ) ? (string) $value : '',
+                    [
+                        'id' => $id,
+                        'type' => 'text'
+                    ]
                 );
             } elseif ( 'table' === $layout ) {
-                echo FormFieldHelper::switch( 
-                    $name, 
-                    '1', 
-                    '', 
-                    [ 
-                        'id' => $id, 
-                        'checked' => ! empty( $value ) 
-                    ] 
+                echo FormFieldHelper::switch(
+                    $name,
+                    '1',
+                    '',
+                    [
+                        'id' => $id,
+                        'checked' => ! empty( $value )
+                    ]
                 );
             } elseif ( 'select' === $type ) {
-                echo FormFieldHelper::bootstrap_select( 
+                echo FormFieldHelper::bootstrap_select(
                     $name,
                     [
                         'data' => (array) ( $field['options'] ?? [] ),
@@ -568,36 +618,36 @@ final class SettingsPlugins {
                     ]
                 );
             } elseif ( 'multiselect' === $type ) {
-                echo FormFieldHelper::bootstrap_multiselect( 
-                    $name, 
-                    [ 
-                        'id' => $id, 
-                        'data' => (array) ( $field['options'] ?? [] ), 
-                        'selected' => (array) $value, 
-                        'dropup_auto' => $field['dropup_auto'] ?? true, 
-                        'show_tick' => $field['show_tick'] ?? null, 
-                        'selection_indicator' => $field['selection_indicator'] ?? null, 
-                        'attributes' => $field['attributes'] ?? [] 
-                    ] 
+                echo FormFieldHelper::bootstrap_multiselect(
+                    $name,
+                    [
+                        'id' => $id,
+                        'data' => (array) ( $field['options'] ?? [] ),
+                        'selected' => (array) $value,
+                        'dropup_auto' => $field['dropup_auto'] ?? true,
+                        'show_tick' => $field['show_tick'] ?? null,
+                        'selection_indicator' => $field['selection_indicator'] ?? null,
+                        'attributes' => $field['attributes'] ?? []
+                    ]
                 );
             } elseif ( 'text' === $type ) {
-                echo FormFieldHelper::input( 
-                    $name, 
-                    is_scalar( $value ) ? (string) $value : '', 
-                    [ 
-                        'id' => $id, 
-                        'type' => 'text' 
-                    ] 
+                echo FormFieldHelper::input(
+                    $name,
+                    is_scalar( $value ) ? (string) $value : '',
+                    [
+                        'id' => $id,
+                        'type' => 'text'
+                    ]
                 );
             } elseif ( 'checkbox' === $type || 'switch' === $type ) {
-                echo FormFieldHelper::switch( 
-                    $name, 
-                    '1', 
-                    '', 
-                    [ 
-                        'id' => $id, 
-                        'checked' => ! empty( $value ) 
-                    ] 
+                echo FormFieldHelper::switch(
+                    $name,
+                    '1',
+                    '',
+                    [
+                        'id' => $id,
+                        'checked' => ! empty( $value )
+                    ]
                 );
             }
 
@@ -631,6 +681,8 @@ final class SettingsPlugins {
      *
      * @param string $file The plugin file path.
      * @param array $plugin The plugin data.
+     * @return void
+     * @since 1.0.0
      */
     private function render_third_party_plugin_card( string $file, array $plugin ): void {
         $active = function_exists( 'is_plugin_active' ) && is_plugin_active( $file );
@@ -639,19 +691,19 @@ final class SettingsPlugins {
             <article class="card projectpress-plugin-card shadow-sm h-100 w-100">
                 <div class="card-header d-flex align-items-center gap-2">
                     <?php /* translators: %s is the plugin name. */ ?>
-                    <?php echo FormFieldHelper::switch( 
-                        'projectpress-third-party-status', 
-                        '1', 
-                        '', 
-                        [ 
-                            'id' => 'projectpress-third-party-status-' . SanitizationHelper::key( $file ), 
-                            'checked' => $active, 
-                            'disabled' => true, 
-                            'aria-label' => sprintf( 
-                                __( 'Enable %s', 'projectpress' ), 
-                                $plugin['Name'] ?? $file 
-                            ) 
-                        ] 
+                    <?php echo FormFieldHelper::switch(
+                        'projectpress-third-party-status',
+                        '1',
+                        '',
+                        [
+                            'id' => 'projectpress-third-party-status-' . SanitizationHelper::key( $file ),
+                            'checked' => $active,
+                            'disabled' => true,
+                            'aria-label' => sprintf(
+                                __( 'Enable %s', 'projectpress' ),
+                                $plugin['Name'] ?? $file
+                            )
+                        ]
                     ); ?>
                     <span class="fw-semibold"><?php echo esc_html( $plugin['Name'] ?? $file ); ?></span>
                 </div>

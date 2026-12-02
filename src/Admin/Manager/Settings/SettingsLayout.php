@@ -16,6 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class SettingsLayout {
+	/**
+	 * Render layout and presentation settings.
+	 *
+	 * @param array<string, mixed> $values  Current settings.
+	 * @param string               $section Layout section identifier.
+	 * @return void
+	 * @since 1.0.0
+	 */
 	public function render( array $values, string $section = 'general' ): void {
 		$can_edit = current_user_can( 'manage_options' ) || current_user_can( 'projectpress_settings_layout_edit' );
 		?>
@@ -29,7 +37,17 @@ final class SettingsLayout {
 			<div class="col-12 col-xl-7">
 				<div class="card border-0 shadow-sm h-100">
 					<div class="card-header bg-transparent border-bottom py-3">
-						<div class="d-flex align-items-center gap-3"><span class="d-inline-flex p-3 rounded-3 bg-primary-subtle text-primary"><i class="fa-solid fa-table-columns" aria-hidden="true"></i></span><div><h2 class="h5 mb-1"><?php esc_html_e( 'Project Workspace', 'projectpress' ); ?></h2><p class="text-secondary mb-0"><?php esc_html_e( 'Control the default presentation of project workspaces.', 'projectpress' ); ?></p></div></div>
+						<div class="d-flex align-items-center gap-3">
+							<span class="d-inline-flex p-3 rounded-3 bg-primary-subtle text-primary">
+								<i class="fa-solid fa-table-columns" aria-hidden="true"></i>
+							</span>
+							<div>
+								<h2 class="h5 mb-1"><?php esc_html_e( 'Project Workspace', 'projectpress' ); ?></h2>
+								<p class="text-secondary mb-0">
+									<?php esc_html_e( 'Control the default presentation of project workspaces.', 'projectpress' ); ?>
+								</p>
+							</div>
+						</div>
 					</div>
 					<div class="card-body p-4">
 						<div class="mb-4">
@@ -45,7 +63,19 @@ final class SettingsLayout {
 			</div>
 			<div class="col-12 col-xl-5">
 				<div class="card border-0 shadow-sm h-100">
-					<div class="card-header bg-transparent border-bottom py-3"><div class="d-flex align-items-center gap-3"><span class="d-inline-flex p-3 rounded-3 bg-success-subtle text-success"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i></span><div><h2 class="h5 mb-1"><?php esc_html_e( 'Dashboard', 'projectpress' ); ?></h2><p class="text-secondary mb-0"><?php esc_html_e( 'Choose the default dashboard presentation.', 'projectpress' ); ?></p></div></div></div>
+					<div class="card-header bg-transparent border-bottom py-3">
+						<div class="d-flex align-items-center gap-3">
+							<span class="d-inline-flex p-3 rounded-3 bg-success-subtle text-success">
+								<i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+							</span>
+							<div>
+								<h2 class="h5 mb-1"><?php esc_html_e( 'Dashboard', 'projectpress' ); ?></h2>
+								<p class="text-secondary mb-0">
+									<?php esc_html_e( 'Choose the default dashboard presentation.', 'projectpress' ); ?>
+								</p>
+							</div>
+						</div>
+					</div>
 					<div class="card-body p-4">
 						<?php echo FormFieldHelper::label( 'projectpress-dashboard-show-summary', __( 'Project Summary', 'projectpress' ), array( 'description' => __( 'Show the project summary area on the ProjectPress dashboard.', 'projectpress' ) ) ); ?>
 						<?php echo FormFieldHelper::switch( 'projectpress_layout[dashboard_show_summary]', '1', __( 'Show project summary', 'projectpress' ), array( 'id' => 'projectpress-dashboard-show-summary', 'checked' => ! empty( $values['dashboard_show_summary'] ), 'disabled' => ! $can_edit ) ); ?>
