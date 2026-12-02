@@ -7,6 +7,10 @@
  */
 namespace ProjectPress\Includes\Project\Collaboration;
 
+use ProjectPress\Includes\Core\Defaults;
+use ProjectPress\Includes\Settings\Settings;
+use WP_Error;
+
 if (!defined("ABSPATH")) {
     exit();
 }
@@ -63,10 +67,16 @@ final class ContentRepository {
      * @since 1.0.0
      */
     public function create(string $type, int $project_id, array $data) {
+        $settings = Settings::get_group(Settings::CONTENT, []);
+        $key = "pp_discussion" === $type ? "discussion_publication_state" : "note_publication_state";
+        $state = $data["post_status"] ?? $settings[$key] ?? "publish";
+        if (!is_string($state) || !array_key_exists($state, Defaults::content_publication_states())) {
+            return new WP_Error("projectpress_content_state_invalid", __("Invalid content publication state.", "projectpress"));
+        }
         $id = wp_insert_post(
             [
                 "post_type" => $type,
-                "post_status" => "publish",
+                "post_status" => $state,
                 "post_title" => sanitize_text_field($data["title"] ?? ""),
                 "post_content" => wp_kses_post($data["content"] ?? ""),
                 "post_author" => get_current_user_id(),

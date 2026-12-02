@@ -2,6 +2,18 @@
 
 Plugin settings are stored through `SettingsManager`. Use logical, plugin-owned group and key names; the storage implementation and prefix are internal details.
 
+## Core Defaults and Scope
+
+All core default settings are defined in `src/Includes/Core/Defaults.php` and processed by `Defaults::install_default_settings()`. `SettingsManager::install()` delegates core default processing there and separately installs registered extension defaults. There is no separate `CoreSettings` class.
+
+Default processing fills missing values without overwriting configured values, setup state or extension-owned values. Core key writes resolve their owning group from Defaults without requiring the settings administration page to run first. Explicit extension key registrations retain their registered group.
+
+The core settings pages configure global ProjectPress behaviour and global project policy/defaults. Individual project settings and personal preferences belong to their separate project/user settings, not these global groups.
+
+The existing `root_slug` and `permalink` defaults remain because post-type and permalink consumers still use them. The canonical root is `projectpress`; configured roots are preserved. Unused wiki-layout defaults are no longer installed, but previously stored values are not destructively removed.
+
+Use `Settings::get_group()` when a key is shared between groups, such as Notifications and Activity `enabled`; flat key lookup does not identify an owning group unambiguously.
+
 ## Reading and Writing Values
 
 Use the `Settings` facade rather than querying the database directly:

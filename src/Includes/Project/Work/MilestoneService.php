@@ -17,6 +17,7 @@ namespace ProjectPress\Includes\Project\Work;
 
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -156,7 +157,8 @@ final class MilestoneService {
             );
         }
 
-        $status = sanitize_key($input["status"] ?? "planned");
+        $defaults = Settings::get_group(Settings::WORK, []);
+        $status = sanitize_key($input["status"] ?? $defaults["default_milestone_status"] ?? "planned");
         if (!in_array($status, self::statuses(), true)) {
             return new WP_Error(
                 "projectpress_milestone_status_invalid",

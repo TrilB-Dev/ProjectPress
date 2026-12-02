@@ -3,19 +3,19 @@
  * Settings manager for ProjectPress.
  *
  * @package ProjectPress
- * @subpackage Admin\Manager\Settings
+ * @subpackage Admin\Settings
  * @since 1.0.0
  */
 
-namespace ProjectPress\Admin\Manager\Settings;
+namespace ProjectPress\Admin\Settings;
 
 use ProjectPress\Admin\Manager\Manager;
+use ProjectPress\Admin\Manager\Settings\SettingsPlugins;
 use ProjectPress\Assets\Assets;
 use ProjectPress\Includes\Functions\Admin\FunctionsPlugins;
 use ProjectPress\Includes\Functions\Admin\FunctionsSettings;
 use ProjectPress\Includes\Functions\Helpers\AlertHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
-use ProjectPress\Includes\Settings\CoreSettings;
 use ProjectPress\Includes\Settings\Settings;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -44,6 +44,11 @@ final class SettingsManager extends Manager {
 	 * @var SettingsProjects
 	 */
 	private SettingsProjects $projects_page;
+	private SettingsWork $work_page;
+	private SettingsContent $content_page;
+	private SettingsReporting $reporting_page;
+	private SettingsApi $api_page;
+	private SettingsData $data_page;
 
 	/**
 	 * Layout settings renderer.
@@ -111,6 +116,11 @@ final class SettingsManager extends Manager {
 
 		$this->general_page       = new SettingsGeneral();
 		$this->projects_page      = new SettingsProjects();
+		$this->work_page          = new SettingsWork();
+		$this->content_page       = new SettingsContent();
+		$this->reporting_page     = new SettingsReporting();
+		$this->api_page           = new SettingsApi();
+		$this->data_page          = new SettingsData();
 		$this->layout_page        = new SettingsLayout();
 		$this->access_page        = new SettingsAccess();
 		$this->notifications_page = new SettingsNotifications();
@@ -118,9 +128,8 @@ final class SettingsManager extends Manager {
 		$this->tools_page         = new SettingsTools();
 		$this->plugins_page       = new SettingsPlugins();
 		$this->plugin_functions   = new FunctionsPlugins();
-		$this->settings_functions = new FunctionsSettings( $this->plugin_functions );
+		$this->settings_functions = new FunctionsSettings();
 
-		CoreSettings::register();
 		$this->register_actions();
 	}
 
@@ -136,7 +145,7 @@ final class SettingsManager extends Manager {
 			array( $this, 'register_rest_routes' )
 		);
 
-		foreach ( array( 'general', 'projects', 'layout', 'access', 'notifications', 'activity', 'tools' ) as $group ) {
+		foreach ( array( 'general', 'projects', 'work', 'layout', 'access', 'notifications', 'activity', 'tools', 'content', 'reporting', 'api' ) as $group ) {
 			add_action(
 				'admin_post_projectpress_save_' . $group . '_settings',
 				array( $this->settings_functions, $group . '_save' )
@@ -298,6 +307,7 @@ final class SettingsManager extends Manager {
 			$this->plugins_page->render( $tab );
 			return;
 		}
+		echo '<p class="text-secondary">' . esc_html__( 'Global ProjectPress behaviour and project defaults. Individual project preferences are configured separately.', 'projectpress' ) . '</p>';
 
 		$values = Settings::get_group( $tab, array() );
 
@@ -307,6 +317,21 @@ final class SettingsManager extends Manager {
 				break;
 			case 'projects':
 				$this->projects_page->render( $values );
+				break;
+			case 'work':
+				$this->work_page->render( $values );
+				break;
+			case 'content':
+				$this->content_page->render( $values );
+				break;
+			case 'reporting':
+				$this->reporting_page->render( $values );
+				break;
+			case 'api':
+				$this->api_page->render( $values );
+				break;
+			case 'data':
+				$this->data_page->render( $values );
 				break;
 			case 'layout':
 				$this->layout_page->render( $values, $layout_section );
@@ -349,6 +374,11 @@ final class SettingsManager extends Manager {
 		$map = array(
 			'general'       => 'projectpress_settings_general_view',
 			'projects'      => 'projectpress_settings_projects_view',
+			'work'          => 'projectpress_settings_work_view',
+			'content'       => 'projectpress_settings_content_view',
+			'reporting'     => 'projectpress_settings_reporting_view',
+			'api'           => 'projectpress_settings_api_view',
+			'data'          => 'projectpress_settings_data_view',
 			'layout'        => 'projectpress_settings_layout_view',
 			'access'        => 'projectpress_settings_access_view',
 			'notifications' => 'projectpress_settings_notifications_view',
@@ -380,6 +410,11 @@ final class SettingsManager extends Manager {
 		$allowed = array(
 			'general',
 			'projects',
+			'work',
+			'content',
+			'reporting',
+			'api',
+			'data',
 			'layout',
 			'access',
 			'notifications',

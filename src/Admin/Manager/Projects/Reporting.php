@@ -60,7 +60,9 @@ final class Reporting {
 			<?php
 			return;
 		}
+		$display = \ProjectPress\Includes\Settings\Settings::get_group("reporting", []);
 		?>
+		<?php if (!empty($display["show_totals"])): ?>
 		<div class="card card-body mb-4">
 			<h2 class="h4">
 				<?php esc_html_e("Project Report", "projectpress"); ?>
@@ -81,7 +83,9 @@ final class Reporting {
 				<?php endforeach; ?>
 			</div>
 		</div>
+		<?php endif; ?>
 
+		<?php if (!empty($display["show_status_breakdown"])): ?>
 		<div class="row g-4">
 			<?php foreach ($report["status"] as $key => $statuses): ?>
 				<div class="col-md-6 col-xl-4">
@@ -110,6 +114,7 @@ final class Reporting {
 				</div>
 			<?php endforeach; ?>
 		</div>
+		<?php endif; ?>
 		<?php
 	}
 }

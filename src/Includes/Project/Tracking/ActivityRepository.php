@@ -21,6 +21,23 @@ if (!defined("ABSPATH")) {
  */
 final class ActivityRepository {
     /**
+     * Record a project lifecycle event through the approved persistence helper.
+     *
+     * @param int $project_id Project ID.
+     * @param string $action Event identifier.
+     * @return bool Whether the record was saved.
+     */
+    public function record(int $project_id, string $action): bool {
+        return false !== DBHelper::insert("activity", [
+            "project_id" => $project_id,
+            "object_type" => "project",
+            "object_id" => $project_id,
+            "action" => sanitize_key($action),
+            "actor_id" => get_current_user_id(),
+            "created_at" => current_time("mysql", true),
+        ]);
+    }
+    /**
      * For project.
      *
      * @param int $project_id Project id.

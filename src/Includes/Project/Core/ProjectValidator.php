@@ -10,6 +10,7 @@ namespace ProjectPress\Includes\Project\Core;
 
 use ProjectPress\Includes\Core\Defaults;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -61,10 +62,11 @@ final class ProjectValidator {
 			'priority' => Defaults::project_priorities(),
 			'visibility' => Defaults::project_visibilities(),
 		);
+		$global_defaults = Settings::get_group( Settings::PROJECTS, array() );
 		$fallbacks = array(
-			'status' => Defaults::PROJECT_STATUS_DEFAULT,
-			'priority' => Defaults::PROJECT_PRIORITY_DEFAULT,
-			'visibility' => Defaults::PROJECT_VISIBILITY_DEFAULT,
+			'status' => $global_defaults['default_status'] ?? Defaults::PROJECT_STATUS_DEFAULT,
+			'priority' => $global_defaults['default_priority'] ?? Defaults::PROJECT_PRIORITY_DEFAULT,
+			'visibility' => $global_defaults['default_visibility'] ?? Defaults::PROJECT_VISIBILITY_DEFAULT,
 		);
 
 		foreach ( $allowed as $field => $values ) {

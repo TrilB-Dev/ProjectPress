@@ -460,7 +460,7 @@ final class ProjectManager extends Manager {
 	 */
 	private function render_workspace_header(string $active): void {
 		?>
-		<div class="card card-body mb-4">
+		<div class="card card-body mb-4 <?php echo !empty(\ProjectPress\Includes\Settings\Settings::get_group("layout", [])["workspace_compact_header"]) ? "p-2" : ""; ?>">
 			<div class="d-flex flex-wrap justify-content-between gap-3">
 				<div>
 					<div class="d-flex gap-2 mb-2">
@@ -638,6 +638,7 @@ final class ProjectManager extends Manager {
 				</div>
 			</div>
 
+			<?php if (!empty(\ProjectPress\Includes\Settings\Settings::get_group("layout", [])["workspace_show_activity"])): ?>
 			<div class="col-xl-5">
 				<div class="card card-body">
 					<h2 class="h4">
@@ -658,6 +659,7 @@ final class ProjectManager extends Manager {
 						</div>
 					<?php endforeach; ?>
 				</div>
+				<?php endif; ?>
 			</div>
 		</div>
 		<?php

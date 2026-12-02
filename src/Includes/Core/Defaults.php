@@ -15,6 +15,88 @@ if (!defined("ABSPATH")) {
 }
 
 final class Defaults {
+    public const PROJECT_STATUS_DEFAULT = "planning";
+    public const PROJECT_PRIORITY_DEFAULT = "normal";
+    public const PROJECT_VISIBILITY_DEFAULT = "private";
+
+    /**
+     * Get canonical project status labels.
+     *
+     * @return array<string, string>
+     */
+    public static function project_status_labels(): array {
+        return [
+            "planning" => __("Planning", "projectpress"),
+            "pending" => __("Pending", "projectpress"),
+            "active" => __("Active", "projectpress"),
+            "on_hold" => __("On Hold", "projectpress"),
+            "in_review" => __("In Review", "projectpress"),
+            "completed" => __("Completed", "projectpress"),
+            "cancelled" => __("Cancelled", "projectpress"),
+            "archived" => __("Archived", "projectpress"),
+        ];
+    }
+
+    /** @return array<int, string> Canonical project states. */
+    public static function project_statuses(): array {
+        return array_keys(self::project_status_labels());
+    }
+
+    /** @return array<string, string> Canonical priority labels. */
+    public static function project_priority_labels(): array {
+        return [
+            "low" => __("Low", "projectpress"),
+            "normal" => __("Normal", "projectpress"),
+            "high" => __("High", "projectpress"),
+            "urgent" => __("Urgent", "projectpress"),
+        ];
+    }
+
+    /** @return array<int, string> Canonical project priorities. */
+    public static function project_priorities(): array {
+        return array_keys(self::project_priority_labels());
+    }
+
+    /** @return array<string, string> Canonical visibility labels. */
+    public static function project_visibility_labels(): array {
+        return [
+            "private" => __("Private", "projectpress"),
+            "public" => __("Public", "projectpress"),
+        ];
+    }
+
+    /** @return array<int, string> Canonical project visibilities. */
+    public static function project_visibilities(): array {
+        return array_keys(self::project_visibility_labels());
+    }
+
+    /** @return array<string, string> Supported WordPress publication states. */
+    public static function content_publication_states(): array {
+        return [
+            "publish" => __("Published", "projectpress"),
+            "draft" => __("Draft", "projectpress"),
+            "private" => __("Private", "projectpress"),
+        ];
+    }
+
+    /**
+     * Move legacy global work defaults without replacing configured destination values.
+     *
+     * @return bool Whether migration succeeded.
+     */
+    public static function migrate_work_settings(): bool {
+        $projects = SettingsManager::get_group("projects", false) ?? [];
+        $keys = array_keys(self::default_settings()["work"]);
+        $legacy = array_intersect_key($projects, array_flip($keys));
+        if (!$legacy) {
+            return true;
+        }
+        $work = SettingsManager::get_group("work", false) ?? [];
+        if (!SettingsManager::set_group("work", array_merge($legacy, $work))) {
+            return false;
+        }
+        return SettingsManager::set_group("projects", array_diff_key($projects, $legacy));
+    }
     /**
      * Constructor for the Defaults class.
      *
@@ -49,6 +131,9 @@ final class Defaults {
      * @since 1.0.0
      */
     public static function install_default_settings(): void {
+        if (!self::migrate_work_settings()) {
+            wp_die(esc_html__("ProjectPress work settings could not be migrated. Existing values have been retained.", "projectpress"));
+        }
         $default_settings = self::default_settings();
 
         foreach ($default_settings as $section => $settings) {
@@ -61,7 +146,9 @@ final class Defaults {
                 }
             }
 
-            SettingsManager::set_group($section, $group_settings);
+            if (!SettingsManager::set_group($section, $group_settings)) {
+                wp_die(esc_html__("ProjectPress default settings could not be saved.", "projectpress"));
+            }
         }
     }
     /**
@@ -77,53 +164,55 @@ final class Defaults {
                 "onboarding_steps_complete" => 0,
             ],
             "general" => [
-                "root_name" => "ModPress",
-                "root_description" => "",
-                "archive_title" => "",
-                "archive_description" => "",
-                "root_slug" => "modpress",
-                "category_slug" => "",
-                "tag_slug" => "",
+                "product_name" => "ProjectPress",
+                "product_description" => __("Project management powered by ProjectPress.", "projectpress"),
+                "items_per_page" => 20,
+                "root_slug" => "projectpress",
                 "permalink" => "%mod_root%/%mod_type%/%mod_post%",
-                "enable_schema" => true,
+            ],
+            "projects" => [
+                "default_status" => self::PROJECT_STATUS_DEFAULT,
+                "default_priority" => self::PROJECT_PRIORITY_DEFAULT,
+                "default_visibility" => self::PROJECT_VISIBILITY_DEFAULT,
+            ],
+            "work" => [
+                "default_task_status" => "todo",
+                "default_task_priority" => "normal",
+                "default_milestone_status" => "planned",
+                "default_requirement_status" => "draft",
+                "default_feature_status" => "planned",
+                "default_story_status" => "backlog",
             ],
             "layout" => [
-                "show_search" => true,
-                "show_toc" => true,
-                "show_breadcrumbs" => true,
-                "show_last_updated" => true,
-                "show_author" => false,
-                "show_reading_time" => false,
-                "show_feedback" => true,
-                "show_related_pages" => true,
-                "related_pages_count" => 4,
-                "search_placeholder" => "",
-                "search_button_text" => __("Search", "modpress"),
-                "search_scope" => "all",
-                "search_no_results_message" => "",
-                "search_results_count" => 10,
-                "search_min_chars" => 2,
-                "search_live_results" => true,
-                "show_sidebar" => true,
-                "sidebar_position" => "left",
-                "sidebar_width" => 280,
-                "sidebar_sticky" => true,
-                "sidebar_show_categories" => true,
-                "sidebar_show_category_count" => false,
-                "sidebar_expand_categories" => true,
-                "sidebar_show_page_count" => false,
-                "page_show_title" => true,
-                "page_show_toc" => true,
-                "page_toc_position" => "sidebar",
-                "toc_min_level" => 2,
-                "toc_max_level" => 4,
-                "page_show_navigation" => true,
-                "reading_time_wpm" => 200,
+                "workspace_compact_header" => false,
+                "workspace_show_activity" => true,
+                "dashboard_show_summary" => true,
             ],
-            "access" => [],
+            "notifications" => [
+                "enabled" => true,
+                "assignment_notifications" => true,
+                "due_date_notifications" => true,
+                "milestone_notifications" => true,
+            ],
+            "activity" => [
+                "enabled" => true,
+            ],
             "tools" => [
                 "debug_logging" => false,
                 "console_logging" => false,
+            ],
+            "content" => [
+                "discussion_publication_state" => "publish",
+                "note_publication_state" => "publish",
+                "document_publication_state" => "publish",
+            ],
+            "reporting" => [
+                "show_totals" => true,
+                "show_status_breakdown" => true,
+            ],
+            "api" => [
+                "resources_enabled" => true,
+                "writes_enabled" => true,
             ],
         ];
     }

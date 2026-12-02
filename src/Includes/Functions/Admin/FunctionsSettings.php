@@ -1,93 +1,173 @@
 <?php
 /**
- * Settings-related admin functions for ProjectPress.
+ * Global settings validation and browser save handling.
  *
  * @package ProjectPress
  * @subpackage Includes\Functions\Admin
- * @since 1.0.0
  */
 namespace ProjectPress\Includes\Functions\Admin;
-use ProjectPress\Includes\Settings\Settings;
-if ( ! defined( 'ABSPATH' ) ) { exit; }
-final class FunctionsSettings {
- private FunctionsPlugins $plugin_functions;
- public function __construct( FunctionsPlugins $plugin_functions ) { $this->plugin_functions = $plugin_functions; }
- public function register_settings(): void {}
- public function save_settings(): void {
-  $action=isset($_POST['action'])?sanitize_key(wp_unslash($_POST['action'])):'';
-  $map=array('projectpress_save_general_settings'=>'general_save','projectpress_save_projects_settings'=>'projects_save','projectpress_save_layout_settings'=>'layout_save','projectpress_save_access_settings'=>'access_save','projectpress_save_notifications_settings'=>'notifications_save','projectpress_save_activity_settings'=>'activity_save','projectpress_save_tools_settings'=>'tools_save');
-  if(isset($map[$action])){$this->{$map[$action]}();}
- }
- public function general_save():void{$this->save_group(Settings::GENERAL,'projectpress_general','projectpress_save_general_settings',array($this,'sanitize_general'),'projectpress_settings_general_edit');}
- public function projects_save():void{$this->save_group(Settings::PROJECTS,'projectpress_projects','projectpress_save_projects_settings',array($this,'sanitize_projects'),'projectpress_settings_projects_edit');}
- public function layout_save():void{$this->save_group(Settings::LAYOUT,'projectpress_layout','projectpress_save_layout_settings',array($this,'sanitize_layout'),'projectpress_settings_layout_edit');}
- public function access_save():void{$this->save_group(Settings::ACCESS,'projectpress_access','projectpress_save_access_settings',array($this,'sanitize_access'),'projectpress_settings_access_edit');}
- public function notifications_save():void{$this->save_group(Settings::NOTIFICATIONS,'projectpress_notifications','projectpress_save_notifications_settings',array($this,'sanitize_notifications'),'projectpress_settings_notifications_edit');}
- public function activity_save():void{$this->save_group(Settings::ACTIVITY,'projectpress_activity','projectpress_save_activity_settings',array($this,'sanitize_activity'),'projectpress_settings_activity_edit');}
- public function tools_save():void{$this->save_group(Settings::TOOLS,'projectpress_tools','projectpress_save_tools_settings',array($this,'sanitize_tools'),'projectpress_settings_tools_edit');}
- private function save_group(string $group,string $field,string $nonce,callable $sanitize,string $capability):void{
-  if(!current_user_can('manage_options')&&!current_user_can($capability)){wp_die(esc_html__('You are not allowed to change these ProjectPress settings.','projectpress'));}
-  check_admin_referer($nonce);
-  $input=isset($_POST[$field])&&is_array($_POST[$field])?wp_unslash($_POST[$field]):array();
-  $result=Settings::set_group($group,call_user_func($sanitize,$input));
-  $this->redirect_after_save($group,$result,$result?__('ProjectPress settings saved successfully.','projectpress'):__('Failed to save ProjectPress settings.','projectpress'));
- }
- public function sanitize_general( $input ): array {
-  $input = is_array( $input ) ? $input : array();
-  $working_days = isset( $input['project_working_days'] ) && is_array( $input['project_working_days'] )
-   ? array_values( array_unique( array_map( 'intval', $input['project_working_days'] ) ) )
-   : array( 1, 2, 3, 4, 5 );
-  $working_days = array_values( array_intersect( $working_days, range( 0, 6 ) ) );
 
-  return array(
-   'product_name' => sanitize_text_field( $input['product_name'] ?? 'ProjectPress' ),
-   'product_description' => sanitize_textarea_field( $input['product_description'] ?? '' ),
-   'items_per_page' => max( 1, min( 100, absint( $input['items_per_page'] ?? 20 ) ) ),
-   'root_name' => sanitize_text_field( $input['root_name'] ?? 'ProjectPress' ),
-   'root_description' => sanitize_textarea_field( $input['root_description'] ?? '' ),
-   'enable_frontend' => ! empty( $input['enable_frontend'] ),
-   'frontend_page_id' => absint( $input['frontend_page_id'] ?? 0 ),
-   'archive_title' => sanitize_text_field( $input['archive_title'] ?? __( 'Projects', 'projectpress' ) ),
-   'archive_description' => sanitize_textarea_field( $input['archive_description'] ?? '' ),
-   'root_slug' => sanitize_title( $input['root_slug'] ?? 'projects' ),
-   'category_slug' => sanitize_title( $input['category_slug'] ?? 'project-category' ),
-   'tag_slug' => sanitize_title( $input['tag_slug'] ?? 'project-tag' ),
-   'type_slug' => sanitize_title( $input['type_slug'] ?? 'project-type' ),
-   'permalink' => \ProjectPress\Includes\Functions\Helpers\PermalinkHelper::sanitize_pattern( sanitize_text_field( $input['permalink'] ?? '%project_root%/%project_slug%' ) ),
-   'project_default_status' => sanitize_key( $input['project_default_status'] ?? 'planning' ),
-   'project_default_priority' => sanitize_key( $input['project_default_priority'] ?? 'normal' ),
-   'project_default_visibility' => sanitize_key( $input['project_default_visibility'] ?? 'private' ),
-   'project_default_type_id' => absint( $input['project_default_type_id'] ?? 0 ),
-   'project_default_owner_policy' => sanitize_key( $input['project_default_owner_policy'] ?? 'creator' ),
-   'project_default_owner_id' => absint( $input['project_default_owner_id'] ?? 0 ),
-   'project_default_team_id' => absint( $input['project_default_team_id'] ?? 0 ),
-   'project_key_generation_mode' => sanitize_key( $input['project_key_generation_mode'] ?? 'automatic_with_manual_override' ),
-   'project_key_prefix' => strtoupper( sanitize_key( $input['project_key_prefix'] ?? '' ) ),
-   'project_slug_generation' => sanitize_key( $input['project_slug_generation'] ?? 'from_name_with_manual_override' ),
-   'frontend_landing_destination' => sanitize_key( $input['frontend_landing_destination'] ?? 'projects' ),
-   'backend_landing_destination' => sanitize_key( $input['backend_landing_destination'] ?? 'projects' ),
-   'project_default_workspace_tab' => sanitize_key( $input['project_default_workspace_tab'] ?? 'overview' ),
-   'frontend_projects_per_page' => max( 1, min( 100, absint( $input['frontend_projects_per_page'] ?? 20 ) ) ),
-   'backend_projects_per_page' => max( 1, min( 100, absint( $input['backend_projects_per_page'] ?? 20 ) ) ),
-   'project_list_order_by' => sanitize_key( $input['project_list_order_by'] ?? 'updated_at' ),
-   'project_list_order' => sanitize_key( strtoupper( (string) ( $input['project_list_order'] ?? 'DESC' ) ) ),
-   'project_list_include_archived' => ! empty( $input['project_list_include_archived'] ),
-   'project_date_format' => sanitize_text_field( $input['project_date_format'] ?? '' ),
-   'project_time_format' => sanitize_text_field( $input['project_time_format'] ?? '' ),
-   'project_week_start' => sanitize_key( $input['project_week_start'] ?? 'inherit' ),
-   'project_working_days' => $working_days,
-   'project_working_hours_per_day' => max( 1, min( 24, absint( $input['project_working_hours_per_day'] ?? 8 ) ) ),
-   'project_allow_calendar_overrides' => ! empty( $input['project_allow_calendar_overrides'] ),
-   'frontend_allow_indexing' => ! empty( $input['frontend_allow_indexing'] ),
-   'frontend_include_in_sitemap' => ! empty( $input['frontend_include_in_sitemap'] ),
-   'frontend_enable_structured_metadata' => ! empty( $input['frontend_enable_structured_metadata'] ),
-  );
- }
- public function sanitize_projects($input):array{$input=is_array($input)?$input:array();$output=array();foreach(array('default_status','default_priority','default_visibility','default_task_status','default_task_priority','default_milestone_status','default_requirement_status','default_feature_status','default_story_status') as $key){$output[$key]=sanitize_key((string)($input[$key]??''));}return $output;}
- public function sanitize_layout($input):array{$input=is_array($input)?$input:array();$current=Settings::get_group(Settings::LAYOUT,array());return array_merge($current,array('workspace_compact_header'=>!empty($input['workspace_compact_header']),'workspace_show_activity'=>!empty($input['workspace_show_activity']),'dashboard_show_summary'=>!empty($input['dashboard_show_summary'])));}
- public function sanitize_access($input):array{$input=is_array($input)?$input:array();$allowed=array('manage_options','edit_posts','publish_posts');$output=array();foreach(array('create_projects','manage_project_content','view_reports','manage_plugins') as $key){$values=isset($input[$key])?(array)$input[$key]:array('manage_options');$values=array_values(array_unique(array_intersect($allowed,array_map('sanitize_key',$values))));$output[$key]=empty($values)?array('manage_options'):$values;}return $output;}
- public function sanitize_notifications($input):array{$input=is_array($input)?$input:array();$output=array();foreach(array('enabled','assignment_notifications','due_date_notifications','milestone_notifications') as $key){$output[$key]=!empty($input[$key]);}return $output;}
- public function sanitize_activity($input):array{return array('enabled'=>!empty(is_array($input)?$input['enabled']??false:false));}
- public function sanitize_tools($input):array{$input=is_array($input)?$input:array();return array('debug_logging'=>!empty($input['debug_logging']),'console_logging'=>!empty($input['console_logging']));}
- private function redirect_after_save(string $tab,bool $success,string $message):void{wp_safe_redirect(add_query_arg(array('page'=>'projectpress','group'=>'settings','tab'=>$tab,$success?'settings_saved':'settings_failed'=>'1','settings_message'=>rawurlencode($message)),admin_url('admin.php')));exit;}
+use ProjectPress\Includes\Core\Defaults;
+use ProjectPress\Includes\Core\Roles;
+use ProjectPress\Includes\Functions\Helpers\PermissionHelper;
+use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
+use ProjectPress\Includes\Functions\Helpers\UrlHelper;
+use ProjectPress\Includes\Project\Requirements\RequirementService;
+use ProjectPress\Includes\Project\Work\FeatureService;
+use ProjectPress\Includes\Project\Work\MilestoneService;
+use ProjectPress\Includes\Project\Work\TaskService;
+use ProjectPress\Includes\Project\Work\UserStoryService;
+use ProjectPress\Includes\Settings\Settings;
+use WP_Error;
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+final class FunctionsSettings {
+	public function register_settings(): void {}
+
+	/** @return array<string, array<string, string>> Select values shared by forms and validation. */
+	public static function allowed_values( string $group ): array {
+		if ( 'projects' === $group ) {
+			return array(
+				'default_status' => Defaults::project_status_labels(),
+				'default_priority' => Defaults::project_priority_labels(),
+				'default_visibility' => Defaults::project_visibility_labels(),
+			);
+		}
+		if ( 'content' === $group ) {
+			return array_fill_keys( array_keys( Defaults::default_settings()['content'] ), Defaults::content_publication_states() );
+		}
+		if ( 'work' !== $group ) { return array(); }
+		$labels = array(
+			'todo' => __( 'To Do', 'projectpress' ), 'in_progress' => __( 'In Progress', 'projectpress' ),
+			'blocked' => __( 'Blocked', 'projectpress' ), 'done' => __( 'Done', 'projectpress' ),
+			'planned' => __( 'Planned', 'projectpress' ), 'active' => __( 'Active', 'projectpress' ),
+			'completed' => __( 'Completed', 'projectpress' ), 'cancelled' => __( 'Cancelled', 'projectpress' ),
+			'draft' => __( 'Draft', 'projectpress' ), 'approved' => __( 'Approved', 'projectpress' ),
+			'rejected' => __( 'Rejected', 'projectpress' ), 'backlog' => __( 'Backlog', 'projectpress' ),
+			'ready' => __( 'Ready', 'projectpress' ),
+		);
+		$output = array( 'default_task_priority' => Defaults::project_priority_labels() );
+		foreach ( array(
+			'default_task_status' => TaskService::statuses(),
+			'default_milestone_status' => MilestoneService::statuses(),
+			'default_requirement_status' => RequirementService::statuses(),
+			'default_feature_status' => FeatureService::statuses(),
+			'default_story_status' => UserStoryService::statuses(),
+		) as $key => $values ) {
+			$output[ $key ] = array_intersect_key( $labels, array_flip( $values ) );
+		}
+		return $output;
+	}
+
+	/**
+	 * Validate only editable global fields; unrendered preferences remain untouched.
+	 *
+	 * @param string $group Owning group.
+	 * @param mixed  $input Submitted values.
+	 * @return array|WP_Error Validated values or an explicit error.
+	 */
+	public function sanitize_group( string $group, $input ) {
+		if ( ! is_array( $input ) ) {
+			return new WP_Error( 'projectpress_settings_invalid', __( 'Settings must be submitted as an array.', 'projectpress' ) );
+		}
+		$fields = array(
+			'general' => array( 'product_name', 'product_description', 'items_per_page' ),
+			'projects' => array( 'default_status', 'default_priority', 'default_visibility' ),
+			'work' => array_keys( Defaults::default_settings()['work'] ),
+			'layout' => array( 'workspace_compact_header', 'workspace_show_activity', 'dashboard_show_summary' ),
+			'notifications' => array( 'enabled' ),
+			'activity' => array( 'enabled' ),
+			'tools' => array( 'debug_logging', 'console_logging' ),
+			'content' => array_keys( Defaults::default_settings()['content'] ),
+			'reporting' => array( 'show_totals', 'show_status_breakdown' ),
+			'api' => array( 'resources_enabled', 'writes_enabled' ),
+		);
+		if ( ! isset( $fields[ $group ] ) ) {
+			return new WP_Error( 'projectpress_settings_group_invalid', __( 'This settings group cannot be saved.', 'projectpress' ) );
+		}
+		$output = array();
+		$choices = self::allowed_values( $group );
+		$defaults = Defaults::default_settings()[ $group ];
+		foreach ( $fields[ $group ] as $key ) {
+			$value = $input[ $key ] ?? null;
+			if ( is_bool( $defaults[ $key ] ) ) {
+				$value = array_key_exists( $key, $input ) ? $input[ $key ] : false;
+				if ( ! in_array( $value, array( true, false, 1, 0, '1', '0' ), true ) ) {
+					return $this->invalid_field( $key );
+				}
+				$output[ $key ] = in_array( $value, array( true, 1, '1' ), true );
+			} elseif ( isset( $choices[ $key ] ) ) {
+				if ( ! is_string( $value ) || ! array_key_exists( $value, $choices[ $key ] ) ) {
+					return $this->invalid_field( $key );
+				}
+				$output[ $key ] = $value;
+			} elseif ( 'items_per_page' === $key ) {
+				if ( ( ! is_int( $value ) && ! is_string( $value ) ) || ! preg_match( '/^[0-9]+$/D', (string) $value ) || (int) $value < 1 || (int) $value > 100 ) {
+					return $this->invalid_field( $key );
+				}
+				$output[ $key ] = (int) $value;
+			} else {
+				if ( ! is_string( $value ) ) { return $this->invalid_field( $key ); }
+				$output[ $key ] = 'product_description' === $key ? SanitizationHelper::textarea( $value ) : SanitizationHelper::text( $value );
+				if ( 'product_name' === $key && '' === $output[ $key ] ) { return $this->invalid_field( $key ); }
+			}
+		}
+		return $output;
+	}
+
+	private function invalid_field( string $key ): WP_Error {
+		return new WP_Error( 'projectpress_settings_value_invalid', sprintf( __( 'Invalid setting: %s. No settings were saved.', 'projectpress' ), $key ) );
+	}
+
+	public function general_save(): void { $this->save_group( 'general' ); }
+	public function projects_save(): void { $this->save_group( 'projects' ); }
+	public function work_save(): void { $this->save_group( 'work' ); }
+	public function layout_save(): void { $this->save_group( 'layout' ); }
+	public function notifications_save(): void { $this->save_group( 'notifications' ); }
+	public function activity_save(): void { $this->save_group( 'activity' ); }
+	public function tools_save(): void { $this->save_group( 'tools' ); }
+	public function content_save(): void { $this->save_group( 'content' ); }
+	public function reporting_save(): void { $this->save_group( 'reporting' ); }
+	public function api_save(): void { $this->save_group( 'api' ); }
+
+	public function save_settings(): void {
+		$action = SanitizationHelper::key( wp_unslash( $_POST['action'] ?? '' ) );
+		foreach ( array( 'general', 'projects', 'work', 'layout', 'access', 'notifications', 'activity', 'tools', 'content', 'reporting', 'api' ) as $group ) {
+			if ( 'projectpress_save_' . $group . '_settings' === $action ) {
+				$this->{$group . '_save'}();
+				return;
+			}
+		}
+		wp_die( esc_html__( 'Unknown ProjectPress settings action.', 'projectpress' ) );
+	}
+
+	private function save_group( string $group ): void {
+		if ( ! PermissionHelper::can_any( array( 'manage_options', 'projectpress_settings_' . $group . '_edit' ) ) ) {
+			wp_die( esc_html__( 'You are not allowed to change these ProjectPress settings.', 'projectpress' ) );
+		}
+		check_admin_referer( 'projectpress_save_' . $group . '_settings' );
+		$input = wp_unslash( $_POST[ 'projectpress_' . $group ] ?? array() );
+		$clean = $this->sanitize_group( $group, $input );
+		if ( is_wp_error( $clean ) ) { $this->redirect_after_save( $group, false, $clean->get_error_message() ); }
+		if ( 'work' === $group && ! Defaults::migrate_work_settings() ) {
+			$this->redirect_after_save( $group, false, __( 'Work settings could not be migrated. No new settings were saved.', 'projectpress' ) );
+		}
+		$result = Settings::set_group( $group, array_merge( Settings::get_group( $group, array() ), $clean ) );
+		$this->redirect_after_save( $group, $result, $result ? __( 'ProjectPress settings saved successfully.', 'projectpress' ) : __( 'Failed to save ProjectPress settings.', 'projectpress' ) );
+	}
+
+	public function access_save(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Only trusted administrators can change global role grants.', 'projectpress' ) );
+		}
+		check_admin_referer( 'projectpress_save_access_settings' );
+		$result = Roles::save_settings_grants( wp_unslash( $_POST['projectpress_access'] ?? array() ) );
+		$this->redirect_after_save( 'access', ! is_wp_error( $result ), is_wp_error( $result ) ? $result->get_error_message() : __( 'ProjectPress role grants saved.', 'projectpress' ) );
+	}
+
+	private function redirect_after_save( string $tab, bool $success, string $message ): void {
+		wp_safe_redirect( UrlHelper::admin_page( 'projectpress', array( 'group' => 'settings', 'tab' => $tab, $success ? 'settings_saved' : 'settings_failed' => '1', 'settings_message' => rawurlencode( $message ) ) ) );
+		exit;
+	}
 }

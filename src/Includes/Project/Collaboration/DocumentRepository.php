@@ -7,6 +7,10 @@
  */
 namespace ProjectPress\Includes\Project\Collaboration;
 
+use ProjectPress\Includes\Core\Defaults;
+use ProjectPress\Includes\Settings\Settings;
+use WP_Error;
+
 		if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -63,10 +67,15 @@ final class DocumentRepository {
 	 * @since 1.0.0
 	 */
 	public function create( int $project_id, array $data ) {
+		$settings = Settings::get_group( Settings::CONTENT, array() );
+		$state = $data['post_status'] ?? $settings['document_publication_state'] ?? 'publish';
+		if ( ! is_string( $state ) || ! array_key_exists( $state, Defaults::content_publication_states() ) ) {
+			return new WP_Error( 'projectpress_content_state_invalid', __( 'Invalid content publication state.', 'projectpress' ) );
+		}
 		$id = wp_insert_post(
 			array(
 				'post_type'    => 'pp_document',
-				'post_status'  => 'publish',
+				'post_status'  => $state,
 				'post_title'   => sanitize_text_field( $data['title'] ?? '' ),
 				'post_content' => wp_kses_post( $data['content'] ?? '' ),
 				'post_author'  => get_current_user_id(),

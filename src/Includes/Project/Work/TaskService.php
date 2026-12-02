@@ -11,6 +11,7 @@ namespace ProjectPress\Includes\Project\Work;
 
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -160,6 +161,7 @@ final class TaskService {
      */
     private function validate(array $input, bool $partial = false) {
         $data = [];
+        $defaults = $partial ? [] : Settings::get_group(Settings::WORK, []);
         if (!$partial || array_key_exists("title", $input)) {
             $data["task_title"] = sanitize_text_field($input["title"] ?? "");
             if ("" === $data["task_title"]) {
@@ -173,8 +175,8 @@ final class TaskService {
             $data["task_description"] = sanitize_textarea_field($input["description"]);
         }
         foreach (["status" => self::statuses(), "priority" => self::priorities()] as $key => $allowed) {
-            if (array_key_exists($key, $input)) {
-                $value = sanitize_key($input[$key]);
+            if (!$partial || array_key_exists($key, $input)) {
+                $value = sanitize_key($input[$key] ?? $defaults["default_task_" . $key] ?? ("status" === $key ? "todo" : "normal"));
                 if (!in_array($value, $allowed, true)) {
                     return new WP_Error(
                         "projectpress_task_" . $key . "_invalid",

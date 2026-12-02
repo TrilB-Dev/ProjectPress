@@ -9,6 +9,7 @@
 namespace ProjectPress\Includes\Project\Core;
 
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
+use ProjectPress\Includes\Settings\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -35,6 +36,7 @@ final class ProjectQuery {
 	 * @since 1.0.0
 	 */
 	public function __construct( array $arguments = array() ) {
+		$default_page_size = $arguments['per_page'] ?? Settings::get_group( Settings::GENERAL, array() )['items_per_page'] ?? 20;
 		$this->arguments = array(
 			'status' => SanitizationHelper::key( $arguments['status'] ?? '' ),
 			'priority' => SanitizationHelper::key( $arguments['priority'] ?? '' ),
@@ -48,8 +50,9 @@ final class ProjectQuery {
 			'search' => SanitizationHelper::text( $arguments['search'] ?? '' ),
 			'order_by' => SanitizationHelper::key( $arguments['order_by'] ?? 'updated_at', 'updated_at' ),
 			'order' => 'ASC' === strtoupper( (string) ( $arguments['order'] ?? 'DESC' ) ) ? 'ASC' : 'DESC',
-			'per_page' => SanitizationHelper::integer_range( $arguments['per_page'] ?? 20, 1, 100, 20 ),
+			'per_page' => SanitizationHelper::integer_range( $arguments['per_page'] ?? $default_page_size, 1, 100, 20 ),
 			'page' => SanitizationHelper::integer_range( $arguments['page'] ?? 1, 1, PHP_INT_MAX, 1 ),
+			'access_user_id' => isset( $arguments['access_user_id'] ) ? max( 0, (int) $arguments['access_user_id'] ) : null,
 		);
 	}
 

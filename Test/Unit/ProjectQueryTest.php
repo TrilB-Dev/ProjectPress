@@ -16,7 +16,7 @@ final class ProjectQueryTest extends TestCase {
     }
 
     public function testSupportedArgumentsAreNormalised(): void {
-        $query = new ProjectQuery( [ 'status' => 'In_Progress', 'owner_id' => '15', 'order' => 'asc' ] );
+        $query = new ProjectQuery( [ 'status' => 'In_Progress', 'owner_id' => '15', 'order' => 'asc', 'per_page' => 20 ] );
         $this->assertSame( 'in_progress', $query->get( 'status' ) );
         $this->assertSame( 15, $query->get( 'owner_id' ) );
         $this->assertSame( 'ASC', $query->get( 'order' ) );

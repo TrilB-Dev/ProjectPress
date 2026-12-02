@@ -20,7 +20,7 @@ use ProjectPress\Assets\Assets;
 use ProjectPress\Admin\Manager\Tools\ToolsManager;
 use ProjectPress\Admin\Manager\Dashboard\DashboardManager;
 use ProjectPress\Admin\Manager\Projects\ProjectManager;
-use ProjectPress\Admin\Manager\Settings\SettingsManager;
+use ProjectPress\Admin\Settings\SettingsManager;
 use ProjectPress\Admin\Manager\Tools\Export;
 use ProjectPress\Admin\Manager\Tools\General;
 use ProjectPress\Admin\Manager\Tools\Import;

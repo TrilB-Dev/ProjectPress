@@ -155,6 +155,18 @@ final class ProjectRepository {
         $join_values = [];
         $joins = "";
 
+        if (null !== $args["access_user_id"]) {
+            $assignments = Database::table_name("project_teams");
+            $members = Database::table_name("team_members");
+            $where[] = "(p.visibility = %s OR (p.owner_id = %d AND %d > 0) OR EXISTS (
+                SELECT 1 FROM {$assignments} pa INNER JOIN {$members} tm ON tm.team_id = pa.team_id
+                WHERE pa.project_id = p.id AND tm.user_id = %d AND tm.user_id > 0
+                AND tm.member_status = %s AND tm.member_role IN ('manager', 'member', 'viewer')
+                AND pa.team_role IN ('owner', 'manager', 'contributor', 'viewer')
+            ))";
+            array_push($where_values, "public", $args["access_user_id"], $args["access_user_id"], $args["access_user_id"], "active");
+        }
+
         foreach (["status", "priority", "visibility"] as $field) {
             if ("" !== $args[$field]) {
                 $where[] = "p.{$field} = %s";

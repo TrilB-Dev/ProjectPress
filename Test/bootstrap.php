@@ -22,4 +22,23 @@ if ( ! function_exists( 'register_post_type' ) ) { function register_post_type( 
 if ( ! function_exists( 'register_post_meta' ) ) { function register_post_meta( $post_type, $meta_key, $args = array() ) { $GLOBALS['projectpress_test_post_meta'][ (string) $post_type ][ (string) $meta_key ] = $args; return true; } }
 $GLOBALS['projectpress_test_post_types'] = $GLOBALS['projectpress_test_post_types'] ?? array();
 $GLOBALS['projectpress_test_post_meta'] = $GLOBALS['projectpress_test_post_meta'] ?? array();
+if ( ! class_exists( 'WP_Error' ) ) {
+	class WP_Error {
+		public array $error_data = array();
+		private string $code;
+		private string $message;
+
+		public function __construct( string $code = '', string $message = '', $data = null ) {
+			$this->code = $code;
+			$this->message = $message;
+			if ( null !== $data ) { $this->error_data[ $code ] = $data; }
+		}
+		public function get_error_code(): string { return $this->code; }
+		public function get_error_message(): string { return $this->message; }
+		public function get_error_data() { return $this->error_data[ $this->code ] ?? null; }
+		public function add_data( $data, string $code = '' ): void {
+			$this->error_data[ $code ?: $this->code ] = $data;
+		}
+	}
+}
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';
