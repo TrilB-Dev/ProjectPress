@@ -11,6 +11,7 @@ namespace ProjectPress\Admin\Manager\Settings;
 
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
+use ProjectPress\Includes\Project\Core\TeamRepository;
 
 if (!defined("ABSPATH")) {
     exit();
@@ -29,11 +30,115 @@ final class SettingsGeneral {
      * @return void
      * @since 1.0.0
      */
+    //prettier-ignore
     public function render( array $values ): void {
 		$can_edit            = current_user_can( 'manage_options' ) || current_user_can( 'projectpress_settings_general_edit' );
-		$product_name        = SanitizationHelper::text( (string) ( $values['product_name'] ?? 'ProjectPress' ), 'ProjectPress' );
-		$product_description = SanitizationHelper::text( (string) ( $values['product_description'] ?? '' ) );
-		$items_per_page      = max( 1, min( 100, absint( $values['items_per_page'] ?? 20 ) ) );
+		$root_name           = SanitizationHelper::text( (string) ( $values['root_name'] ?? $values['product_name'] ?? 'ProjectPress' ), 'ProjectPress' );
+		$root_description    = SanitizationHelper::textarea( (string) ( $values['root_description'] ?? $values['product_description'] ?? '' ) );
+		$enable_frontend     = in_array( $values['enable_frontend'] ?? false, array( true, 1, '1' ), true );
+		$frontend_page_id    = absint( $values['frontend_page_id'] ?? 0 );
+		$archive_title       = SanitizationHelper::text( (string) ( $values['archive_title'] ?? __( 'Projects', 'projectpress' ) ) );
+		$archive_description = SanitizationHelper::textarea( (string) ( $values['archive_description'] ?? '' ) );
+		$root_slug           = SanitizationHelper::slug( (string) ( $values['root_slug'] ?? 'projects' ), 'projects' );
+		$category_slug       = SanitizationHelper::slug( (string) ( $values['category_slug'] ?? 'project-category' ), 'project-category' );
+		$tag_slug            = SanitizationHelper::slug( (string) ( $values['tag_slug'] ?? 'project-tag' ), 'project-tag' );
+		$type_slug           = SanitizationHelper::slug( (string) ( $values['type_slug'] ?? 'project-type' ), 'project-type' );
+		$permalink           = SanitizationHelper::text( (string) ( $values['permalink'] ?? '%project_root%/%project_slug%' ) );
+		$project_default_status = SanitizationHelper::key( (string) ( $values['project_default_status'] ?? 'planning' ), 'planning' );
+		$project_default_priority = SanitizationHelper::key( (string) ( $values['project_default_priority'] ?? 'normal' ), 'normal' );
+		$project_default_visibility = SanitizationHelper::key( (string) ( $values['project_default_visibility'] ?? 'private' ), 'private' );
+		$project_default_type_id = absint( $values['project_default_type_id'] ?? 0 );
+		$project_default_owner_policy = SanitizationHelper::key( (string) ( $values['project_default_owner_policy'] ?? 'creator' ), 'creator' );
+		$project_default_owner_id = absint( $values['project_default_owner_id'] ?? 0 );
+		$project_default_team_id = absint( $values['project_default_team_id'] ?? 0 );
+		$project_key_generation_mode = SanitizationHelper::key( (string) ( $values['project_key_generation_mode'] ?? 'automatic_with_manual_override' ), 'automatic_with_manual_override' );
+		$project_key_prefix = strtoupper( SanitizationHelper::key( (string) ( $values['project_key_prefix'] ?? '' ) ) );
+		$project_slug_generation = SanitizationHelper::key( (string) ( $values['project_slug_generation'] ?? 'from_name_with_manual_override' ), 'from_name_with_manual_override' );
+		$frontend_landing_destination = SanitizationHelper::key( (string) ( $values['frontend_landing_destination'] ?? 'projects' ), 'projects' );
+		$backend_landing_destination = SanitizationHelper::key( (string) ( $values['backend_landing_destination'] ?? 'projects' ), 'projects' );
+		$project_default_workspace_tab = SanitizationHelper::key( (string) ( $values['project_default_workspace_tab'] ?? 'overview' ), 'overview' );
+		$frontend_projects_per_page = absint( $values['frontend_projects_per_page'] ?? 20 );
+		$backend_projects_per_page = absint( $values['backend_projects_per_page'] ?? 20 );
+		$project_list_order_by = SanitizationHelper::key( (string) ( $values['project_list_order_by'] ?? 'updated_at' ), 'updated_at' );
+		$project_list_order = SanitizationHelper::key( (string) ( $values['project_list_order'] ?? 'DESC' ), 'DESC' );
+		$project_list_include_archived = in_array( $values['project_list_include_archived'] ?? false, array( true, 1, '1' ), true );
+		$project_date_format = SanitizationHelper::text( (string) ( $values['project_date_format'] ?? '' ) );
+		$project_time_format = SanitizationHelper::text( (string) ( $values['project_time_format'] ?? '' ) );
+		$project_week_start = SanitizationHelper::key( (string) ( $values['project_week_start'] ?? 'inherit' ), 'inherit' );
+		$project_working_days = array_map( 'intval', is_array( $values['project_working_days'] ?? null ) ? $values['project_working_days'] : array( 1, 2, 3, 4, 5 ) );
+		$project_working_hours_per_day = absint( $values['project_working_hours_per_day'] ?? 8 );
+		$project_allow_calendar_overrides = in_array( $values['project_allow_calendar_overrides'] ?? false, array( true, 1, '1' ), true );
+		$frontend_allow_indexing = in_array( $values['frontend_allow_indexing'] ?? false, array( true, 1, '1' ), true );
+		$frontend_include_in_sitemap = in_array( $values['frontend_include_in_sitemap'] ?? false, array( true, 1, '1' ), true );
+		$frontend_enable_structured_metadata = in_array( $values['frontend_enable_structured_metadata'] ?? false, array( true, 1, '1' ), true );
+		$field_attributes = array( 'class' => 'w-100', 'disabled' => ! $can_edit );
+		$status_options = array();
+		$priority_options = array();
+		$visibility_options = array();
+
+		$status_terms = get_terms( array( 'taxonomy' => 'pp_project_status', 'hide_empty' => false ) );
+		foreach ( is_wp_error( $status_terms ) ? array() : $status_terms as $term ) {
+			$enabled = get_term_meta( $term->term_id, '_pp_enabled', true );
+			if ( '' !== (string) $enabled && ! in_array( $enabled, array( true, 1, '1' ), true ) ) {
+				continue;
+			}
+			$status_options[ $term->slug ] = $term->name;
+		}
+
+		$priority_terms = get_terms( array( 'taxonomy' => 'pp_project_priority', 'hide_empty' => false ) );
+		foreach ( is_wp_error( $priority_terms ) ? array() : $priority_terms as $term ) {
+			$enabled = get_term_meta( $term->term_id, '_pp_enabled', true );
+			if ( '' !== (string) $enabled && ! in_array( $enabled, array( true, 1, '1' ), true ) ) {
+				continue;
+			}
+			$priority_options[ $term->slug ] = $term->name;
+		}
+
+		$visibility_terms = get_terms( array( 'taxonomy' => 'pp_project_visibility', 'hide_empty' => false ) );
+		foreach ( is_wp_error( $visibility_terms ) ? array() : $visibility_terms as $term ) {
+			$enabled = get_term_meta( $term->term_id, '_pp_enabled', true );
+			if ( '' !== (string) $enabled && ! in_array( $enabled, array( true, 1, '1' ), true ) ) {
+				continue;
+			}
+			$visibility_options[ $term->slug ] = $term->name;
+		}
+		$weekday_options = array(
+			0 => __( 'Sunday', 'projectpress' ),
+			1 => __( 'Monday', 'projectpress' ),
+			2 => __( 'Tuesday', 'projectpress' ),
+			3 => __( 'Wednesday', 'projectpress' ),
+			4 => __( 'Thursday', 'projectpress' ),
+			5 => __( 'Friday', 'projectpress' ),
+			6 => __( 'Saturday', 'projectpress' ),
+		);
+		$frontend_page_options = array();
+		foreach ( get_pages( array( 'sort_column' => 'post_title', 'sort_order' => 'ASC' ) ) as $page ) {
+			$frontend_page_options[ (int) $page->ID ] = $page->post_title;
+		}
+		$project_type_options = array();
+		$type_terms = get_terms( array( 'taxonomy' => 'pp_project_type', 'hide_empty' => false ) );
+		if ( ! is_wp_error( $type_terms ) ) {
+			foreach ( $type_terms as $term ) {
+				$project_type_options[ (int) $term->term_id ] = $term->name;
+			}
+		}
+
+		$project_owner_options = array();
+
+		foreach ( get_users( array( 'fields' => array( 'ID', 'display_name' ), 'orderby' => 'display_name' ) ) as $user ) {
+
+			$project_owner_options[ (int) $user->ID ] = $user->display_name;
+
+		}
+		$project_team_options = array();
+
+		$team_repository = new TeamRepository();
+
+		foreach ( $team_repository->all() as $team ) {
+
+			$project_team_options[ (int) $team['id'] ] = $team['team_name'];
+
+		}
 		?>
 		<?php if ( $can_edit ) : ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="projectpress-settings-form">
@@ -42,113 +147,520 @@ final class SettingsGeneral {
 			<?php wp_nonce_field( 'projectpress_save_general_settings' ); ?>
 		<?php endif; ?>
 
-		<div class="row g-4">
-			<div class="col-12 col-xl-8">
-				<div class="card border-0 shadow-sm h-100">
-					<div class="card-header bg-transparent border-bottom py-3">
-						<div class="d-flex align-items-center gap-3">
-							<span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary p-3">
-								<i class="fa-solid fa-sliders" aria-hidden="true"></i>
-							</span>
-							<div>
-								<h2 class="h5 mb-1"><?php esc_html_e( 'General', 'projectpress' ); ?></h2>
-								<p class="text-secondary mb-0"><?php esc_html_e( 'Configure the identity and default list behaviour used across ProjectPress.', 'projectpress' ); ?></p>
-							</div>
-						</div>
-					</div>
-					<div class="card-body p-4">
-						<div class="mb-4">
-							<?php echo FormFieldHelper::label(
-								'projectpress-product-name',
-								__( 'Product Name',
-								'projectpress' ),
-								array(
-									'description' => __( 'The name displayed for this ProjectPress installation.', 'projectpress' ),
-									'tooltip' => __( 'Use this if you want ProjectPress to appear under a customised name in its own interface.', 'projectpress' )
-								)
-							); ?>
-							<?php echo FormFieldHelper::text_input(
-								'projectpress_general[product_name]',
-								$product_name,
-								array(
-									'id' => 'projectpress-product-name',
-									'class' => 'w-100',
-									'disabled' => ! $can_edit
-								)
-							); ?>
-						</div>
-
-						<div class="mb-4">
-							<?php echo FormFieldHelper::label(
-								'projectpress-product-description',
-								__( 'Product Description', 'projectpress' ),
-								array(
-									'description' => __( 'A concise description of how ProjectPress is used on this site.', 'projectpress' ),
-									'tooltip' => __( 'This value is available to ProjectPress interfaces and integrations that need descriptive context.', 'projectpress' )
-								)
-							); ?>
-							<?php echo FormFieldHelper::textarea(
-								'projectpress_general[product_description]',
-								$product_description,
-								array(
-									'id' => 'projectpress-product-description',
-									'rows' => 4,
-									'class' => 'w-100',
-									'disabled' => ! $can_edit
-								)
-							); ?>
-						</div>
-
-						<div>
-							<?php echo FormFieldHelper::label(
-								'projectpress-items-per-page',
-								__( 'Items Per Page', 'projectpress' ),
-								array(
-									'description' => __( 'The default page size used by ProjectPress administration lists.', 'projectpress' ),
-									'tooltip' => __( 'Individual screens can use a more specific value when required.', 'projectpress' )
-								)
-							); ?>
-							<div class="row">
-								<div class="col-sm-6 col-lg-4">
-									<?php echo FormFieldHelper::input(
-										'projectpress_general[items_per_page]',
-										(string) $items_per_page,
-										array(
-											'id' => 'projectpress-items-per-page',
-											'type' => 'number',
-											'min' => 1,
-											'max' => 100,
-											'step' => 1,
-											'disabled' => ! $can_edit
-										)
-									); ?>
-								</div>
-							</div>
-						</div>
+		<div class="card border-0 shadow-sm">
+			<div class="card-header bg-transparent border-bottom py-3">
+				<div class="d-flex align-items-center gap-3">
+					<span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary p-3">
+						<i class="fa-solid fa-sliders" aria-hidden="true"></i>
+					</span>
+					<div>
+						<h2 class="h5 mb-1"><?php esc_html_e( 'General', 'projectpress' ); ?></h2>
+						<p class="text-secondary mb-0"><?php esc_html_e( 'Configure identity, project defaults, navigation, localisation, and public discoverability.', 'projectpress' ); ?></p>
 					</div>
 				</div>
 			</div>
+			<div class="card-body p-0">
+				<table class="form-table table align-middle mb-0" role="presentation">
+					<tbody>
+						<tr>
+							<th colspan="2">
+								<h2>
+									<?php esc_html_e( 'Identity', 'projectpress' ); ?>
+								</h2>
+							</th>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-root-name',
+									__( 'ProjectPress Display Name', 'projectpress' ),
+									array(
+										'description' => __( 'The name displayed for the project-management area.', 'projectpress' )
+									)
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::text_input(
+									'projectpress_general[root_name]',
+									$root_name,
+									array(
+										'id' => 'projectpress-root-name'
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-root-description',
+									__( 'ProjectPress Description', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::textarea(
+									'projectpress_general[root_description]',
+									$root_description,
+									array(
+										'id' => 'projectpress-root-description',
+										'rows' => 3
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
 
-			<div class="col-12 col-xl-4">
-				<div class="card border-0 shadow-sm h-100">
-					<div class="card-body p-4">
-						<h2 class="h6 text-uppercase text-secondary mb-3">
-							<?php esc_html_e( 'About these settings', 'projectpress' ); ?>
-						</h2>
-						<div class="d-flex gap-3 mb-3">
-							<i class="fa-solid fa-circle-info text-primary mt-1" aria-hidden="true"></i>
-							<p class="mb-0">
-								<?php esc_html_e( 'General settings contain ProjectPress-wide defaults. Project-specific behaviour belongs with each project, while integrations keep their own settings.', 'projectpress' ); ?>
-							</p>
-						</div>
-						<div class="d-flex gap-3">
-							<i class="fa-solid fa-shield-halved text-success mt-1" aria-hidden="true"></i>
-							<p class="mb-0">
-								<?php echo esc_html( $can_edit ? __( 'You can edit these settings.', 'projectpress' ) : __( 'You have read-only access to these settings.', 'projectpress' ) ); ?>
-							</p>
-						</div>
-					</div>
-				</div>
+						<tr>
+							<th colspan="2">
+								<h2>
+									<?php esc_html_e( 'Frontend and Permalinks', 'projectpress' ); ?>
+								</h2>
+							</th>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-enable-frontend',
+									__( 'Frontend Interface', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<input type="hidden" name="projectpress_general[enable_frontend]" value="0" />
+								<?php echo FormFieldHelper::checkbox(
+									'projectpress_general[enable_frontend]',
+									'1',
+									__( 'Enable the frontend interface', 'projectpress' ),
+									array(
+										'id' => 'projectpress-enable-frontend',
+										'checked' => $enable_frontend
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-frontend-page',
+									__( 'Frontend Landing Page', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::select(
+									'projectpress_general[frontend_page_id]',
+									array(
+										0 => __( 'Select a page', 'projectpress' )
+									) + $frontend_page_options,
+									$frontend_page_id,
+									array(
+										'id' => 'projectpress-frontend-page'
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-archive-title',
+									__( 'Project Directory Title', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::text_input(
+									'projectpress_general[archive_title]',
+									$archive_title,
+									array(
+										'id' => 'projectpress-archive-title'
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-archive-description',
+									__( 'Project Directory Description', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::textarea(
+									'projectpress_general[archive_description]',
+									$archive_description,
+									array(
+										'id' => 'projectpress-archive-description',
+										'rows' => 3
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-root-slug',
+									__( 'Frontend Base Path', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::text_input(
+									'projectpress_general[root_slug]',
+									$root_slug,
+									array(
+										'id' => 'projectpress-root-slug'
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-permalink',
+									__( 'Project Permalink Structure', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::text_input(
+									'projectpress_general[permalink]',
+									$permalink,
+									array(
+										'id' => 'projectpress-permalink',
+										'data-permalink-field' => 'permalink'
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-category-slug',
+									__( 'Project Category Base', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::text_input(
+									'projectpress_general[category_slug]',
+									$category_slug,
+									array(
+										'id' => 'projectpress-category-slug'
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-tag-slug',
+									__( 'Project Tag Base', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::text_input(
+									'projectpress_general[tag_slug]',
+									$tag_slug,
+									array( 'id' => 'projectpress-tag-slug' ) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-type-slug',
+									__( 'Project Type Base', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::text_input(
+									'projectpress_general[type_slug]',
+									$type_slug,
+									array( 'id' => 'projectpress-type-slug' ) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+
+						<tr>
+							<th colspan="2">
+								<h2>
+									<?php esc_html_e( 'New-project Defaults', 'projectpress' ); ?>
+								</h2>
+							</th>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-default-status',
+									__( 'Default Project Status', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::select(
+									'projectpress_general[project_default_status]',
+									$status_options,
+									$project_default_status,
+									array(
+										'id' => 'projectpress-default-status'
+										) + $field_attributes
+									); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-default-priority',
+									__( 'Default Project Priority', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::select(
+									'projectpress_general[project_default_priority]',
+									$priority_options,
+									$project_default_priority,
+									array(
+										'id' => 'projectpress-default-priority',
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-default-visibility',
+									__( 'Default Project Visibility', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::select(
+									'projectpress_general[project_default_visibility]',
+									$visibility_options,
+									$project_default_visibility,
+									array(
+										'id' => 'projectpress-default-visibility',
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-default-type',
+									__( 'Default Project Type', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::select(
+									'projectpress_general[project_default_type_id]',
+									array( 0 => __( 'No default type', 'projectpress' ) ) + $project_type_options,
+									$project_default_type_id,
+									array(
+										'id' => 'projectpress-default-type',
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-owner-policy',
+									__( 'Default Owner Policy', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::select(
+									'projectpress_general[project_default_owner_policy]',
+									array(
+										'creator'       => __( 'Project creator', 'projectpress' ),
+										'selected_user' => __( 'Selected user', 'projectpress' ),
+									),
+									$project_default_owner_policy,
+									array(
+										'id' => 'projectpress-owner-policy',
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-default-owner',
+									__( 'Default Project Owner', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::select(
+									'projectpress_general[project_default_owner_id]',
+									array( 0 => __( 'Select a user', 'projectpress' ) ) + $project_owner_options,
+									$project_default_owner_id,
+									array(
+										'id' => 'projectpress-default-owner',
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-default-team',
+									__( 'Default Project Team', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::select(
+									'projectpress_general[project_default_team_id]',
+									array( 0 => __( 'No default team', 'projectpress' ) ) + $project_team_options,
+									$project_default_team_id,
+									array(
+										'id' => 'projectpress-default-team',
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-key-generation',
+									__( 'Project Key Generation', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::select(
+									'projectpress_general[project_key_generation_mode]',
+									array(
+										'automatic'                        => __( 'Automatic', 'projectpress' ),
+										'automatic_with_manual_override'   => __( 'Automatic with authorised manual entry', 'projectpress' ),
+									),
+									$project_key_generation_mode,
+									array(
+										'id' => 'projectpress-key-generation',
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-key-prefix',
+									__( 'Automatic Project Key Prefix', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::text_input(
+									'projectpress_general[project_key_prefix]',
+									$project_key_prefix,
+									array(
+										'id' => 'projectpress-key-prefix',
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									'projectpress-slug-generation',
+									__( 'Project Slug Generation', 'projectpress' )
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::select(
+									'projectpress_general[project_slug_generation]',
+									array(
+										'from_name'                        => __( 'Generate from project name', 'projectpress' ),
+										'from_name_with_manual_override'   => __( 'Generate from name with authorised manual entry', 'projectpress' ),
+									),
+									$project_slug_generation,
+									array(
+										'id' => 'projectpress-slug-generation',
+									) + $field_attributes
+								); ?>
+							</td>
+						</tr>
+
+						<tr><th colspan="2"><h2><?php esc_html_e( 'Navigation and Project Lists', 'projectpress' ); ?></h2></th></tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-frontend-destination', __( 'Frontend Landing Destination', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::select( 'projectpress_general[frontend_landing_destination]', array( 'projects' => __( 'Project directory', 'projectpress' ), 'dashboard' => __( 'Project dashboard', 'projectpress' ) ), $frontend_landing_destination, array( 'id' => 'projectpress-frontend-destination' ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-backend-destination', __( 'Backend Landing Destination', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::select( 'projectpress_general[backend_landing_destination]', array( 'projects' => __( 'Project list', 'projectpress' ), 'dashboard' => __( 'Project dashboard', 'projectpress' ) ), $backend_landing_destination, array( 'id' => 'projectpress-backend-destination' ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-workspace-tab', __( 'Default Project Workspace Section', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::select( 'projectpress_general[project_default_workspace_tab]', array( 'overview' => __( 'Overview', 'projectpress' ), 'details' => __( 'Details', 'projectpress' ), 'members' => __( 'Members', 'projectpress' ), 'tasks' => __( 'Tasks', 'projectpress' ), 'milestones' => __( 'Milestones', 'projectpress' ), 'planning' => __( 'Planning', 'projectpress' ) ), $project_default_workspace_tab, array( 'id' => 'projectpress-workspace-tab' ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-frontend-per-page', __( 'Frontend Projects Per Page', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::input( 'projectpress_general[frontend_projects_per_page]', (string) $frontend_projects_per_page, array( 'id' => 'projectpress-frontend-per-page', 'type' => 'number', 'min' => 1, 'max' => 100, 'step' => 1 ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-backend-per-page', __( 'Backend Projects Per Page', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::input( 'projectpress_general[backend_projects_per_page]', (string) $backend_projects_per_page, array( 'id' => 'projectpress-backend-per-page', 'type' => 'number', 'min' => 1, 'max' => 100, 'step' => 1 ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-list-order-by', __( 'Default Project Sorting', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::select( 'projectpress_general[project_list_order_by]', array( 'id' => __( 'Project ID', 'projectpress' ), 'project_name' => __( 'Project name', 'projectpress' ), 'status' => __( 'Status', 'projectpress' ), 'priority' => __( 'Priority', 'projectpress' ), 'start_date' => __( 'Start date', 'projectpress' ), 'target_end_date' => __( 'Target end date', 'projectpress' ), 'created_at' => __( 'Created date', 'projectpress' ), 'updated_at' => __( 'Last updated', 'projectpress' ) ), $project_list_order_by, array( 'id' => 'projectpress-list-order-by' ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-list-order', __( 'Default Sort Direction', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::select( 'projectpress_general[project_list_order]', array( 'ASC' => __( 'Ascending', 'projectpress' ), 'DESC' => __( 'Descending', 'projectpress' ) ), $project_list_order, array( 'id' => 'projectpress-list-order' ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-include-archived', __( 'Archived Projects', 'projectpress' ) ); ?></th>
+							<td>
+								<input type="hidden" name="projectpress_general[project_list_include_archived]" value="0" />
+								<?php echo FormFieldHelper::checkbox( 'projectpress_general[project_list_include_archived]', '1', __( 'Include archived projects in lists by default', 'projectpress' ), array( 'id' => 'projectpress-include-archived', 'checked' => $project_list_include_archived ) + $field_attributes ); ?>
+							</td>
+						</tr>
+
+						<tr><th colspan="2"><h2><?php esc_html_e( 'Dates and Localisation', 'projectpress' ); ?></h2></th></tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-date-format', __( 'Date Format', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::text_input( 'projectpress_general[project_date_format]', $project_date_format, array( 'id' => 'projectpress-date-format' ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-time-format', __( 'Time Format', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::text_input( 'projectpress_general[project_time_format]', $project_time_format, array( 'id' => 'projectpress-time-format' ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-week-start', __( 'Week Starts On', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::select( 'projectpress_general[project_week_start]', array( 'inherit' => __( 'Inherit WordPress setting', 'projectpress' ) ) + $weekday_options, $project_week_start, array( 'id' => 'projectpress-week-start' ) + $field_attributes ); ?></td>
+						</tr>
+
+						<tr><th colspan="2"><h2><?php esc_html_e( 'Working Calendar', 'projectpress' ); ?></h2></th></tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-working-days', __( 'Working Days', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::select( 'projectpress_general[project_working_days][]', $weekday_options, $project_working_days, array( 'id' => 'projectpress-working-days', 'multiple' => true, 'size' => 7 ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-working-hours', __( 'Standard Working Hours Per Day', 'projectpress' ) ); ?></th>
+							<td><?php echo FormFieldHelper::input( 'projectpress_general[project_working_hours_per_day]', (string) $project_working_hours_per_day, array( 'id' => 'projectpress-working-hours', 'type' => 'number', 'min' => 1, 'max' => 24, 'step' => 1 ) + $field_attributes ); ?></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-calendar-overrides', __( 'Project Calendar Overrides', 'projectpress' ) ); ?></th>
+							<td>
+								<input type="hidden" name="projectpress_general[project_allow_calendar_overrides]" value="0" />
+								<?php echo FormFieldHelper::checkbox( 'projectpress_general[project_allow_calendar_overrides]', '1', __( 'Allow authorised project-specific calendar overrides', 'projectpress' ), array( 'id' => 'projectpress-calendar-overrides', 'checked' => $project_allow_calendar_overrides ) + $field_attributes ); ?>
+							</td>
+						</tr>
+
+						<tr><th colspan="2"><h2><?php esc_html_e( 'Frontend Discoverability', 'projectpress' ); ?></h2></th></tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-allow-indexing', __( 'Search-engine Indexing', 'projectpress' ) ); ?></th>
+							<td>
+								<input type="hidden" name="projectpress_general[frontend_allow_indexing]" value="0" />
+								<?php echo FormFieldHelper::checkbox( 'projectpress_general[frontend_allow_indexing]', '1', __( 'Allow indexing of public project pages', 'projectpress' ), array( 'id' => 'projectpress-allow-indexing', 'checked' => $frontend_allow_indexing ) + $field_attributes ); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-include-sitemap', __( 'Project Sitemap', 'projectpress' ) ); ?></th>
+							<td>
+								<input type="hidden" name="projectpress_general[frontend_include_in_sitemap]" value="0" />
+								<?php echo FormFieldHelper::checkbox( 'projectpress_general[frontend_include_in_sitemap]', '1', __( 'Include public projects in the sitemap', 'projectpress' ), array( 'id' => 'projectpress-include-sitemap', 'checked' => $frontend_include_in_sitemap ) + $field_attributes ); ?>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><?php echo FormFieldHelper::label( 'projectpress-structured-metadata', __( 'Frontend Structured Metadata', 'projectpress' ) ); ?></th>
+							<td>
+								<input type="hidden" name="projectpress_general[frontend_enable_structured_metadata]" value="0" />
+								<?php echo FormFieldHelper::checkbox( 'projectpress_general[frontend_enable_structured_metadata]', '1', __( 'Output supported structured metadata for public project pages', 'projectpress' ), array( 'id' => 'projectpress-structured-metadata', 'checked' => $frontend_enable_structured_metadata ) + $field_attributes ); ?>
+							</td>
+						</tr>
+					</tbody>
+				</table>
 			</div>
 		</div>
 

@@ -34,6 +34,7 @@ final class Defaults {
         //self::default_file_type();
         self::default_project_status();
         self::default_project_priority();
+        self::default_project_visibility();
         self::default_project_labels();
         self::default_project_types();
         self::default_project_categories();
@@ -265,19 +266,30 @@ final class Defaults {
             ],
         ];
         foreach ($project_status_options as $status => $data) {
-            if (!term_exists($status, "pp_project_status")) {
-                $result = wp_insert_term($status, "pp_project_status");
-                if (!is_wp_error($result)) {
-                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
-                } else {
-                    LoggerHelper::write_log(
-                        "ProjectPress: Failed to create project status term " .
-                            $status .
-                            ": " .
-                            $result->get_error_message(),
-                    );
-                }
+            $term = term_exists($status, "pp_project_status");
+            if (!$term) {
+                $result = wp_insert_term(
+                    $status,
+                    "pp_project_status",
+                    ["slug" => $data["slug"]],
+                );
+            } else {
+                $result = $term;
             }
+
+            if (is_wp_error($result)) {
+                LoggerHelper::write_log(
+                    "ProjectPress: Failed to create project status term " .
+                        $status .
+                        ": " .
+                        $result->get_error_message(),
+                );
+                continue;
+            }
+
+            $term_id = is_array($result) ? (int) $result["term_id"] : (int) $result;
+            update_term_meta($term_id, "_pp_colour", $data["_pp_colour"]);
+            update_term_meta($term_id, "_pp_enabled", 1);
         }
     }
     /**
@@ -532,6 +544,59 @@ final class Defaults {
         }
     }
     /**
+     * Define default project visibility values.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    private static function default_project_visibility(): void {
+        $visibility_options = [
+            "Private" => [
+                "slug" => "private",
+                "description" => "Only authorised users can view the project.",
+                "_pp_colour" => "#475569",
+            ],
+            "Team" => [
+                "slug" => "team",
+                "description" => "Assigned project teams can view the project.",
+                "_pp_colour" => "#2563eb",
+            ],
+            "Public" => [
+                "slug" => "public",
+                "description" => "The project is available through supported public views.",
+                "_pp_colour" => "#15803d",
+            ],
+        ];
+
+        foreach ($visibility_options as $visibility => $data) {
+            $term = term_exists($visibility, "pp_project_visibility");
+            if (!$term) {
+                $result = wp_insert_term(
+                    $visibility,
+                    "pp_project_visibility",
+                    ["slug" => $data["slug"]],
+                );
+            } else {
+                $result = $term;
+            }
+
+            if (is_wp_error($result)) {
+                LoggerHelper::write_log(
+                    "ProjectPress: Failed to create project visibility term " .
+                        $visibility .
+                        ": " .
+                        $result->get_error_message(),
+                );
+                continue;
+            }
+
+            $term_id = is_array($result) ? (int) $result["term_id"] : (int) $result;
+            update_term_meta($term_id, "_pp_colour", $data["_pp_colour"]);
+            update_term_meta($term_id, "_pp_enabled", 1);
+        }
+    }
+
+    /**
      * Define default project priorities.
      *
      * This method inserts the default project priorities into the database.
@@ -563,19 +628,30 @@ final class Defaults {
             ],
         ];
         foreach ($priority_options as $priority => $data) {
-            if (!term_exists($priority, "pp_project_priority")) {
-                $result = wp_insert_term($priority, "pp_project_priority");
-                if (!is_wp_error($result)) {
-                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
-                } else {
-                    LoggerHelper::write_log(
-                        "ProjectPress: Failed to create project priority term " .
-                            $priority .
-                            ": " .
-                            $result->get_error_message(),
-                    );
-                }
+            $term = term_exists($priority, "pp_project_priority");
+            if (!$term) {
+                $result = wp_insert_term(
+                    $priority,
+                    "pp_project_priority",
+                    ["slug" => $data["slug"]],
+                );
+            } else {
+                $result = $term;
             }
+
+            if (is_wp_error($result)) {
+                LoggerHelper::write_log(
+                    "ProjectPress: Failed to create project priority term " .
+                        $priority .
+                        ": " .
+                        $result->get_error_message(),
+                );
+                continue;
+            }
+
+            $term_id = is_array($result) ? (int) $result["term_id"] : (int) $result;
+            update_term_meta($term_id, "_pp_colour", $data["_pp_colour"]);
+            update_term_meta($term_id, "_pp_enabled", 1);
         }
     }
     /**
@@ -591,60 +667,60 @@ final class Defaults {
             "Removed" => [
                 "slug" => "removed",
                 "description" => "Items that have been removed",
-                "category_color" => "#dc3545",
+                "_pp_colour" => "#dc3545",
             ],
             "Added" => [
                 "slug" => "added",
                 "description" => "Items that have been added",
-                "category_color" => "#28a745",
+                "_pp_colour" => "#28a745",
             ],
             "Updated" => [
                 "slug" => "updated",
                 "description" => "Items that have been updated",
-                "category_color" => "#007cba",
+                "_pp_colour" => "#007cba",
             ],
             "Fixed" => [
                 "slug" => "fixed",
                 "description" => "Items that have been fixed",
-                "category_color" => "#fd7e14",
+                "_pp_colour" => "#fd7e14",
             ],
             "Improved" => [
                 "slug" => "improved",
                 "description" => "Items that have been improved",
-                "category_color" => "#6f42c1",
+                "_pp_colour" => "#6f42c1",
             ],
             "Security" => [
                 "slug" => "security",
                 "description" => "Security-related items",
-                "category_color" => "#e83e8c",
+                "_pp_colour" => "#e83e8c",
             ],
             "Performance" => [
                 "slug" => "performance",
                 "description" => "Performance-related items",
-                "category_color" => "#20c997",
+                "_pp_colour" => "#20c997",
             ],
             "Deprecated" => [
                 "slug" => "deprecated",
                 "description" => "Deprecated items",
-                "category_color" => "#6610f2",
+                "_pp_colour" => "#6610f2",
             ],
             "Documentation" => [
                 "slug" => "documentation",
                 "description" => "Documentation-related items",
-                "category_color" => "#17a2b8",
+                "_pp_colour" => "#17a2b8",
             ],
             "Refactored" => [
                 "slug" => "refactored",
                 "description" => "Refactored items",
-                "category_color" => "#8b4513",
+                "_pp_colour" => "#8b4513",
             ],
         ];
         foreach ($ChangeLogCategories as $category => $data) {
-            if (!term_exists($category, "modpress_changelog_category")) {
-                $result = wp_insert_term($category, "modpress_changelog_category");
+            if (!term_exists($category, "pp_changelog_category")) {
+                $result = wp_insert_term($category, "pp_changelog_category");
                 if (!is_wp_error($result)) {
                     // Set the color for the category
-                    update_term_meta($result["term_id"], "category_color", $data["category_color"]);
+                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
                 } else {
                     LoggerHelper::write_log(
                         "ModPress: Failed to create category term " . $category . ": " . $result->get_error_message(),

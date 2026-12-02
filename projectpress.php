@@ -1,9 +1,9 @@
 <?php
-
 /**
  * ProjectPress - A WordPress Plugin
  *
- * This is the main plugin file for the ProjectPress WordPress plugin. It contains the plugin metadata and initializes the plugin by including necessary files and setting up activation and deactivation hooks.
+ * This is the main plugin file for the ProjectPress WordPress plugin.
+ * It contains the plugin metadata and initializes the plugin.
  *
  * Plugin Name:       ProjectPress
  * Plugin URI:        https://trilb.dev/collection/web-extension/wordpress/projectpress
@@ -15,17 +15,22 @@
  * Text Domain:       projectpress
  * Version:           1.0.0
  * Domain Path:       src/languages
+ *
+ * @package ProjectPress
+ * @since 1.0.0
  */
 
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
-	die;
+    die;
 }
 
 /**
  * Currently plugin version.
+ *
  * Start at version 1.0.0 and use SemVer - https://semver.org
- * Rename this for your plugin and update it as you release new versions.
+ *
+ * @since 1.0.0
  */
 define( 'PROJECTPRESS_VERSION', '1.0.0' );
 define( 'PROJECTPRESS_NAME', 'projectpress' );
@@ -50,50 +55,57 @@ define( 'PROJECTPRESS_PLUGINS_URL', PROJECTPRESS_URL . 'src/Includes/Plugins' );
 
 $projectpress_autoloader = PROJECTPRESS_DIR . 'vendor/autoload.php';
 if ( is_readable( $projectpress_autoloader ) ) {
-	require_once $projectpress_autoloader;
+    require_once $projectpress_autoloader;
 }
 
 /**
  * The code that runs during plugin activation.
- * This action is documented in Includes/class-projectpress-activator.php
+ *
+ * @return void
+ * @since 1.0.0
  */
-function activate_projectpress() {
-	\ProjectPress\Includes\Core\WP\Activator::activate();
+function activate_projectpress(): void {
+    \ProjectPress\Includes\Core\WP\Activator::activate();
 }
 
 register_activation_hook( __FILE__, 'activate_projectpress' );
+
 /**
  * The code that runs during plugin deactivation.
- * This action is documented in Includes/class-projectpress-deactivator.php
+ *
+ * @return void
+ * @since 1.0.0
  */
-function deactivate_projectpress() {
-	\ProjectPress\Includes\Core\WP\Deactivator::deactivate();
+function deactivate_projectpress(): void {
+    \ProjectPress\Includes\Core\WP\Deactivator::deactivate();
 }
 
 register_deactivation_hook( __FILE__, 'deactivate_projectpress' );
+
 /**
- * The core plugin class that is used to define internationalization,
- * admin-specific hooks, and public-facing site hooks.
+ * The core plugin class that defines internationalization,
+ * administrative hooks and public-facing hooks.
+ *
+ * @since 1.0.0
  */
 require_once PROJECTPRESS_DIR . 'src/Plugin.php';
 
 /**
- * Begins execution of the plugin.
+ * Begin execution of the ProjectPress plugin.
  *
  * Since everything within the plugin is registered via hooks,
- * then kicking off the plugin from this point in the file does
- * not affect the page life cycle.
+ * starting the plugin here does not affect the page lifecycle.
  *
- * @since    1.0.0
+ * @return void
+ * @since 1.0.0
  */
-function run_projectpress() {
-
-	$plugin = new \ProjectPress\Plugin( PROJECTPRESS_FILE, PROJECTPRESS_NAME, PROJECTPRESS_VERSION );
-	$plugin->run();
-
+function run_projectpress(): void {
+    $plugin = new \ProjectPress\Plugin(
+        PROJECTPRESS_FILE,
+        PROJECTPRESS_NAME,
+        PROJECTPRESS_VERSION
+    );
+    $plugin->run();
 }
+
 run_projectpress();
-
-
-
-
