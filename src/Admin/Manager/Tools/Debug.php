@@ -9,6 +9,7 @@
 namespace ProjectPress\Admin\Manager\Tools;
 
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
+use ProjectPress\Includes\Functions\Helpers\UrlHelper;
 use ProjectPress\Includes\MSGraph\GraphService;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -134,8 +135,8 @@ final class Debug extends ToolsManager {
 		<div class="card shadow-sm">
 			<div class="card-body">
 				<h2 class="h5"><?php esc_html_e( 'Debug logging', 'projectpress' ); ?></h2>
-				<p class="text-secondary"><?php esc_html_e( 'Configure diagnostic logging from the Tools settings tab.', 'projectpress' ); ?></p>
-				<a class="btn btn-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=projectpress&group=tools&tab=general' ) ); ?>"><?php esc_html_e( 'Open Tools Settings', 'projectpress' ); ?></a>
+				<p class="text-secondary"><?php esc_html_e( 'Configure global diagnostic logging under Settings, Tools / Diagnostics.', 'projectpress' ); ?></p>
+				<a class="btn btn-primary" href="<?php echo esc_url( UrlHelper::admin_page( 'projectpress', array( 'group' => 'settings', 'tab' => 'tools' ) ) ); ?>"><?php esc_html_e( 'Open Diagnostic Settings', 'projectpress' ); ?></a>
 			</div>
 		</div>
 		</div>

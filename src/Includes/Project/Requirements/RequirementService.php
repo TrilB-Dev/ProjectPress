@@ -11,6 +11,7 @@ namespace ProjectPress\Includes\Project\Requirements;
 
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -136,7 +137,8 @@ final class RequirementService {
                 __("A requirement title is required.", "projectpress"),
             );
         }
-        $status = sanitize_key((string) ($input["status"] ?? "draft"));
+        $defaults = Settings::get_group(Settings::WORK, []);
+        $status = sanitize_key((string) ($input["status"] ?? $defaults["default_requirement_status"] ?? "draft"));
         $priority = sanitize_key((string) ($input["priority"] ?? "normal"));
         if (!in_array($status, self::statuses(), true)) {
             return new WP_Error(

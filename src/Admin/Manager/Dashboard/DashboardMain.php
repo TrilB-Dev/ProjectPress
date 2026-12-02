@@ -17,8 +17,11 @@ final class DashboardMain extends DashboardManager {
      * @return void
      */
     public function render_page_content(): void {
-        $this->header(__("ProjectPress Dashboard", "projectpress"));
-        $this->render_summary();
+        $this->header(\ProjectPress\Includes\Settings\Settings::get_string("product_name", "ProjectPress"));
+        echo '<p class="text-secondary">' . esc_html(\ProjectPress\Includes\Settings\Settings::get_string("product_description", "")) . '</p>';
+        if (!empty(\ProjectPress\Includes\Settings\Settings::get_group("layout", [])["dashboard_show_summary"])) {
+            $this->render_summary();
+        }
         $this->render_cards();
         $this->footer();
     }

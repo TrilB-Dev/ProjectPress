@@ -11,6 +11,7 @@ namespace ProjectPress\Includes\Project\Work;
 
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -108,7 +109,7 @@ final class FeatureService {
                 __("You cannot change features for this project.", "projectpress"),
             );
         }
-        $data = $this->validate($input);
+        $data = $this->validate(array_merge($feature->to_array(), $input));
         if (is_wp_error($data)) {
             return $data;
         }
@@ -146,7 +147,8 @@ final class FeatureService {
                 __("A feature title is required.", "projectpress"),
             );
         }
-        $status = sanitize_key((string) ($input["status"] ?? "planned"));
+        $defaults = Settings::get_group(Settings::WORK, []);
+        $status = sanitize_key((string) ($input["status"] ?? $defaults["default_feature_status"] ?? "planned"));
         if (!in_array($status, self::statuses(), true)) {
             return new WP_Error(
                 "projectpress_feature_status_invalid",

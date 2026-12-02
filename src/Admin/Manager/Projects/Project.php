@@ -389,7 +389,7 @@ final class Project {
             "project_label" => RequestHelper::get_integer("project_label", 0),
             "search" => RequestHelper::get_text("s", ""),
             "page" => max(1, RequestHelper::get_integer("paged", 1)),
-            "per_page" => 20,
+            "per_page" => \ProjectPress\Includes\Settings\Settings::get_int("items_per_page", 20),
         ];
 
         $projects = $this->projects->query($args);
@@ -583,14 +583,15 @@ final class Project {
             return;
         }
 
+        $defaults = \ProjectPress\Includes\Settings\Settings::get_group("projects", []);
         $data = $project
             ? $project->to_array()
             : [
                 "name" => "",
                 "description" => "",
-                "status" => Defaults::PROJECT_STATUS_DEFAULT,
-                "priority" => Defaults::PROJECT_PRIORITY_DEFAULT,
-                "visibility" => Defaults::PROJECT_VISIBILITY_DEFAULT,
+                "status" => $defaults["default_status"] ?? Defaults::PROJECT_STATUS_DEFAULT,
+                "priority" => $defaults["default_priority"] ?? Defaults::PROJECT_PRIORITY_DEFAULT,
+                "visibility" => $defaults["default_visibility"] ?? Defaults::PROJECT_VISIBILITY_DEFAULT,
             ];
         $field_values = $project ? $this->fields->values($project_id) : [];
         $global_fields = $this->fields->all(true);
@@ -699,10 +700,12 @@ final class Project {
         $input = [
             "name" => RequestHelper::text($_POST, "name", ""),
             "description" => RequestHelper::text($_POST, "description", ""),
-            "status" => RequestHelper::key($_POST, "status", Defaults::PROJECT_STATUS_DEFAULT),
-            "priority" => RequestHelper::key($_POST, "priority", Defaults::PROJECT_PRIORITY_DEFAULT),
-            "visibility" => RequestHelper::key($_POST, "visibility", Defaults::PROJECT_VISIBILITY_DEFAULT),
         ];
+        foreach (["status", "priority", "visibility"] as $field) {
+            if (array_key_exists($field, $_POST)) {
+                $input[$field] = RequestHelper::key($_POST, $field, "");
+            }
+        }
 
         if ($id > 0) {
             $project = $this->projects->find($id);

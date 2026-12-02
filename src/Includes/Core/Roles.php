@@ -7,11 +7,75 @@
  */
 namespace ProjectPress\Includes\Core;
 
+use WP_Error;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 final class Roles {
+	/** @return array<string, array> Core grants managed on the global Access page. */
+	public static function settings_capabilities(): array {
+		$keys = array(
+			'projectpress_admin_view', 'projectpress_dashboard_view',
+			'projectpress_projects_view', 'projectpress_projects_create', 'projectpress_projects_edit',
+			'projectpress_projects_edit_others', 'projectpress_projects_delete', 'projectpress_projects_taxonomies',
+			'projectpress_teams_view', 'projectpress_teams_manage', 'projectpress_fields_view', 'projectpress_fields_manage',
+		);
+		foreach ( array( 'general', 'projects', 'work', 'layout', 'access', 'notifications', 'activity', 'tools', 'content', 'reporting', 'api', 'data' ) as $group ) {
+			$keys[] = 'projectpress_settings_' . $group . '_view';
+			$keys[] = 'projectpress_settings_' . $group . '_edit';
+		}
+		return array_intersect_key( Capabilities::definitions(), array_flip( $keys ) );
+	}
+
+	/**
+	 * Update the authoritative WordPress role option in a single write.
+	 *
+	 * @param mixed $input Capability to selected-role mapping.
+	 * @return true|WP_Error
+	 */
+	public static function save_settings_grants( $input ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new WP_Error( 'projectpress_grants_forbidden', __( 'You cannot change global role grants.', 'projectpress' ) );
+		}
+		if ( ! is_array( $input ) ) {
+			return new WP_Error( 'projectpress_grants_invalid', __( 'Role grants must be an array.', 'projectpress' ) );
+		}
+		$registry = wp_roles();
+		$roles = $registry->roles;
+		$capabilities = self::settings_capabilities();
+		if ( array_diff_key( $input, $capabilities ) ) {
+			return new WP_Error( 'projectpress_grants_invalid', __( 'An unsupported capability was submitted.', 'projectpress' ) );
+		}
+		foreach ( $capabilities as $capability => $definition ) {
+			$selected = $input[ $capability ] ?? array();
+			if ( ! is_array( $selected ) ) {
+				return new WP_Error( 'projectpress_grants_invalid', __( 'Selected roles must be an array.', 'projectpress' ) );
+			}
+			foreach ( $selected as $role ) {
+				if ( ! is_string( $role ) || ! isset( $roles[ $role ] ) ) {
+					return new WP_Error( 'projectpress_grants_invalid', __( 'An unknown WordPress role was submitted.', 'projectpress' ) );
+				}
+			}
+			foreach ( $roles as $role => &$data ) {
+				if ( 'administrator' === $role || ! empty( $data['capabilities']['manage_options'] ) ) {
+					continue;
+				}
+				if ( in_array( $role, $selected, true ) ) {
+					$data['capabilities'][ $capability ] = true;
+				} else {
+					unset( $data['capabilities'][ $capability ] );
+				}
+			}
+			unset( $data );
+		}
+		if ( $roles !== $registry->roles && ! update_option( $registry->role_key, $roles ) ) {
+			return new WP_Error( 'projectpress_grants_save_failed', __( 'WordPress role grants could not be saved.', 'projectpress' ) );
+		}
+		$registry->for_site();
+		return true;
+	}
 	/** Project manager role identifier. */
 	public const MANAGER_ROLE = 'projectpress_manager';
 

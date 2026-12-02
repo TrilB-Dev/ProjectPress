@@ -31,9 +31,12 @@ final class ProjectPermissions {
 	public function can_view( Project $project, ?int $user_id = null ): bool {
 		$user_id = $user_id ?? PermissionHelper::user_id();
 		$allowed = 'public' === $project->get_visibility()
-			|| $user_id === $project->get_owner_id()
-			|| user_can( $user_id, 'projectpress_projects_view' )
-			|| user_can( $user_id, 'manage_options');
+			|| ( $user_id > 0 && (
+				$user_id === $project->get_owner_id()
+				|| user_can( $user_id, 'projectpress_projects_edit_others' )
+				|| user_can( $user_id, 'manage_options' )
+				|| $this->has_team_access( $project, $user_id )
+			) );
 		return (bool) apply_filters( 'projectpress_user_can_view_project', $allowed, $user_id, $project );
 	}
 
@@ -49,8 +52,9 @@ final class ProjectPermissions {
 		$user_id = $user_id ?? PermissionHelper::user_id();
 		$allowed = $user_id > 0
 			&& ( $user_id === $project->get_owner_id()
-				|| user_can( $user_id, 'projectpress_projects_edit' )
-				|| user_can( $user_id, 'manage_options' ) );
+				|| user_can( $user_id, 'projectpress_projects_edit_others' )
+				|| user_can( $user_id, 'manage_options' )
+				|| ( user_can( $user_id, 'projectpress_projects_edit' ) && $this->has_team_access( $project, $user_id, true ) ) );
 		return (bool) apply_filters( 'projectpress_user_can_edit_project', $allowed, $user_id, $project );
 	}
 
@@ -96,6 +100,35 @@ final class ProjectPermissions {
 	 * @since 1.0.0
 	 */
 	public function can_delete( Project $project ): bool {
-		return PermissionHelper::can_any( array( 'projectpress_projects_delete', 'manage_options' ) );
+		$user_id = PermissionHelper::user_id();
+		return $user_id > 0 && (
+			user_can( $user_id, 'manage_options' )
+			|| ( user_can( $user_id, 'projectpress_projects_delete' )
+				&& ( $user_id === $project->get_owner_id() || user_can( $user_id, 'projectpress_projects_edit_others' ) ) )
+		);
+	}
+
+	/**
+	 * Resolve active membership from authoritative team relationships.
+	 *
+	 * @param Project $project Project.
+	 * @param int     $user_id WordPress user.
+	 * @param bool    $edit Whether an editable team and member role are required.
+	 * @return bool
+	 */
+	private function has_team_access( Project $project, int $user_id, bool $edit = false ): bool {
+		$teams = new TeamRepository();
+		foreach ( $teams->for_project( $project->get_id() ) as $assignment ) {
+			if ( ! in_array( $assignment['team_role'], $edit ? array( 'owner', 'manager', 'contributor' ) : array( 'owner', 'manager', 'contributor', 'viewer' ), true ) ) {
+				continue;
+			}
+			foreach ( $teams->members( (int) $assignment['team_id'] ) as $member ) {
+				if ( $user_id === (int) $member['user_id'] && 'active' === $member['member_status']
+					&& in_array( $member['member_role'], $edit ? array( 'manager', 'member' ) : array( 'manager', 'member', 'viewer' ), true ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 }

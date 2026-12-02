@@ -11,6 +11,7 @@ namespace ProjectPress\Includes\Project\Work;
 
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -108,7 +109,7 @@ final class UserStoryService {
                 __("You cannot change user stories for this project.", "projectpress"),
             );
         }
-        $data = $this->validate($input);
+        $data = $this->validate(array_merge($story->to_array(), $input));
         if (is_wp_error($data)) {
             return $data;
         }
@@ -146,7 +147,8 @@ final class UserStoryService {
                 __("A user story title is required.", "projectpress"),
             );
         }
-        $status = sanitize_key((string) ($input["status"] ?? "backlog"));
+        $defaults = Settings::get_group(Settings::WORK, []);
+        $status = sanitize_key((string) ($input["status"] ?? $defaults["default_story_status"] ?? "backlog"));
         if (!in_array($status, self::statuses(), true)) {
             return new WP_Error(
                 "projectpress_story_status_invalid",

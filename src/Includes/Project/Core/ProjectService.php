@@ -9,6 +9,8 @@
 namespace ProjectPress\Includes\Project\Core;
 
 use ProjectPress\Includes\Core\Defaults;
+use ProjectPress\Includes\Project\Tracking\ActivityRepository;
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -93,6 +95,7 @@ final class ProjectService {
             );
         }
         do_action("projectpress_project_created", $id, $project);
+        $this->record_activity((int) $id, "created");
         return $this->repository->find($id);
     }
 
@@ -123,7 +126,23 @@ final class ProjectService {
             );
         }
         do_action("projectpress_project_updated", $updated);
+        $this->record_activity($updated->get_id(), "updated");
         return $this->repository->find($updated->get_id());
+    }
+
+    /**
+     * Record optional lifecycle activity without hiding storage failures.
+     *
+     * @param int $id Project ID.
+     * @param string $action Event identifier.
+     * @return void
+     */
+    private function record_activity(int $id, string $action): void {
+        if (!empty(Settings::get_group(Settings::ACTIVITY, [])["enabled"]) && !(new ActivityRepository())->record($id, $action)) {
+            do_action("projectpress_activity_recording_failed", $id, $action);
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+            error_log(sprintf("ProjectPress could not record %s activity for project %d.", $action, $id));
+        }
     }
 
     /**

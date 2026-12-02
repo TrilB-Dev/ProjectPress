@@ -156,7 +156,7 @@ final class ProjectManager {
      * @since 1.0.0
      */
     public function query(array $arguments = []): array {
-        return $this->repository->query(new ProjectQuery($arguments));
+        return $this->repository->query(new ProjectQuery($this->accessible_query($arguments)));
     }
 
     /**
@@ -167,7 +167,14 @@ final class ProjectManager {
      * @since 1.0.0
      */
     public function count(array $arguments = []): int {
-        return $this->repository->count(new ProjectQuery($arguments));
+        return $this->repository->count(new ProjectQuery($this->accessible_query($arguments)));
+    }
+
+    /** @return array Query arguments with non-client-controlled access restrictions. */
+    private function accessible_query(array $arguments): array {
+        $arguments["access_user_id"] = current_user_can("manage_options") || current_user_can("projectpress_projects_edit_others")
+            ? null : get_current_user_id();
+        return $arguments;
     }
 
     /**

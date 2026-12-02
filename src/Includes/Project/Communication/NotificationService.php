@@ -11,6 +11,7 @@ namespace ProjectPress\Includes\Project\Communication;
 
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -70,6 +71,9 @@ final class NotificationService {
      * @since 1.0.0
      */
     public function create(int $id, array $input) {
+        if (empty(Settings::get_group(Settings::NOTIFICATIONS, [])["enabled"])) {
+            return new WP_Error("projectpress_notifications_disabled", __("In-app notification creation is disabled globally.", "projectpress"));
+        }
         $project = $this->projects->find($id);
         if (!$project) {
             return new WP_Error("projectpress_project_not_found", __("Project not found.", "projectpress"));

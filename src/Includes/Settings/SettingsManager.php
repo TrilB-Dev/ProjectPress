@@ -10,6 +10,7 @@
 namespace ProjectPress\Includes\Settings;
 
 use ProjectPress\Includes\Core\WP\Database;
+use ProjectPress\Includes\Core\Defaults;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,8 +24,8 @@ final class SettingsManager {
 
 	public static function install(): void {
 		Database::install();
-		CoreSettings::register();
-		foreach ( self::registered_defaults() as $group => $settings ) {
+		Defaults::install_default_settings();
+		foreach ( self::$registered_groups as $group => $settings ) {
 			$stored = self::get_group( $group ) ?? array();
 			self::set_group( $group, array_merge( $settings, $stored ) );
 		}
@@ -72,15 +73,23 @@ final class SettingsManager {
 		return $settings;
 	}
 
-	public static function defaults(): array { return CoreSettings::defaults(); }
+	public static function defaults(): array { return Defaults::default_settings(); }
 
-	public static function get_group( string $group ): ?array {
+	public static function get_group( string $group, bool $with_defaults = true ): ?array {
 		global $wpdb;
 		$group = self::normalize_group( $group );
 		$value = $wpdb->get_var( $wpdb->prepare( 'SELECT setting_value FROM ' . self::table_name() . ' WHERE setting_group = %s', self::storage_group( $group ) ) );
 		$stored = null === $value ? null : maybe_unserialize( $value );
-		if ( ! is_array( $stored ) ) { return self::registered_defaults()[ $group ] ?? null; }
-		return array_merge( self::registered_defaults()[ $group ] ?? array(), $stored );
+		if ( ! $with_defaults ) {
+			return is_array( $stored ) ? $stored : null;
+		}
+		$defaults = self::registered_defaults()[ $group ] ?? array();
+		if ( 'work' === $group ) {
+			$legacy = self::get_group( 'projects', false ) ?? array();
+			$defaults = array_merge( $defaults, array_intersect_key( $legacy, $defaults ) );
+		}
+		if ( ! is_array( $stored ) ) { return $defaults ?: null; }
+		return array_merge( $defaults, $stored );
 	}
 
 	public static function set_group( string $group, array $settings ): bool {
@@ -110,9 +119,21 @@ final class SettingsManager {
 
 	private static function storage_group( string $group ): string { return 'projectpress_' . self::normalize_group( $group ); }
 	private static function logical_group( string $group ): string { return str_starts_with( $group, 'projectpress_' ) ? substr( $group, 13 ) : $group; }
-	private static function group_for_key( string $key ): string { $key = sanitize_key( $key ); return self::$registered_keys[ $key ] ?? 'general'; }
+	private static function group_for_key( string $key ): string {
+		$key = sanitize_key( $key );
+		if ( isset( self::$registered_keys[ $key ] ) ) {
+			return self::$registered_keys[ $key ];
+		}
+		$group = 'general';
+		foreach ( Defaults::default_settings() as $default_group => $settings ) {
+			if ( array_key_exists( $key, $settings ) ) {
+				$group = $default_group;
+			}
+		}
+		return $group;
+	}
 	private static function registered_defaults(): array {
-		$defaults = CoreSettings::defaults();
+		$defaults = Defaults::default_settings();
 		foreach ( self::$registered_groups as $group => $settings ) { $defaults[ $group ] = array_merge( $defaults[ $group ] ?? array(), $settings ); }
 		return $defaults;
 	}

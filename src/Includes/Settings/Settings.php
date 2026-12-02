@@ -23,11 +23,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Settings {
 	public const GENERAL       = 'general';
 	public const PROJECTS      = 'projects';
+	public const WORK          = 'work';
 	public const LAYOUT        = 'layout';
 	public const ACCESS        = 'access';
 	public const NOTIFICATIONS = 'notifications';
 	public const ACTIVITY      = 'activity';
 	public const TOOLS         = 'tools';
+	public const CONTENT       = 'content';
+	public const REPORTING     = 'reporting';
+	public const API           = 'api';
 
 	/** Get a setting value. @since 1.0.0 */
 	public static function get( string $key, $default = null ) {

@@ -730,11 +730,16 @@ final class FormFieldHelper {
 	public static function label( string $for, string $text, array $options = array() ): string {
 
 		$attributes = array_merge( $options['attributes'] ?? array(), $options );
-		unset( $attributes['attributes'], $attributes['class'], $attributes['key'], $attributes['label'], $attributes['type'], $attributes['default'], $attributes['options'], $attributes['description'], $attributes['tooltip'], $attributes['tooltip_icon'], $attributes['tooltip_type'], $attributes['items'], $attributes['help'] );
+		unset( $attributes['attributes'], $attributes['class'], $attributes['key'], $attributes['label'], $attributes['type'], $attributes['default'], $attributes['options'], $attributes['description'], $attributes['description_id'], $attributes['tooltip'], $attributes['tooltip_icon'], $attributes['tooltip_type'], $attributes['items'], $attributes['help'] );
 		$attributes['class'] = self::classes( array( 'form-label', $options['class'] ?? '' ) );
-		$attributes['for']   = $for;
+		$tag = '' === $for ? 'span' : 'label';
+		if ( '' !== $for ) {
+			$attributes['for'] = $for;
+		} else {
+			unset( $attributes['for'] );
+		}
 
-		$html = '<label ' . self::attributes_to_string( $attributes ) . '>' . esc_html( $text ) . '</label>';
+		$html = '<' . $tag . ' ' . self::attributes_to_string( $attributes ) . '>' . esc_html( $text ) . '</' . $tag . '>';
 
 		if ( ! empty( $options['tooltip'] ) ) {
 			$tooltip_type = isset( $options['tooltip_type'] ) ? (string) $options['tooltip_type'] : 'question';
@@ -745,7 +750,8 @@ final class FormFieldHelper {
 		}
 
 		if ( ! empty( $options['description'] ) ) {
-			$html .= '<div class="form-text">' . esc_html( (string) $options['description'] ) . '</div>';
+			$description_id = empty( $options['description_id'] ) ? '' : ' id="' . esc_attr( (string) $options['description_id'] ) . '"';
+			$html .= '<div class="form-text"' . $description_id . '>' . esc_html( (string) $options['description'] ) . '</div>';
 		}
 
 		return $html;
