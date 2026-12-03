@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'mrtrilb/projectpress',
-        'pretty_version' => 'dev-Master',
-        'version' => 'dev-Master',
-        'reference' => '83adcdd1e969114e8d80dc51a0fd605f19594f59',
+        'pretty_version' => 'dev-Deploy',
+        'version' => 'dev-Deploy',
+        'reference' => '826f7fa44bb1e049d71f43a1fd1e6df03c0c4996',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -137,9 +137,9 @@
             'dev_requirement' => true,
         ),
         'mrtrilb/projectpress' => array(
-            'pretty_version' => 'dev-Master',
-            'version' => 'dev-Master',
-            'reference' => '83adcdd1e969114e8d80dc51a0fd605f19594f59',
+            'pretty_version' => 'dev-Deploy',
+            'version' => 'dev-Deploy',
+            'reference' => '826f7fa44bb1e049d71f43a1fd1e6df03c0c4996',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
