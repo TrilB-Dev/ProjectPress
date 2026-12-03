@@ -54,13 +54,12 @@ final class Taxonomy {
 		if ( '' === $taxonomy ) {
 			return false;
 		}
+		if ( taxonomy_exists( $taxonomy ) ) {
+			return false;
+		}
 
 		$definition = self::normalize_definition( $taxonomy, $config );
 		self::$registered[ $taxonomy ] = $definition;
-
-		if ( taxonomy_exists( $taxonomy ) ) {
-			return true;
-		}
 
 		self::register_single( $taxonomy, $definition );
 
@@ -80,7 +79,12 @@ final class Taxonomy {
 			return false;
 		}
 
-		$taxonomy = '' !== $group_key ? self::normalize_taxonomy( $group_key ) : ( 0 === strpos( $taxonomy_slug, self::$taxonomy_prefix ) ? $taxonomy_slug : self::normalize_taxonomy( self::$taxonomy_prefix . $taxonomy_slug ) );
+		$taxonomy = '' !== $group_key
+			? self::normalize_taxonomy( $group_key )
+			: ( 0 === strpos( $taxonomy_slug, self::$taxonomy_prefix )
+				? substr( $taxonomy_slug, strlen( self::$taxonomy_prefix ) )
+				: $taxonomy_slug );
+		$taxonomy = self::normalize_taxonomy( $taxonomy );
 
 		$labels = array(
 			'name'          => $data['name'] ?? self::humanize_slug( $taxonomy ),
@@ -98,7 +102,7 @@ final class Taxonomy {
 		);
 
 		$config = array(
-			'post_type'          	=> self::normalize_post_types( $data['post_type'] ?? $data['post_types'] ?? array() ),
+			'post_type'          	=> self::normalize_post_types( $data['post_type'] ?? $data['post_types'] ?? $data['object_type'] ?? array() ),
 			'label'                	=> $data['label'] ?? self::humanize_slug( $taxonomy ),
 			'description'          	=> $data['description'] ?? '',
 			'labels'               	=> array_merge( $labels, (array) ( $data['labels'] ?? array() ) ),
@@ -193,7 +197,9 @@ final class Taxonomy {
 		register_taxonomy( $taxonomy, $normalized_post_types, $args );
 
 		foreach ( $normalized_post_types as $post_type ) {
-			register_taxonomy_for_object_type( $taxonomy, $post_type );
+			if ( function_exists( 'register_taxonomy_for_object_type' ) ) {
+				register_taxonomy_for_object_type( $taxonomy, $post_type );
+			}
 		}
 
 		if ( ! empty( $meta ) ) {
@@ -409,6 +415,11 @@ final class Taxonomy {
 		);
 
 		$definition = array_replace_recursive( $definition, $config );
+
+		if ( isset( $definition['object_type'] ) && empty( $definition['post_type'] ) && empty( $definition['post_types'] ) ) {
+			$definition['post_type'] = self::normalize_post_types( $definition['object_type'] );
+			unset( $definition['object_type'] );
+		}
 
 		if ( isset( $definition['post_type'] ) ) {
 			$definition['post_type'] = self::normalize_post_types( $definition['post_type'] );

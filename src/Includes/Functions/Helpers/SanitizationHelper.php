@@ -55,8 +55,8 @@ final class SanitizationHelper {
 		if ( ! is_scalar( $value ) ) {
 			return $fallback;
 		}
-
-		$sanitized = function_exists( '\\sanitize_key' ) ? \sanitize_key( (string) $value ) : strtolower( preg_replace( '/[^a-z0-9_\-]+/', '', (string) $value ) );
+		$value = strtolower( (string) $value );
+		$sanitized = preg_replace( '/[^a-z0-9_\-]+/', '', $value );
 		return '' !== $sanitized ? $sanitized : $fallback;
 	}
 

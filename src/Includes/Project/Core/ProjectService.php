@@ -236,7 +236,7 @@ final class ProjectService {
      */
     private function delete_wordpress_content(int $project_id) {
         $post_ids = get_posts([
-            "post_type" => ["pp_note", "pp_document", "pp_update", "pp_discussion"],
+            "post_type" => ['pp_note','pp_document','pp_update','pp_discussion'],
             "post_status" => "any",
             "posts_per_page" => -1,
             "fields" => "ids",
@@ -252,7 +252,7 @@ final class ProjectService {
             }
         }
         $attachment_ids = get_posts([
-            "post_type" => "attachment",
+            'post_type'=>'attachment',
             "post_status" => "inherit",
             "posts_per_page" => -1,
             "fields" => "ids",
@@ -261,7 +261,7 @@ final class ProjectService {
         ]);
         foreach ($attachment_ids as $attachment_id) {
             foreach (
-                ["_pp_project_id", "_pp_object_type", "_pp_object_id", "_pp_file_visibility", "_pp_file_description"]
+                ['_pp_project_id', '_pp_object_type', '_pp_object_id', '_pp_file_visibility', '_pp_file_description']
                 as $key
             ) {
                 delete_post_meta(absint($attachment_id), $key);

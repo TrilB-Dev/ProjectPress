@@ -3,6 +3,7 @@
 declare( strict_types=1 );
 
 namespace {
+    if ( ! defined( 'ARRAY_A' ) ) { define( 'ARRAY_A', 'ARRAY_A' ); }
     if ( ! function_exists( 'wp_unslash' ) ) { function wp_unslash( $value ) { return is_string( $value ) ? stripslashes( $value ) : $value; } }
     if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $key ): string { return strtolower( preg_replace( '/[^a-z0-9_\-]/', '', (string) $key ) ); } }
     if ( ! function_exists( '__' ) ) { function __( $text, $domain = null ): string { return (string) $text; } }
@@ -15,7 +16,7 @@ namespace {
     if ( ! function_exists( 'maybe_serialize' ) ) { function maybe_serialize( $data ) { return serialize( $data ); } }
     if ( ! function_exists( 'maybe_unserialize' ) ) { function maybe_unserialize( $data ) { return is_string( $data ) ? @unserialize( $data ) : $data; } }
     if ( ! function_exists( 'current_time' ) ) { function current_time( $type='mysql' ) { return '2026-01-01 00:00:00'; } }
-    if ( ! class_exists( 'wpdb' ) ) { class wpdb { public $prefix='wp_'; public function prepare($query,...$args){return$query;} public function replace($table,$data,$format=null){$GLOBALS['projectpress_settings_store'][$table]=$data;return true;} public function get_var($query){return null;} public function delete($table,$where,$format=null){return true;} } }
+    if ( ! class_exists( 'wpdb' ) ) { class wpdb { public $prefix='wp_'; public function prepare($query,...$args){return$query;} public function replace($table,$data,$format=null){$GLOBALS['projectpress_settings_store'][$table]=$data;return true;} public function get_var($query){return null;} public function get_results($query,$output=null):array{return array();} public function delete($table,$where,$format=null){return true;} } }
 }
 
 namespace ProjectPress\Tests\Unit {

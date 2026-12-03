@@ -131,7 +131,7 @@ final class FunctionsPlugins {
             }
 
             $input = $this->parse_settings_payload();
-            LoggerHelper::write_log( 'ProjectPress plugin settings payload parsed.', $input );
+            LoggerHelper::write_log( 'ProjectPress plugin settings payload parsed.' );
 
             if ( ! is_array( $input ) ) {
                 $message = __( 'The ProjectPress plugin settings payload is invalid.', 'projectpress' );
@@ -140,7 +140,7 @@ final class FunctionsPlugins {
             }
 
             $settings = $plugin->sanitize_settings( $input );
-            LoggerHelper::write_log( sprintf( 'ProjectPress plugin settings sanitized for %s.', $slug ), $settings );
+            LoggerHelper::write_log( sprintf( 'ProjectPress plugin settings sanitized for %s.', $slug ) );
 
             if ( ! is_array( $settings ) ) {
                 $message = __( 'The ProjectPress plugin settings could not be sanitized.', 'projectpress' );
@@ -166,10 +166,17 @@ final class FunctionsPlugins {
 
             LoggerHelper::write_log( sprintf( 'ProjectPress plugin settings saved successfully for %s.', $slug ), $settings );
 
+            $response_settings = $settings;
+            foreach ( array( 'github_access_token', 'github_webhook_secret' ) as $secret_key ) {
+                if ( array_key_exists( $secret_key, $response_settings ) ) {
+                    $response_settings[ $secret_key ] = '';
+                }
+            }
+
             AjaxHelper::success(
                 [
                     'slug' => $slug,
-                    'settings' => $settings,
+                    'settings' => $response_settings,
                     'message' => __( 'Plugin settings saved successfully.', 'projectpress' ),
                     'alert' => AlertHelper::get_admin_notice( __( 'Plugin settings saved successfully.', 'projectpress' ), 'success' ),
                 ]
@@ -225,10 +232,17 @@ final class FunctionsPlugins {
                 return new \WP_REST_Response( array( 'message' => __( 'The ProjectPress plugin settings could not be saved.', 'projectpress' ) ), 500 );
             }
 
+            $response_settings = $settings;
+            foreach ( array( 'github_access_token', 'github_webhook_secret' ) as $secret_key ) {
+                if ( array_key_exists( $secret_key, $response_settings ) ) {
+                    $response_settings[ $secret_key ] = '';
+                }
+            }
+
             return rest_ensure_response(
                 array(
                     'slug' => $slug,
-                    'settings' => $settings,
+                    'settings' => $response_settings,
                     'message' => __( 'Plugin settings saved successfully.', 'projectpress' ),
                 )
             );

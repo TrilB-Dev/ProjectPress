@@ -1,11 +1,12 @@
 <?php
 /**
- * 
+ *
  * @since 1.0.0
  */
 namespace ProjectPress\Includes\Plugins\GitHub\Includes;
 
 use ProjectPress\Includes\Plugins\GitHub\Includes\Settings\Settings;
+use ProjectPress\Includes\Plugins\GitHub\API\GitHubAPI;
 /**
  * The core plugin class.
  *
@@ -27,11 +28,18 @@ final class Includes {
      */
     private Settings $settings;
     /**
+     * GitHub API instance.
+     *
+     * @var GitHubAPI
+     */
+    private GitHubAPI $api;
+    /**
      * Private constructor to prevent direct instantiation.
      * @since 1.0.0
      */
     private function __construct() {
         $this->settings = new Settings();
+        $this->api = new GitHubAPI();
     }
     /**
      * Returns the single instance of the class.

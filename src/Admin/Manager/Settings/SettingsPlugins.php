@@ -93,6 +93,17 @@ final class SettingsPlugins {
                                     'type' => 'text',
                                 ]
                             ); ?>
+                        <?php elseif ( 'password' === $type ) : ?>
+                            <?php echo FormFieldHelper::input(
+                                $name,
+                                '',
+                                [
+                                    'id' => 'projectpress-' . $key,
+                                    'type' => 'password',
+                                    'autocomplete' => 'new-password',
+                                    'placeholder' => __( 'Leave blank to keep the current value', 'projectpress' ),
+                                ]
+                            ); ?>
 
                         <?php elseif ( 'switch' === $type ) : ?>
                             <?php echo FormFieldHelper::switch(

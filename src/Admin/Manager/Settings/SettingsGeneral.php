@@ -7,7 +7,7 @@
  * @since 1.0.0
  */
 
-namespace ProjectPress\Admin\Settings;
+namespace ProjectPress\Admin\Manager\Settings;
 
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;

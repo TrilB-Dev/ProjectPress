@@ -31,7 +31,11 @@ final class Backlog {
                 $status =
                     is_object($item) && method_exists($item, "get_status")
                         ? $item->get_status()
-                        : (string) ($item["status"] ?? "");
+                        : (
+                            is_object($item) && method_exists($item, "get")
+                                ? (string) $item->get("status", "")
+                                : (is_array($item) ? (string) ($item["status"] ?? "") : "")
+                        );
                 return !in_array($status, ["done", "completed", "cancelled", "rejected"], true);
             }),
         );

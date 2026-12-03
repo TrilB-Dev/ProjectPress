@@ -28,7 +28,14 @@
             "homepage": "https://trilb.dev"
         }
     ],
-    "require": {},
+    "require": {
+        "defuse/php-encryption": "^2.4",
+        "datatables.net/editor-php": "^3.1",
+        "knplabs/github-api": "3.0",
+        "symfony/http-client": "^8.2",
+        "nyholm/psr7": "^1.8",
+        "bbsnly/chartjs-php": "^5.0"
+    },
     "require-dev": {
         "php-stubs/wordpress-stubs": "^6.9",
         "arts/elementor-stubs": "^4.2",
@@ -54,7 +61,8 @@
     },
     "config": {
         "allow-plugins": {
-            "dealerdirect/phpcodesniffer-composer-installer": true
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "php-http/discovery": true
         }
     }
 }

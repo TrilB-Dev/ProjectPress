@@ -3,7 +3,7 @@
 declare( strict_types=1 );
 
 if ( ! defined( 'ABSPATH' ) ) { define( 'ABSPATH', __DIR__ . DIRECTORY_SEPARATOR ); }
-if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $key ): string { return strtolower( preg_replace( '/[^a-z0-9_\-]/', '', (string) $key ) ); } }
+if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $key ): string { $key = strtolower( (string) $key ); return preg_replace( '/[^a-z0-9_\-]+/', '', $key ); } }
 if ( ! function_exists( '__' ) ) { function __( $text, $domain = null ): string { return (string) $text; } }
 if ( ! function_exists( 'sanitize_title' ) ) { function sanitize_title( $title, $fallback_title = '', $context = 'save' ): string { $slug = strtolower( trim( preg_replace( '/[^a-z0-9]+/', '-', (string) $title ), '-' ) ); return '' !== $slug ? $slug : (string) $fallback_title; } }
 if ( ! function_exists( 'sanitize_text_field' ) ) { function sanitize_text_field( $text ): string { return trim( strip_tags( (string) $text ) ); } }
