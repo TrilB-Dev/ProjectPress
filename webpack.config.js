@@ -46,7 +46,12 @@ const entries = {
   'admin.ajax': './src/Assets/js/admin.ajax.js',
 
   'wpoverride': './src/Assets/scss/wpoverride.scss',
-  'chart': './src/Assets/js/chart.js'
+  'admin.chart': './src/Assets/js/admin.chart.js',
+
+  'admin.datatables': [
+    './src/Assets/js/admin.datatables.js',
+    './src/Assets/scss/admin.datatables.scss',
+  ],
 };
 
 const fontAwesomeEntries = {
