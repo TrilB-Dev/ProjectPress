@@ -16,7 +16,16 @@
 		"rename": "node Scripts/rename-plugin.js",
 		"i18n:pot": "node scripts/generate-pot.js",
 		"i18n:mo": "node scripts/generate-mo.js",
-		"test": "echo \"Error: no test specified\" && exit 1"
+		"test": "npm run test:unit && npm run test:e2e",
+		"test:unit": "php ./vendor/bin/phpunit --configuration phpunit.xml.dist --testsuite unit",
+		"test:e2e": "playwright test",
+		"test:e2e:headed": "playwright test --headed",
+		"test:e2e:debug": "playwright test --debug",
+		"test:e2e:ui": "playwright test --ui",
+		"wp-env:start": "wp-env start",
+		"wp-env:stop": "wp-env stop",
+		"wp-env:destroy": "wp-env destroy",
+		"wp-env:clean": "wp-env clean"
 	},
 	"dependencies": {
 		"@crestapps/bootstrap-select": "^1.2.1",

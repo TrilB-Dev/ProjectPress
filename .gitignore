@@ -26,6 +26,7 @@ Thumbs.db
 *.tmp
 *.swp
 *~
+Packages/
 
 # IDE files
 #.vscode/
@@ -69,6 +70,9 @@ yarn-error.log*
 #phpunit.xml
 #tests/
 coverage/
+artifacts/
+playwright-report/
+test-results/
 
 # Local development
 local-config.php

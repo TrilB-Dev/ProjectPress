@@ -1,5 +1,7 @@
 {
   "core": "WordPress/WordPress#6.6.3",
+  "phpVersion": "8.4",
+  "port": 8888,
   "plugins": [
     "."
   ],
@@ -8,8 +10,7 @@
     "WP_DEBUG": true,
     "SCRIPT_DEBUG": true,
     "FS_METHOD": "direct"
-  },
-  "testsEnvironment": true
+  }
 }
 
 

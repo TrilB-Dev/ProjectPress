@@ -41,7 +41,6 @@ final class GitHub implements
     I18nProviderInterface,
     AdminMenuProviderInterface,
     AdminSidebarProviderInterface,
-    RestRouteProviderInterface,
     DatabaseProviderInterface {
     /**
      * Singleton instance of the GitHub plugin.
@@ -165,6 +164,7 @@ final class GitHub implements
      */
     public function init(): void {
         Includes::get_instance()->init();
+        add_action( 'rest_api_init', [ $this, 'register_rest_routes' ] );
     }
     /**
      * Register the plugin database tables.
@@ -228,7 +228,7 @@ final class GitHub implements
                 "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
                 "connection_id bigint(20) unsigned NOT NULL,\n" .
                 "sync_key varchar(128) NOT NULL,\n" .
-                "cursor text DEFAULT NULL,\n" .
+                "sync_cursor text DEFAULT NULL,\n" .
                 "last_success_at datetime DEFAULT NULL,\n" .
                 "last_error text DEFAULT NULL,\n" .
                 "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
