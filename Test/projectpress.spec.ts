@@ -33,3 +33,12 @@ test('loads the plugin settings page and GitHub plugin card', async ({ page }) =
 
   await expect(page.getByText('GitHub', { exact: true }).first()).toBeVisible();
 });
+
+test('shows SPDX plugin settings and workspace controls', async ({ page }) => {
+  await page.goto('/wp-admin/admin.php?page=projectpress&group=settings&tab=plugins');
+  await expect(page.getByText('SPDX', { exact: true }).first()).toBeVisible();
+
+  await page.goto('/wp-admin/admin.php?page=projectpress&group=project-manager&tab=new');
+  await expect(page.getByLabel('Name', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Create Project|Save Project/i }).first()).toBeVisible();
+});

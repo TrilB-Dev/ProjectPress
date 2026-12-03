@@ -305,6 +305,15 @@ final class ProjectRepository {
                 'notes',
                 'files',
                 'project_settings',
+                'spdx_documents',
+                'spdx_element_mappings',
+                'spdx_validation_runs',
+                'spdx_validation_findings',
+                'spdx_comparison_runs',
+                'spdx_policy_profiles',
+                'spdx_policy_findings',
+                'spdx_tool_runs',
+                'spdx_audit_events',
             ];
             foreach ($tables as $table) {
                 if (false === $wpdb->delete(Database::table_name($table), ["project_id" => $id], ["%d"])) {

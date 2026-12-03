@@ -20,7 +20,7 @@ final class Relationship extends ProjectRecord {
      * @since 1.0.0
      */
     public function get_source_id(): int {
-        return absint($this->get("source_project_id", 0));
+        return absint($this->get("source_id", $this->get("source_project_id", 0)));
     }
     /**
      * get_target_id.
@@ -30,7 +30,7 @@ final class Relationship extends ProjectRecord {
      * @since 1.0.0
      */
     public function get_target_id(): int {
-        return absint($this->get("target_project_id", 0));
+        return absint($this->get("target_id", $this->get("target_project_id", 0)));
     }
     /**
      * get_type.
@@ -40,6 +40,6 @@ final class Relationship extends ProjectRecord {
      * @since 1.0.0
      */
     public function get_type(): string {
-        return (string) $this->get("relationship", "");
+        return (string) $this->get("relationship_type", $this->get("relationship", ""));
     }
 }
