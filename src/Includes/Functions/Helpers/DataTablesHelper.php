@@ -481,18 +481,7 @@ final class DataTablesHelper {
             $html .= "</tr></tfoot>";
         }
 
-        $html .= "<tbody>";
-        if (empty($rows) && empty($js_options["ajax"])) {
-            $html .=
-                '<tr><td colspan="' .
-                count($normalized_columns) .
-                '">' .
-                esc_html__("No records available.", "projectpress") .
-                "</td></tr>";
-        } elseif (!empty($rows)) {
-            // Client-side row data is supplied through the DataTables `data` option.
-        }
-        $html .= "</tbody></table>";
+        $html .= "<tbody></tbody></table>";
 
         return $html;
     }
