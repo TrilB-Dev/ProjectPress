@@ -422,9 +422,7 @@ final class DataTablesHelper {
             if (null !== $column["orderSequence"]) {
                 $js_column["orderSequence"] = $column["orderSequence"];
             }
-            if ("" !== $column["defaultContent"]) {
-                $js_column["defaultContent"] = $column["defaultContent"];
-            }
+            $js_column["defaultContent"] = $column["defaultContent"];
             if (null !== $column["columnControl"]) {
                 $js_column["columnControl"] = $column["columnControl"];
             }
