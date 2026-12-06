@@ -286,6 +286,7 @@ final class ProjectManager extends Manager {
 		$this->people_communication = new PeopleCommunication($this->projects, $permissions);
 		$this->reporting = new Reporting($this->projects, $permissions);
 		$this->composition = new Composition($this->projects, $permissions);
+		$this->register_datatables();
 
 		add_action("admin_post_projectpress_project_save", [$this->global_projects, "handle_global_save"]);
 		add_action("admin_post_projectpress_project_archive", [$this->global_projects, "handle_global_archive"]);
@@ -337,6 +338,15 @@ final class ProjectManager extends Manager {
 	public function register_assets(Assets $assets): void {
 		$this->register_page_assets($assets, ["projectpress"], "projects");
 		DataTablesHelper::register_assets($assets, "page", "projectpress");
+	}
+	/**
+	 * Register datatables AJAX endpoint.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
+	public function register_datatables(): void {
+		DataTablesHelper::register_ajax_endpoint();
 	}
 
 	/**
