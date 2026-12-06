@@ -119,7 +119,22 @@ final class Project {
         }
         $rows = [];
         foreach ($projects as $project) {
-            $rows[] = $this->format_project_datatable_row([], $project);
+            $row = $this->format_project_datatable_row([], $project);
+            $rows[] = array_merge(
+                [
+                    "checkbox" => "",
+                    "key" => "",
+                    "name" => "",
+                    "owner" => "",
+                    "type" => "",
+                    "status" => "",
+                    "priority" => "",
+                    "start_date" => "",
+                    "target_end_date" => "",
+                    "actions" => "",
+                ],
+                $row,
+            );
         }
         ?>
 		<div class="d-flex justify-content-between align-items-center mb-3">
@@ -177,40 +192,49 @@ final class Project {
 							"orderable" => false,
 							"escape" => false,
 							"className" => "text-center",
+							"defaultContent" => "",
 						],
 						[
 							"field" => "key",
 							"title" => __("Key", "projectpress"),
-							"escape" => false
+							"escape" => false,
+							"defaultContent" => "",
 						],
 						[
 							"field" => "name",
 							"title" => __("Project", "projectpress"),
-							"escape" => false
+							"escape" => false,
+							"defaultContent" => "",
 						],
 						[
 							"field" => "owner",
-							"title" => __("Owner", "projectpress")
+							"title" => __("Owner", "projectpress"),
+							"defaultContent" => "",
 						],
 						[
 							"field" => "type",
-							"title" => __("Type", "projectpress")
+							"title" => __("Type", "projectpress"),
+							"defaultContent" => "",
 						],
 						[
 							"field" => "status",
-							"title" => __("Status", "projectpress")
+							"title" => __("Status", "projectpress"),
+							"defaultContent" => "",
 						],
 						[
 							"field" => "priority",
-							"title" => __("Priority", "projectpress")
+							"title" => __("Priority", "projectpress"),
+							"defaultContent" => "",
 						],
 						[
 							"field" => "start_date",
-							"title" => __("Start Date", "projectpress")
+							"title" => __("Start Date", "projectpress"),
+							"defaultContent" => "",
 						],
 						[
 							"field" => "target_end_date",
-							"title" => __("Target Date", "projectpress")
+							"title" => __("Target Date", "projectpress"),
+							"defaultContent" => "",
 						],
 						[
 							"field" => "actions",
@@ -218,6 +242,7 @@ final class Project {
 							"searchable" => false,
 							"orderable" => false,
 							"escape" => false,
+							"defaultContent" => "",
 						],
 					],
 					$rows,
@@ -265,7 +290,7 @@ final class Project {
 					"id" => "project-select-" . $projects->get_id(),
 				],
 			);
-		$row['key'] = $projects->get_key();
+		$row["key"] = (string) $projects->get_key();
 
 		$overview_url = admin_url(
 			"admin.php?page=projectpress&group=project-manager&tab=overview&project_id=" .
