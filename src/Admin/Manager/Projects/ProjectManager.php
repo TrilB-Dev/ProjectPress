@@ -62,12 +62,6 @@ final class ProjectManager extends Manager {
 	private ActivityRepository $activity;
 
 	/**
-	 * @var Project
-	 * @since 1.0.0
-	 */
-	private Project $details;
-
-	/**
 	 * Global project list and lifecycle handler.
 	 *
 	 * @var Project
@@ -234,7 +228,6 @@ final class ProjectManager extends Manager {
 		'reporting'=>'Reporting',
 		'composition'=>'Composition',
 		"overview" => "Overview",
-		"details" => "Details",
 		"members" => "Members",
 		"requirements" => "Requirements",
 		"features" => "Features",
@@ -262,7 +255,6 @@ final class ProjectManager extends Manager {
 		$permissions = new ProjectPermissions();
 		$this->teams = new TeamRepository();
 		$this->activity = new ActivityRepository();
-		$this->details = new Project($this->projects, $permissions);
 		$this->members = new Teams($this->projects, $permissions);
 		$this->global_projects = new Project($this->projects, $permissions);
 		$this->global_teams = new Teams($this->projects, $permissions);
@@ -298,7 +290,6 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_team_member_save", [$this->global_teams, "handle_global_member_save"]);
 		add_action("admin_post_projectpress_team_project_save", [$this->global_teams, "handle_global_project_save"]);
 		add_action("admin_post_projectpress_field_save", [$this->fields, "handle_save"]);
-		add_action("admin_post_projectpress_workspace_project_details_save", [$this->details, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_project_team_assign", [$this->members, "handle_assign"]);
 		add_action("admin_post_projectpress_workspace_project_team_remove", [$this->members, "handle_remove"]);
 		add_action("admin_post_projectpress_workspace_task_save", [$this->tasks, "handle_save"]);
@@ -347,6 +338,12 @@ final class ProjectManager extends Manager {
 	 */
 	public function register_datatables(): void {
 		DataTablesHelper::register_ajax_endpoint();
+		add_filter(
+            "projectpress_datatables_project_row",
+            ["\ProjectPress\Admin\Manager\Projects\Project", "format_project_datatable_row"],
+            10,
+            4,
+        );
 	}
 
 	/**
@@ -378,7 +375,7 @@ final class ProjectManager extends Manager {
 			wp_die(esc_html__("You are not authorised to view Project Manager.", "projectpress"));
 		}
 
-		$allowed_tabs = ["projects", "new", "edit", "categories", "tags", "types", "labels", "fields", "teams"];
+		$allowed_tabs = ["projects", "overview", "new", "edit", "categories", "tags", "types", "labels", "fields", "teams"];
 		$tab = $this->normalize_route(
 			"" !== $tab ? $tab : RequestHelper::get_key("tab", "projects"),
 			array_combine($allowed_tabs, $allowed_tabs),
@@ -388,11 +385,13 @@ final class ProjectManager extends Manager {
 		$this->header(__("Project Manager", "projectpress"));
 
 		switch ($tab) {
-			case "new":
-				$this->global_projects->render_global_form();
+			case "projects":
+				$this->global_projects->render_project_list();
 				break;
-			case "edit":
-				$this->global_projects->render_global_form(RequestHelper::get_integer("project_id", 0));
+			case "overview":
+				$this->global_projects->render_project_overview(
+					RequestHelper::get_integer("project_id", 0),
+				);
 				break;
 			case "categories":
 				$this->categories->render();
@@ -413,7 +412,7 @@ final class ProjectManager extends Manager {
 				$this->global_teams->render_global();
 				break;
 			default:
-				$this->global_projects->render_global_list();
+				$this->global_projects->render_project_list();
 		}
 
 		$this->footer();
@@ -523,9 +522,6 @@ final class ProjectManager extends Manager {
 		switch ($tab) {
 			case "overview":
 				$this->render_overview();
-				break;
-			case "details":
-				$this->details->render($this->project);
 				break;
 			case "members":
 				$this->members->render($this->project);
