@@ -6,10 +6,11 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -94,14 +95,12 @@ final class Requirements {
 									method="post"
 									action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 								>
-									<input type="hidden" name="action" value="projectpress_workspace_requirement_delete"/>
-									<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-									<input type="hidden" name="requirement_id" value="<?php echo esc_attr((string) $item->get_id()); ?>"/>
+									<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_requirement_delete', array( 'type' => 'hidden' ) ); ?>
+									<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+									<?php echo FormFieldHelper::input( 'requirement_id', (string) $item->get_id(), array( 'type' => 'hidden' ) ); ?>
 									<?php wp_nonce_field("projectpress_workspace_requirement_delete"); ?>
 
-									<button class="btn btn-sm btn-outline-danger" type="submit">
-										<?php esc_html_e("Delete", "projectpress"); ?>
-									</button>
+									<?php echo FormFieldHelper::button( __( "Delete", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
 								</form>
 							<?php endif; ?>
 						</div>
@@ -120,49 +119,35 @@ final class Requirements {
 							method="post"
 							action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 						>
-							<input type="hidden" name="action" value="projectpress_workspace_requirement_save"/>
-							<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
+							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_requirement_save', array( 'type' => 'hidden' ) ); ?>
+							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
 							<?php wp_nonce_field("projectpress_workspace_requirement_save"); ?>
 
-							<label class="form-label" for="requirement-title">
-								<?php esc_html_e("Title", "projectpress"); ?>
-							</label>
-							<input class="form-control" id="requirement-title" name="title" required/>
+							<?php echo FormFieldHelper::label( 'requirement-title', __( "Title", "projectpress" ) ); ?>
+							<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'requirement-title', 'required' => true ) ); ?>
 
-							<label class="form-label mt-3" for="requirement-description">
-								<?php esc_html_e("Description", "projectpress"); ?>
-							</label>
-							<textarea
-								class="form-control"
-								id="requirement-description"
-								name="description"
-							></textarea>
+							<?php echo FormFieldHelper::label( 'requirement-description', __( "Description", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'requirement-description', 'rows' => 4 ) ); ?>
 
-							<label class="form-label mt-3" for="requirement-status">
-								<?php esc_html_e("Status", "projectpress"); ?>
-							</label>
-							<select class="form-select" id="requirement-status" name="status">
-								<?php foreach (RequirementService::statuses() as $status): ?>
-									<option value="<?php echo esc_attr($status); ?>">
-										<?php echo esc_html($this->humanise($status)); ?>
-									</option>
-								<?php endforeach; ?>
-							</select>
+							<?php echo FormFieldHelper::label( 'requirement-status', __( "Status", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php
+							$status_options = array();
+							foreach ( RequirementService::statuses() as $status ) {
+								$status_options[ $status ] = $this->humanise( $status );
+							}
+							echo FormFieldHelper::select( 'status', $status_options, '', array( 'id' => 'requirement-status' ) );
+							?>
 
-							<label class="form-label mt-3" for="requirement-priority">
-								<?php esc_html_e("Priority", "projectpress"); ?>
-							</label>
-							<select class="form-select" id="requirement-priority" name="priority">
-								<?php foreach (RequirementService::priorities() as $priority): ?>
-									<option value="<?php echo esc_attr($priority); ?>">
-										<?php echo esc_html($this->humanise($priority)); ?>
-									</option>
-								<?php endforeach; ?>
-							</select>
+							<?php echo FormFieldHelper::label( 'requirement-priority', __( "Priority", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php
+							$priority_options = array();
+							foreach ( RequirementService::priorities() as $priority ) {
+								$priority_options[ $priority ] = $this->humanise( $priority );
+							}
+							echo FormFieldHelper::select( 'priority', $priority_options, '', array( 'id' => 'requirement-priority' ) );
+							?>
 
-							<button class="btn btn-primary mt-3" type="submit">
-								<?php esc_html_e("Create Requirement", "projectpress"); ?>
-							</button>
+							<?php echo FormFieldHelper::button( __( "Create Requirement", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 						</form>
 					<?php else: ?>
 						<p class="text-secondary mb-0">

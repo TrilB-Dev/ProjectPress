@@ -9,8 +9,8 @@
 //prettier-ignore
 namespace ProjectPress\Admin\Manager\Settings;
 
-use ProjectPress\Includes\Core\Defaults;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
+use ProjectPress\Includes\Project\Core\ProjectClassificationRepository;
 
 if (!defined("ABSPATH")) {
     exit();
@@ -22,17 +22,17 @@ final class SettingsProjects {
         $fields = [
             "default_status" => [
                 "label" => __("Default Project Status", "projectpress"),
-                "options" => Defaults::project_status_labels(),
+                "options" => ProjectClassificationRepository::value_choices("pp_project_status"),
                 "description" => __("The initial status assigned to a newly created project.", "projectpress"),
             ],
             "default_priority" => [
                 "label" => __("Default Project Priority", "projectpress"),
-                "options" => Defaults::project_priority_labels(),
+                "options" => ProjectClassificationRepository::value_choices("pp_project_priority"),
                 "description" => __("The initial priority assigned to a newly created project.", "projectpress"),
             ],
             "default_visibility" => [
                 "label" => __("Default Project Visibility", "projectpress"),
-                "options" => Defaults::project_visibility_labels(),
+                "options" => ProjectClassificationRepository::value_choices("pp_project_visibility"),
                 "description" => __("The initial visibility assigned to a newly created project.", "projectpress"),
             ],
         ];

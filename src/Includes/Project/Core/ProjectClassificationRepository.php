@@ -23,6 +23,83 @@ if (!defined("ABSPATH")) {
  */
 final class ProjectClassificationRepository {
     /**
+     * Taxonomies that provide project status, priority, and visibility choices.
+     *
+     * @var array<string>
+     */
+    private const PROJECT_VALUE_TAXONOMIES = [
+        "pp_project_status",
+        "pp_project_priority",
+        "pp_project_visibility",
+    ];
+
+    /**
+     * Get enabled term choices for a project value taxonomy.
+     *
+     * @param string $taxonomy Taxonomy name.
+     * @return array<string,string>
+     */
+    public static function value_choices(string $taxonomy): array {
+        if (!in_array($taxonomy, self::PROJECT_VALUE_TAXONOMIES, true)) {
+            return [];
+        }
+        if (!function_exists("get_terms") || !function_exists("get_term_meta")) {
+            return [];
+        }
+
+        $terms = get_terms([
+            "taxonomy" => $taxonomy,
+            "hide_empty" => false,
+            "orderby" => "meta_value_num",
+            "meta_key" => "_pp_sort_order",
+            "order" => "ASC",
+        ]);
+        $choices = [];
+
+        foreach (is_wp_error($terms) ? [] : $terms as $term) {
+            $enabled = get_term_meta($term->term_id, "_pp_enabled", true);
+            if ("" !== (string) $enabled && !in_array($enabled, [true, 1, "1"], true)) {
+                continue;
+            }
+            $choices[$term->slug] = $term->name;
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Get the slugs available in a project value taxonomy.
+     *
+     * @param string $taxonomy Taxonomy name.
+     * @return array<int,string>
+     */
+    public static function value_slugs(string $taxonomy): array {
+        return array_keys(self::value_choices($taxonomy));
+    }
+
+    /**
+     * Resolve a configured project value against installed taxonomy terms.
+     *
+     * @param string $taxonomy Taxonomy name.
+     * @param string $configured Configured slug.
+     * @param string $fallback Fallback slug.
+     * @return string
+     */
+    public static function value_default(string $taxonomy, string $configured, string $fallback): string {
+        $choices = self::value_choices($taxonomy);
+        if (empty($choices)) {
+            return "" !== $configured ? $configured : $fallback;
+        }
+        if ("" !== $configured && array_key_exists($configured, $choices)) {
+            return $configured;
+        }
+        if (array_key_exists($fallback, $choices)) {
+            return $fallback;
+        }
+        $first_choice = array_key_first($choices);
+        return false !== $first_choice ? (string) $first_choice : $fallback;
+    }
+    /**
      * Allowed project taxonomies.
      *
      * @return array

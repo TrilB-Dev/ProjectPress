@@ -23,6 +23,18 @@ if (!defined("ABSPATH")) {
  */
 final class DataTablesHelper {
     /**
+     * Ajax actions already registered during the current PHP request.
+     *
+     * @var array<string,bool>
+     */
+    private static array $registered_actions = [];
+    /**
+     * Registered table configurations for the generic Ajax endpoint.
+     *
+     * @var array<string,array<string,mixed>>
+     */
+    private static array $table_configs = [];
+    /**
      * Supported installed DataTables extensions.
      *
      * @since 1.0.0
@@ -59,6 +71,89 @@ final class DataTablesHelper {
     }
 
     /**
+     * Register the generic server-side DataTables Ajax endpoint.
+     *
+     * @since 1.0.0
+     * @return void
+     */
+    public static function register_ajax_endpoint(): void {
+        self::register_ajax(
+            "projectpress_datatables",
+            static function (array $request): array {
+                $resolved_config = [
+                    "source" => SanitizationHelper::key((string) ($request["projectpress_datatables_source"] ?? "")),
+                    "taxonomy" => SanitizationHelper::key(
+                        (string) ($request["projectpress_datatables_taxonomy"] ?? ""),
+                    ),
+                    "post_type" => SanitizationHelper::key(
+                        (string) ($request["projectpress_datatables_post_type"] ?? ""),
+                        "post",
+                    ),
+                    "post_status" =>
+                        isset($request["projectpress_datatables_post_status"]) &&
+                        is_array($request["projectpress_datatables_post_status"])
+                            ? array_values(
+                                array_filter(
+                                    array_map(static function ($status): string {
+                                        return SanitizationHelper::key($status);
+                                    }, $request["projectpress_datatables_post_status"]),
+                                ),
+                            )
+                            : SanitizationHelper::key(
+                                (string) ($request["projectpress_datatables_post_status"] ?? ""),
+                                "publish",
+                            ),
+                    "hide_empty" => "1" === (string) ($request["projectpress_datatables_hide_empty"] ?? ""),
+                    "meta_search_keys" =>
+                        isset($request["projectpress_datatables_meta_search_keys"]) &&
+                        is_array($request["projectpress_datatables_meta_search_keys"])
+                            ? array_values(
+                                array_filter(
+                                    array_map("sanitize_key", $request["projectpress_datatables_meta_search_keys"]),
+                                ),
+                            )
+                            : [],
+                    "query_args" =>
+                        isset($request["projectpress_datatables_query_args"]) &&
+                        is_array($request["projectpress_datatables_query_args"])
+                            ? $request["projectpress_datatables_query_args"]
+                            : [],
+                    "table" => SanitizationHelper::text((string) ($request["projectpress_datatables_table"] ?? "")),
+                    "primary_key" => SanitizationHelper::key(
+                        (string) ($request["projectpress_datatables_primary_key"] ?? "id"),
+                        "id",
+                    ),
+                    "joins" =>
+                        isset($request["projectpress_datatables_joins"]) &&
+                        is_array($request["projectpress_datatables_joins"])
+                            ? array_values($request["projectpress_datatables_joins"])
+                            : [],
+                    "where" =>
+                        isset($request["projectpress_datatables_where"]) &&
+                        is_array($request["projectpress_datatables_where"])
+                            ? array_values($request["projectpress_datatables_where"])
+                            : [],
+                    "columns" =>
+                        isset($request["projectpress_datatables_columns"]) &&
+                        is_array($request["projectpress_datatables_columns"])
+                            ? array_values($request["projectpress_datatables_columns"])
+                            : [],
+                    "nonce_action" => (string) ($request["projectpress_datatables_nonce_action"] ?? ""),
+                    "nonce_name" => (string) ($request["projectpress_datatables_nonce_name"] ?? "nonce"),
+                    "capability" => (string) ($request["projectpress_datatables_capability"] ?? ""),
+                    "table_id" => sanitize_html_class((string) ($request["table_id"] ?? "")),
+                ];
+                return self::server_response($resolved_config, $request);
+            },
+            [
+                "nonce_action" => "projectpress_datatables",
+                "nonce_name" => "nonce",
+                "nonce" => true,
+            ],
+        );
+    }
+
+    /**
      * Normalize a column definition.
      *
      * Accepted forms:
@@ -70,7 +165,7 @@ final class DataTablesHelper {
      * @param int          $index  Column index.
      * @return array<string,mixed>
      */
-    public static function column($column, int $index = 0): array {
+    private static function column($column, int $index = 0): array {
         if (is_string($column)) {
             $column = ["field" => $column];
         }
@@ -132,7 +227,7 @@ final class DataTablesHelper {
      * @param array $columns Column definitions.
      * @return array<int,array<string,mixed>>
      */
-    public static function columns(array $columns): array {
+    private static function columns(array $columns): array {
         $normalized = [];
         foreach (array_values($columns) as $index => $column) {
             $normalized[] = self::column($column, $index);
@@ -154,6 +249,155 @@ final class DataTablesHelper {
         $id = sanitize_html_class($id);
         if ("" === $id) {
             $id = "projectpress-datatables-" . wp_unique_id();
+        }
+
+        $action = SanitizationHelper::key((string) ($options["action"] ?? ($options["ajax_action"] ?? "")));
+        $source = SanitizationHelper::key((string) ($options["source"] ?? ""));
+        $is_server_side = !empty($options["serverSide"]) || "" !== $source || is_callable($options["handler"] ?? null);
+        if ($is_server_side && "" === $action) {
+            $action = "projectpress_datatables_" . sanitize_key($id);
+        }
+        if ($is_server_side) {
+            $action = "projectpress_datatables";
+            $nonce_action = (string) ($options["nonce_action"] ?? $action);
+            $nonce_name = (string) ($options["nonce_name"] ?? "nonce");
+            $capability = (string) ($options["capability"] ?? "");
+            $nonce = wp_create_nonce($nonce_action);
+            $server_config = $options["server_config"] ?? [];
+            if (empty($server_config)) {
+                $server_config = $options;
+            }
+            $server_config["nonce_action"] = $nonce_action;
+            $server_config["nonce_name"] = $nonce_name;
+            $server_config["capability"] = $capability;
+            $server_config["table_id"] = $id;
+            $server_config["columns"] = $columns;
+            self::$table_configs[$id] = $server_config;
+            $handler = $options["handler"] ?? null;
+
+            self::register_ajax(
+                $action,
+                static function (array $request) use ($server_config): array {
+                    $resolved_config = [
+                        "source" => SanitizationHelper::key(
+                            (string) ($request["projectpress_datatables_source"] ?? ($server_config["source"] ?? "")),
+                        ),
+                        "taxonomy" => SanitizationHelper::key(
+                            (string) ($request["projectpress_datatables_taxonomy"] ??
+                                ($server_config["taxonomy"] ?? "")),
+                        ),
+                        "post_type" => SanitizationHelper::key(
+                            (string) ($request["projectpress_datatables_post_type"] ??
+                                ($server_config["post_type"] ?? "")),
+                            "post",
+                        ),
+                        "post_status" =>
+                            isset($request["projectpress_datatables_post_status"]) &&
+                            is_array($request["projectpress_datatables_post_status"])
+                                ? array_values(
+                                    array_filter(
+                                        array_map(static function ($status): string {
+                                            return SanitizationHelper::key($status);
+                                        }, $request["projectpress_datatables_post_status"]),
+                                    ),
+                                )
+                                : (is_array($server_config["post_status"] ?? null)
+                                    ? array_values(
+                                        array_filter(
+                                            array_map(static function ($status): string {
+                                                return SanitizationHelper::key($status);
+                                            }, $server_config["post_status"]),
+                                        ),
+                                    )
+                                    : SanitizationHelper::key(
+                                        (string) ($request["projectpress_datatables_post_status"] ??
+                                            ($server_config["post_status"] ?? "publish")),
+                                        "publish",
+                                    )),
+                        "hide_empty" => "1" === (string) ($request["projectpress_datatables_hide_empty"] ?? ""),
+                        "meta_search_keys" =>
+                            isset($request["projectpress_datatables_meta_search_keys"]) &&
+                            is_array($request["projectpress_datatables_meta_search_keys"])
+                                ? array_values($request["projectpress_datatables_meta_search_keys"])
+                                : (array) ($server_config["meta_search_keys"] ?? []),
+                        "query_args" =>
+                            isset($request["projectpress_datatables_query_args"]) &&
+                            is_array($request["projectpress_datatables_query_args"])
+                                ? $request["projectpress_datatables_query_args"]
+                                : (array) ($server_config["query_args"] ?? []),
+                        "table" => SanitizationHelper::text(
+                            (string) ($request["projectpress_datatables_table"] ?? ($server_config["table"] ?? "")),
+                        ),
+                        "primary_key" => SanitizationHelper::key(
+                            (string) ($request["projectpress_datatables_primary_key"] ??
+                                ($server_config["primary_key"] ?? "id")),
+                            "id",
+                        ),
+                        "joins" =>
+                            isset($request["projectpress_datatables_joins"]) &&
+                            is_array($request["projectpress_datatables_joins"])
+                                ? array_values($request["projectpress_datatables_joins"])
+                                : (array) ($server_config["joins"] ?? []),
+                        "where" =>
+                            isset($request["projectpress_datatables_where"]) &&
+                            is_array($request["projectpress_datatables_where"])
+                                ? array_values($request["projectpress_datatables_where"])
+                                : (array) ($server_config["where"] ?? []),
+                        "columns" =>
+                            isset($request["projectpress_datatables_columns"]) &&
+                            is_array($request["projectpress_datatables_columns"])
+                                ? array_values($request["projectpress_datatables_columns"])
+                                : (array) ($server_config["columns"] ?? []),
+                        "nonce_action" =>
+                            (string) ($request["projectpress_datatables_nonce_action"] ??
+                                ($server_config["nonce_action"] ?? "")),
+                        "nonce_name" =>
+                            (string) ($request["projectpress_datatables_nonce_name"] ??
+                                ($server_config["nonce_name"] ?? "nonce")),
+                        "capability" =>
+                            (string) ($request["projectpress_datatables_capability"] ??
+                                ($server_config["capability"] ?? "")),
+                        "table_id" => sanitize_html_class(
+                            (string) ($request["table_id"] ?? ($server_config["table_id"] ?? "")),
+                        ),
+                    ];
+                    return self::server_response($resolved_config, $request);
+                },
+                [
+                    "nonce_action" => $nonce_action,
+                    "nonce_name" => $nonce_name,
+                    "nonce" => true,
+                    "capability" => $capability,
+                ],
+            );
+
+            $options["ajax"] = self::ajax(
+                admin_url("admin-ajax.php?action=" . rawurlencode($action)),
+                array_merge((array) ($options["ajax"]["data"] ?? []), [
+                    $nonce_name => $nonce,
+                    "table_id" => $id,
+                    "projectpress_datatables_source" => $source,
+                    "projectpress_datatables_taxonomy" => (string) ($options["taxonomy"] ?? ""),
+                    "projectpress_datatables_post_type" => (string) ($options["post_type"] ?? ""),
+                    "projectpress_datatables_post_status" => is_array($options["post_status"] ?? null)
+                        ? array_values($options["post_status"])
+                        : (string) ($options["post_status"] ?? ""),
+                    "projectpress_datatables_hide_empty" => !empty($options["hide_empty"]) ? "1" : "",
+                    "projectpress_datatables_meta_search_keys" => (array) ($options["meta_search_keys"] ?? []),
+                    "projectpress_datatables_query_args" => (array) ($options["query_args"] ?? []),
+                    "projectpress_datatables_table" => (string) ($options["table"] ?? ""),
+                    "projectpress_datatables_primary_key" => (string) ($options["primary_key"] ?? "id"),
+                    "projectpress_datatables_joins" => (array) ($options["joins"] ?? []),
+                    "projectpress_datatables_where" => (array) ($options["where"] ?? []),
+                    "projectpress_datatables_columns" => $columns,
+                    "projectpress_datatables_nonce_action" => $nonce_action,
+                    "projectpress_datatables_nonce_name" => $nonce_name,
+                    "projectpress_datatables_capability" => $capability,
+                ]),
+                (string) ($options["ajax"]["method"] ?? "POST"),
+                (string) ($options["ajax"]["dataSrc"] ?? "data"),
+            );
+            $options["serverSide"] = true;
         }
 
         $normalized_columns = self::columns($columns);
@@ -265,7 +509,7 @@ final class DataTablesHelper {
      * @param string $data_src  Ajax data source property.
      * @return array<string,mixed>
      */
-    public static function ajax(
+    private static function ajax(
         string $url,
         array $data = [],
         string $method = "POST",
@@ -286,7 +530,7 @@ final class DataTablesHelper {
      * @param array $options DataTables options.
      * @return array<string,mixed>
      */
-    public static function options(array $options = []): array {
+    private static function options(array $options = []): array {
         $checkbox_selection = !empty($options["checkboxSelection"]);
         $helper_keys = [
             "class",
@@ -340,20 +584,40 @@ final class DataTablesHelper {
      * @param array    $permissions Permissions configuration.
      * @return void
      */
-    public static function register_ajax(string $action, callable $handler, array $permissions = []): void {
+    private static function register_ajax(string $action, callable $handler, array $permissions = []): void {
         $action = SanitizationHelper::key($action);
         if ("" === $action) {
             return;
         }
+        if (isset(self::$registered_actions[$action])) {
+            return;
+        }
 
         $callback = static function () use ($action, $handler, $permissions): void {
-            $nonce_action = (string) ($permissions["nonce_action"] ?? "projectpress_datatables");
-            $nonce_name = (string) ($permissions["nonce_name"] ?? "nonce");
-            if (!empty($permissions["nonce"]) && !check_ajax_referer($nonce_action, $nonce_name, false)) {
-                wp_send_json_error(["message" => __("Security validation failed.", "projectpress")], 403);
+            if ("projectpress_datatables" === $action) {
+                $nonce_action =
+                    (string) ($_REQUEST["projectpress_datatables_nonce_action"] ?? "projectpress_datatables");
+                $nonce_name = (string) ($_REQUEST["projectpress_datatables_nonce_name"] ?? "nonce");
+                $capability = (string) ($_REQUEST["projectpress_datatables_capability"] ?? "");
+            } else {
+                $nonce_action = (string) ($permissions["nonce_action"] ?? "projectpress_datatables");
+                $nonce_name = (string) ($permissions["nonce_name"] ?? "nonce");
+                $capability = (string) ($permissions["capability"] ?? "");
             }
 
-            $capability = (string) ($permissions["capability"] ?? "");
+            if (
+                !empty($permissions["nonce"]) &&
+                "projectpress_datatables" !== $action &&
+                !check_ajax_referer($nonce_action, $nonce_name, false)
+            ) {
+                wp_send_json_error(["message" => __("Security validation failed.", "projectpress")], 403);
+            }
+            if ("" !== $nonce_action && "projectpress_datatables" === $action) {
+                $nonce = (string) ($_REQUEST[$nonce_name] ?? "");
+                if ("" === $nonce || !wp_verify_nonce($nonce, $nonce_action)) {
+                    wp_send_json_error(["message" => __("Security validation failed.", "projectpress")], 403);
+                }
+            }
             if ("" !== $capability && !current_user_can($capability)) {
                 wp_send_json_error(["message" => __("You are not authorized.", "projectpress")], 403);
             }
@@ -373,6 +637,7 @@ final class DataTablesHelper {
         if (!empty($permissions["allow_nopriv"])) {
             add_action("wp_ajax_nopriv_" . $action, $callback);
         }
+        self::$registered_actions[$action] = true;
     }
 
     /**
@@ -383,7 +648,7 @@ final class DataTablesHelper {
      * @param array $request DataTables request.
      * @return array<string,mixed>
      */
-    public static function server_response(array $config, array $request = []): array {
+    private static function server_response(array $config, array $request = []): array {
         $request = !empty($request) ? $request : $_REQUEST;
         if (isset($request["length"])) {
             $request["length"] = min(1000, max(1, absint($request["length"])));
@@ -548,7 +813,7 @@ final class DataTablesHelper {
      * @param array $request DataTables request.
      * @return array<string,mixed>
      */
-    public static function wp_posts_response(array $config, array $request = []): array {
+    private static function wp_posts_response(array $config, array $request = []): array {
         $post_type = SanitizationHelper::key((string) ($config["post_type"] ?? "post"), "post");
         if (!post_type_exists($post_type)) {
             return self::wp_empty_response($request, __("The requested post type does not exist.", "projectpress"));
@@ -617,9 +882,7 @@ final class DataTablesHelper {
                 $key = (string) $column["data"];
                 $row[$key] = self::wp_post_field_value($post, $field, $column["meta_key"]);
             }
-            if (isset($config["row_callback"]) && is_callable($config["row_callback"])) {
-                $row = call_user_func($config["row_callback"], $row, $post, $request);
-            }
+            $row = apply_filters("projectpress_datatables_post_row", $row, $post, $request, $config);
             $data[] = $row;
         }
 
@@ -673,7 +936,7 @@ final class DataTablesHelper {
      * @param array $request DataTables request.
      * @return array<string,mixed>
      */
-    public static function wp_terms_response(array $config, array $request = []): array {
+    private static function wp_terms_response(array $config, array $request = []): array {
         $taxonomy = SanitizationHelper::key((string) ($config["taxonomy"] ?? ""));
         if ("" === $taxonomy || !taxonomy_exists($taxonomy)) {
             return self::wp_empty_response($request, __("The requested taxonomy does not exist.", "projectpress"));
@@ -745,9 +1008,7 @@ final class DataTablesHelper {
                 $key = (string) $column["data"];
                 $row[$key] = self::wp_term_field_value($term, $field, $column["meta_key"]);
             }
-            if (isset($config["row_callback"]) && is_callable($config["row_callback"])) {
-                $row = call_user_func($config["row_callback"], $row, $term, $request);
-            }
+            $row = apply_filters("projectpress_datatables_taxonomy_row", $row, $term, $request, $config);
             $data[] = $row;
         }
 
@@ -1013,7 +1274,7 @@ final class DataTablesHelper {
      * @param array $config Database or connection configuration.
      * @return Database
      */
-    public static function database(array $config = []): Database {
+    private static function database(array $config = []): Database {
         if (isset($config["database"]) && $config["database"] instanceof Database) {
             return $config["database"];
         }
@@ -1083,7 +1344,7 @@ final class DataTablesHelper {
      * @since 1.0.0
      * @return array<string,array<int,array<string,mixed>>>
      */
-    public static function asset_bundle(): array {
+    private static function asset_bundle(): array {
         return [
             "styles" => [
                 [

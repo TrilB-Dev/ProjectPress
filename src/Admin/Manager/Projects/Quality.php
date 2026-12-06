@@ -6,10 +6,11 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -103,15 +104,41 @@ final class Quality {
 										method="post"
 										action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 									>
-										<input type="hidden" name="action" value="projectpress_workspace_quality_delete"/>
-										<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-										<input type="hidden" name="type" value="<?php echo esc_attr($type); ?>"/>
-										<input type="hidden" name="record_id" value="<?php echo esc_attr((string) $item->get_id()); ?>"/>
+										<?php echo FormFieldHelper::input( 
+											'action', 
+											'projectpress_workspace_quality_delete', 
+											array( 
+												'type' => 'hidden' 
+											) 
+										); ?>
+										<?php echo FormFieldHelper::input( 
+											'project_id', 
+											(string) $project->get_id(), 
+											array( 
+												'type' => 'hidden' 
+											) 
+										); ?>
+										<?php echo FormFieldHelper::input( 
+											'type', 
+											(string) $type, 
+											array( 'type' => 'hidden' ) 
+										); ?>
+										<?php echo FormFieldHelper::input( 
+											'record_id', 
+											(string) $item->get_id(), 
+											array( 
+												'type' => 'hidden' 
+											) 
+										); ?>
 										<?php wp_nonce_field("projectpress_workspace_quality_delete"); ?>
 
-										<button class="btn btn-sm btn-outline-danger" type="submit">
-											<?php esc_html_e("Delete", "projectpress"); ?>
-										</button>
+										<?php echo FormFieldHelper::button( 
+											__( "Delete", "projectpress" ), 
+											array( 
+												'type' => 'submit', 
+												'class' => 'btn-sm btn-outline-danger' 
+											) 
+										); ?>
 									</form>
 								<?php endif; ?>
 							</div>
@@ -123,75 +150,112 @@ final class Quality {
 								method="post"
 								action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 							>
-								<input type="hidden" name="action" value="projectpress_workspace_quality_save"/>
-								<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-								<input type="hidden" name="type" value="<?php echo esc_attr($type); ?>"/>
+								<?php echo FormFieldHelper::input( 
+									'action', 
+									'projectpress_workspace_quality_save', 
+									array( 
+										'type' => 'hidden' 
+									) 
+								); ?>
+								<?php echo FormFieldHelper::input( 
+									'project_id', 
+									(string) $project->get_id(), 
+									array( 'type' => 'hidden' ) 
+								); ?>
+								<?php echo FormFieldHelper::input( 
+									'type', 
+									(string) $type, 
+									array( 'type' => 'hidden' ) 
+								); ?>
 								<?php wp_nonce_field("projectpress_workspace_quality_save"); ?>
 
-								<label class="form-label" for="quality-<?php echo esc_attr($type); ?>-title">
-									<?php esc_html_e("Title", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="quality-<?php echo esc_attr($type); ?>-title"
-									name="title"
-									required
-								/>
+								<?php echo FormFieldHelper::label( 
+									'quality-' . $type . '-title', 
+									__( "Title", "projectpress" ) 
+								); ?>
+								<?php echo FormFieldHelper::text_input( 
+									'title', 
+									'', 
+									array( 
+										'id' => 'quality-' . $type . '-title', 
+										'required' => true 
+									) 
+								); ?>
 
-								<label class="form-label mt-2" for="quality-<?php echo esc_attr($type); ?>-description">
-									<?php esc_html_e("Description", "projectpress"); ?>
-								</label>
-								<textarea
-									class="form-control"
-									id="quality-<?php echo esc_attr($type); ?>-description"
-									name="description"
-								></textarea>
+								<?php echo FormFieldHelper::label( 
+									'quality-' . $type . '-description', 
+									__( "Description", "projectpress" ), 
+									array( 
+										'class' => 'mt-2' 
+									) 
+								); ?>
+								<?php echo FormFieldHelper::textarea( 
+									'description', 
+									'', 
+									array( 
+										'id' => 'quality-' . $type . '-description', 
+										'rows' => 4 
+									) 
+								); ?>
 
-								<label class="form-label mt-2" for="quality-<?php echo esc_attr($type); ?>-status">
-									<?php esc_html_e("Status", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="quality-<?php echo esc_attr($type); ?>-status"
-									name="status"
-									value="<?php echo esc_attr("bug" === $type ? "open" : "pending"); ?>"
-								/>
+								<?php echo FormFieldHelper::label( 
+									'quality-' . $type . '-status', 
+									__( "Status", "projectpress" ),
+									 array( 
+										'class' => 'mt-2' 
+									) 
+								); ?>
+								<?php echo FormFieldHelper::text_input( 
+									'status', 
+									"bug" === $type ? "open" : "pending", 
+									array( 
+										'id' => 'quality-' . $type . '-status' 
+									) 
+								); ?>
 
 								<?php if ("bug" === $type): ?>
-									<label class="form-label mt-2" for="quality-bug-severity">
-										<?php esc_html_e("Severity", "projectpress"); ?>
-									</label>
-									<input
-										class="form-control"
-										id="quality-bug-severity"
-										name="severity"
-										value="normal"
-									/>
+									<?php echo FormFieldHelper::label( 
+										'quality-bug-severity', 
+										__( "Severity", "projectpress" ), 
+										array( 'class' => 'mt-2' ) 
+									); ?>
+									<?php echo FormFieldHelper::text_input( 
+										'severity', 
+										'normal', 
+										array( 'id' => 'quality-bug-severity' ) 
+									); ?>
 								<?php endif; ?>
 
-								<label class="form-label mt-2" for="quality-<?php echo esc_attr($type); ?>-target-type">
-									<?php esc_html_e("Related record type", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="quality-<?php echo esc_attr($type); ?>-target-type"
-									name="target_type"
-								/>
+								<?php echo FormFieldHelper::label( 
+									'quality-' . $type . '-target-type', 
+									__( "Related record type", "projectpress" ), 
+									array( 'class' => 'mt-2' ) 
+								); ?>
+								<?php echo FormFieldHelper::text_input( 
+									'target_type', 
+									'', 
+									array( 'id' => 'quality-' . $type . '-target-type' ) 
+								); ?>
 
-								<label class="form-label mt-2" for="quality-<?php echo esc_attr($type); ?>-target-id">
-									<?php esc_html_e("Related record ID", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="quality-<?php echo esc_attr($type); ?>-target-id"
-									type="number"
-									min="0"
-									name="target_id"
-								/>
+								<?php echo FormFieldHelper::label( 
+									'quality-' . $type . '-target-id', 
+									__( "Related record ID", "projectpress" ), 
+									array( 'class' => 'mt-2' ) 
+								); ?>
+								<?php echo FormFieldHelper::input( 
+									'target_id', 
+									'0', 
+									array( 'id' => 'quality-' . $type . '-target-id', 'type' => 'number', 'min' => 0 ) 
+								); ?>
 
-								<button class="btn btn-primary mt-3" type="submit">
-									<?php echo esc_html(sprintf(__("Add %s", "projectpress"), rtrim($label, "s"))); ?>
-								</button>
+								<?php echo FormFieldHelper::button( 
+									sprintf( __( "Add %s", "projectpress" ), 
+									rtrim( $label, "s" ) ), 
+									array( 
+										'type' => 'submit', 
+										'class' => 'btn-primary mt-3' 
+									) 
+								); ?>
 							</form>
 						<?php endif; ?>
 					</div>

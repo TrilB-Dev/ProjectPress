@@ -6,10 +6,11 @@
  * @subpackage Admin\Manager\Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Composition\CompositionRepository;
 use ProjectPress\Includes\Project\Composition\CompositionService;
 use ProjectPress\Includes\Project\Composition\SBOMService;
@@ -147,103 +148,42 @@ final class Composition {
 								method="post"
 								action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 							>
-								<input type="hidden" name="action" value="projectpress_workspace_composition_save"/>
-								<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-								<input type="hidden" name="type" value="<?php echo esc_attr($type); ?>"/>
+								<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_composition_save', array( 'type' => 'hidden' ) ); ?>
+								<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+								<?php echo FormFieldHelper::input( 'type', (string) $type, array( 'type' => 'hidden' ) ); ?>
 								<?php wp_nonce_field("projectpress_workspace_composition_save"); ?>
 
-								<label class="form-label" for="composition-name-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Name", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="composition-name-<?php echo esc_attr($type); ?>"
-									name="name"
-								/>
+								<?php echo FormFieldHelper::label( 'composition-name-' . $type, __( "Name", "projectpress" ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'name', '', array( 'id' => 'composition-name-' . $type ) ); ?>
 
-								<label class="form-label mt-2" for="composition-version-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Version", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="composition-version-<?php echo esc_attr($type); ?>"
-									name="version"
-								/>
+								<?php echo FormFieldHelper::label( 'composition-version-' . $type, __( "Version", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'version', '', array( 'id' => 'composition-version-' . $type ) ); ?>
 
-								<label class="form-label mt-2" for="composition-identifier-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Identifier", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="composition-identifier-<?php echo esc_attr($type); ?>"
-									name="identifier"
-								/>
+								<?php echo FormFieldHelper::label( 'composition-identifier-' . $type, __( "Identifier", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'identifier', '', array( 'id' => 'composition-identifier-' . $type ) ); ?>
 
-								<label class="form-label mt-2" for="composition-license-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Licence", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="composition-license-<?php echo esc_attr($type); ?>"
-									name="licence"
-								/>
+								<?php echo FormFieldHelper::label( 'composition-license-' . $type, __( "Licence", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'licence', '', array( 'id' => 'composition-license-' . $type ) ); ?>
 
-								<label class="form-label mt-2" for="composition-relationship-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Relationship type", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="composition-relationship-<?php echo esc_attr($type); ?>"
-									name="relationship_type"
-								/>
+								<?php echo FormFieldHelper::label( 'composition-relationship-' . $type, __( "Relationship type", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'relationship_type', '', array( 'id' => 'composition-relationship-' . $type ) ); ?>
 
-								<label class="form-label mt-2" for="composition-source-type-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Source type / ID", "projectpress"); ?>
-								</label>
-								<div class="input-group">
-									<input
-										class="form-control"
-										id="composition-source-type-<?php echo esc_attr($type); ?>"
-										name="source_type"
-									/>
-									<input
-										class="form-control"
-										type="number"
-										min="0"
-										name="source_id"
-									/>
-								</div>
+								<?php echo FormFieldHelper::label( 'composition-source-type-' . $type, __( "Source type / ID", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::input_group(
+									FormFieldHelper::text_input( 'source_type', '', array( 'id' => 'composition-source-type-' . $type ) ) .
+									FormFieldHelper::input( 'source_id', '0', array( 'type' => 'number', 'min' => 0 ) )
+								); ?>
 
-								<label class="form-label mt-2" for="composition-target-type-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Target type / ID", "projectpress"); ?>
-								</label>
-								<div class="input-group">
-									<input
-										class="form-control"
-										id="composition-target-type-<?php echo esc_attr($type); ?>"
-										name="target_type"
-									/>
-									<input
-										class="form-control"
-										type="number"
-										min="0"
-										name="target_id"
-									/>
-								</div>
+								<?php echo FormFieldHelper::label( 'composition-target-type-' . $type, __( "Target type / ID", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::input_group(
+									FormFieldHelper::text_input( 'target_type', '', array( 'id' => 'composition-target-type-' . $type ) ) .
+									FormFieldHelper::input( 'target_id', '0', array( 'type' => 'number', 'min' => 0 ) )
+								); ?>
 
-								<label class="form-label mt-2" for="composition-format-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Format", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="composition-format-<?php echo esc_attr($type); ?>"
-									name="format"
-									value="generic"
-								/>
+								<?php echo FormFieldHelper::label( 'composition-format-' . $type, __( "Format", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'format', 'generic', array( 'id' => 'composition-format-' . $type ) ); ?>
 
-								<button class="btn btn-primary mt-3" type="submit">
-									<?php esc_html_e("Add Record", "projectpress"); ?>
-								</button>
+								<?php echo FormFieldHelper::button( __( "Add Record", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 							</form>
 						<?php endif; ?>
 					</div>
@@ -268,15 +208,13 @@ final class Composition {
 			method="post"
 			action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 		>
-			<input type="hidden" name="action" value="projectpress_workspace_composition_delete"/>
-			<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project_id); ?>"/>
-			<input type="hidden" name="type" value="<?php echo esc_attr($type); ?>"/>
-			<input type="hidden" name="record_id" value="<?php echo esc_attr((string) $id); ?>"/>
+			<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_composition_delete', array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'project_id', (string) $project_id, array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'type', (string) $type, array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'record_id', (string) $id, array( 'type' => 'hidden' ) ); ?>
 			<?php wp_nonce_field("projectpress_workspace_composition_delete"); ?>
 
-			<button class="btn btn-sm btn-outline-danger" type="submit">
-				<?php esc_html_e("Delete", "projectpress"); ?>
-			</button>
+			<?php echo FormFieldHelper::button( __( "Delete", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
 		</form>
 		<?php
 	}

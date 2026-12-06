@@ -6,10 +6,11 @@
  * @subpackage Admin\Manager\Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Delivery\DeliveryRepository;
@@ -104,15 +105,13 @@ final class Delivery {
 										method="post"
 										action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 									>
-										<input type="hidden" name="action" value="projectpress_workspace_delivery_delete"/>
-										<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-										<input type="hidden" name="type" value="<?php echo esc_attr($type); ?>"/>
-										<input type="hidden" name="record_id" value="<?php echo esc_attr((string) $item->get_id()); ?>"/>
+										<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_delivery_delete', array( 'type' => 'hidden' ) ); ?>
+										<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+										<?php echo FormFieldHelper::input( 'type', (string) $type, array( 'type' => 'hidden' ) ); ?>
+										<?php echo FormFieldHelper::input( 'record_id', (string) $item->get_id(), array( 'type' => 'hidden' ) ); ?>
 										<?php wp_nonce_field("projectpress_workspace_delivery_delete"); ?>
 
-										<button class="btn btn-sm btn-outline-danger" type="submit">
-											<?php esc_html_e("Delete", "projectpress"); ?>
-										</button>
+										<?php echo FormFieldHelper::button( __( "Delete", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
 									</form>
 								<?php endif; ?>
 							</div>
@@ -124,109 +123,45 @@ final class Delivery {
 								method="post"
 								action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 							>
-								<input type="hidden" name="action" value="projectpress_workspace_delivery_save"/>
-								<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-								<input type="hidden" name="type" value="<?php echo esc_attr($type); ?>"/>
+								<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_delivery_save', array( 'type' => 'hidden' ) ); ?>
+								<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+								<?php echo FormFieldHelper::input( 'type', (string) $type, array( 'type' => 'hidden' ) ); ?>
 								<?php wp_nonce_field("projectpress_workspace_delivery_save"); ?>
 
-								<label class="form-label" for="delivery-name-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Name", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="delivery-name-<?php echo esc_attr($type); ?>"
-									name="name"
-									required
-								/>
+								<?php echo FormFieldHelper::label( 'delivery-name-' . $type, __( "Name", "projectpress" ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'name', '', array( 'id' => 'delivery-name-' . $type, 'required' => true ) ); ?>
 
-								<label class="form-label mt-2" for="delivery-description-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Description", "projectpress"); ?>
-								</label>
-								<textarea
-									class="form-control"
-									id="delivery-description-<?php echo esc_attr($type); ?>"
-									name="description"
-								></textarea>
+								<?php echo FormFieldHelper::label( 'delivery-description-' . $type, __( "Description", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'delivery-description-' . $type, 'rows' => 4 ) ); ?>
 
-								<label class="form-label mt-2" for="delivery-status-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Status", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="delivery-status-<?php echo esc_attr($type); ?>"
-									name="status"
-									value="planned"
-								/>
+								<?php echo FormFieldHelper::label( 'delivery-status-' . $type, __( "Status", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'status', 'planned', array( 'id' => 'delivery-status-' . $type ) ); ?>
 
 								<?php if ("release" === $type): ?>
-									<label class="form-label mt-2" for="delivery-version-<?php echo esc_attr($type); ?>">
-										<?php esc_html_e("Version", "projectpress"); ?>
-									</label>
-									<input
-										class="form-control"
-										id="delivery-version-<?php echo esc_attr($type); ?>"
-										name="version"
-									/>
+									<?php echo FormFieldHelper::label( 'delivery-version-' . $type, __( "Version", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+									<?php echo FormFieldHelper::text_input( 'version', '', array( 'id' => 'delivery-version-' . $type ) ); ?>
 								<?php endif; ?>
 
 								<?php if ("sprint" === $type): ?>
-									<label class="form-label mt-2" for="delivery-start-<?php echo esc_attr($type); ?>">
-										<?php esc_html_e("Start date", "projectpress"); ?>
-									</label>
-									<input
-										class="form-control"
-										id="delivery-start-<?php echo esc_attr($type); ?>"
-										type="date"
-										name="start_date"
-									/>
+									<?php echo FormFieldHelper::label( 'delivery-start-' . $type, __( "Start date", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+									<?php echo FormFieldHelper::input( 'start_date', '', array( 'id' => 'delivery-start-' . $type, 'type' => 'date' ) ); ?>
 
-									<label class="form-label mt-2" for="delivery-end-<?php echo esc_attr($type); ?>">
-										<?php esc_html_e("End date", "projectpress"); ?>
-									</label>
-									<input
-										class="form-control"
-										id="delivery-end-<?php echo esc_attr($type); ?>"
-										type="date"
-										name="end_date"
-									/>
+									<?php echo FormFieldHelper::label( 'delivery-end-' . $type, __( "End date", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+									<?php echo FormFieldHelper::input( 'end_date', '', array( 'id' => 'delivery-end-' . $type, 'type' => 'date' ) ); ?>
 								<?php endif; ?>
 
 								<?php if ("deployment" === $type): ?>
-									<label class="form-label mt-2" for="delivery-environment-<?php echo esc_attr($type); ?>">
-										<?php esc_html_e("Environment ID", "projectpress"); ?>
-									</label>
-									<input
-										class="form-control"
-										id="delivery-environment-<?php echo esc_attr($type); ?>"
-										type="number"
-										min="0"
-										name="environment_id"
-									/>
+									<?php echo FormFieldHelper::label( 'delivery-environment-' . $type, __( "Environment ID", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+									<?php echo FormFieldHelper::input( 'environment_id', '0', array( 'id' => 'delivery-environment-' . $type, 'type' => 'number', 'min' => 0 ) ); ?>
 								<?php endif; ?>
 
-								<label class="form-label mt-2" for="delivery-target-type-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Related record type", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="delivery-target-type-<?php echo esc_attr($type); ?>"
-									name="target_type"
-								/>
+								<?php echo FormFieldHelper::label( 'delivery-target-type-' . $type, __( "Related record type", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'target_type', '', array( 'id' => 'delivery-target-type-' . $type ) ); ?>
 
-								<label class="form-label mt-2" for="delivery-target-id-<?php echo esc_attr($type); ?>">
-									<?php esc_html_e("Related record ID", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="delivery-target-id-<?php echo esc_attr($type); ?>"
-									type="number"
-									min="0"
-									name="target_id"
-								/>
+								<?php echo FormFieldHelper::label( 'delivery-target-id-' . $type, __( "Related record ID", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::input( 'target_id', '0', array( 'id' => 'delivery-target-id-' . $type, 'type' => 'number', 'min' => 0 ) ); ?>
 
-								<button class="btn btn-primary mt-3" type="submit">
-									<?php echo esc_html(sprintf(__("Add %s", "projectpress"), rtrim($label, "s"))); ?>
-								</button>
+								<?php echo FormFieldHelper::button( sprintf( __( "Add %s", "projectpress" ), rtrim( $label, "s" ) ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 							</form>
 						<?php endif; ?>
 					</div>

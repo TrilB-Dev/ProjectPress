@@ -12,6 +12,7 @@ use ProjectPress\Includes\Core\Roles;
 use ProjectPress\Includes\Functions\Helpers\PermissionHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Functions\Helpers\UrlHelper;
+use ProjectPress\Includes\Project\Core\ProjectClassificationRepository;
 use ProjectPress\Includes\Project\Requirements\RequirementService;
 use ProjectPress\Includes\Project\Work\FeatureService;
 use ProjectPress\Includes\Project\Work\MilestoneService;
@@ -29,9 +30,9 @@ final class FunctionsSettings {
 	public static function allowed_values( string $group ): array {
 		if ( 'projects' === $group ) {
 			return array(
-				'default_status' => Defaults::project_status_labels(),
-				'default_priority' => Defaults::project_priority_labels(),
-				'default_visibility' => Defaults::project_visibility_labels(),
+				'default_status' => ProjectClassificationRepository::value_choices('pp_project_status'),
+				'default_priority' => ProjectClassificationRepository::value_choices('pp_project_priority'),
+				'default_visibility' => ProjectClassificationRepository::value_choices('pp_project_visibility'),
 			);
 		}
 		if ( 'content' === $group ) {
@@ -47,7 +48,7 @@ final class FunctionsSettings {
 			'rejected' => __( 'Rejected', 'projectpress' ), 'backlog' => __( 'Backlog', 'projectpress' ),
 			'ready' => __( 'Ready', 'projectpress' ),
 		);
-		$output = array( 'default_task_priority' => Defaults::project_priority_labels() );
+		$output = array( 'default_task_priority' => ProjectClassificationRepository::value_choices('pp_project_priority') );
 		foreach ( array(
 			'default_task_status' => TaskService::statuses(),
 			'default_milestone_status' => MilestoneService::statuses(),

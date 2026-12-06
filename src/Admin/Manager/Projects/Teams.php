@@ -6,11 +6,12 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\PermissionHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\TeamRepository;
@@ -152,14 +153,12 @@ final class Teams {
 									method="post"
 									action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 								>
-									<input type="hidden" name="action" value="projectpress_workspace_project_team_remove"/>
-									<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-									<input type="hidden" name="team_id" value="<?php echo esc_attr((string) $team_id); ?>"/>
+									<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_project_team_remove', array( 'type' => 'hidden' ) ); ?>
+									<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+									<?php echo FormFieldHelper::input( 'team_id', (string) $team_id, array( 'type' => 'hidden' ) ); ?>
 									<?php wp_nonce_field("projectpress_workspace_project_team_remove"); ?>
 
-									<button class="btn btn-sm btn-outline-danger" type="submit">
-										<?php esc_html_e("Remove Team", "projectpress"); ?>
-									</button>
+									<?php echo FormFieldHelper::button( __( "Remove Team", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
 								</form>
 							<?php endif; ?>
 						</div>
@@ -183,37 +182,33 @@ final class Teams {
 						</p>
 					<?php else: ?>
 						<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-							<input type="hidden" name="action" value="projectpress_workspace_project_team_assign"/>
-							<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
+							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_project_team_assign', array( 'type' => 'hidden' ) ); ?>
+							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
 							<?php wp_nonce_field("projectpress_workspace_project_team_assign"); ?>
 
-							<label class="form-label" for="project-member-team">
-								<?php esc_html_e("Team", "projectpress"); ?>
-							</label>
-							<select class="form-select" id="project-member-team" name="team_id" required>
-								<option value="">
-									<?php esc_html_e("Select a team", "projectpress"); ?>
-								</option>
-								<?php foreach ($available_teams as $team): ?>
-									<option value="<?php echo esc_attr((string) $team["id"]); ?>">
-										<?php echo esc_html($team["team_name"]); ?>
-									</option>
-								<?php endforeach; ?>
-							</select>
+							<?php echo FormFieldHelper::label( 'project-member-team', __( "Team", "projectpress" ) ); ?>
+							<?php
+							$team_options = array( '' => __( "Select a team", "projectpress" ) );
+							foreach ( $available_teams as $team ) {
+								$team_options[ (string) $team['id'] ] = $team['team_name'];
+							}
+							echo FormFieldHelper::select( 'team_id', $team_options, '', array( 'id' => 'project-member-team', 'required' => true ) );
+							?>
 
-							<label class="form-label mt-3" for="project-member-role">
-								<?php esc_html_e("Project role", "projectpress"); ?>
-							</label>
-							<select class="form-select" id="project-member-role" name="team_role">
-								<option value="contributor"><?php esc_html_e("Contributor", "projectpress"); ?></option>
-								<option value="manager"><?php esc_html_e("Manager", "projectpress"); ?></option>
-								<option value="viewer"><?php esc_html_e("Viewer", "projectpress"); ?></option>
-								<option value="owner"><?php esc_html_e("Owner", "projectpress"); ?></option>
-							</select>
+							<?php echo FormFieldHelper::label( 'project-member-role', __( "Project role", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php echo FormFieldHelper::select(
+								'team_role',
+								array(
+									'contributor' => __( "Contributor", "projectpress" ),
+									'manager' => __( "Manager", "projectpress" ),
+									'viewer' => __( "Viewer", "projectpress" ),
+									'owner' => __( "Owner", "projectpress" ),
+								),
+								'contributor',
+								array( 'id' => 'project-member-role' )
+							); ?>
 
-							<button class="btn btn-primary mt-3" type="submit">
-								<?php esc_html_e("Assign Team", "projectpress"); ?>
-							</button>
+							<?php echo FormFieldHelper::button( __( "Assign Team", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 						</form>
 					<?php endif; ?>
 				</div>
@@ -326,22 +321,16 @@ final class Teams {
 					<h2 class="h4"><?php esc_html_e("Create Team", "projectpress"); ?></h2>
 
 					<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-						<input type="hidden" name="action" value="projectpress_team_save" />
+						<?php echo FormFieldHelper::input( 'action', 'projectpress_team_save', array( 'type' => 'hidden' ) ); ?>
 						<?php wp_nonce_field("projectpress_team_save"); ?>
 
-						<label class="form-label" for="team-name">
-							<?php esc_html_e("Name", "projectpress"); ?>
-						</label>
-						<input class="form-control" id="team-name" name="name" required />
+						<?php echo FormFieldHelper::label( 'team-name', __( "Name", "projectpress" ) ); ?>
+						<?php echo FormFieldHelper::text_input( 'name', '', array( 'id' => 'team-name', 'required' => true ) ); ?>
 
-						<label class="form-label mt-3" for="team-description">
-							<?php esc_html_e("Description", "projectpress"); ?>
-						</label>
-						<textarea class="form-control" id="team-description" name="description"></textarea>
+						<?php echo FormFieldHelper::label( 'team-description', __( "Description", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+						<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'team-description', 'rows' => 4 ) ); ?>
 
-						<button class="btn btn-primary mt-3" type="submit">
-							<?php esc_html_e("Create Team", "projectpress"); ?>
-						</button>
+						<?php echo FormFieldHelper::button( __( "Create Team", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 					</form>
 				</div>
 			</div>
@@ -365,44 +354,50 @@ final class Teams {
 							<div class="row g-3">
 								<div class="col-md-6">
 									<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-										<input type="hidden" name="action" value="projectpress_team_member_save" />
-										<input type="hidden" name="team_id" value="<?php echo esc_attr((string) $team_id); ?>" />
+										<?php echo FormFieldHelper::input( 'action', 'projectpress_team_member_save', array( 'type' => 'hidden' ) ); ?>
+										<?php echo FormFieldHelper::input( 'team_id', (string) $team_id, array( 'type' => 'hidden' ) ); ?>
 										<?php wp_nonce_field("projectpress_team_member_save"); ?>
 
-										<label class="form-label"><?php esc_html_e("Add member by User ID", "projectpress"); ?></label>
-										<input class="form-control" type="number" min="1" name="user_id" required />
+										<?php echo FormFieldHelper::label( 'team-member-' . $team_id, __( "Add member by User ID", "projectpress" ) ); ?>
+										<?php echo FormFieldHelper::input( 'user_id', '', array( 'id' => 'team-member-' . $team_id, 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
 
-										<select class="form-select mt-2" name="member_role">
-											<option value="member">Member</option>
-											<option value="manager">Manager</option>
-											<option value="viewer">Viewer</option>
-										</select>
+										<?php echo FormFieldHelper::select(
+											'member_role',
+											array(
+												'member' => __( "Member", "projectpress" ),
+												'manager' => __( "Manager", "projectpress" ),
+												'viewer' => __( "Viewer", "projectpress" )
+											),
+											'member',
+											array( 'class' => 'mt-2' )
+										); ?>
 
-										<button class="btn btn-outline-primary mt-2" type="submit">
-											<?php esc_html_e("Add Member", "projectpress"); ?>
-										</button>
+										<?php echo FormFieldHelper::button( __( "Add Member", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-outline-primary mt-2' ) ); ?>
 									</form>
 								</div>
 
 								<div class="col-md-6">
 									<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-										<input type="hidden" name="action" value="projectpress_team_project_save" />
-										<input type="hidden" name="team_id" value="<?php echo esc_attr((string) $team_id); ?>" />
+										<?php echo FormFieldHelper::input( 'action', 'projectpress_team_project_save', array( 'type' => 'hidden' ) ); ?>
+										<?php echo FormFieldHelper::input( 'team_id', (string) $team_id, array( 'type' => 'hidden' ) ); ?>
 										<?php wp_nonce_field("projectpress_team_project_save"); ?>
 
-										<label class="form-label"><?php esc_html_e("Assign Project ID", "projectpress"); ?></label>
-										<input class="form-control" type="number" min="1" name="project_id" required />
+										<?php echo FormFieldHelper::label( 'team-project-' . $team_id, __( "Assign Project ID", "projectpress" ) ); ?>
+										<?php echo FormFieldHelper::input( 'project_id', '', array( 'id' => 'team-project-' . $team_id, 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
 
-										<select class="form-select mt-2" name="team_role">
-											<option value="contributor">Contributor</option>
-											<option value="manager">Manager</option>
-											<option value="viewer">Viewer</option>
-											<option value="owner">Owner</option>
-										</select>
+										<?php echo FormFieldHelper::select(
+											'team_role',
+											array(
+												'contributor' => __( "Contributor", "projectpress" ),
+												'manager' => __( "Manager", "projectpress" ),
+												'viewer' => __( "Viewer", "projectpress" ),
+												'owner' => __( "Owner", "projectpress" )
+											),
+											'contributor',
+											array( 'class' => 'mt-2' )
+										); ?>
 
-										<button class="btn btn-outline-primary mt-2" type="submit">
-											<?php esc_html_e("Assign Project", "projectpress"); ?>
-										</button>
+										<?php echo FormFieldHelper::button( __( "Assign Project", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-outline-primary mt-2' ) ); ?>
 									</form>
 								</div>
 							</div>

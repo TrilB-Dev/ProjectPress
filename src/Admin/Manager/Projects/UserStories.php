@@ -6,10 +6,11 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -102,14 +103,12 @@ final class UserStories {
 									method="post"
 									action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 								>
-									<input type="hidden" name="action" value="projectpress_workspace_story_delete"/>
-									<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-									<input type="hidden" name="story_id" value="<?php echo esc_attr((string) $item->get_id()); ?>"/>
+									<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_story_delete', array( 'type' => 'hidden' ) ); ?>
+									<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+									<?php echo FormFieldHelper::input( 'story_id', (string) $item->get_id(), array( 'type' => 'hidden' ) ); ?>
 									<?php wp_nonce_field("projectpress_workspace_story_delete"); ?>
 
-									<button class="btn btn-sm btn-outline-danger" type="submit">
-										<?php esc_html_e("Delete", "projectpress"); ?>
-									</button>
+									<?php echo FormFieldHelper::button( __( "Delete", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
 								</form>
 							<?php endif; ?>
 						</div>
@@ -128,49 +127,29 @@ final class UserStories {
 							method="post"
 							action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 						>
-							<input type="hidden" name="action" value="projectpress_workspace_story_save"/>
-							<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
+							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_story_save', array( 'type' => 'hidden' ) ); ?>
+							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
 							<?php wp_nonce_field("projectpress_workspace_story_save"); ?>
 
-							<label class="form-label" for="story-title">
-								<?php esc_html_e("Title", "projectpress"); ?>
-							</label>
-							<input class="form-control" id="story-title" name="title" required/>
+							<?php echo FormFieldHelper::label( 'story-title', __( "Title", "projectpress" ) ); ?>
+							<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'story-title', 'required' => true ) ); ?>
 
-							<label class="form-label mt-3" for="story-description">
-								<?php esc_html_e("Description", "projectpress"); ?>
-							</label>
-							<textarea
-								class="form-control"
-								id="story-description"
-								name="description"
-							></textarea>
+							<?php echo FormFieldHelper::label( 'story-description', __( "Description", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'story-description', 'rows' => 4 ) ); ?>
 
-							<label class="form-label mt-3" for="story-status">
-								<?php esc_html_e("Status", "projectpress"); ?>
-							</label>
-							<select class="form-select" id="story-status" name="status">
-								<?php foreach (UserStoryService::statuses() as $status): ?>
-									<option value="<?php echo esc_attr($status); ?>">
-										<?php echo esc_html(ucwords(str_replace("_", " ", $status))); ?>
-									</option>
-								<?php endforeach; ?>
-							</select>
+							<?php echo FormFieldHelper::label( 'story-status', __( "Status", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php
+							$status_options = array();
+							foreach ( UserStoryService::statuses() as $status ) {
+								$status_options[ $status ] = ucwords( str_replace( '_', ' ', $status ) );
+							}
+							echo FormFieldHelper::select( 'status', $status_options, '', array( 'id' => 'story-status' ) );
+							?>
 
-							<label class="form-label mt-3" for="story-points">
-								<?php esc_html_e("Points", "projectpress"); ?>
-							</label>
-							<input
-								class="form-control"
-								type="number"
-								min="0"
-								id="story-points"
-								name="points"
-							/>
+							<?php echo FormFieldHelper::label( 'story-points', __( "Points", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php echo FormFieldHelper::input( 'points', '0', array( 'id' => 'story-points', 'type' => 'number', 'min' => 0 ) ); ?>
 
-							<button class="btn btn-primary mt-3" type="submit">
-								<?php esc_html_e("Create User Story", "projectpress"); ?>
-							</button>
+							<?php echo FormFieldHelper::button( __( "Create User Story", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 						</form>
 					<?php endif; ?>
 				</div>

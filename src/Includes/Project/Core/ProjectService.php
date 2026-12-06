@@ -8,7 +8,6 @@
 
 namespace ProjectPress\Includes\Project\Core;
 
-use ProjectPress\Includes\Core\Defaults;
 use ProjectPress\Includes\Project\Tracking\ActivityRepository;
 use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
@@ -186,7 +185,13 @@ final class ProjectService {
         if ("archived" !== $project->get_status()) {
             return $project;
         }
-        $result = $this->update($project, ["status" => Defaults::PROJECT_STATUS_DEFAULT]);
+        $project_defaults = Settings::get_group(Settings::PROJECTS, []);
+        $restored_status = ProjectClassificationRepository::value_default(
+            "pp_project_status",
+            $project_defaults["default_status"] ?? "",
+            "planning",
+        );
+        $result = $this->update($project, ["status" => $restored_status]);
         if (!is_wp_error($result)) {
             do_action("projectpress_project_restored", $project->get_id(), $result);
         }

@@ -6,10 +6,11 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -142,39 +143,29 @@ final class Milestones {
 	private function render_form(Project $project): void {
 		?>
 		<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-			<input type="hidden" name="action" value="projectpress_workspace_milestone_save"/>
-			<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
+			<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_milestone_save', array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
 			<?php wp_nonce_field("projectpress_workspace_milestone_save"); ?>
 
-			<label class="form-label" for="milestone-title">
-				<?php esc_html_e("Title", "projectpress"); ?>
-			</label>
-			<input class="form-control" id="milestone-title" name="title" required/>
+			<?php echo FormFieldHelper::label( 'milestone-title', __( "Title", "projectpress" ) ); ?>
+			<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'milestone-title', 'required' => true ) ); ?>
 
-			<label class="form-label mt-3" for="milestone-content">
-				<?php esc_html_e("Description", "projectpress"); ?>
-			</label>
-			<textarea class="form-control" id="milestone-content" name="content"></textarea>
+			<?php echo FormFieldHelper::label( 'milestone-content', __( "Description", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+			<?php echo FormFieldHelper::textarea( 'content', '', array( 'id' => 'milestone-content', 'rows' => 4 ) ); ?>
 
-			<label class="form-label mt-3" for="milestone-status">
-				<?php esc_html_e("Status", "projectpress"); ?>
-			</label>
-			<select class="form-select" id="milestone-status" name="status">
-				<?php foreach (MilestoneService::statuses() as $status): ?>
-					<option value="<?php echo esc_attr($status); ?>">
-						<?php echo esc_html(ucwords(str_replace("_", " ", $status))); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
+			<?php echo FormFieldHelper::label( 'milestone-status', __( "Status", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+			<?php
+			$status_options = array();
+			foreach ( MilestoneService::statuses() as $status ) {
+				$status_options[ $status ] = ucwords( str_replace( '_', ' ', $status ) );
+			}
+			echo FormFieldHelper::select( 'status', $status_options, '', array( 'id' => 'milestone-status' ) );
+			?>
 
-			<label class="form-label mt-3" for="milestone-target">
-				<?php esc_html_e("Target date", "projectpress"); ?>
-			</label>
-			<input class="form-control" type="date" id="milestone-target" name="target_date"/>
+			<?php echo FormFieldHelper::label( 'milestone-target', __( "Target date", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+			<?php echo FormFieldHelper::input( 'target_date', '', array( 'id' => 'milestone-target', 'type' => 'date' ) ); ?>
 
-			<button class="btn btn-primary mt-3" type="submit">
-				<?php esc_html_e("Add", "projectpress"); ?>
-			</button>
+			<?php echo FormFieldHelper::button( __( "Add", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 		</form>
 		<?php
 	}
@@ -193,14 +184,12 @@ final class Milestones {
 			method="post"
 			action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 		>
-			<input type="hidden" name="action" value="projectpress_workspace_milestone_delete"/>
-			<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-			<input type="hidden" name="record_id" value="<?php echo esc_attr((string) $id); ?>"/>
+			<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_milestone_delete', array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'record_id', (string) $id, array( 'type' => 'hidden' ) ); ?>
 			<?php wp_nonce_field("projectpress_workspace_milestone_delete"); ?>
 
-			<button class="btn btn-sm btn-outline-danger" type="submit">
-				<?php esc_html_e("Delete", "projectpress"); ?>
-			</button>
+			<?php echo FormFieldHelper::button( __( "Delete", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
 		</form>
 		<?php
 	}

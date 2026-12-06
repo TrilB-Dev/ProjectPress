@@ -12,6 +12,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 use DateTimeInterface;
 use ProjectPress\Admin\Manager\Manager;
 use ProjectPress\Assets\Assets;
+use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Project\Core\Project as DomainProject;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
@@ -256,7 +257,7 @@ final class ProjectManager extends Manager {
 	 * @since 1.0.0
 	 */
 	public function __construct() {
-		$this->page = "projects";
+		$this->page = "project-manager";
 		$this->projects = DomainProjectManager::get_instance();
 		$permissions = new ProjectPermissions();
 		$this->teams = new TeamRepository();
@@ -335,6 +336,7 @@ final class ProjectManager extends Manager {
 	 */
 	public function register_assets(Assets $assets): void {
 		$this->register_page_assets($assets, ["projectpress"], "projects");
+		DataTablesHelper::register_assets($assets, "page", "projectpress");
 	}
 
 	/**

@@ -6,10 +6,11 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -146,14 +147,15 @@ final class Tasks {
 									method="post"
 									action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 								>
-									<input type="hidden" name="action" value="projectpress_workspace_task_delete"/>
-									<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-									<input type="hidden" name="task_id" value="<?php echo esc_attr((string) $task->get_id()); ?>"/>
+									<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_task_delete', array( 'type' => 'hidden' ) ); ?>
+									<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+									<?php echo FormFieldHelper::input( 'task_id', (string) $task->get_id(), array( 'type' => 'hidden' ) ); ?>
 									<?php wp_nonce_field("projectpress_workspace_task_delete"); ?>
 
-									<button class="btn btn-sm btn-outline-danger" type="submit">
-										<?php esc_html_e("Delete", "projectpress"); ?>
-									</button>
+									<?php echo FormFieldHelper::button(
+										__( "Delete", "projectpress" ),
+										array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' )
+									); ?>
 								</form>
 							<?php endif; ?>
 						</div>
@@ -173,55 +175,44 @@ final class Tasks {
 						</p>
 					<?php else: ?>
 						<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-							<input type="hidden" name="action" value="projectpress_workspace_task_save"/>
-							<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
+							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_task_save', array( 'type' => 'hidden' ) ); ?>
+							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
 							<?php wp_nonce_field("projectpress_workspace_task_save"); ?>
 
-							<label class="form-label" for="task-title">
-								<?php esc_html_e("Title", "projectpress"); ?>
-							</label>
-							<input class="form-control" id="task-title" name="title" required/>
+							<?php echo FormFieldHelper::label( 'task-title', __( "Title", "projectpress" ) ); ?>
+							<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'task-title', 'required' => true ) ); ?>
 
-							<label class="form-label mt-3" for="task-description">
-								<?php esc_html_e("Description", "projectpress"); ?>
-							</label>
-							<textarea class="form-control" id="task-description" name="description"></textarea>
+							<?php echo FormFieldHelper::label( 'task-description', __( "Description", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'task-description', 'rows' => 4 ) ); ?>
 
-							<label class="form-label mt-3" for="task-status">
-								<?php esc_html_e("Status", "projectpress"); ?>
-							</label>
-							<select class="form-select" id="task-status" name="status">
-								<?php foreach (TaskService::statuses() as $v): ?>
-									<option value="<?php echo esc_attr($v); ?>">
-										<?php echo esc_html($this->humanise($v)); ?>
-									</option>
-								<?php endforeach; ?>
-							</select>
+							<?php echo FormFieldHelper::label( 'task-status', __( "Status", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php
+							$status_options = array();
+							foreach ( TaskService::statuses() as $value ) {
+								$status_options[ $value ] = $this->humanise( $value );
+							}
+							echo FormFieldHelper::select( 'status', $status_options, '', array( 'id' => 'task-status' ) );
+							?>
 
-							<label class="form-label mt-3" for="task-priority">
-								<?php esc_html_e("Priority", "projectpress"); ?>
-							</label>
-							<select class="form-select" id="task-priority" name="priority">
-								<?php foreach (TaskService::priorities() as $v): ?>
-									<option value="<?php echo esc_attr($v); ?>">
-										<?php echo esc_html($this->humanise($v)); ?>
-									</option>
-								<?php endforeach; ?>
-							</select>
+							<?php echo FormFieldHelper::label( 'task-priority', __( "Priority", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php
+							$priority_options = array();
+							foreach ( TaskService::priorities() as $value ) {
+								$priority_options[ $value ] = $this->humanise( $value );
+							}
+							echo FormFieldHelper::select( 'priority', $priority_options, '', array( 'id' => 'task-priority' ) );
+							?>
 
-							<label class="form-label mt-3" for="task-assignee">
-								<?php esc_html_e("Assignee User ID", "projectpress"); ?>
-							</label>
-							<input class="form-control" type="number" min="1" id="task-assignee" name="assignee_id"/>
+							<?php echo FormFieldHelper::label( 'task-assignee', __( "Assignee User ID", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php echo FormFieldHelper::input( 'assignee_id', '', array( 'id' => 'task-assignee', 'type' => 'number', 'min' => 1 ) ); ?>
 
-							<label class="form-label mt-3" for="task-due">
-								<?php esc_html_e("Due date", "projectpress"); ?>
-							</label>
-							<input class="form-control" type="date" id="task-due" name="due_date"/>
+							<?php echo FormFieldHelper::label( 'task-due', __( "Due date", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php echo FormFieldHelper::input( 'due_date', '', array( 'id' => 'task-due', 'type' => 'date' ) ); ?>
 
-							<button class="btn btn-primary mt-3" type="submit">
-								<?php esc_html_e("Create Task", "projectpress"); ?>
-							</button>
+							<?php echo FormFieldHelper::button(
+								__( "Create Task", "projectpress" ),
+								array( 'type' => 'submit', 'class' => 'btn-primary mt-3' )
+							); ?>
 						</form>
 					<?php endif; ?>
 				</div>

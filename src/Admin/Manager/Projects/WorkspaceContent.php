@@ -6,10 +6,11 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Collaboration\ContentRepository;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
@@ -150,19 +151,13 @@ final class WorkspaceContent {
 										method="post"
 										action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 									>
-										<input type="hidden" name="action" value="projectpress_workspace_content_comment"/>
-										<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-										<input type="hidden" name="discussion_id" value="<?php echo esc_attr((string) $post->ID); ?>"/>
+										<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_content_comment', array( 'type' => 'hidden' ) ); ?>
+										<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+										<?php echo FormFieldHelper::input( 'discussion_id', (string) $post->ID, array( 'type' => 'hidden' ) ); ?>
 										<?php wp_nonce_field("projectpress_workspace_content_comment"); ?>
 
-										<textarea
-											class="form-control"
-											name="content"
-											required
-										></textarea>
-										<button class="btn btn-sm btn-outline-primary mt-2" type="submit">
-											<?php esc_html_e("Reply", "projectpress"); ?>
-										</button>
+										<?php echo FormFieldHelper::textarea( 'content', '', array( 'rows' => 3, 'required' => true ) ); ?>
+										<?php echo FormFieldHelper::button( __( "Reply", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-primary mt-2' ) ); ?>
 									</form>
 								<?php endif; ?>
 							<?php endif; ?>
@@ -214,28 +209,18 @@ final class WorkspaceContent {
 			method="post"
 			action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 		>
-			<input type="hidden" name="action" value="projectpress_workspace_content_save"/>
-			<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-			<input type="hidden" name="section" value="<?php echo esc_attr($section); ?>"/>
+			<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_content_save', array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'section', (string) $section, array( 'type' => 'hidden' ) ); ?>
 			<?php wp_nonce_field("projectpress_workspace_content_save"); ?>
 
-			<label class="form-label" for="content-title">
-				<?php esc_html_e("Title", "projectpress"); ?>
-			</label>
-			<input class="form-control" id="content-title" name="title" required/>
+			<?php echo FormFieldHelper::label( 'content-title', __( "Title", "projectpress" ) ); ?>
+			<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'content-title', 'required' => true ) ); ?>
 
-			<label class="form-label mt-3" for="content-body">
-				<?php esc_html_e("Content", "projectpress"); ?>
-			</label>
-			<textarea
-				class="form-control"
-				id="content-body"
-				name="content"
-			></textarea>
+			<?php echo FormFieldHelper::label( 'content-body', __( "Content", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+			<?php echo FormFieldHelper::textarea( 'content', '', array( 'id' => 'content-body', 'rows' => 8 ) ); ?>
 
-			<button class="btn btn-primary mt-3" type="submit">
-				<?php esc_html_e("Add", "projectpress"); ?>
-			</button>
+			<?php echo FormFieldHelper::button( __( "Add", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 		</form>
 		<?php
 	}
@@ -325,27 +310,17 @@ final class WorkspaceContent {
 							method="post"
 							action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 						>
-							<input type="hidden" name="action" value="projectpress_workspace_setting_save"/>
-							<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
+							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_setting_save', array( 'type' => 'hidden' ) ); ?>
+							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
 							<?php wp_nonce_field("projectpress_workspace_setting_save"); ?>
 
-							<label class="form-label" for="setting-key">
-								<?php esc_html_e("Setting key", "projectpress"); ?>
-							</label>
-							<input class="form-control" id="setting-key" name="key" required/>
+							<?php echo FormFieldHelper::label( 'setting-key', __( "Setting key", "projectpress" ) ); ?>
+							<?php echo FormFieldHelper::text_input( 'key', '', array( 'id' => 'setting-key', 'required' => true ) ); ?>
 
-							<label class="form-label mt-3" for="setting-value">
-								<?php esc_html_e("Value", "projectpress"); ?>
-							</label>
-							<textarea
-								class="form-control"
-								id="setting-value"
-								name="value"
-							></textarea>
+							<?php echo FormFieldHelper::label( 'setting-value', __( "Value", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+							<?php echo FormFieldHelper::textarea( 'value', '', array( 'id' => 'setting-value', 'rows' => 4 ) ); ?>
 
-							<button class="btn btn-primary mt-3" type="submit">
-								<?php esc_html_e("Save", "projectpress"); ?>
-							</button>
+							<?php echo FormFieldHelper::button( __( "Save", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 						</form>
 					<?php endif; ?>
 				</div>
@@ -369,15 +344,13 @@ final class WorkspaceContent {
 			method="post"
 			action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 		>
-			<input type="hidden" name="action" value="projectpress_workspace_content_delete"/>
-			<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-			<input type="hidden" name="section" value="<?php echo esc_attr($section); ?>"/>
-			<input type="hidden" name="record_id" value="<?php echo esc_attr((string) $id); ?>"/>
+			<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_content_delete', array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'section', (string) $section, array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'record_id', (string) $id, array( 'type' => 'hidden' ) ); ?>
 			<?php wp_nonce_field("projectpress_workspace_content_delete"); ?>
 
-			<button class="btn btn-sm btn-outline-danger" type="submit">
-				<?php esc_html_e("Delete", "projectpress"); ?>
-			</button>
+			<?php echo FormFieldHelper::button( __( "Delete", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
 		</form>
 		<?php
 	}

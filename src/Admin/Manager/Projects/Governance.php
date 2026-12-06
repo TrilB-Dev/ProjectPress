@@ -6,10 +6,11 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Governance\GovernanceRepository;
@@ -105,15 +106,13 @@ final class Governance {
 										method="post"
 										action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 									>
-										<input type="hidden" name="action" value="projectpress_workspace_governance_delete"/>
-										<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-										<input type="hidden" name="type" value="<?php echo esc_attr($type); ?>"/>
-										<input type="hidden" name="record_id" value="<?php echo esc_attr((string) $item->get_id()); ?>"/>
+										<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_governance_delete', array( 'type' => 'hidden' ) ); ?>
+										<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+										<?php echo FormFieldHelper::input( 'type', (string) $type, array( 'type' => 'hidden' ) ); ?>
+										<?php echo FormFieldHelper::input( 'record_id', (string) $item->get_id(), array( 'type' => 'hidden' ) ); ?>
 										<?php wp_nonce_field("projectpress_workspace_governance_delete"); ?>
 
-										<button class="btn btn-sm btn-outline-danger" type="submit">
-											<?php esc_html_e("Delete", "projectpress"); ?>
-										</button>
+										<?php echo FormFieldHelper::button( __( "Delete", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
 									</form>
 								<?php endif; ?>
 							</div>
@@ -125,83 +124,35 @@ final class Governance {
 								method="post"
 								action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 							>
-								<input type="hidden" name="action" value="projectpress_workspace_governance_save"/>
-								<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-								<input type="hidden" name="type" value="<?php echo esc_attr($type); ?>"/>
+								<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_governance_save', array( 'type' => 'hidden' ) ); ?>
+								<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+								<?php echo FormFieldHelper::input( 'type', (string) $type, array( 'type' => 'hidden' ) ); ?>
 								<?php wp_nonce_field("projectpress_workspace_governance_save"); ?>
 
-								<label class="form-label" for="governance-<?php echo esc_attr($type); ?>-title">
-									<?php esc_html_e("Title", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="governance-<?php echo esc_attr($type); ?>-title"
-									name="title"
-									required
-								/>
+								<?php echo FormFieldHelper::label( 'governance-' . $type . '-title', __( "Title", "projectpress" ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'governance-' . $type . '-title', 'required' => true ) ); ?>
 
-								<label class="form-label mt-2" for="governance-<?php echo esc_attr($type); ?>-description">
-									<?php esc_html_e("Description", "projectpress"); ?>
-								</label>
-								<textarea
-									class="form-control"
-									id="governance-<?php echo esc_attr($type); ?>-description"
-									name="description"
-								></textarea>
+								<?php echo FormFieldHelper::label( 'governance-' . $type . '-description', __( "Description", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'governance-' . $type . '-description', 'rows' => 4 ) ); ?>
 
-								<label class="form-label mt-2" for="governance-<?php echo esc_attr($type); ?>-status">
-									<?php esc_html_e("Status", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="governance-<?php echo esc_attr($type); ?>-status"
-									name="status"
-									value="open"
-								/>
+								<?php echo FormFieldHelper::label( 'governance-' . $type . '-status', __( "Status", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'status', 'open', array( 'id' => 'governance-' . $type . '-status' ) ); ?>
 
-								<label class="form-label mt-2" for="governance-<?php echo esc_attr($type); ?>-target-type">
-									<?php esc_html_e("Related record type", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="governance-<?php echo esc_attr($type); ?>-target-type"
-									name="target_type"
-								/>
+								<?php echo FormFieldHelper::label( 'governance-' . $type . '-target-type', __( "Related record type", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::text_input( 'target_type', '', array( 'id' => 'governance-' . $type . '-target-type' ) ); ?>
 
-								<label class="form-label mt-2" for="governance-<?php echo esc_attr($type); ?>-target-id">
-									<?php esc_html_e("Related record ID", "projectpress"); ?>
-								</label>
-								<input
-									class="form-control"
-									id="governance-<?php echo esc_attr($type); ?>-target-id"
-									type="number"
-									min="0"
-									name="target_id"
-								/>
+								<?php echo FormFieldHelper::label( 'governance-' . $type . '-target-id', __( "Related record ID", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+								<?php echo FormFieldHelper::input( 'target_id', '0', array( 'id' => 'governance-' . $type . '-target-id', 'type' => 'number', 'min' => 0 ) ); ?>
 
 								<?php if ("risk" === $type): ?>
-									<label class="form-label mt-2" for="governance-risk-probability">
-										<?php esc_html_e("Probability", "projectpress"); ?>
-									</label>
-									<input
-										class="form-control"
-										id="governance-risk-probability"
-										name="probability"
-									/>
+									<?php echo FormFieldHelper::label( 'governance-risk-probability', __( "Probability", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+									<?php echo FormFieldHelper::text_input( 'probability', '', array( 'id' => 'governance-risk-probability' ) ); ?>
 
-									<label class="form-label mt-2" for="governance-risk-impact">
-										<?php esc_html_e("Impact", "projectpress"); ?>
-									</label>
-									<input
-										class="form-control"
-										id="governance-risk-impact"
-										name="impact"
-									/>
+									<?php echo FormFieldHelper::label( 'governance-risk-impact', __( "Impact", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+									<?php echo FormFieldHelper::text_input( 'impact', '', array( 'id' => 'governance-risk-impact' ) ); ?>
 								<?php endif; ?>
 
-								<button class="btn btn-primary mt-3" type="submit">
-									<?php echo esc_html(sprintf(__("Add %s", "projectpress"), rtrim($label, "s"))); ?>
-								</button>
+								<?php echo FormFieldHelper::button( sprintf( __( "Add %s", "projectpress" ), rtrim( $label, "s" ) ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 							</form>
 						<?php endif; ?>
 					</div>

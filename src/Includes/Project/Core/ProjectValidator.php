@@ -8,7 +8,6 @@
 
 namespace ProjectPress\Includes\Project\Core;
 
-use ProjectPress\Includes\Core\Defaults;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
@@ -58,21 +57,21 @@ final class ProjectValidator {
 		}
 
 		$allowed = array(
-			'status' => Defaults::project_statuses(),
-			'priority' => Defaults::project_priorities(),
-			'visibility' => Defaults::project_visibilities(),
+			'status' => ProjectClassificationRepository::value_slugs('pp_project_status'),
+			'priority' => ProjectClassificationRepository::value_slugs('pp_project_priority'),
+			'visibility' => ProjectClassificationRepository::value_slugs('pp_project_visibility'),
 		);
 		$global_defaults = Settings::get_group( Settings::PROJECTS, array() );
 		$fallbacks = array(
-			'status' => $global_defaults['default_status'] ?? Defaults::PROJECT_STATUS_DEFAULT,
-			'priority' => $global_defaults['default_priority'] ?? Defaults::PROJECT_PRIORITY_DEFAULT,
-			'visibility' => $global_defaults['default_visibility'] ?? Defaults::PROJECT_VISIBILITY_DEFAULT,
+			'status' => ProjectClassificationRepository::value_default('pp_project_status', $global_defaults['default_status'] ?? '', 'planning'),
+			'priority' => ProjectClassificationRepository::value_default('pp_project_priority', $global_defaults['default_priority'] ?? '', 'normal'),
+			'visibility' => ProjectClassificationRepository::value_default('pp_project_visibility', $global_defaults['default_visibility'] ?? '', 'private'),
 		);
 
 		foreach ( $allowed as $field => $values ) {
 			if ( array_key_exists( $field, $input ) || ! $partial ) {
 				$value = SanitizationHelper::key( $input[ $field ] ?? $fallbacks[ $field ] );
-				if ( ! in_array( $value, $values, true ) ) {
+				if ( ! empty( $values ) && ! in_array( $value, $values, true ) ) {
 					return new WP_Error( 'projectpress_invalid_' . $field, sprintf( __( 'Invalid project %s.', 'projectpress' ), $field ) );
 				}
 				$clean[ $field ] = $value;

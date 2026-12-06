@@ -6,10 +6,11 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Communication\NotificationRepository;
 use ProjectPress\Includes\Project\Communication\NotificationService;
 use ProjectPress\Includes\Project\Core\Project;
@@ -95,57 +96,24 @@ final class PeopleCommunication {
 							method="post"
 							action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 						>
-							<input type="hidden" name="action" value="projectpress_workspace_people_save"/>
-							<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-							<input type="hidden" name="type" value="timesheet"/>
+							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_people_save', array( 'type' => 'hidden' ) ); ?>
+							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+							<?php echo FormFieldHelper::input( 'type', 'timesheet', array( 'type' => 'hidden' ) ); ?>
 							<?php wp_nonce_field("projectpress_workspace_people_save"); ?>
 
-							<label class="form-label" for="timesheet-user-id">
-								<?php esc_html_e("User ID", "projectpress"); ?>
-							</label>
-							<input
-								class="form-control"
-								id="timesheet-user-id"
-								type="number"
-								min="1"
-								name="user_id"
-								required
-							/>
+							<?php echo FormFieldHelper::label( 'timesheet-user-id', __( "User ID", "projectpress" ) ); ?>
+							<?php echo FormFieldHelper::input( 'user_id', '', array( 'id' => 'timesheet-user-id', 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
 
-							<label class="form-label mt-2" for="timesheet-minutes">
-								<?php esc_html_e("Minutes", "projectpress"); ?>
-							</label>
-							<input
-								class="form-control"
-								id="timesheet-minutes"
-								type="number"
-								min="1"
-								name="minutes"
-								required
-							/>
+							<?php echo FormFieldHelper::label( 'timesheet-minutes', __( "Minutes", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+							<?php echo FormFieldHelper::input( 'minutes', '', array( 'id' => 'timesheet-minutes', 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
 
-							<label class="form-label mt-2" for="timesheet-work-date">
-								<?php esc_html_e("Work date", "projectpress"); ?>
-							</label>
-							<input
-								class="form-control"
-								id="timesheet-work-date"
-								type="date"
-								name="work_date"
-							/>
+							<?php echo FormFieldHelper::label( 'timesheet-work-date', __( "Work date", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+							<?php echo FormFieldHelper::input( 'work_date', '', array( 'id' => 'timesheet-work-date', 'type' => 'date' ) ); ?>
 
-							<label class="form-label mt-2" for="timesheet-description">
-								<?php esc_html_e("Description", "projectpress"); ?>
-							</label>
-							<textarea
-								class="form-control"
-								id="timesheet-description"
-								name="description"
-							></textarea>
+							<?php echo FormFieldHelper::label( 'timesheet-description', __( "Description", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+							<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'timesheet-description', 'rows' => 4 ) ); ?>
 
-							<button class="btn btn-primary mt-3" type="submit">
-								<?php esc_html_e("Add Time", "projectpress"); ?>
-							</button>
+							<?php echo FormFieldHelper::button( __( "Add Time", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 						</form>
 					<?php endif; ?>
 				</div>
@@ -177,36 +145,18 @@ final class PeopleCommunication {
 							method="post"
 							action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 						>
-							<input type="hidden" name="action" value="projectpress_workspace_people_save"/>
-							<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-							<input type="hidden" name="type" value="notification"/>
+							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_people_save', array( 'type' => 'hidden' ) ); ?>
+							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+							<?php echo FormFieldHelper::input( 'type', 'notification', array( 'type' => 'hidden' ) ); ?>
 							<?php wp_nonce_field("projectpress_workspace_people_save"); ?>
 
-							<label class="form-label" for="notification-recipient-id">
-								<?php esc_html_e("Recipient User ID", "projectpress"); ?>
-							</label>
-							<input
-								class="form-control"
-								id="notification-recipient-id"
-								type="number"
-								min="1"
-								name="recipient_id"
-								required
-							/>
+							<?php echo FormFieldHelper::label( 'notification-recipient-id', __( "Recipient User ID", "projectpress" ) ); ?>
+							<?php echo FormFieldHelper::input( 'recipient_id', '', array( 'id' => 'notification-recipient-id', 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
 
-							<label class="form-label mt-2" for="notification-message">
-								<?php esc_html_e("Message", "projectpress"); ?>
-							</label>
-							<textarea
-								class="form-control"
-								id="notification-message"
-								name="message"
-								required
-							></textarea>
+							<?php echo FormFieldHelper::label( 'notification-message', __( "Message", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
+							<?php echo FormFieldHelper::textarea( 'message', '', array( 'id' => 'notification-message', 'rows' => 4, 'required' => true ) ); ?>
 
-							<button class="btn btn-primary mt-3" type="submit">
-								<?php esc_html_e("Add Notification", "projectpress"); ?>
-							</button>
+							<?php echo FormFieldHelper::button( __( "Add Notification", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 						</form>
 					<?php endif; ?>
 				</div>
@@ -230,15 +180,13 @@ final class PeopleCommunication {
 			method="post"
 			action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 		>
-			<input type="hidden" name="action" value="projectpress_workspace_people_delete"/>
-			<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project_id); ?>"/>
-			<input type="hidden" name="type" value="<?php echo esc_attr($type); ?>"/>
-			<input type="hidden" name="record_id" value="<?php echo esc_attr((string) $id); ?>"/>
+			<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_people_delete', array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'project_id', (string) $project_id, array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'type', (string) $type, array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'record_id', (string) $id, array( 'type' => 'hidden' ) ); ?>
 			<?php wp_nonce_field("projectpress_workspace_people_delete"); ?>
 
-			<button class="btn btn-sm btn-outline-danger" type="submit">
-				<?php esc_html_e("Delete", "projectpress"); ?>
-			</button>
+			<?php echo FormFieldHelper::button( __( "Delete", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
 		</form>
 		<?php
 	}

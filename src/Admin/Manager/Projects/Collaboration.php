@@ -6,10 +6,11 @@
  * @subpackage Admin\Manager\Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Collaboration\AttachmentRepository;
 use ProjectPress\Includes\Project\Collaboration\DocumentRepository;
 use ProjectPress\Includes\Project\Core\Project;
@@ -199,28 +200,18 @@ final class Collaboration {
 			method="post"
 			action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 		>
-			<input type="hidden" name="action" value="projectpress_workspace_collaboration_save"/>
-			<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-			<input type="hidden" name="section" value="documents"/>
+			<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_collaboration_save', array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'section', 'documents', array( 'type' => 'hidden' ) ); ?>
 			<?php wp_nonce_field("projectpress_workspace_collaboration_save"); ?>
 
-			<label class="form-label" for="collab-document-title">
-				<?php esc_html_e("Title", "projectpress"); ?>
-			</label>
-			<input class="form-control" id="collab-document-title" name="title" required/>
+			<?php echo FormFieldHelper::label( 'collab-document-title', __( "Title", "projectpress" ) ); ?>
+			<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'collab-document-title', 'required' => true ) ); ?>
 
-			<label class="form-label mt-3" for="collab-document-content">
-				<?php esc_html_e("Content", "projectpress"); ?>
-			</label>
-			<textarea
-				class="form-control"
-				id="collab-document-content"
-				name="content"
-			></textarea>
+			<?php echo FormFieldHelper::label( 'collab-document-content', __( "Content", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+			<?php echo FormFieldHelper::textarea( 'content', '', array( 'id' => 'collab-document-content', 'rows' => 8 ) ); ?>
 
-			<button class="btn btn-primary mt-3" type="submit">
-				<?php esc_html_e("Add Document", "projectpress"); ?>
-			</button>
+			<?php echo FormFieldHelper::button( __( "Add Document", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 		</form>
 		<?php
 	}
@@ -237,31 +228,18 @@ final class Collaboration {
 			method="post"
 			action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 		>
-			<input type="hidden" name="action" value="projectpress_workspace_collaboration_save"/>
-			<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-			<input type="hidden" name="section" value="files"/>
+			<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_collaboration_save', array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'section', 'files', array( 'type' => 'hidden' ) ); ?>
 			<?php wp_nonce_field("projectpress_workspace_collaboration_save"); ?>
 
-			<label class="form-label" for="collab-attachment-id">
-				<?php esc_html_e("WordPress attachment ID", "projectpress"); ?>
-			</label>
-			<input
-				class="form-control"
-				type="number"
-				min="1"
-				id="collab-attachment-id"
-				name="attachment_id"
-				required
-			/>
+			<?php echo FormFieldHelper::label( 'collab-attachment-id', __( "WordPress attachment ID", "projectpress" ) ); ?>
+			<?php echo FormFieldHelper::input( 'attachment_id', '', array( 'id' => 'collab-attachment-id', 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
 
-			<label class="form-label mt-3" for="collab-file-label">
-				<?php esc_html_e("Label", "projectpress"); ?>
-			</label>
-			<input class="form-control" id="collab-file-label" name="title"/>
+			<?php echo FormFieldHelper::label( 'collab-file-label', __( "Label", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+			<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'collab-file-label' ) ); ?>
 
-			<button class="btn btn-primary mt-3" type="submit">
-				<?php esc_html_e("Attach File", "projectpress"); ?>
-			</button>
+			<?php echo FormFieldHelper::button( __( "Attach File", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
 		</form>
 		<?php
 	}
@@ -281,21 +259,16 @@ final class Collaboration {
 			method="post"
 			action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 		>
-			<input type="hidden" name="action" value="projectpress_workspace_collaboration_delete"/>
-			<input type="hidden" name="project_id" value="<?php echo esc_attr((string) $project->get_id()); ?>"/>
-			<input type="hidden" name="section" value="<?php echo esc_attr($section); ?>"/>
-			<input type="hidden" name="record_id" value="<?php echo esc_attr((string) $id); ?>"/>
+			<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_collaboration_delete', array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'section', (string) $section, array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 'record_id', (string) $id, array( 'type' => 'hidden' ) ); ?>
 			<?php wp_nonce_field("projectpress_workspace_collaboration_delete"); ?>
 
-			<button class="btn btn-sm btn-outline-danger" type="submit">
-				<?php
-				echo esc_html(
-					"files" === $section
-						? __("Detach", "projectpress")
-						: __("Delete", "projectpress"),
-				);
-				?>
-			</button>
+			<?php echo FormFieldHelper::button(
+				"files" === $section ? __( "Detach", "projectpress" ) : __( "Delete", "projectpress" ),
+				array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' )
+			); ?>
 		</form>
 		<?php
 	}

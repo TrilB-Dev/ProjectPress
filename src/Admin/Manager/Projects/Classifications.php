@@ -6,10 +6,11 @@
  * @subpackage Admin\Manager\Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Core\ProjectClassificationRepository;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -69,49 +70,105 @@ class Classifications {
 					</h2>
 
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<input type="hidden" name="action" value="projectpress_classification_save" />
-						<input type="hidden" name="taxonomy" value="<?php echo esc_attr( $this->taxonomy ); ?>" />
+						<?php echo FormFieldHelper::input(
+							'action',
+							'projectpress_classification_save',
+							array(
+								'type' => 'hidden',
+							)
+						); ?>
+
+						<?php echo FormFieldHelper::input(
+							'taxonomy',
+							(string) $this->taxonomy,
+							array(
+								'type' => 'hidden',
+							)
+						); ?>
+
 						<?php wp_nonce_field( 'projectpress_classification_save' ); ?>
 
 						<div class="mb-3">
-							<label class="form-label" for="classification-name">
-								<?php esc_html_e( 'Name', 'projectpress' ); ?>
-							</label>
-							<input class="form-control" id="classification-name" name="name" required />
+							<?php echo FormFieldHelper::label(
+								'classification-name',
+								__( 'Name', 'projectpress' )
+							); ?>
+
+							<?php echo FormFieldHelper::text_input(
+								'name',
+								'',
+								array(
+									'id'       => 'classification-name',
+									'required' => true,
+								)
+							); ?>
 						</div>
 
 						<div class="mb-3">
-							<label class="form-label" for="classification-description">
-								<?php esc_html_e( 'Description', 'projectpress' ); ?>
-							</label>
-							<textarea class="form-control" id="classification-description" name="description" rows="4"></textarea>
+							<?php echo FormFieldHelper::label(
+								'classification-description',
+								__( 'Description', 'projectpress' )
+							); ?>
+
+							<?php echo FormFieldHelper::textarea(
+								'description',
+								'',
+								array(
+									'id'   => 'classification-description',
+									'rows' => 4,
+								)
+							); ?>
 						</div>
 
 						<div class="row g-3">
 							<div class="col-6">
-								<label class="form-label" for="classification-colour">
-									<?php esc_html_e( 'Colour', 'projectpress' ); ?>
-								</label>
-								<input class="form-control form-control-color" id="classification-colour" name="colour" type="color" />
+								<?php echo FormFieldHelper::label(
+									'classification-colour',
+									__( 'Colour', 'projectpress' )
+								); ?>
+
+								<?php echo FormFieldHelper::input(
+									'colour',
+									'#000000',
+									array(
+										'id'   => 'classification-colour',
+										'type' => 'color',
+									)
+								); ?>
 							</div>
+
 							<div class="col-6">
-								<label class="form-label" for="classification-icon">
-									<?php esc_html_e( 'Icon key', 'projectpress' ); ?>
-								</label>
-								<input class="form-control" id="classification-icon" name="icon" />
+								<?php echo FormFieldHelper::label(
+									'classification-icon',
+									__( 'Icon key', 'projectpress' )
+								); ?>
+
+								<?php echo FormFieldHelper::text_input(
+									'icon',
+									'',
+									array(
+										'id' => 'classification-icon',
+									)
+								); ?>
 							</div>
 						</div>
 
 						<div class="form-check mt-3">
-							<input class="form-check-input" id="classification-enabled" name="enabled" type="checkbox" value="1" checked />
-							<label class="form-check-label" for="classification-enabled">
-								<?php esc_html_e( 'Enabled', 'projectpress' ); ?>
-							</label>
+							<?php echo FormFieldHelper::checkbox(
+								'enabled',
+								'1',
+								__( 'Enabled', 'projectpress' ),
+								array(
+									'id'      => 'classification-enabled',
+									'checked' => true,
+								)
+							); ?>
 						</div>
 
-						<button class="btn btn-primary mt-3" type="submit">
-							<?php esc_html_e( 'Add', 'projectpress' ); ?>
-						</button>
+						<?php echo FormFieldHelper::button(
+							__( 'Add', 'projectpress' ),
+							array( 'type' => 'submit', 'class' => 'btn-primary mt-3' )
+						); ?>
 					</form>
 				</div>
 			</div>
