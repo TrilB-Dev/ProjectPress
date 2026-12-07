@@ -63,6 +63,14 @@ final class Schema {
         self::notes_table();
         self::files_table();
         self::project_settings_table();
+        self::clients_table();
+        self::client_project_relationships_table();
+        self::project_financial_table();
+        self::quotes_table();
+        self::invoices_table();
+        self::invoice_items_table();
+        self::expenses_table();
+        self::payments_table();
     }
 
     /**
@@ -283,6 +291,7 @@ final class Schema {
      * Register the project_fields table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function project_fields_table(): string {
         Database::register_core_table("project_fields", static function (string $table_name, string $charset) {
@@ -314,6 +323,7 @@ final class Schema {
      * Register the project_field_values table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function project_field_values_table(): string {
         Database::register_core_table("project_field_values", static function (string $table_name, string $charset) {
@@ -342,6 +352,7 @@ final class Schema {
      * Register the workspaces table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function workspaces_table(): string {
         Database::register_core_table("workspaces", static function (string $table_name, string $charset) {
@@ -365,6 +376,7 @@ final class Schema {
      * Register the project_relationships table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function project_relationships_table(): string {
         Database::register_core_table("project_relationships", static function (string $table_name, string $charset) {
@@ -389,6 +401,7 @@ final class Schema {
      * Register the activity table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function activity_table(): string {
         Database::register_core_table("activity", static function (string $table_name, string $charset) {
@@ -417,6 +430,7 @@ final class Schema {
      * Register the tasks table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function tasks_table(): string {
         Database::register_core_table("tasks", static function (string $table_name, string $charset) {
@@ -448,6 +462,7 @@ final class Schema {
      * Register the milestones table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function milestones_table(): string {
         Database::register_core_table("milestones", static function (string $table_name, string $charset) {
@@ -474,6 +489,7 @@ final class Schema {
      * Register the requirements table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function requirements_table(): string {
         Database::register_core_table("requirements", static function (string $table_name, string $charset) {
@@ -502,6 +518,7 @@ final class Schema {
      * Register the features table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function features_table(): string {
         Database::register_core_table("features", static function (string $table_name, string $charset) {
@@ -528,6 +545,7 @@ final class Schema {
      * Register the user_stories table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function user_stories_table(): string {
         Database::register_core_table("user_stories", static function (string $table_name, string $charset) {
@@ -555,6 +573,7 @@ final class Schema {
      * Register the risks table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function risks_table(): string {
         Database::register_core_table("risks", static function (string $table_name, string $charset) {
@@ -585,6 +604,7 @@ final class Schema {
      * Register the issues table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function issues_table(): string {
         Database::register_core_table("issues", static function (string $table_name, string $charset) {
@@ -615,6 +635,7 @@ final class Schema {
      * Register the dependencies table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function dependencies_table(): string {
         Database::register_core_table("dependencies", static function (string $table_name, string $charset) {
@@ -645,6 +666,7 @@ final class Schema {
      * Register the decisions table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function decisions_table(): string {
         Database::register_core_table("decisions", static function (string $table_name, string $charset) {
@@ -675,6 +697,7 @@ final class Schema {
      * Register the bugs table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function bugs_table(): string {
         Database::register_core_table("bugs", static function (string $table_name, string $charset) {
@@ -704,6 +727,7 @@ final class Schema {
      * Register the test_cases table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function test_cases_table(): string {
         Database::register_core_table("test_cases", static function (string $table_name, string $charset) {
@@ -733,6 +757,7 @@ final class Schema {
      * Register the sprints table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function sprints_table(): string {
         Database::register_core_table("sprints", static function (string $table_name, string $charset) {
@@ -766,6 +791,7 @@ final class Schema {
      * Register the releases table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function releases_table(): string {
         Database::register_core_table("releases", static function (string $table_name, string $charset) {
@@ -799,6 +825,7 @@ final class Schema {
      * Register the deployments table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function deployments_table(): string {
         Database::register_core_table("deployments", static function (string $table_name, string $charset) {
@@ -832,6 +859,7 @@ final class Schema {
      * Register the environments table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function environments_table(): string {
         Database::register_core_table("environments", static function (string $table_name, string $charset) {
@@ -865,6 +893,7 @@ final class Schema {
      * Register the timesheets table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function timesheets_table(): string {
         Database::register_core_table("timesheets", static function (string $table_name, string $charset) {
@@ -894,6 +923,7 @@ final class Schema {
      * Register the project_notifications table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function project_notifications_table(): string {
         Database::register_core_table("project_notifications", static function (string $table_name, string $charset) {
@@ -921,6 +951,7 @@ final class Schema {
      * Register the components table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function components_table(): string {
         Database::register_core_table("components", static function (string $table_name, string $charset) {
@@ -957,6 +988,7 @@ final class Schema {
      * Register the packages table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function packages_table(): string {
         Database::register_core_table("packages", static function (string $table_name, string $charset) {
@@ -993,6 +1025,7 @@ final class Schema {
      * Register the composition_assets table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function composition_assets_table(): string {
         Database::register_core_table("composition_assets", static function (string $table_name, string $charset) {
@@ -1029,6 +1062,7 @@ final class Schema {
      * Register the composition_licences table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function composition_licences_table(): string {
         Database::register_core_table("composition_licences", static function (string $table_name, string $charset) {
@@ -1065,6 +1099,7 @@ final class Schema {
      * Register the attributions table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function attributions_table(): string {
         Database::register_core_table("attributions", static function (string $table_name, string $charset) {
@@ -1101,6 +1136,7 @@ final class Schema {
      * Register the provenance table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function provenance_table(): string {
         Database::register_core_table("provenance", static function (string $table_name, string $charset) {
@@ -1137,6 +1173,7 @@ final class Schema {
      * Register the composition_relationships table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function composition_relationships_table(): string {
         Database::register_core_table("composition_relationships", static function (
@@ -1176,6 +1213,7 @@ final class Schema {
      * Register the sboms table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function sboms_table(): string {
         Database::register_core_table("sboms", static function (string $table_name, string $charset) {
@@ -1212,6 +1250,7 @@ final class Schema {
      * Register the discussions table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function discussions_table(): string {
         Database::register_core_table("discussions", static function (string $table_name, string $charset) {
@@ -1237,6 +1276,7 @@ final class Schema {
      * Register the notes table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function notes_table(): string {
         Database::register_core_table("notes", static function (string $table_name, string $charset) {
@@ -1262,6 +1302,7 @@ final class Schema {
      * Register the files table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function files_table(): string {
         Database::register_core_table("files", static function (string $table_name, string $charset) {
@@ -1285,6 +1326,7 @@ final class Schema {
      * Register the project_settings table schema.
      *
      * @return string
+     * @since 1.0.0
      */
     public static function project_settings_table(): string {
         Database::register_core_table("project_settings", static function (string $table_name, string $charset) {
@@ -1301,5 +1343,287 @@ final class Schema {
         });
 
         return "project_settings";
+    }
+    /**
+     * Register the clients table schema.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function clients_table(): string {
+        Database::register_core_table("clients", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "account_number varchar(64) DEFAULT NULL,\n" .
+                "fname varchar(191) DEFAULT NULL,\n" .
+                "lname varchar(191) DEFAULT NULL,\n" .
+                "type varchar(32) NOT NULL DEFAULT 'individual',\n" .
+                "orgname varchar(191) DEFAULT NULL,\n" .
+                "email varchar(191) DEFAULT NULL,\n" .
+                "phone varchar(64) DEFAULT NULL,\n" .
+                "phone_country_code varchar(8) DEFAULT NULL,\n" .
+                "website varchar(191) DEFAULT NULL,\n" .
+                "tax_number varchar(64) DEFAULT NULL,\n" .
+                "currency varchar(3) NOT NULL DEFAULT 'GBP',\n" .
+                "address1 varchar(191) DEFAULT NULL,\n" .
+                "address2 varchar(191) DEFAULT NULL,\n" .
+                "town varchar(191) DEFAULT NULL,\n" .
+                "city varchar(191) DEFAULT NULL,\n" .
+                "county varchar(191) DEFAULT NULL,\n" .
+                "postcode varchar(32) DEFAULT NULL,\n" .
+                "country varchar(64) DEFAULT NULL,\n" .
+                "status varchar(32) NOT NULL DEFAULT 'active',\n" .
+                "notes longtext DEFAULT NULL,\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "KEY account_number (account_number),\n" .
+                "KEY fname (fname),\n" .
+                "KEY lname (lname),\n" .
+                "KEY orgname (orgname),\n" .
+                "KEY email (email),\n" .
+                "KEY status (status),\n" .
+                "KEY type (type)\n" .
+                ") {$charset};";
+        });
+        return "clients";
+    }
+    /**
+     * Registers the client_project_relationships table.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function client_project_relationships_table(): string {
+        Database::register_core_table("client_project_relationships", static function (
+            string $table_name,
+            string $charset,
+        ) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "client_id bigint(20) unsigned NOT NULL,\n" .
+                "project_id bigint(20) unsigned NOT NULL,\n" .
+                "relationship_type varchar(32) NOT NULL DEFAULT 'client',\n" .
+                "is_primary tinyint(1) NOT NULL DEFAULT 0,\n" .
+                "assigned_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "UNIQUE KEY client_project (client_id,project_id),\n" .
+                "KEY project_id (project_id),\n" .
+                "KEY relationship_type (relationship_type)\n" .
+                ") {$charset};";
+        });
+        return "client_project_relationships";
+    }
+    /**
+     * Registers the project_financial table.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function project_financial_table(): string {
+        Database::register_core_table("project_financial", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "project_id bigint(20) unsigned NOT NULL,\n" .
+                "currency varchar(3) NOT NULL DEFAULT 'GBP',\n" .
+                "budget_amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "actual_cost bigint(20) NOT NULL DEFAULT 0,\n" .
+                "billable_amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "invoiced_amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "paid_amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "UNIQUE KEY project_id (project_id),\n" .
+                "KEY currency (currency)\n" .
+                ") {$charset};";
+        });
+        return "project_financial";
+    }
+
+    /**
+     * Registers the quotes table.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function quotes_table(): string {
+        Database::register_core_table("quotes", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "project_id bigint(20) unsigned NOT NULL,\n" .
+                "client_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "quote_number varchar(191) NOT NULL,\n" .
+                "title varchar(191) DEFAULT NULL,\n" .
+                "currency varchar(3) NOT NULL DEFAULT 'GBP',\n" .
+                "subtotal bigint(20) NOT NULL DEFAULT 0,\n" .
+                "tax_amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "discount_amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "total bigint(20) NOT NULL DEFAULT 0,\n" .
+                "status varchar(32) NOT NULL DEFAULT 'draft',\n" .
+                "issue_date date DEFAULT NULL,\n" .
+                "expiry_date date DEFAULT NULL,\n" .
+                "notes longtext DEFAULT NULL,\n" .
+                "terms longtext DEFAULT NULL,\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "KEY quote_number (quote_number),\n" .
+                "KEY project_status (project_id,status),\n" .
+                "KEY client_id (client_id),\n" .
+                "KEY expiry_date (expiry_date)\n" .
+                ") {$charset};";
+        });
+        return "quotes";
+    }
+    /**
+     * Registers the invoices table.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function invoices_table(): string {
+        Database::register_core_table("invoices", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "project_id bigint(20) unsigned NOT NULL,\n" .
+                "client_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "quote_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "invoice_number varchar(191) NOT NULL,\n" .
+                "currency varchar(3) NOT NULL DEFAULT 'GBP',\n" .
+                "subtotal bigint(20) NOT NULL DEFAULT 0,\n" .
+                "tax_amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "discount_amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "total bigint(20) NOT NULL DEFAULT 0,\n" .
+                "balance bigint(20) NOT NULL DEFAULT 0,\n" .
+                "status varchar(32) NOT NULL DEFAULT 'draft',\n" .
+                "issue_date date DEFAULT NULL,\n" .
+                "due_date date DEFAULT NULL,\n" .
+                "paid_date date DEFAULT NULL,\n" .
+                "billing_name varchar(191) DEFAULT NULL,\n" .
+                "billing_email varchar(191) DEFAULT NULL,\n" .
+                "billing_address longtext DEFAULT NULL,\n" .
+                "notes longtext DEFAULT NULL,\n" .
+                "terms longtext DEFAULT NULL,\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "UNIQUE KEY invoice_number (invoice_number),\n" .
+                "KEY project_status (project_id,status),\n" .
+                "KEY client_id (client_id),\n" .
+                "KEY quote_id (quote_id),\n" .
+                "KEY due_date (due_date)\n" .
+                ") {$charset};";
+        });
+        return "invoices";
+    }
+
+    /**
+     * Registers the invoice_items table.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function invoice_items_table(): string {
+        Database::register_core_table("invoice_items", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "invoice_id bigint(20) unsigned NOT NULL,\n" .
+                "item_type varchar(32) NOT NULL DEFAULT 'service',\n" .
+                "description varchar(191) NOT NULL,\n" .
+                "quantity decimal(12,4) NOT NULL DEFAULT 1,\n" .
+                "unit_price bigint(20) NOT NULL DEFAULT 0,\n" .
+                "tax_rate decimal(8,4) NOT NULL DEFAULT 0,\n" .
+                "tax_amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "line_total bigint(20) NOT NULL DEFAULT 0,\n" .
+                "sort_order int(11) NOT NULL DEFAULT 0,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "KEY invoice_sort (invoice_id,sort_order)\n" .
+                ") {$charset};";
+        });
+        return "invoice_items";
+    }
+    /**
+     * Registers the expenses table.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function expenses_table(): string {
+        Database::register_core_table("expenses", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "project_id bigint(20) unsigned NOT NULL,\n" .
+                "client_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "user_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "expense_date date DEFAULT NULL,\n" .
+                "category varchar(64) DEFAULT NULL,\n" .
+                "description longtext DEFAULT NULL,\n" .
+                "amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "tax_amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "currency varchar(3) NOT NULL DEFAULT 'GBP',\n" .
+                "billable tinyint(1) NOT NULL DEFAULT 0,\n" .
+                "reimbursable tinyint(1) NOT NULL DEFAULT 1,\n" .
+                "receipt_attachment_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "status varchar(32) NOT NULL DEFAULT 'draft',\n" .
+                "approved_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "approved_at datetime DEFAULT NULL,\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "KEY project_status (project_id,status),\n" .
+                "KEY client_id (client_id),\n" .
+                "KEY user_id (user_id),\n" .
+                "KEY expense_date (expense_date),\n" .
+                "KEY receipt_attachment_id (receipt_attachment_id)\n" .
+                ") {$charset};";
+        });
+        return "expenses";
+    }
+
+    /**
+     * Registers the payments table.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function payments_table(): string {
+        Database::register_core_table("payments", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "invoice_id bigint(20) unsigned NOT NULL,\n" .
+                "client_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "amount bigint(20) NOT NULL DEFAULT 0,\n" .
+                "currency varchar(3) NOT NULL DEFAULT 'GBP',\n" .
+                "payment_method varchar(32) DEFAULT NULL,\n" .
+                "reference varchar(191) DEFAULT NULL,\n" .
+                "payment_date date DEFAULT NULL,\n" .
+                "status varchar(32) NOT NULL DEFAULT 'completed',\n" .
+                "notes longtext DEFAULT NULL,\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "KEY invoice_id (invoice_id),\n" .
+                "KEY client_id (client_id),\n" .
+                "KEY payment_date (payment_date),\n" .
+                "KEY status (status)\n" .
+                ") {$charset};";
+        });
+        return "payments";
     }
 }

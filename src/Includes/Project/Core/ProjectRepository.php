@@ -305,6 +305,11 @@ final class ProjectRepository {
                 'notes',
                 'files',
                 'project_settings',
+                'client_project_relationships',
+                'project_financial',
+                'quotes',
+                'invoices',
+                'expenses',
                 'spdx_documents',
                 'spdx_element_mappings',
                 'spdx_validation_runs',
@@ -315,6 +320,30 @@ final class ProjectRepository {
                 'spdx_tool_runs',
                 'spdx_audit_events',
             ];
+            $invoice_table = Database::table_name("invoices");
+            $invoice_ids = $wpdb->get_col(
+                $wpdb->prepare("SELECT id FROM {$invoice_table} WHERE project_id = %d", $id),
+            );
+            if (!empty($invoice_ids)) {
+                $invoice_placeholders = implode(",", array_fill(0, count($invoice_ids), "%d"));
+                $invoice_item_table = Database::table_name("invoice_items");
+                $payment_table = Database::table_name("payments");
+                $items_deleted = $wpdb->query(
+                    $wpdb->prepare(
+                        "DELETE FROM {$invoice_item_table} WHERE invoice_id IN ({$invoice_placeholders})",
+                        array_map("absint", $invoice_ids),
+                    ),
+                );
+                $payments_deleted = $wpdb->query(
+                    $wpdb->prepare(
+                        "DELETE FROM {$payment_table} WHERE invoice_id IN ({$invoice_placeholders})",
+                        array_map("absint", $invoice_ids),
+                    ),
+                );
+                if (false === $items_deleted || false === $payments_deleted) {
+                    throw new \RuntimeException("Could not remove project invoice records.");
+                }
+            }
             foreach ($tables as $table) {
                 if (false === $wpdb->delete(Database::table_name($table), ["project_id" => $id], ["%d"])) {
                     throw new \RuntimeException("Could not remove project-owned records.");

@@ -35,6 +35,7 @@ final class SettingsManager extends Manager {
      * General settings renderer.
      *
      * @var SettingsGeneral
+     * @since 1.0.0
      */
     private SettingsGeneral $general_page;
 
@@ -42,18 +43,50 @@ final class SettingsManager extends Manager {
      * Project defaults settings renderer.
      *
      * @var SettingsProjects
+     * @since 1.0.0
      */
     private SettingsProjects $projects_page;
+    /**
+     * Work settings renderer.
+     *
+     * @var SettingsWork
+     * @since 1.0.0
+     */
     private SettingsWork $work_page;
+    /**
+     * Content settings renderer.
+     *
+     * @var SettingsContent
+     * @since 1.0.0
+     */
     private SettingsContent $content_page;
+    /**
+     * Reporting settings renderer.
+     *
+     * @var SettingsReporting
+     * @since 1.0.0
+     */
     private SettingsReporting $reporting_page;
+    /**
+     * API settings renderer.
+     *
+     * @var SettingsApi
+     * @since 1.0.0
+     */
     private SettingsApi $api_page;
+    /**
+     * Data settings renderer.
+     *
+     * @var SettingsData
+     * @since 1.0.0
+     */
     private SettingsData $data_page;
 
     /**
      * Layout settings renderer.
      *
      * @var SettingsLayout
+     * @since 1.0.0
      */
     private SettingsLayout $layout_page;
 
@@ -61,6 +94,7 @@ final class SettingsManager extends Manager {
      * Access settings renderer.
      *
      * @var SettingsAccess
+     * @since 1.0.0
      */
     private SettingsAccess $access_page;
 
@@ -68,6 +102,7 @@ final class SettingsManager extends Manager {
      * Notification settings renderer.
      *
      * @var SettingsNotifications
+     * @since 1.0.0
      */
     private SettingsNotifications $notifications_page;
 
@@ -75,6 +110,7 @@ final class SettingsManager extends Manager {
      * Activity settings renderer.
      *
      * @var SettingsActivity
+     * @since 1.0.0
      */
     private SettingsActivity $activity_page;
 
@@ -82,6 +118,7 @@ final class SettingsManager extends Manager {
      * Tools settings renderer.
      *
      * @var SettingsTools
+     * @since 1.0.0
      */
     private SettingsTools $tools_page;
 
@@ -89,6 +126,7 @@ final class SettingsManager extends Manager {
      * Plugin settings renderer.
      *
      * @var SettingsPlugins
+     * @since 1.0.0
      */
     private SettingsPlugins $plugins_page;
 
@@ -96,6 +134,7 @@ final class SettingsManager extends Manager {
      * Settings persistence functions.
      *
      * @var FunctionsSettings
+     * @since 1.0.0
      */
     private FunctionsSettings $settings_functions;
 
@@ -103,6 +142,7 @@ final class SettingsManager extends Manager {
      * Plugin management functions.
      *
      * @var FunctionsPlugins
+     * @since 1.0.0
      */
     private FunctionsPlugins $plugin_functions;
 

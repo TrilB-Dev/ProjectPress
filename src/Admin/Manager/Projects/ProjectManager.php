@@ -118,6 +118,14 @@ final class ProjectManager extends Manager {
 	private Fields $fields;
 
 	/**
+	 * Global clients manager.
+	 *
+	 * @var Clients
+	 * @since 1.0.0
+	 */
+	private Clients $clients;
+
+	/**
 	 * @var Teams
 	 * @since 1.0.0
 	 */
@@ -263,6 +271,7 @@ final class ProjectManager extends Manager {
 		$this->types = new Types();
 		$this->labels = new Labels();
 		$this->fields = new Fields();
+		$this->clients = new Clients();
 		$this->tasks = new Tasks($this->projects, $permissions);
 		$this->milestones = new Milestones($this->projects, $permissions);
 		$this->planning = new Planning($this->projects);
@@ -290,6 +299,8 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_team_member_save", [$this->global_teams, "handle_global_member_save"]);
 		add_action("admin_post_projectpress_team_project_save", [$this->global_teams, "handle_global_project_save"]);
 		add_action("admin_post_projectpress_field_save", [$this->fields, "handle_save"]);
+		add_action("admin_post_projectpress_save_client", [$this->clients, "handle_save"]);
+		add_action("admin_post_projectpress_delete_client", [$this->clients, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_project_team_assign", [$this->members, "handle_assign"]);
 		add_action("admin_post_projectpress_workspace_project_team_remove", [$this->members, "handle_remove"]);
 		add_action("admin_post_projectpress_workspace_task_save", [$this->tasks, "handle_save"]);
@@ -375,7 +386,7 @@ final class ProjectManager extends Manager {
 			wp_die(esc_html__("You are not authorised to view Project Manager.", "projectpress"));
 		}
 
-		$allowed_tabs = ["projects", "overview", "new", "edit", "categories", "tags", "types", "labels", "fields", "teams"];
+		$allowed_tabs = ["projects", "clients", "overview", "new", "edit", "categories", "tags", "types", "labels", "fields", "teams"];
 		$tab = $this->normalize_route(
 			"" !== $tab ? $tab : RequestHelper::get_key("tab", "projects"),
 			array_combine($allowed_tabs, $allowed_tabs),
@@ -387,6 +398,9 @@ final class ProjectManager extends Manager {
 		switch ($tab) {
 			case "projects":
 				$this->global_projects->render_project_list();
+				break;
+			case "clients":
+				$this->clients->render_page_content();
 				break;
 			case "overview":
 				$this->global_projects->render_project_overview(

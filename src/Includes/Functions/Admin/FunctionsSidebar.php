@@ -138,6 +138,12 @@ final class FunctionsSidebar {
                         "capability" => "projectpress_projects_view",
                     ],
                     [
+                        "label" => __("Clients", "projectpress"),
+                        "icon" => "fa-solid fa-address-book",
+                        "link" => "projectpress&group=project-manager&tab=clients",
+                        "capability" => "projectpress_clients_view",
+                    ],
+                    [
                         "label" => __("Types", "projectpress"),
                         "icon" => "fa-solid fa-shapes",
                         "link" => "projectpress&group=project-manager&tab=types",

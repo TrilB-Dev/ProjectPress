@@ -44,7 +44,7 @@ const entries = {
   'admin.settings': './src/Assets/js/admin.settings.js',
   'admin.tools': './src/Assets/js/admin.tools.js',
   'admin.wpmedia': './src/Assets/js/admin.wpmedia.js',
-  //'admin.wiki': './src/Assets/js/admin.wiki.js',
+  'admin.projects': './src/Assets/js/admin.projects.js',
   'admin.ajax': './src/Assets/js/admin.ajax.js',
   'admin.chart': './src/Assets/js/admin.chart.js',
   'admin.datatables': [

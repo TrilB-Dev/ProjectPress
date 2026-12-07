@@ -4,6 +4,7 @@
  *
  * @package ProjectPress\Includes\Core\WP
  */
+//prettier-ignore
 namespace ProjectPress\Includes\Core\WP;
 
 use ProjectPress\Includes\Core\Schema;
@@ -40,7 +41,7 @@ final class Database {
 	public static function table_name( string $table ): string {
 		global $wpdb;
 		$table = self::normalize_table_key( $table );
-		return '' === $table ? '' : $wpdb->prefix . 'projectpress_' . $table;
+		return '' === $table ? '' : $wpdb->prefix . 'pp_' . $table;
 	}
 
 	public static function table_exists( string $table ): bool {
