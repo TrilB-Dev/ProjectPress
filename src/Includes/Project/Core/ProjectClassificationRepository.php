@@ -184,6 +184,40 @@ final class ProjectClassificationRepository {
         return get_term($id, $taxonomy);
     }
 
+    public function update_term(string $taxonomy, int $term_id, string $name, array $data = []) {
+        if (!in_array($taxonomy, self::allowed_taxonomies(), true) || $term_id < 1) {
+            return new WP_Error("projectpress_invalid_taxonomy", __("Invalid project classification.", "projectpress"));
+        }
+        $result = wp_update_term(
+            $term_id,
+            $taxonomy,
+            [
+                "name" => $name,
+                "slug" => sanitize_title($data["slug"] ?? $name),
+                "description" => sanitize_textarea_field($data["description"] ?? ""),
+            ]
+        );
+        if (is_wp_error($result)) {
+            return $result;
+        }
+        update_term_meta($term_id, "_pp_colour", sanitize_hex_color($data["colour"] ?? "") ?: "");
+        update_term_meta($term_id, "_pp_icon", sanitize_key($data["icon"] ?? ""));
+        update_term_meta($term_id, "_pp_sort_order", absint($data["sort_order"] ?? 0));
+        update_term_meta($term_id, "_pp_enabled", empty($data["enabled"]) ? 0 : 1);
+        return get_term($term_id, $taxonomy);
+    }
+
+    public function delete_term(string $taxonomy, int $term_id): bool|WP_Error {
+        if (!in_array($taxonomy, self::allowed_taxonomies(), true) || $term_id < 1) {
+            return new WP_Error("projectpress_invalid_taxonomy", __("Invalid project classification.", "projectpress"));
+        }
+        $result = wp_delete_term($term_id, $taxonomy);
+        if (is_wp_error($result)) {
+            return $result;
+        }
+        return false !== $result;
+    }
+
     /**
      * assign.
      *

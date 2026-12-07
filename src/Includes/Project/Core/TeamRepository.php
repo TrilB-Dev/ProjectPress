@@ -51,6 +51,13 @@ final class TeamRepository {
         return DBHelper::insert("teams", $data, ["%s", "%s", "%s", "%d", "%s", "%d", "%s", "%d", "%s"]);
     }
 
+    public function delete(int $team_id): bool {
+        $team_id = absint($team_id);
+        DBHelper::delete("team_members", ["team_id" => $team_id]);
+        DBHelper::delete("project_teams", ["team_id" => $team_id]);
+        return DBHelper::delete("teams", ["id" => $team_id]);
+    }
+
     /**
      * Update an existing team.
      *

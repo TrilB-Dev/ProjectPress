@@ -105,6 +105,48 @@ final class TeamService {
         return $this->repository->find((int) $id);
     }
 
+    public function update(int $team_id, array $input) {
+        if (!$this->can_manage()) {
+            return new WP_Error("projectpress_team_forbidden", __("You do not have permission to manage teams.", "projectpress"));
+        }
+        $team = $this->repository->find($team_id);
+        if (!$team) {
+            return new WP_Error("projectpress_team_not_found", __("Team not found.", "projectpress"));
+        }
+        $name = sanitize_text_field($input["name"] ?? "");
+        if ("" === $name) {
+            return new WP_Error("projectpress_team_name_required", __("A team name is required.", "projectpress"));
+        }
+        $updated = $this->repository->update($team_id, [
+            "team_name" => $name,
+            "team_slug" => sanitize_title($input["slug"] ?? $name),
+            "team_description" => sanitize_textarea_field($input["description"] ?? ""),
+            "owner_id" => absint($input["owner_id"] ?? ($team["owner_id"] ?? get_current_user_id())),
+            "status" => sanitize_key($input["status"] ?? ($team["status"] ?? "active")),
+            "updated_by" => get_current_user_id(),
+            "updated_at" => current_time("mysql", true),
+        ]);
+        if (!$updated) {
+            return new WP_Error("projectpress_team_update_failed", __("The team could not be updated.", "projectpress"));
+        }
+        do_action("projectpress_team_updated", $team_id);
+        return $this->repository->find($team_id);
+    }
+
+    public function delete(int $team_id) {
+        if (!$this->can_manage()) {
+            return new WP_Error("projectpress_team_forbidden", __("You do not have permission to manage teams.", "projectpress"));
+        }
+        if (!$this->repository->find($team_id)) {
+            return new WP_Error("projectpress_team_not_found", __("Team not found.", "projectpress"));
+        }
+        if (!$this->repository->delete($team_id)) {
+            return new WP_Error("projectpress_team_delete_failed", __("The team could not be deleted.", "projectpress"));
+        }
+        do_action("projectpress_team_deleted", $team_id);
+        return true;
+    }
+
     /**
      * Add a member to a team.
      *

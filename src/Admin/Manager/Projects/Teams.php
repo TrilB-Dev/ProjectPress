@@ -12,6 +12,8 @@ namespace ProjectPress\Admin\Manager\Projects;
 use ProjectPress\Includes\Functions\Helpers\PermissionHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
+use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
+use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\TeamRepository;
@@ -314,100 +316,231 @@ final class Teams {
      * @since 1.0.0
      */
     public function render_global(): void {
-        $teams = $this->repository->all(); ?>
-		<div class="row g-4">
-			<div class="col-lg-4">
-				<div class="card card-body">
-					<h2 class="h4"><?php esc_html_e("Create Team", "projectpress"); ?></h2>
-
-					<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-						<?php echo FormFieldHelper::input( 'action', 'projectpress_team_save', array( 'type' => 'hidden' ) ); ?>
-						<?php wp_nonce_field("projectpress_team_save"); ?>
-
-						<?php echo FormFieldHelper::label( 'team-name', __( "Name", "projectpress" ) ); ?>
-						<?php echo FormFieldHelper::text_input( 'name', '', array( 'id' => 'team-name', 'required' => true ) ); ?>
-
-						<?php echo FormFieldHelper::label( 'team-description', __( "Description", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-						<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'team-description', 'rows' => 4 ) ); ?>
-
-						<?php echo FormFieldHelper::button( __( "Create Team", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
-					</form>
+        $teams = $this->teams->all();
+        $rows = [];
+        foreach ($teams as $team) {
+            $team_id = (int) $team["id"];
+            $rows[] = [
+                "checkbox" => FormFieldHelper::checkbox("team_ids[]", (string) $team_id, "", ["id" => "team-select-" . $team_id]),
+                "name" => '<strong>' . esc_html($team["team_name"]) . '</strong>',
+                "owner" => $this->team_owner_name((int) ($team["owner_id"] ?? 0)),
+                "members" => (string) count($this->teams->members($team_id)),
+                "projects" => (string) count($this->teams->projects($team_id)),
+                "status" => ucwords(str_replace("_", " ", (string) ($team["status"] ?? "active"))),
+                "actions" => $this->team_actions($team),
+            ];
+        }
+        ?>
+		<div class="card border-0 shadow-sm">
+			<div class="card-body p-4">
+				<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+					<h2 class="h4 mb-0"><?php esc_html_e("Teams", "projectpress"); ?></h2>
+					<?php echo FormFieldHelper::button(
+						__( "Create Team", "projectpress" ),
+						[
+							"type" => "button",
+							"class" => "btn btn-primary",
+							"data-bs-toggle" => "modal",
+							"data-bs-target" => "#projectpress-team-create-modal",
+						]
+					); ?>
 				</div>
-			</div>
-
-			<div class="col-lg-8">
-				<div class="card card-body">
-					<h2 class="h4"><?php esc_html_e("Teams", "projectpress"); ?></h2>
-
-					<?php if (empty($teams)): ?>
-						<p><?php esc_html_e("No teams found.", "projectpress"); ?></p>
-					<?php endif; ?>
-
-					<?php foreach ($teams as $team): ?>
-						<?php $team_id = (int) $team["id"]; ?>
-						<div class="border-bottom py-3">
-							<strong><?php echo esc_html($team["team_name"]); ?></strong>
-							<div class="text-secondary mb-3">
-								<?php echo esc_html($team["team_description"]); ?>
-							</div>
-
-							<div class="row g-3">
-								<div class="col-md-6">
-									<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-										<?php echo FormFieldHelper::input( 'action', 'projectpress_team_member_save', array( 'type' => 'hidden' ) ); ?>
-										<?php echo FormFieldHelper::input( 'team_id', (string) $team_id, array( 'type' => 'hidden' ) ); ?>
-										<?php wp_nonce_field("projectpress_team_member_save"); ?>
-
-										<?php echo FormFieldHelper::label( 'team-member-' . $team_id, __( "Add member by User ID", "projectpress" ) ); ?>
-										<?php echo FormFieldHelper::input( 'user_id', '', array( 'id' => 'team-member-' . $team_id, 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
-
-										<?php echo FormFieldHelper::select(
-											'member_role',
-											array(
-												'member' => __( "Member", "projectpress" ),
-												'manager' => __( "Manager", "projectpress" ),
-												'viewer' => __( "Viewer", "projectpress" )
-											),
-											'member',
-											array( 'class' => 'mt-2' )
-										); ?>
-
-										<?php echo FormFieldHelper::button( __( "Add Member", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-outline-primary mt-2' ) ); ?>
-									</form>
-								</div>
-
-								<div class="col-md-6">
-									<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-										<?php echo FormFieldHelper::input( 'action', 'projectpress_team_project_save', array( 'type' => 'hidden' ) ); ?>
-										<?php echo FormFieldHelper::input( 'team_id', (string) $team_id, array( 'type' => 'hidden' ) ); ?>
-										<?php wp_nonce_field("projectpress_team_project_save"); ?>
-
-										<?php echo FormFieldHelper::label( 'team-project-' . $team_id, __( "Assign Project ID", "projectpress" ) ); ?>
-										<?php echo FormFieldHelper::input( 'project_id', '', array( 'id' => 'team-project-' . $team_id, 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
-
-										<?php echo FormFieldHelper::select(
-											'team_role',
-											array(
-												'contributor' => __( "Contributor", "projectpress" ),
-												'manager' => __( "Manager", "projectpress" ),
-												'viewer' => __( "Viewer", "projectpress" ),
-												'owner' => __( "Owner", "projectpress" )
-											),
-											'contributor',
-											array( 'class' => 'mt-2' )
-										); ?>
-
-										<?php echo FormFieldHelper::button( __( "Assign Project", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-outline-primary mt-2' ) ); ?>
-									</form>
-								</div>
-							</div>
-						</div>
-					<?php endforeach; ?>
+				<div class="table-responsive">
+					<?php echo DataTablesHelper::table(
+						"projectpress-teams-table",
+						[
+							["field" => "checkbox", "title" => "", "searchable" => false, "orderable" => false, "defaultContent" => ""],
+							["field" => "name", "title" => __("Name", "projectpress"), "escape" => false, "defaultContent" => ""],
+							["field" => "owner", "title" => __("Owner", "projectpress"), "defaultContent" => ""],
+							["field" => "members", "title" => __("Members", "projectpress"), "defaultContent" => ""],
+							["field" => "projects", "title" => __("Projects", "projectpress"), "defaultContent" => ""],
+							["field" => "status", "title" => __("Status", "projectpress"), "defaultContent" => ""],
+							["field" => "actions", "title" => __("Actions", "projectpress"), "searchable" => false, "orderable" => false, "escape" => false, "defaultContent" => ""],
+						],
+						$rows,
+						[
+							"class" => "table align-middle mb-0",
+							"pageLength" => 25,
+							"checkboxSelection" => true,
+							"responsive" => true,
+						]
+					); ?>
 				</div>
 			</div>
 		</div>
 		<?php
-    }
+		$this->render_team_modal();
+		foreach ($teams as $team) {
+			$this->render_team_modal((int) $team["id"]);
+		}
+		$this->render_team_delete_modal();
+	}
+
+	private function team_owner_name(int $owner_id): string {
+		$owner = $owner_id > 0 ? get_user_by("id", $owner_id) : false;
+		return $owner ? $owner->display_name : __("Unassigned", "projectpress");
+	}
+
+	private function team_actions(array $team): string {
+		$team_id = (int) $team["id"];
+		return
+			'<div class="btn-group" role="group">' .
+			FormFieldHelper::button(
+				__( "Edit", "projectpress" ),
+				[
+					"type" => "button",
+					"class" => "btn btn-outline-primary btn-sm",
+					"data-bs-toggle" => "modal",
+					"data-bs-target" => "#projectpress-team-edit-modal-" . $team_id,
+				]
+			) .
+			FormFieldHelper::button(
+				__( "Delete", "projectpress" ),
+				[
+					"type" => "button",
+					"class" => "btn btn-outline-danger btn-sm",
+					"data-bs-toggle" => "modal",
+					"data-bs-target" => "#projectpress-team-delete-modal",
+					"data-team-id" => (string) $team_id,
+					"data-team-name" => (string) $team["team_name"],
+				]
+			) .
+			'</div>';
+	}
+	/**
+	 * Renders the team modal for creating or editing a team.
+	 *
+	 * @param int|null $team_id The ID of the team to edit, or null to create a new team.
+	 * @return void
+	 * @since 1.0.0
+	 */
+	private function render_team_modal(?int $team_id = null): void {
+		$team = $team_id ? $this->teams->find($team_id) : null;
+		$modal_id = $team
+			? "projectpress-team-edit-modal-" . $team_id
+			: "projectpress-team-create-modal";
+		$team_members = $team ? $this->teams->members($team_id) : [];
+		$team_projects = $team ? $this->teams->projects($team_id) : [];
+		?>
+		<div class="modal fade" id="<?php echo esc_attr($modal_id); ?>" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+				<div class="modal-content">
+					<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
+						<div class="modal-header">
+							<h5 class="modal-title"><?php echo $team ? esc_html__("Edit Team", "projectpress") : esc_html__("Create Team", "projectpress"); ?></h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e("Close", "projectpress"); ?>"></button>
+						</div>
+						<div class="modal-body">
+							<?php echo FormFieldHelper::input("action", "projectpress_team_save", ["type" => "hidden"]); ?>
+							<?php echo FormFieldHelper::input("team_id", (string) ($team_id ?? 0), ["type" => "hidden"]); ?>
+							<?php wp_nonce_field("projectpress_team_save"); ?>
+							<table class="form-table table align-middle mb-0" role="presentation">
+								<tbody>
+									<tr>
+										<th scope="row"><?php echo FormFieldHelper::label($modal_id . "-name", __("Name", "projectpress"), ["description" => __("The display name of the team.", "projectpress"), "tooltip" => __("Used throughout project team assignments.", "projectpress")]); ?></th>
+										<td><?php echo FormFieldHelper::text_input("name", $team ? (string) $team["team_name"] : "", ["id" => $modal_id . "-name", "required" => true, "class" => "w-100"]); ?></td>
+									</tr>
+									<tr>
+										<th scope="row"><?php echo FormFieldHelper::label($modal_id . "-slug", __("Slug", "projectpress"), ["description" => __("The URL-safe team identifier.", "projectpress")]); ?></th>
+										<td><?php echo FormFieldHelper::text_input("slug", $team ? (string) $team["team_slug"] : "", ["id" => $modal_id . "-slug", "class" => "w-100"]); ?></td>
+									</tr>
+									<tr>
+										<th scope="row"><?php echo FormFieldHelper::label($modal_id . "-owner", __("Owner", "projectpress"), ["description" => __("The WordPress user responsible for the team.", "projectpress")]); ?></th>
+										<td>
+											<?php
+											$user_options = ["" => __("Select an owner", "projectpress")];
+											foreach (get_users(["orderby" => "display_name", "fields" => ["ID", "display_name"]]) as $user) {
+												$user_options[(string) $user->ID] = $user->display_name;
+											}
+											echo FormFieldHelper::bootstrap_select("owner_id", ["id" => $modal_id . "-owner", "data" => $user_options, "selected" => $team ? (string) ($team["owner_id"] ?? "") : (string) get_current_user_id(), "live_search" => true, "width" => "100%"]);
+											?>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><?php echo FormFieldHelper::label($modal_id . "-status", __("Status", "projectpress"), ["description" => __("Controls whether the team is available.", "projectpress")]); ?></th>
+										<td><?php echo FormFieldHelper::bootstrap_select("status", ["id" => $modal_id . "-status", "data" => ["active" => __("Active", "projectpress"), "inactive" => __("Inactive", "projectpress")], "selected" => $team ? (string) ($team["status"] ?? "active") : "active", "width" => "100%"]); ?></td>
+									</tr>
+									<tr>
+										<th scope="row"><?php echo FormFieldHelper::label($modal_id . "-description", __("Description", "projectpress"), ["description" => __("Optional team description.", "projectpress")]); ?></th>
+										<td><?php echo FormFieldHelper::textarea("description", $team ? (string) $team["team_description"] : "", ["id" => $modal_id . "-description", "rows" => 4, "class" => "w-100"]); ?></td>
+									</tr>
+									<?php if ($team): ?>
+										<tr>
+											<th scope="row"><?php esc_html_e("Members", "projectpress"); ?></th>
+											<td>
+												<?php if (empty($team_members)): ?>
+													<p class="text-secondary mb-0"><?php esc_html_e("No members assigned.", "projectpress"); ?></p>
+												<?php else: ?>
+													<?php foreach ($team_members as $member): ?>
+														<?php $user = get_user_by("id", (int) $member["user_id"]); ?>
+														<?php if ($user): ?>
+															<div><?php echo esc_html($user->display_name); ?> <small class="text-secondary">(<?php echo esc_html($this->humanise((string) $member["member_role"])); ?>)</small></div>
+														<?php endif; ?>
+													<?php endforeach; ?>
+												<?php endif; ?>
+											</td>
+										</tr>
+										<tr>
+											<th scope="row"><?php esc_html_e("Projects", "projectpress"); ?></th>
+											<td>
+												<?php if (empty($team_projects)): ?>
+													<p class="text-secondary mb-0"><?php esc_html_e("No projects assigned.", "projectpress"); ?></p>
+												<?php else: ?>
+													<?php foreach ($team_projects as $assignment): ?>
+														<?php $project = $this->projects->find((int) $assignment["project_id"]); ?>
+														<?php if ($project): ?>
+															<div><?php echo esc_html($project->get_name()); ?> <small class="text-secondary">(<?php echo esc_html($this->humanise((string) $assignment["team_role"])); ?>)</small></div>
+														<?php endif; ?>
+													<?php endforeach; ?>
+												<?php endif; ?>
+											</td>
+										</tr>
+									<?php endif; ?>
+								</tbody>
+							</table>
+						</div>
+						<div class="modal-footer">
+							<?php echo FormFieldHelper::button(__( "Cancel", "projectpress" ), ["type" => "button", "class" => "btn btn-outline-secondary", "data-bs-dismiss" => "modal"]); ?>
+							<?php echo FormFieldHelper::button($team ? __( "Update Team", "projectpress" ) : __( "Create Team", "projectpress" ), ["type" => "submit", "class" => "btn btn-primary"]); ?>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+	/**
+     * Renders the team delete modal.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+	private function render_team_delete_modal(): void {
+		?>
+		<div class="modal fade" id="projectpress-team-delete-modal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
+						<div class="modal-header">
+							<h5 class="modal-title"><?php esc_html_e("Delete Team", "projectpress"); ?></h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e("Close", "projectpress"); ?>"></button>
+						</div>
+						<div class="modal-body">
+							<p data-team-delete-message><?php esc_html_e("Are you sure you want to delete this team?", "projectpress"); ?></p>
+							<?php echo FormFieldHelper::input("action", "projectpress_team_delete", ["type" => "hidden"]); ?>
+							<?php echo FormFieldHelper::input("team_id", "0", ["type" => "hidden", "attributes" => ["data-team-id" => ""]]); ?>
+							<?php wp_nonce_field("projectpress_team_delete"); ?>
+						</div>
+						<div class="modal-footer">
+							<?php echo FormFieldHelper::button(__( "Cancel", "projectpress" ), ["type" => "button", "class" => "btn btn-outline-secondary", "data-bs-dismiss" => "modal"]); ?>
+							<?php echo FormFieldHelper::button(__( "Delete", "projectpress" ), ["type" => "submit", "class" => "btn btn-danger"]); ?>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
     /**
      * Handles saving a team.
      *
@@ -416,11 +549,29 @@ final class Teams {
      */
     public function handle_global_save(): void {
         check_admin_referer("projectpress_team_save");
-        $result = $this->service->create([
+        $team_id = RequestHelper::integer($_POST, "team_id", 0);
+        $input = [
             "name" => RequestHelper::text($_POST, "name", ""),
+            "slug" => RequestHelper::slug($_POST, "slug", ""),
             "description" => RequestHelper::text($_POST, "description", ""),
-        ]);
+            "owner_id" => RequestHelper::integer($_POST, "owner_id", get_current_user_id()),
+            "status" => RequestHelper::key($_POST, "status", "active"),
+        ];
+        $result = $team_id > 0
+            ? $this->service->update($team_id, $input)
+            : $this->service->create($input);
         $this->redirect_global($result);
+    }
+    /**
+     * Handles deleting a team.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function handle_global_delete(): void {
+        check_admin_referer("projectpress_team_delete");
+        $team_id = RequestHelper::integer($_POST, "team_id", 0);
+        $this->redirect_global($this->service->delete($team_id));
     }
     /**
      * Handles saving a team member.
