@@ -630,32 +630,7 @@ final class Clients {
 											'tooltip' => __( 'Include the local number and country code separately if needed.', 'projectpress' ) 
 										)
 									); ?>
-									<?php echo FormFieldHelper::input_group(
-										FormFieldHelper::bootstrap_select(
-											'phone_country_code',
-											array(
-												'data' => array(
-												'' => __( 'Select country code', 'projectpress' ),
-												),
-												'selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
-												'id' => 'projectpress-client-phone-country-code',
-												'bscd_type' => 'country-phone',
-												'bscd_flags' => true,
-												'bscd_selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
-												'class' => 'country-phone-select'
-											)
-										) . 
-										FormFieldHelper::text_input(
-											'phone',
-											$client ? $client->get_phone() : '',
-											array( 
-												'id' => 'projectpress-client-phone', 
-												'type' => 'tel', 
-												'class' => 'w-100' 
-											)
-										)
-									); 
-									?>
+									
 									<?php echo FormFieldHelper::form_text( 
 										__( 'Enter a valid phone number.', 'projectpress' ) 
 									); ?>
