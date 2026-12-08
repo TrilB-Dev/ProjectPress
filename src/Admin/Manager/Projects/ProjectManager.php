@@ -332,17 +332,18 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_workspace_setting_save", [$this->content, "handle_setting_save"]);
 		add_action("admin_post_projectpress_workspace_content_delete", [$this->content, "handle_delete"]);
 	}
-
 	/**
-	 * Register workspace assets.
-	 *
-	 * @param Assets $assets Asset registrar.
-	 * @return void
-	 */
-	public function register_assets(Assets $assets): void {
-		$this->register_page_assets($assets, ["projectpress"], "projects");
-		DataTablesHelper::register_assets($assets, "page", "projectpress");
-	}
+     * Register the assets for the mod manager.
+     *
+     * @param Assets $assets Assets instance.
+     * @return void
+     * @since 1.0.0 
+     */
+    public function register_assets( Assets $assets ): void {
+        $projects_assets = $this->assets("projects");
+        $assets->register_group("project-manager", $projects_assets);
+        DataTablesHelper::register_assets( $assets, 'group', 'project-manager' );
+    }
 	/**
 	 * Register datatables AJAX endpoint.
 	 *

@@ -650,7 +650,8 @@ final class Clients {
 													'class' => 'w-100' 
 												)
 											)
-									); */ ?>
+									); */ 
+									?>
 									<?php echo FormFieldHelper::form_text( 
 										__( 'Enter a valid phone number.', 'projectpress' ) 
 									); ?>

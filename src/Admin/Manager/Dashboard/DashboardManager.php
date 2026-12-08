@@ -3,6 +3,7 @@
  * DashboardManager class for the ProjectPress plugin.
  *
  * @package ProjectPress
+ * @since 1.0.0
  */
 namespace ProjectPress\Admin\Manager\Dashboard;
 
@@ -38,7 +39,6 @@ class DashboardManager extends Manager {
     public function render(): void {
         new DashboardMain()->render_page_content();
     }
-
     /**
      * Register the assets required for the dashboard page.
      *
@@ -46,6 +46,6 @@ class DashboardManager extends Manager {
      * @since 1.0.0
      */
     public function register_assets(Assets $assets): void {
-        $this->register_page_assets($assets, ["projectpress"], "dashboard");
+        $this->register_group_assets($assets, ["dashboard"], "dashboard");
     }
 }

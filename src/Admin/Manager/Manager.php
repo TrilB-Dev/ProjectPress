@@ -81,6 +81,35 @@ abstract class Manager {
             $assets->register_page($page, $this->assets($bundle));
         }
     }
+
+    /**
+     * Register one asset bundle for an exact admin group.
+     *
+     * @param Assets $assets Asset registry.
+     * @param array<int, string> $groups Admin group slugs.
+     * @param string $bundle Compiled bundle name.
+     * @return void
+     */
+    protected function register_group_assets(Assets $assets, array $groups, string $bundle): void {
+        foreach ($groups as $group) {
+            $assets->register_group($group, $this->assets($bundle));
+        }
+    }
+
+    /**
+     * Register one asset bundle for exact admin tabs.
+     *
+     * @param Assets $assets Asset registry.
+     * @param array<int, string> $tabs Admin tab slugs.
+     * @param string $bundle Compiled bundle name.
+     * @return void
+     */
+    protected function register_tab_assets(Assets $assets, array $tabs, string $bundle): void {
+        foreach ($tabs as $tab) {
+            $assets->register_tab($tab, $this->assets($bundle));
+        }
+    }
+
     /**
      * Build the asset definition for an admin bundle.
      *
@@ -90,16 +119,9 @@ abstract class Manager {
      */
     protected function assets(string $bundle): array {
         $bundle_name = $this->resolve_bundle_name($bundle);
-        $style_name = $this->resolve_style_bundle_name($bundle);
 
         return [
-            "styles" => [
-                [
-                    "handle" => "projectpress-admin-" . $bundle,
-                    "src" => PROJECTPRESS_ASSETS_URL . "/dist/css/" . $style_name . ".css",
-                    "deps" => ["projectpress-bootstrap", "projectpress-admin-ui"],
-                ],
-            ],
+            "styles" => [],
             "scripts" => [
                 [
                     "handle" => "projectpress-admin-" . $bundle,
@@ -110,6 +132,7 @@ abstract class Manager {
             ],
         ];
     }
+
     /**
      * Map the logical bundle name to the compiled asset file name.
      *
@@ -118,10 +141,6 @@ abstract class Manager {
      * @since 1.0.0
      */
     protected function resolve_bundle_name(string $bundle): string {
-        if ("" === trim($bundle)) {
-            return "admin.ui";
-        }
-
         if (false !== strpos($bundle, ".")) {
             return $bundle;
         }
@@ -129,15 +148,14 @@ abstract class Manager {
         $mapping = [
             "dashboard" => "admin.dashboard",
             "projects" => "admin.projects",
-            "project-manager" => "admin.project-manager",
             "settings" => "admin.settings",
             "tools" => "admin.tools",
             "plugins" => "admin.plugins",
-            "ui" => "admin.ui",
         ];
 
         return $mapping[$bundle] ?? "admin." . $bundle;
     }
+
     /**
      * Map the logical bundle to the shared compiled CSS file.
      *

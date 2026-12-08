@@ -88,7 +88,17 @@ final class Admin {
      * @since 1.0.0
      */
     public function __construct(Assets $assets) {
+        /**
+         * Register the project manager instance.
+         *
+         * @since 1.0.0
+         */
         $project_manager = new ProjectManager();
+        /**
+         * Assign the project manager instance to the managers array.
+         *
+         * @since 1.0.0
+         */
         $this->managers = [
             "dashboard" => new DashboardManager(),
             "project-manager" => $project_manager,
@@ -96,24 +106,73 @@ final class Admin {
             "settings" => new SettingsManager(),
             "tools" => new ToolsManager(),
         ];
+        /**
+         * Assign individual manager instances to their respective properties.
+         *
+         * @since 1.0.0
+         */
         $this->dashboard_manager = $this->managers["dashboard"];
+        /**
+         * Assign the dashboard manager instance.
+         *
+         * @since 1.0.0
+         */
         $this->projects_manager = $this->managers["project-manager"];
+        /**
+         * Assign the project manager instance.
+         *
+         * @since 1.0.0
+         */
         $this->settings_manager = $this->managers["settings"];
+        /**
+         * Assign the settings manager instance.
+         *
+         * @since 1.0.0
+         */
         $this->tools_manager = $this->managers["tools"];
+        /**
+         * Assign the tools manager instance.
+         *
+         * @since 1.0.0
+         */
         $this->loader = new LoaderHelper();
+        /**
+         * Assign the loader helper instance.
+         *
+         * @since 1.0.0
+         */
         new General($this->loader);
+        /**
+         * Register the general component with the loader.
+         *
+         * @since 1.0.0
+         */
         new Reset($this->loader);
+        /**
+         * Register the reset component with the loader.
+         *
+         * @since 1.0.0
+         */
         new Import($this->loader);
+        /**
+         * Register the import component with the loader.
+         *
+         * @since 1.0.0
+         */
         new Export($this->loader);
+        /**
+         * Initialize the assets manager.
+         */
         $this->assets = $assets;
-        $registered_managers = [];
+        /**
+         * Register assets for the admin managers.
+         */
         foreach ($this->managers as $manager) {
-            if (in_array($manager, $registered_managers, true)) {
-                continue;
-            }
-            $registered_managers[] = $manager;
             $manager->register_assets($assets);
         }
+        /**
+         * Register assets for the plugin functions manager.
+         */
         $this->loader->register_component($this, [
             [
                 "type" => "action",

@@ -274,15 +274,14 @@ final class SettingsManager extends Manager {
     }
 
     /**
-     * Register settings page assets.
+     * Register the settings page asset bundles.
      *
-     * @param Assets $assets Asset manager.
+     * @param Assets $assets Asset registry.
      * @return void
-     * @since 1.0.0
      */
     public function register_assets(Assets $assets): void {
-        $this->register_page_assets($assets, ["projectpress"], "settings");
-        $this->register_page_assets($assets, ["projectpress"], "plugins");
+        $this->register_group_assets($assets, ["settings"], "settings");
+        $this->register_tab_assets($assets, ["plugins", "third-party"], "plugins");
     }
 
     /**
