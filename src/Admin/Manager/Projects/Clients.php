@@ -629,20 +629,21 @@ final class Clients {
 											'tooltip' => __( 'Include the local number and country code separately if needed.', 'projectpress' ) 
 										)
 									); ?>
-									<div class="row g-2">
-										<div class="col-3">
-											<?php echo FormFieldHelper::text_input(
-												'phone_country_code',
-												$client ? (string) $client->get( 'phone_country_code', '' ) : '',
-												array( 
-													'id' => 'projectpress-client-phone-country-code', 
-													'placeholder' => '+44', 
-													'class' => 'w-100' 
-												)
-											); ?>
-										</div>
-										<div class="col-9">
-											<?php echo FormFieldHelper::text_input(
+									<?php echo FormFieldHelper::input_group(
+										FormFieldHelper::bootstrap_select(
+											'phone_country_code',
+											array(
+												'data' => array(
+													'' => __( 'Select country code', 'projectpress' ),
+												),
+												'selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
+												'id' => 'projectpress-client-phone-country-code',
+												'bscd_type' => 'country-phone',
+												'bscd_flags' => true,
+												'bscd_selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
+												'class' => 'country-phone-select'
+											)
+										) . FormFieldHelper::text_input(
 												'phone',
 												$client ? $client->get_phone() : '',
 												array( 
@@ -650,12 +651,11 @@ final class Clients {
 													'type' => 'tel', 
 													'class' => 'w-100' 
 												)
-											); ?>
-										</div>
-										<?php echo FormFieldHelper::form_text( 
-											__( 'Enter a valid phone number.', 'projectpress' ) 
-										); ?>
-									</div>
+											)
+									); ?>
+									<?php echo FormFieldHelper::form_text( 
+										__( 'Enter a valid phone number.', 'projectpress' ) 
+									); ?>
 								</div>
 								<div class="col-md-6">
 									<?php echo FormFieldHelper::label(
@@ -791,13 +791,25 @@ final class Clients {
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-country',
 										__( 'Country', 'projectpress' ),
-										array( 'description' => __( 'Enter the country.', 'projectpress' ) )
 									); ?>
-									<?php echo FormFieldHelper::text_input(
+									<?php echo FormFieldHelper::bootstrap_select(
 										'country',
-										$client ? $client->get_country() : '',
-										array( 'id' => 'projectpress-client-country', 'class' => 'w-100' )
+										array(
+											'data' => ! empty( $client->get_country() ?? '' ) ? array( (string) ( $client->get_country() ?? '' ) => (string) ( $client->get_country() ?? '' ) ) : array( '' => __( 'Select a country', 'projectpress' ) ),
+											'selected' => $client ? $client->get_country() : '',
+											'id' => 'projectpress-client-country',
+											'live_search' => true,
+											'width' => '100%',
+											'bscd_type' => 'country',
+											'bscd_group' => true,
+											'bscd_flags' => true,
+											'bscd_selected' => $client ? $client->get_country() : '',
+										)
 									); ?>
+									<?php echo FormFieldHelper::form_text(
+										__( 'Select the country of the client.', 'projectpress' )
+									) ?>
+
 								</div>
 								<div class="col-md-4">
 									<?php echo FormFieldHelper::label(
