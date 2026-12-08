@@ -627,7 +627,7 @@ final class Clients {
 											'tooltip' => __( 'Include the local number and country code separately if needed.', 'projectpress' ) 
 										)
 									); ?>
-									<?php echo FormFieldHelper::input_group(
+									<?php /*echo FormFieldHelper::input_group(
 										FormFieldHelper::bootstrap_select(
 											'phone_country_code',
 											array(
@@ -650,7 +650,7 @@ final class Clients {
 													'class' => 'w-100' 
 												)
 											)
-									); ?>
+									); */ ?>
 									<?php echo FormFieldHelper::form_text( 
 										__( 'Enter a valid phone number.', 'projectpress' ) 
 									); ?>
