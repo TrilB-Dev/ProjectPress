@@ -516,7 +516,7 @@ final class Clients {
 							<table class="form-table table align-middle mb-0" role="presentation">
 								<tbody>
 									<tr>
-										<td colspan="6">
+										<td colspan="3">
 											<?php echo FormFieldHelper::label( 
 												'projectpress-client-fname', 
 												__( 'First Name', 'projectpress' ), 
@@ -536,7 +536,7 @@ final class Clients {
 												__( 'Enter the client’s first name.', 'projectpress' )
 											); ?>
 										</td>
-										<td colspan="6">
+										<td colspan="3">
 											<?php echo FormFieldHelper::label( 
 												'projectpress-client-lname', 
 												__( 'Last Name', 'projectpress' ), 
@@ -558,7 +558,7 @@ final class Clients {
 										</td>
 									</tr>
 									<tr>
-										<td colspan="6">
+										<td colspan="3">
 											<?php echo FormFieldHelper::label( 
 												'projectpress-client-type', 
 												__( 'Client Type', 'projectpress' ), 
@@ -587,7 +587,7 @@ final class Clients {
 
 											); ?>
 										</td>
-										<td colspan="6">
+										<td colspan="3">
 											<?php echo FormFieldHelper::label( 
 												'projectpress-client-orgname', 
 												__( 'Organisation Name', 'projectpress' ), 
