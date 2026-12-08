@@ -28,8 +28,6 @@ final class Clients {
 	 * Clients constructor.
 	 *
 	 * @param ClientService|null $service
-	 * @param ClientRepository|null $repository
-	 * @param FinancialRepository|null $financials
 	 *
 	 * @since 1.0.0
 	 */
@@ -634,7 +632,7 @@ final class Clients {
 											'phone_country_code',
 											array(
 												'data' => array(
-													'' => __( 'Select country code', 'projectpress' ),
+												'' => __( 'Select country code', 'projectpress' ),
 												),
 												'selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
 												'id' => 'projectpress-client-phone-country-code',
