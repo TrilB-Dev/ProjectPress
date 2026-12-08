@@ -166,11 +166,10 @@ final class Clients {
 		</div>
 
 		<?php
-		
+		$this->render_client_form_modal();
 		$this->render_actions_modal();
 		foreach ( $clients as $client ) {
 			$this->render_client_profile_modal( $client );
-			$this->render_client_form_modal();
 		}
 	}
 	/**
