@@ -445,7 +445,12 @@ final class DataTablesHelper {
         }
         $attributes["id"] = $id;
         $attributes["class"] = self::merge_classes($class, (string) ($attributes["class"] ?? ""));
-        $attributes["data-projectpress-datatable"] = "true";
+        $lazy = !empty($options["lazy"]) || "true" === (string) ($attributes["data-projectpress-datatable-lazy"] ?? "");
+        if (!$lazy) {
+            $attributes["data-projectpress-datatable"] = "true";
+        } else {
+            $attributes["data-projectpress-datatable-lazy"] = "true";
+        }
         $attributes["data-projectpress-datatable-options"] = wp_json_encode($js_options);
 
         $html = "<table " . self::attributes($attributes) . ">";
@@ -532,6 +537,7 @@ final class DataTablesHelper {
             "nonce_name",
             "capability",
             "checkboxSelection",
+            "lazy",
         ];
         $js_options = [];
         foreach ($options as $key => $value) {

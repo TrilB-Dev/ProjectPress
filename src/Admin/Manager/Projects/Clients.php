@@ -171,6 +171,21 @@ final class Clients {
 		foreach ( $clients as $client ) {
 			$this->render_client_profile_modal( $client );
 		}
+		?>
+		<script>
+			document.addEventListener('shown.bs.collapse', function (event) {
+				event.target.querySelectorAll(
+					'table[data-projectpress-datatable-lazy="true"]'
+				).forEach(function (table) {
+					table.removeAttribute('data-projectpress-datatable-lazy');
+					table.setAttribute('data-projectpress-datatable', 'true');
+					if (window.ProjectPressDataTables) {
+						window.ProjectPressDataTables.initializeTable(table);
+					}
+				});
+			});
+		</script>
+		<?php
 	}
 	/**
 	 * Format a client datatable row.
@@ -418,6 +433,7 @@ final class Clients {
 												'class' => 'table align-middle mb-0',
 												'pageLength' => 10,
 												'responsive' => true,
+												'lazy' => true,
 											)
 										); ?>
 									</div>
@@ -448,6 +464,9 @@ final class Clients {
 												'class' => 'table align-middle mb-0',
 												'pageLength' => 10,
 												'responsive' => true,
+												'attributes' => array(
+													'data-projectpress-datatable-lazy' => 'true',
+												),
 											)
 										); ?>
 									</div>

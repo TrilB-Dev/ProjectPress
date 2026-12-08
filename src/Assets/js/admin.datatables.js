@@ -146,9 +146,20 @@ function bindCheckboxSelection(element, instance) {
 
 function initializeAll(root = document) {
   root.querySelectorAll('table[data-projectpress-datatable="true"]').forEach((element) => {
+    if (element.dataset.projectpressDatatableLazy === 'true') {
+      return;
+    }
     initializeTable(element);
   });
 }
+
+document.addEventListener('shown.bs.collapse', (event) => {
+  event.target.querySelectorAll(
+    'table[data-projectpress-datatable="true"][data-projectpress-datatable-lazy="true"]',
+  ).forEach((element) => {
+    initializeTable(element);
+  });
+});
 
 window.ProjectPressDataTables = Object.freeze({
   initializeAll,
