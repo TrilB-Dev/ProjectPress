@@ -168,9 +168,9 @@ final class Clients {
 		<?php
 		$this->render_client_form_modal();
 		$this->render_actions_modal();
-		foreach ( $clients as $client ) {
-			$this->render_client_profile_modal( $client );
-		}
+		//foreach ( $clients as $client ) {
+		//	$this->render_client_profile_modal( $client );
+		//}
 	}
 	/**
 	 * Format a client datatable row.
@@ -633,7 +633,7 @@ final class Clients {
 											'tooltip' => __( 'Include the local number and country code separately if needed.', 'projectpress' ) 
 										)
 									); ?>
-									<?php /*echo FormFieldHelper::input_group(
+									<?php echo FormFieldHelper::input_group(
 										FormFieldHelper::bootstrap_select(
 											'phone_country_code',
 											array(
@@ -647,16 +647,17 @@ final class Clients {
 												'bscd_selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
 												'class' => 'country-phone-select'
 											)
-										) . FormFieldHelper::text_input(
-												'phone',
-												$client ? $client->get_phone() : '',
-												array( 
-													'id' => 'projectpress-client-phone', 
-													'type' => 'tel', 
-													'class' => 'w-100' 
-												)
+										) . 
+										FormFieldHelper::text_input(
+											'phone',
+											$client ? $client->get_phone() : '',
+											array( 
+												'id' => 'projectpress-client-phone', 
+												'type' => 'tel', 
+												'class' => 'w-100' 
 											)
-									); */ 
+										)
+									); 
 									?>
 									<?php echo FormFieldHelper::form_text( 
 										__( 'Enter a valid phone number.', 'projectpress' ) 
