@@ -481,18 +481,15 @@ final class Clients {
 	 * @since 1.0.0
 	 */
 	private function render_client_form_modal( ?Client $client = null ): void {
-		/*$client_id = $client ? $client->get_id() : 0;
+		$client_id = $client ? $client->get_id() : 0;
 		$modal_id = $client
 			? 'projectpress-client-edit-modal-' . $client_id
 			: 'projectpress-client-create-modal';
-		$title_id = $modal_id . '-title';*/
+		$title_id = $modal_id . '-title';
 		?>
 		<div
 			class="modal fade"
-			id="<?php echo esc_attr( $modal_id ); ?>"
-			tabindex="-1"
-			aria-labelledby="<?php echo esc_attr( $title_id ); ?>"
-			aria-hidden="true"
+			
 		>
 			<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
 				<div class="modal-content">
