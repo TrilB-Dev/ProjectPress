@@ -258,35 +258,185 @@ final class ProjectManager extends Manager {
 	 * @since 1.0.0
 	 */
 	public function __construct() {
+		/**
+		 * Initialize the page
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->page = "project-manager";
+		/**
+		 * Initialize the projects manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->projects = DomainProjectManager::get_instance();
+		/**
+		 * Initialize the permissions
+		 * 
+		 * @since 1.0.0
+		 */
 		$permissions = new ProjectPermissions();
+		/**
+		 * Initialize the repositories and managers
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->teams = new TeamRepository();
+		/**
+		 * Initialize the activity repository
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->activity = new ActivityRepository();
+		/**
+		 * Initialize the members manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->members = new Teams($this->projects, $permissions);
+		/**
+		 * Initialize the global projects manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->global_projects = new Project($this->projects, $permissions);
+		/**
+		 * Initialize the global teams manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->global_teams = new Teams($this->projects, $permissions);
+		/**
+		 * Initialize the categories manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->categories = new Categories();
+		/**
+		 * Initialize the tags manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->tags = new Tags();
+		/**
+		 * Initialize the types manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->types = new Types();
+		/**
+		 * Initialize the labels manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->labels = new Labels();
+		/**
+		 * Initialize the fields manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->fields = new Fields();
+		/**
+		 * Initialize the clients manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->clients = new Clients();
+		/**
+		 * Initialize the tasks manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->tasks = new Tasks($this->projects, $permissions);
+		/**
+		 * Initialize the milestones manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->milestones = new Milestones($this->projects, $permissions);
+		/**
+		 * Initialize the planning manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->planning = new Planning($this->projects);
+		/**
+		 * Initialize the collaboration manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->collaboration = new Collaboration($this->projects, $permissions);
+		/**
+		 * Initialize the workspace content manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->content = new WorkspaceContent($this->projects, $permissions);
+		/**
+		 * Initialize the requirements manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->requirements = new Requirements($this->projects, $permissions);
+		/**
+		 * Initialize the features manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->features = new Features($this->projects, $permissions);
+		/**
+		 * Initialize the user stories manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->stories = new UserStories($this->projects, $permissions);
+		/**
+		 * Initialize the backlog manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->backlog = new Backlog();
+		/**
+		 * Initialize the governance manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->governance = new Governance($this->projects, $permissions);
+		/**
+		 * Initialize the quality manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->quality = new Quality($this->projects, $permissions);
+		/**
+		 * Initialize the delivery manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->delivery = new Delivery($this->projects, $permissions);
+		/**
+		 * Initialize the people communication manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->people_communication = new PeopleCommunication($this->projects, $permissions);
+		/**
+		 * Initialize the reporting manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->reporting = new Reporting($this->projects, $permissions);
+		/**
+		 * Initialize the composition manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->composition = new Composition($this->projects, $permissions);
+		/**
+		 * Register the datatables
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->register_datatables();
 
 		add_action("admin_post_projectpress_project_save", [$this->global_projects, "handle_global_save"]);
@@ -355,6 +505,12 @@ final class ProjectManager extends Manager {
 		add_filter(
             "projectpress_datatables_project_row",
             ["\ProjectPress\Admin\Manager\Projects\Project", "format_project_datatable_row"],
+            10,
+            4,
+        );
+		add_filter(
+            "projectpress_datatables_client_row",
+            ["\ProjectPress\Admin\Manager\Projects\Clients", "format_client_datatable_row"],
             10,
             4,
         );

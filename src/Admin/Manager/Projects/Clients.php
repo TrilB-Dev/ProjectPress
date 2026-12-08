@@ -54,8 +54,23 @@ final class Clients {
 		?ClientRepository $repository = null,
 		?FinancialRepository $financials = null
 	) {
+		/**
+		 * Initialize the service
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->service = $service ?? new ClientService();
+		/**
+		 * Initialize the repository
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->repository = $repository ?? new ClientRepository();
+		/**
+		 * Initialize the financial repository
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->financials = $financials ?? new FinancialRepository();
 	}
 	/**
