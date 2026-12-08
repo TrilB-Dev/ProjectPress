@@ -171,21 +171,6 @@ final class Clients {
 		foreach ( $clients as $client ) {
 			$this->render_client_profile_modal( $client );
 		}
-		?>
-		<script>
-			document.addEventListener('shown.bs.collapse', function (event) {
-				event.target.querySelectorAll(
-					'table[data-projectpress-datatable-lazy="true"]'
-				).forEach(function (table) {
-					table.removeAttribute('data-projectpress-datatable-lazy');
-					table.setAttribute('data-projectpress-datatable', 'true');
-					if (window.ProjectPressDataTables) {
-						window.ProjectPressDataTables.initializeTable(table);
-					}
-				});
-			});
-		</script>
-		<?php
 	}
 	/**
 	 * Format a client datatable row.
@@ -433,7 +418,6 @@ final class Clients {
 												'class' => 'table align-middle mb-0',
 												'pageLength' => 10,
 												'responsive' => true,
-												'lazy' => true,
 											)
 										); ?>
 									</div>
@@ -464,9 +448,6 @@ final class Clients {
 												'class' => 'table align-middle mb-0',
 												'pageLength' => 10,
 												'responsive' => true,
-												'attributes' => array(
-													'data-projectpress-datatable-lazy' => 'true',
-												),
 											)
 										); ?>
 									</div>
@@ -508,10 +489,7 @@ final class Clients {
 		?>
 		<div
 			class="modal fade"
-			id="<?php echo esc_attr( $modal_id ); ?>"
-			tabindex="-1"
-			aria-labelledby="<?php echo esc_attr( $title_id ); ?>"
-			aria-hidden="true"
+			
 		>
 			<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
 				<div class="modal-content">
@@ -657,7 +635,7 @@ final class Clients {
 											'phone_country_code',
 											array(
 												'data' => array(
-													'' => __( 'Select country code', 'projectpress' ),
+												'' => __( 'Select country code', 'projectpress' ),
 												),
 												'selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
 												'id' => 'projectpress-client-phone-country-code',
@@ -666,17 +644,18 @@ final class Clients {
 												'bscd_selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
 												'class' => 'country-phone-select'
 											)
-										) .
+										) . 
 										FormFieldHelper::text_input(
 											'phone',
 											$client ? $client->get_phone() : '',
-											array(
-												'id' => 'projectpress-client-phone',
-												'type' => 'tel',
-												'class' => 'w-100'
+											array( 
+												'id' => 'projectpress-client-phone', 
+												'type' => 'tel', 
+												'class' => 'w-100' 
 											)
 										)
-									); ?>
+									); 
+									?>
 									<?php echo FormFieldHelper::form_text( 
 										__( 'Enter a valid phone number.', 'projectpress' ) 
 									); ?>

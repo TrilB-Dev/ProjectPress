@@ -448,8 +448,6 @@ final class DataTablesHelper {
         $lazy = !empty($options["lazy"]) || "true" === (string) ($attributes["data-projectpress-datatable-lazy"] ?? "");
         if (!$lazy) {
             $attributes["data-projectpress-datatable"] = "true";
-        } else {
-            $attributes["data-projectpress-datatable-lazy"] = "true";
         }
         $attributes["data-projectpress-datatable-options"] = wp_json_encode($js_options);
 
@@ -537,7 +535,6 @@ final class DataTablesHelper {
             "nonce_name",
             "capability",
             "checkboxSelection",
-            "lazy",
         ];
         $js_options = [];
         foreach ($options as $key => $value) {
