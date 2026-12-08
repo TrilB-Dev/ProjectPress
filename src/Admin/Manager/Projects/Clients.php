@@ -166,7 +166,7 @@ final class Clients {
 		</div>
 
 		<?php
-		//$this->render_client_form_modal();
+		$this->render_client_form_modal();
 		$this->render_actions_modal();
 		foreach ( $clients as $client ) {
 			$this->render_client_profile_modal( $client );
@@ -481,11 +481,11 @@ final class Clients {
 	 * @since 1.0.0
 	 */
 	private function render_client_form_modal( ?Client $client = null ): void {
-		$client_id = $client ? $client->get_id() : 0;
+		/*$client_id = $client ? $client->get_id() : 0;
 		$modal_id = $client
 			? 'projectpress-client-edit-modal-' . $client_id
 			: 'projectpress-client-create-modal';
-		$title_id = $modal_id . '-title';
+		$title_id = $modal_id . '-title';*/
 		?>
 		<div
 			class="modal fade"
