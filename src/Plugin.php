@@ -114,14 +114,43 @@ class Plugin {
     public function __construct(
         string $plugin_file = PROJECTPRESS_FILE,
         string $plugin_name = PROJECTPRESS_NAME,
-        string $version = PROJECTPRESS_VERSION
+        string $version = PROJECTPRESS_VERSION,
     ) {
+        /**
+         * Main plugin file.
+         *
+         * @since 1.0.0
+         */
         $this->plugin_file = $plugin_file;
-        $this->plugin_name = sanitize_key( $plugin_name );
-        $this->version     = $version;
-        $this->loader      = new LoaderHelper();
-
+        /**
+         * Sanitized plugin name.
+         *
+         * @since 1.0.0
+         */
+        $this->plugin_name = sanitize_key($plugin_name);
+        /**
+         * Plugin version.
+         *
+         * @since 1.0.0
+         */
+        $this->version = $version;
+        /**
+         * Loader helper.
+         *
+         * @since 1.0.0
+         */
+        $this->loader = new LoaderHelper();
+        /**
+         * Set up localization.
+         *
+         * @since 1.0.0
+         */
         $this->set_locale();
+        /**
+         * Define core hooks.
+         *
+         * @since 1.0.0
+         */
         $this->define_core_hooks();
     }
 
@@ -132,8 +161,8 @@ class Plugin {
      * @since 1.0.0
      */
     private function set_locale(): void {
-        $i18n = new I18n( $this->plugin_name, null, $this->plugin_file );
-        $this->loader->add_action( 'plugins_loaded', $i18n, 'load_plugin_textdomain' );
+        $i18n = new I18n($this->plugin_name, null, $this->plugin_file);
+        $this->loader->add_action("plugins_loaded", $i18n, "load_plugin_textdomain");
     }
 
     /**
@@ -144,34 +173,38 @@ class Plugin {
      */
     private function define_core_hooks(): void {
         $this->includes = Includes::get_instance();
-        $this->assets   = new Assets();
+        $this->assets = new Assets();
         $this->assets->register();
-        $this->admin    = new Admin( $this->assets );
+        $this->admin = new Admin($this->assets);
         $this->frontend = new Frontend();
-        $this->plugins  = Plugins::get_instance();
+        $this->plugins = Plugins::get_instance();
 
-        $this->loader->add_action( 'init', $this->includes, 'init' );
-        $this->loader->add_action( 'init', $this->plugins, 'init', -10 );
-        $this->loader->add_action( 'init', ProjectExtensions::class, 'register', -5 );
+        $this->loader->add_action("init", $this->includes, "init");
+        $this->loader->add_action("init", $this->plugins, "init", -10);
+        $this->loader->add_action("init", ProjectExtensions::class, "register", -5);
 
-        $this->loader->add_action( 'rest_api_init', Routes::class, 'register_routes' );
-        $this->loader->add_action( 'rest_api_init', ProjectMembersRoutes::class, 'register_routes' );
-        $this->loader->add_action( 'rest_api_init', GovernanceRoutes::class, 'register_routes' );
-        $this->loader->add_action( 'rest_api_init', QualityRoutes::class, 'register_routes' );
-        $this->loader->add_action( 'rest_api_init', DeliveryRoutes::class, 'register_routes' );
-        $this->loader->add_action( 'rest_api_init', PeopleCommunicationRoutes::class, 'register_routes' );
-        $this->loader->add_action( 'rest_api_init', ReportingRoutes::class, 'register_routes' );
-        $this->loader->add_action( 'rest_api_init', CompositionRoutes::class, 'register_routes' );
+        $this->loader->add_action("rest_api_init", Routes::class, "register_routes");
+        $this->loader->add_action("rest_api_init", ProjectMembersRoutes::class, "register_routes");
+        $this->loader->add_action("rest_api_init", GovernanceRoutes::class, "register_routes");
+        $this->loader->add_action("rest_api_init", QualityRoutes::class, "register_routes");
+        $this->loader->add_action("rest_api_init", DeliveryRoutes::class, "register_routes");
+        $this->loader->add_action("rest_api_init", PeopleCommunicationRoutes::class, "register_routes");
+        $this->loader->add_action("rest_api_init", ReportingRoutes::class, "register_routes");
+        $this->loader->add_action("rest_api_init", CompositionRoutes::class, "register_routes");
 
-        $this->loader->add_action( 'admin_menu', $this->admin, 'register_admin_menu' );
-        $this->loader->add_action( 'admin_enqueue_scripts', $this->assets, 'enqueue_admin' );
-        $this->loader->add_action( 'wp_enqueue_scripts', $this->assets, 'enqueue_frontend' );
+        $this->loader->add_action("admin_menu", $this->admin, "register_admin_menu");
+        $this->loader->add_action("admin_enqueue_scripts", $this->assets, "enqueue_admin");
+        $this->loader->add_action("wp_enqueue_scripts", $this->assets, "enqueue_frontend");
 
-        $this->loader->add_filter( 'rest_post_dispatch', ProjectExtensions::class, 'rest_response', 10, 3 );
-        $this->loader->add_filter( 'projectpress_project_workspace_tabs', ProjectExtensions::class, 'workspace_tabs' );
-        $this->loader->add_filter( 'projectpress_project_related_entities', ProjectExtensions::class, 'related_entities' );
-        $this->loader->add_filter( 'the_content', $this->frontend, 'filter_content' );
-        $this->loader->add_filter( 'body_class', $this->frontend, 'body_classes' );
+        $this->loader->add_filter("rest_post_dispatch", ProjectExtensions::class, "rest_response", 10, 3);
+        $this->loader->add_filter("projectpress_project_workspace_tabs", ProjectExtensions::class, "workspace_tabs");
+        $this->loader->add_filter(
+            "projectpress_project_related_entities",
+            ProjectExtensions::class,
+            "related_entities",
+        );
+        $this->loader->add_filter("the_content", $this->frontend, "filter_content");
+        $this->loader->add_filter("body_class", $this->frontend, "body_classes");
     }
 
     /**
@@ -261,8 +294,8 @@ class Plugin {
      * @return self
      * @since 1.0.0
      */
-    public function register_extension( callable $extension ): self {
-        $this->includes->register_extension( $extension );
+    public function register_extension(callable $extension): self {
+        $this->includes->register_extension($extension);
         return $this;
     }
 
