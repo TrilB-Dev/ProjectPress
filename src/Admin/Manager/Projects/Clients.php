@@ -418,6 +418,9 @@ final class Clients {
 												'class' => 'table align-middle mb-0',
 												'pageLength' => 10,
 												'responsive' => true,
+												'attributes' => array(
+													'data-projectpress-datatable-lazy' => 'true',
+												),
 											)
 										); ?>
 									</div>
@@ -489,7 +492,10 @@ final class Clients {
 		?>
 		<div
 			class="modal fade"
-			
+			id="<?php echo esc_attr( $modal_id ); ?>"
+			tabindex="-1"
+			aria-labelledby="<?php echo esc_attr( $title_id ); ?>"
+			aria-hidden="true"
 		>
 			<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
 				<div class="modal-content">
@@ -502,7 +508,20 @@ final class Clients {
 							</h5>
 							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e( 'Close', 'projectpress' ); ?>"></button>
 						</div>
-						
+						<div class="modal-body">
+							<?php echo FormFieldHelper::input(
+								'action',
+								'projectpress_save_client',
+								array( 'type' => 'hidden' )
+							); ?>
+							<?php echo FormFieldHelper::input(
+								'client_id',
+								(string) $client_id,
+								array( 'type' => 'hidden' )
+							); ?>
+							<?php wp_nonce_field( 'projectpress_save_client' ); ?>
+							
+						</div>
 						<div class="modal-footer">
 							<?php echo FormFieldHelper::button( 
 								__( 'Cancel', 'projectpress' ), 
