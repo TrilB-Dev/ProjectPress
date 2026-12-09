@@ -523,6 +523,92 @@ final class Clients {
 							<div class="row g-3">
 								<div class="col-md-6">
 									<?php echo FormFieldHelper::label(
+										'projectpress-client-fname',
+										__( 'First Name', 'projectpress' ),
+										array( 
+											'tooltip' => __( 'Used for individual client records.', 'projectpress' ) 
+										)
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										'fname',
+										$client ? $client->get_first_name() : '',
+										array( 
+											'id' => 'projectpress-client-fname', 'class' => 'w-100' 
+										)
+									); ?>
+									<?php echo FormFieldHelper::form_text( 
+										__( 'Enter the client’s first name.', 'projectpress' ) 
+									); ?>
+								</div>
+								<div class="col-md-6">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-lname',
+										__( 'Last Name', 'projectpress' ),
+										array( 
+											'tooltip' => __( 'Used for individual client records.', 'projectpress' ) 
+										)
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										'lname',
+										$client ? $client->get_last_name() : '',
+										array( 
+											'id' => 'projectpress-client-lname', 'class' => 'w-100' 
+										)
+									); ?>
+									<?php echo FormFieldHelper::form_text( 
+										__( 'Enter the client’s last name.', 'projectpress' ) 
+									); ?>
+								</div>
+								<div class="col-md-6">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-type',
+										__( 'Client Type', 'projectpress' ),
+										array( 
+											'tooltip' => __( 'Controls how the client is classified.', 'projectpress' ) 
+										)
+									); ?>
+									<?php echo FormFieldHelper::bootstrap_select(
+										'type',
+										array(
+											'id' => 'projectpress-client-type',
+											'data' => array(
+												'individual' => __( 'Individual', 'projectpress' ),
+												'organisation' => __( 'Organisation', 'projectpress' ),
+												'agency' => __( 'Agency', 'projectpress' ),
+												'supplier' => __( 'Supplier', 'projectpress' ),
+												'partner' => __( 'Partner', 'projectpress' ),
+												'internal' => __( 'Internal', 'projectpress' ),
+											),
+											'selected' => $client ? $client->get_type() : 'individual',
+											'width' => '100%',
+										)
+									); ?>
+									<?php echo FormFieldHelper::form_text( 
+										__( 'Choose the client type.', 'projectpress' ) 
+									); ?>
+								</div>
+								<div class="col-md-6">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-orgname',
+										__( 'Organisation Name', 'projectpress' ),
+										array( 
+											'tooltip' => __( 'Used for companies, agencies, and organisations.', 'projectpress' ) 
+										)
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										'orgname',
+										$client ? $client->get_organization_name() : '',
+										array( 
+											'id' => 'projectpress-client-orgname', 
+											'class' => 'w-100' 
+										)
+									); ?>
+									<?php echo FormFieldHelper::form_text( 
+										__( 'Enter the organisation name.', 'projectpress' ) 
+									); ?>
+								</div>
+								<div class="col-md-6">
+									<?php echo FormFieldHelper::label(
 										'projectpress-client-email',
 										__( 'Email', 'projectpress' ),
 										array( 
@@ -571,7 +657,7 @@ final class Clients {
 											array(
 												'id' => 'projectpress-client-phone',
 												'type' => 'tel',
-												'class' => 'w-100'
+												'class' => 'w-70'
 											)
 										)
 									); ?>
