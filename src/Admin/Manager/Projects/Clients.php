@@ -648,7 +648,7 @@ final class Clients {
 												'bscd_type' => 'country-phone',
 												'bscd_flags' => true,
 												'bscd_selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
-												'class' => 'country-phone-select'
+												'class' => 'country-phone-code'
 											)
 										) .
 										FormFieldHelper::text_input(
