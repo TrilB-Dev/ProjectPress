@@ -628,7 +628,7 @@ final class Clients {
 										__( 'Enter a valid email address.', 'projectpress' ) 
 									); ?>
 								</div>
-								<div class="col-md-6">
+								<div class="col-md-6 country-phone-code">
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-phone',
 										__( 'Phone', 'projectpress' ),
