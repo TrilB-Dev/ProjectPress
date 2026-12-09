@@ -582,9 +582,11 @@ final class FormFieldHelper {
 	 * @return string The rendered select element.
 	 */
 	public static function bootstrap_select( string $name, array $options = array() ): string {
-
-		$options['class'] = self::bootstrap_select_classes( $options['class'] ?? '' );
-
+		$classes = self::classes( array(
+			$options['class'] ?? '',
+			'selectpicker',
+		) );
+		$options['class'] = $classes;
 		return self::render_bootstrap_select( $name, $options );
 	}
 
@@ -601,7 +603,11 @@ final class FormFieldHelper {
 			$name .= '[]';
 		}
 
-		$options['class']    = self::bootstrap_select_classes( $options['class'] ?? '' );
+		$classes = self::classes( array(
+			$options['class'] ?? '',
+			'selectpicker',
+		) );
+		$options['class']    = $classes;
 		$options['multiple'] = true;
 
 		return self::render_bootstrap_select( $name, $options );
@@ -711,12 +717,10 @@ final class FormFieldHelper {
 	 * @return string The filtered classes.
 	 */
 	private static function bootstrap_select_classes( string $classes ): string {
+		$split = preg_split( '/\s+/', trim( $classes ) );
+		$custom_classes = is_array( $split ) ? array_filter( $split ) : array();
 
-		$allowed = array( 'selectpicker', 'dropup', 'show-tick' );
-		$split   = preg_split( '/\s+/', trim( $classes ) );
-		$classes = is_array( $split ) ? $split : array();
-
-		return implode( ' ', array_values( array_unique( array_merge( array( 'selectpicker' ), array_intersect( $classes, $allowed ) ) ) ) );
+		return implode( ' ', array_values( array_unique( array_merge( array( 'selectpicker' ), $custom_classes ) ) ) );
 	}
 	/**
 	 * Render a select option.
