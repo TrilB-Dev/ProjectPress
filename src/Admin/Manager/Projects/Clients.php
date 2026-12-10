@@ -665,7 +665,7 @@ final class Clients {
 												'phone_country_code',
 												array(
 													'data' => array(
-														'' => __( 'Select country code', 'projectpress' ),
+														'' => __( 'Country code', 'projectpress' ),
 													),
 													'selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
 													'id' => 'projectpress-client-phone-country-code',
@@ -691,6 +691,32 @@ final class Clients {
 									<?php echo FormFieldHelper::form_text( 
 										__( 'Enter a valid phone number.', 'projectpress' ) 
 									); ?>
+								</div>
+								<div class="row">
+									<div class="col-md-6">
+										<?php echo FormFieldHelper::label(
+											'projectpress-client-country',
+											__( 'Country', 'projectpress' ),
+										); ?>
+										<?php echo FormFieldHelper::bootstrap_select(
+											'country',
+											array(
+												'data' => array(
+													'' => __( 'Select country code', 'projectpress' ),
+												),
+												'selected' => $client ? (string) $client->get( 'country', '' ) : '',
+												'id' => 'projectpress-client-country',
+												'bscd_type' => 'country',
+												'bscd_flags' => true,
+												'bscd_selected' => $client ? (string) $client->get( 'country', '' ) : '',
+											)
+										);?>
+										<?php echo FormFieldHelper::form_text(
+											__( 'Select the country of the client.', 'projectpress' )
+										) ?>
+									</div>
+									<div class="col-md-6">
+									</div>
 								</div>
 								<div class="col-md-6">
 									<?php echo FormFieldHelper::label(
@@ -768,28 +794,6 @@ final class Clients {
 											'class' => 'w-100' 
 										)
 									); ?>
-								</div>
-								<div class="col-md-4">
-									<?php echo FormFieldHelper::label(
-										'projectpress-client-country',
-										__( 'Country', 'projectpress' ),
-									); ?>
-									<?php echo FormFieldHelper::bootstrap_select(
-										'country',
-										array(
-											'data' => array(
-												'' => __( 'Select country code', 'projectpress' ),
-											),
-											'selected' => $client ? (string) $client->get( 'country', '' ) : '',
-											'id' => 'projectpress-client-country',
-											'bscd_type' => 'country',
-											'bscd_flags' => true,
-											'bscd_selected' => $client ? (string) $client->get( 'country', '' ) : '',
-										)
-									);?>
-									<?php echo FormFieldHelper::form_text(
-										__( 'Select the country of the client.', 'projectpress' )
-									) ?>
 								</div>
 							</div>
 						</div>
