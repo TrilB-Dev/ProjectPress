@@ -773,7 +773,7 @@ final class Clients {
 										array( 'id' => 'projectpress-client-city', 'class' => 'w-100' )
 									); ?>
 								</div>
-								<div class="col-md-4">
+								<div class="col-md-4" data-client-address-county-general>
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-county',
 										__( 'County / State', 'projectpress' ),
@@ -784,6 +784,47 @@ final class Clients {
 										$client ? $client->get_county() : '',
 										array( 'id' => 'projectpress-client-county', 'class' => 'w-100' )
 									); ?>
+								</div>
+								<div class="col-md-4 d-none" data-client-address-county-us>
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-county',
+										__( 'County / State', 'projectpress' ),
+										array( 'description' => __( 'Enter the county or state.', 'projectpress' ) )
+									); ?>
+									<?php echo FormFieldHelper::bootstrap_select(
+										'county',
+										array(
+											'data' => array(
+												'' => __( 'Select state', 'projectpress' ),
+											),
+											'selected' => $client ? (string) $client->get( 'county', '' ) : '',
+											'id' => 'projectpress-client-county-us',
+											'live_search' => true,
+											'bscd_type' => 'us-state',
+											'bscd_grouped' => true,
+											'bscd_selected' => $client ? (string) $client->get( 'county', '' ) : '',
+										)
+									);?>
+								</div>
+								<div class="col-md-4 d-none" data-client-address-county-uk>
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-county',
+										__( 'County', 'projectpress' ),
+									); ?>
+									<?php echo FormFieldHelper::bootstrap_select(
+										'county',
+										array(
+											'data' => array(
+												'' => __( 'Select county', 'projectpress' ),
+											),
+											'selected' => $client ? (string) $client->get( 'county', '' ) : '',
+											'id' => 'projectpress-client-county-uk',
+											'live_search' => true,
+											'bscd_type' => 'uk-county',
+											'bscd_grouped' => true,
+											'bscd_selected' => $client ? (string) $client->get( 'county', '' ) : '',
+										)
+									);?>
 								</div>
 								<div class="col-md-4">
 									<?php echo FormFieldHelper::label(

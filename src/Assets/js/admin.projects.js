@@ -5,6 +5,13 @@
  * @since 1.0.0
  */
 (() => {
+	/**
+	 * Clients page actions.
+	 *
+	 * @param {Event} event The click event.
+	 * @param {HTMLElement} trigger The element that triggered the action.
+	 * @since 1.0.0
+	 */
 	const clientsPage = document.querySelector('.projectpress-project-clients');
 	if (clientsPage) {
 		const modal = document.querySelector('#projectpress-actions-modal');
@@ -39,7 +46,12 @@
 			}
 		});
 	}
-
+	/**
+	 * Team and classification delete actions.
+	 *
+	 * @param {Event} event The click event.
+	 * @since 1.0.0
+	 */
 	document.addEventListener('click', (event) => {
 		const teamTrigger = event.target.closest('[data-team-id][data-team-name]');
 		if (teamTrigger) {
@@ -62,5 +74,31 @@
 				message.textContent = `Are you sure you want to delete ${classificationTrigger.dataset.classificationName || 'this classification'}?`;
 			}
 		}
+	});
+
+	const setCountyVariant = (scope, countryValue) => {
+		const modal = scope.closest('.modal') || scope;
+		const general = modal.querySelector('[data-client-address-county-general]');
+		const us = modal.querySelector('[data-client-address-county-us]');
+		const uk = modal.querySelector('[data-client-address-county-uk]');
+		if (!general || !us || !uk) {
+			return;
+		}
+
+		const country = String(countryValue || '').trim().toUpperCase();
+		general.classList.toggle('d-none', country === 'US' || country === 'GB');
+		us.classList.toggle('d-none', country !== 'US');
+		uk.classList.toggle('d-none', country !== 'GB');
+	};
+
+	document.querySelectorAll('[name="country"]').forEach((countrySelect) => {
+		const modal = countrySelect.closest('.modal');
+		if (!modal) {
+			return;
+		}
+		setCountyVariant(countrySelect, countrySelect.value);
+		countrySelect.addEventListener('change', (event) => {
+			setCountyVariant(event.target, event.target.value);
+		});
 	});
 })();

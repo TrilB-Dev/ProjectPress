@@ -96,6 +96,9 @@ final class FunctionsSettings {
             "general" => [
                 "root_name",
                 "root_description",
+                "product_name",
+                "product_description",
+                "items_per_page",
                 "client_account_numbers_enabled",
                 "client_account_number_format",
                 "client_account_number_prefix",
@@ -123,7 +126,19 @@ final class FunctionsSettings {
         $output = [];
         $choices = self::allowed_values($group);
         $defaults = Defaults::default_settings()[$group];
-        if ("general" === $group) {
+        $account_fields_submitted = "general" === $group && count(array_intersect(
+            array(
+                "client_account_numbers_enabled",
+                "client_account_number_format",
+                "client_account_number_prefix",
+                "client_account_number_start",
+                "client_account_number_length",
+                "client_account_number_next",
+                "client_account_number_manual",
+            ),
+            array_keys($input),
+        )) > 0;
+        if ($account_fields_submitted) {
             $enabled = in_array(
                 $input["client_account_numbers_enabled"] ?? $defaults["client_account_numbers_enabled"],
                 [true, 1, "1"],
@@ -171,7 +186,19 @@ final class FunctionsSettings {
         }
         foreach ($fields[$group] as $key) {
             $value = $input[$key] ?? null;
-            if (
+            if ("items_per_page" === $key) {
+                if (!is_string($value) && !is_int($value)) {
+                    return $this->invalid_field($key);
+                }
+                if (!preg_match('/^[0-9]+$/D', (string) $value)) {
+                    return $this->invalid_field($key);
+                }
+                $size = absint($value);
+                if ($size < 1 || $size > 100) {
+                    return $this->invalid_field($key);
+                }
+                $output[$key] = $size;
+            } elseif (
                 "general" === $group &&
                 in_array($key, ["client_account_numbers_enabled", "client_account_number_manual"], true)
             ) {
@@ -208,11 +235,27 @@ final class FunctionsSettings {
                     return $this->invalid_field($key);
                 }
                 $output[$key] = in_array($value, [true, 1, "1"], true);
+            } elseif ("items_per_page" === $key) {
+                if (!is_string($value) && !is_int($value)) {
+                    return $this->invalid_field($key);
+                }
+                if (!preg_match('/^[0-9]+$/D', (string) $value)) {
+                    return $this->invalid_field($key);
+                }
+                $size = absint($value);
+                if ($size < 1 || $size > 100) {
+                    return $this->invalid_field($key);
+                }
+                $output[$key] = $size;
             } elseif (isset($choices[$key])) {
                 if (!is_string($value) || !array_key_exists($value, $choices[$key])) {
                     return $this->invalid_field($key);
                 }
                 $output[$key] = $value;
+            } elseif (is_string($value)) {
+                $output[$key] = $key === "root_description"
+                    ? SanitizationHelper::textarea($value)
+                    : SanitizationHelper::text($value);
             }
         }
         return $output;

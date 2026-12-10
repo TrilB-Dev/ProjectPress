@@ -169,8 +169,8 @@ final class Defaults {
                 "onboarding_steps_complete" => 0,
             ],
             "general" => [
-                "product_name" => "ProjectPress",
-                "product_description" => __("Project management powered by ProjectPress.", "projectpress"),
+                "root_name" => "ProjectPress",
+                "root_description" => __("Project management powered by ProjectPress.", "projectpress"),
                 "items_per_page" => 20,
                 "root_slug" => "projectpress",
                 "permalink" => "%project_root%/%module_type%/%module_post%",
