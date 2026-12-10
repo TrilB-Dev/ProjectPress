@@ -543,6 +543,7 @@ final class Clients {
 									); ?>
 								</div>
 							</div>
+							<div class="row g-3">
 								<div class="col-md-6">
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-fname',
@@ -755,15 +756,42 @@ final class Clients {
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-postcode',
 										__( 'Post Code', 'projectpress' ),
-										array( 'description' => __( 'Enter the postal or zip code.', 'projectpress' ) )
+										array( 
+											'description' => __( 'Enter the postal or zip code.', 'projectpress' ) 
+										)
 									); ?>
 									<?php echo FormFieldHelper::text_input(
 										'postcode',
 										$client ? $client->get_post_code() : '',
-										array( 'id' => 'projectpress-client-postcode', 'class' => 'w-100' )
+										array( 
+											'id' => 'projectpress-client-postcode', 
+											'class' => 'w-100' 
+										)
 									); ?>
 								</div>
-								
+								<div class="col-md-4">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-country',
+										__( 'Country', 'projectpress' ),
+									); ?>
+									<?php echo FormFieldHelper::bootstrap_select(
+										'country',
+										array(
+											'data' => array(
+												'' => __( 'Select country code', 'projectpress' ),
+											),
+											'selected' => $client ? (string) $client->get( 'country', '' ) : '',
+											'id' => 'projectpress-client-country',
+											'bscd_type' => 'country',
+											'bscd_flags' => true,
+											'bscd_selected' => $client ? (string) $client->get( 'country', '' ) : '',
+										)
+									);?>
+									<?php echo FormFieldHelper::form_text(
+										__( 'Select the country of the client.', 'projectpress' )
+									) ?>
+								</div>
+							</div>
 						</div>
 						<div class="modal-footer">
 							<?php echo FormFieldHelper::button( 
