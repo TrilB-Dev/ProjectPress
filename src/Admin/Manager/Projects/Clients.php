@@ -530,15 +530,14 @@ final class Clients {
 											<?php esc_html_e( 'Client Details', 'projectpress' ); ?>
 										</button>
 									</h2>
-									<div id="projectpress-client-accordion-collapse" class="accordion-collapse collapse show" aria-labelledby="projectpress-client-accordion-heading" data-bs-parent="#projectpress-client-accordion">
+									<div id="projectpress-client-accordion-collapse" class="accordion-collapse collapse" aria-labelledby="projectpress-client-accordion-heading" data-bs-parent="#projectpress-client-accordion">
 										<div class="accordion-body">
 											<div class="row g-3">
 												<div class="row">
 													<div class="col-md-6 offset-md-6">
 														<?php echo FormFieldHelper::label(
 															'projectpress-client-account-number',
-															__( 'Account Number', 'projectpress' ),
-															array( 'description' => __( 'Optional internal client account reference.', 'projectpress' ) )
+															__( 'Account Number', 'projectpress' )
 														); ?>
 														<?php echo FormFieldHelper::text_input(
 															'account_number',
@@ -549,6 +548,9 @@ final class Clients {
 																'disabled' => ! $manual_account_numbers,
 																'placeholder' => $manual_account_numbers ? '' : __( 'Assigned automatically', 'projectpress' )
 															)
+														); ?>
+														<?php echo FormFieldHelper::form_text( 
+															__( 'Enter the client’s account number.', 'projectpress' ) 
 														); ?>
 													</div>
 												</div>
@@ -745,45 +747,54 @@ final class Clients {
 													<?php echo FormFieldHelper::label(
 														'projectpress-client-address1',
 														__( 'Address 1', 'projectpress' ),
-														array( 'description' => __( 'Enter the primary address line.', 'projectpress' ) )
 													); ?>
 													<?php echo FormFieldHelper::text_input(
 														'address1',
 														$client ? $client->get_address1() : '',
-														array( 'id' => 'projectpress-client-address1', 'class' => 'w-100' )
+														array( 
+															'id' => 'projectpress-client-address1', 
+															'class' => 'w-100' 
+														)
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Enter the primary address line.', 'projectpress' )
+													) ?>
 												</div>
 												<div class="col-md-6">
 													<?php echo FormFieldHelper::label(
 														'projectpress-client-address2',
-														__( 'Address 2', 'projectpress' ),
-														array( 'description' => __( 'Enter the secondary address line.', 'projectpress' ) )
+														__( 'Address 2', 'projectpress' )
 													); ?>
 													<?php echo FormFieldHelper::text_input(
 														'address2',
 														$client ? $client->get_address2() : '',
-														array( 'id' => 'projectpress-client-address2', 'class' => 'w-100' )
+														array( 
+															'id' => 'projectpress-client-address2', 
+															'class' => 'w-100' 
+														)
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Enter the secondary address line.', 'projectpress' )
+													) ?>
 												</div>
 												<div class="col-md-6">
 													<?php echo FormFieldHelper::label(
 														'projectpress-client-town',
-														__( 'Town', 'projectpress' ),
-														array( 'description' => __( 'Enter the town.', 'projectpress' ) )
+														__( 'Town', 'projectpress' )
 													); ?>
 													<?php echo FormFieldHelper::text_input(
 														'town',
 														$client ? $client->get_town() : '',
 														array( 'id' => 'projectpress-client-town', 'class' => 'w-100' )
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Enter the town.', 'projectpress' )
+													) ?>
 												</div>
 												<div class="col-md-6">
 													<?php echo FormFieldHelper::label(
 														'projectpress-client-city',
-														__( 'City', 'projectpress' ),
-														array( 
-															'description' => __( 'Enter the city.', 'projectpress' ) 
-														)
+														__( 'City', 'projectpress' )
 													); ?>
 													<?php echo FormFieldHelper::text_input(
 														'city',
@@ -793,14 +804,14 @@ final class Clients {
 															'class' => 'w-100' 
 														)
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Enter the city name.', 'projectpress' )
+													) ?>
 												</div>
 												<div class="col-md-6" data-client-address-county-general>
 													<?php echo FormFieldHelper::label(
 														'projectpress-client-county',
 														__( 'County / State', 'projectpress' ),
-														array( 
-															'description' => __( 'Enter the county or state.', 'projectpress' ) 
-														)
 													); ?>
 													<?php echo FormFieldHelper::text_input(
 														'county',
@@ -810,14 +821,14 @@ final class Clients {
 															'class' => 'w-100' 
 														)
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Enter the county or state.', 'projectpress' )
+													) ?>
 												</div>
 												<div class="col-md-6 d-none" data-client-address-county-us>
 													<?php echo FormFieldHelper::label(
 														'projectpress-client-county',
 														__( 'County / State', 'projectpress' ),
-														array( 
-															'description' => __( 'Choose the client\'s state.', 'projectpress' ) 
-														)
 													); ?>
 													<?php echo FormFieldHelper::bootstrap_select(
 														'county',
@@ -833,14 +844,14 @@ final class Clients {
 															'bscd_selected' => $client ? (string) $client->get( 'county', '' ) : '',
 														)
 													);?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Choose the client\'s state.', 'projectpress' )
+													) ?>
 												</div>
 												<div class="col-md-6 d-none" data-client-address-county-uk>
 													<?php echo FormFieldHelper::label(
 														'projectpress-client-county',
-														__( 'County', 'projectpress' ),
-														array( 
-															'description' => __( 'Choose the client\'s county.', 'projectpress' ) 
-														)
+														__( 'County', 'projectpress' )
 													); ?>
 													<?php echo FormFieldHelper::bootstrap_select(
 														'county',
@@ -856,14 +867,14 @@ final class Clients {
 															'bscd_selected' => $client ? (string) $client->get( 'county', '' ) : '',
 														)
 													);?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Choose the client\'s county.', 'projectpress' )
+													) ?>
 												</div>
 												<div class="col-md-4">
 													<?php echo FormFieldHelper::label(
 														'projectpress-client-postcode',
-														__( 'Post Code', 'projectpress' ),
-														array( 
-															'description' => __( 'Enter the postal or zip code.', 'projectpress' ) 
-														)
+														__( 'Post Code', 'projectpress' )
 													); ?>
 													<?php echo FormFieldHelper::text_input(
 														'postcode',
@@ -873,6 +884,9 @@ final class Clients {
 															'class' => 'w-100' 
 														)
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Enter the postal or zip code.', 'projectpress' )
+													) ?>
 												</div>
 											</div>
 										</div>
