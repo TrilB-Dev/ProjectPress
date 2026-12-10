@@ -132,7 +132,12 @@ final class Defaults {
      */
     public static function install_default_settings(): void {
         if (!self::migrate_work_settings()) {
-            wp_die(esc_html__("ProjectPress work settings could not be migrated. Existing values have been retained.", "projectpress"));
+            wp_die(
+                esc_html__(
+                    "ProjectPress work settings could not be migrated. Existing values have been retained.",
+                    "projectpress",
+                ),
+            );
         }
         $default_settings = self::default_settings();
 
@@ -168,7 +173,14 @@ final class Defaults {
                 "product_description" => __("Project management powered by ProjectPress.", "projectpress"),
                 "items_per_page" => 20,
                 "root_slug" => "projectpress",
-                "permalink" => "%mod_root%/%mod_type%/%mod_post%",
+                "permalink" => "%project_root%/%module_type%/%module_post%",
+                "client_account_numbers_enabled" => true,
+                "client_account_number_format" => "{prefix}-{number}",
+                "client_account_number_prefix" => "CLI",
+                "client_account_number_start" => 1,
+                "client_account_number_length" => 5,
+                "client_account_number_next" => 1,
+                "client_account_number_manual" => false,
             ],
             "projects" => [
                 "default_status" => self::PROJECT_STATUS_DEFAULT,
@@ -357,11 +369,7 @@ final class Defaults {
         foreach ($project_status_options as $status => $data) {
             $term = term_exists($status, "pp_project_status");
             if (!$term) {
-                $result = wp_insert_term(
-                    $status,
-                    "pp_project_status",
-                    ["slug" => $data["slug"]],
-                );
+                $result = wp_insert_term($status, "pp_project_status", ["slug" => $data["slug"]]);
             } else {
                 $result = $term;
             }
@@ -660,11 +668,7 @@ final class Defaults {
         foreach ($visibility_options as $visibility => $data) {
             $term = term_exists($visibility, "pp_project_visibility");
             if (!$term) {
-                $result = wp_insert_term(
-                    $visibility,
-                    "pp_project_visibility",
-                    ["slug" => $data["slug"]],
-                );
+                $result = wp_insert_term($visibility, "pp_project_visibility", ["slug" => $data["slug"]]);
             } else {
                 $result = $term;
             }
@@ -719,11 +723,7 @@ final class Defaults {
         foreach ($priority_options as $priority => $data) {
             $term = term_exists($priority, "pp_project_priority");
             if (!$term) {
-                $result = wp_insert_term(
-                    $priority,
-                    "pp_project_priority",
-                    ["slug" => $data["slug"]],
-                );
+                $result = wp_insert_term($priority, "pp_project_priority", ["slug" => $data["slug"]]);
             } else {
                 $result = $term;
             }

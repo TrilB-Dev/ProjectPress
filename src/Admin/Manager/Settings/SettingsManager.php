@@ -205,6 +205,10 @@ final class SettingsManager extends Manager {
         }
 
         add_action("admin_post_projectpress_save_settings", [$this->settings_functions, "save_settings"]);
+        add_action("admin_post_projectpress_client_account_sequence_save", [
+            $this->settings_functions,
+            "client_account_sequence_save",
+        ]);
     }
 
     /**

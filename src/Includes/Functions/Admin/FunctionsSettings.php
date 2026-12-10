@@ -12,6 +12,7 @@ use ProjectPress\Includes\Core\Roles;
 use ProjectPress\Includes\Functions\Helpers\PermissionHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Functions\Helpers\UrlHelper;
+use ProjectPress\Includes\Functions\Helpers\DBHelper;
 use ProjectPress\Includes\Project\Core\ProjectClassificationRepository;
 use ProjectPress\Includes\Project\Requirements\RequirementService;
 use ProjectPress\Includes\Project\Work\FeatureService;
@@ -73,7 +74,18 @@ final class FunctionsSettings {
 			return new WP_Error( 'projectpress_settings_invalid', __( 'Settings must be submitted as an array.', 'projectpress' ) );
 		}
 		$fields = array(
-			'general' => array( 'product_name', 'product_description', 'items_per_page' ),
+			'general' => array(
+				'product_name',
+				'product_description',
+				'items_per_page',
+				'client_account_numbers_enabled',
+				'client_account_number_format',
+				'client_account_number_prefix',
+				'client_account_number_start',
+				'client_account_number_length',
+				'client_account_number_next',
+				'client_account_number_manual',
+			),
 			'projects' => array( 'default_status', 'default_priority', 'default_visibility' ),
 			'work' => array_keys( Defaults::default_settings()['work'] ),
 			'layout' => array( 'workspace_compact_header', 'workspace_show_activity', 'dashboard_show_summary' ),
@@ -90,9 +102,62 @@ final class FunctionsSettings {
 		$output = array();
 		$choices = self::allowed_values( $group );
 		$defaults = Defaults::default_settings()[ $group ];
+		if ( 'general' === $group ) {
+			$enabled = in_array( $input['client_account_numbers_enabled'] ?? $defaults['client_account_numbers_enabled'], array( true, 1, '1' ), true );
+			$format = trim( (string) ( $input['client_account_number_format'] ?? $defaults['client_account_number_format'] ) );
+			$prefix = SanitizationHelper::text( (string) ( $input['client_account_number_prefix'] ?? $defaults['client_account_number_prefix'] ) );
+			$start = absint( $input['client_account_number_start'] ?? $defaults['client_account_number_start'] );
+			$length = absint( $input['client_account_number_length'] ?? $defaults['client_account_number_length'] );
+			$next = absint( $input['client_account_number_next'] ?? $defaults['client_account_number_next'] );
+			$manual = in_array( $input['client_account_number_manual'] ?? $defaults['client_account_number_manual'], array( true, 1, '1' ), true );
+
+			if ( $enabled ) {
+				if ( '' === $format || false === strpos( $format, '{number}' ) ) {
+					return new WP_Error( 'projectpress_client_account_format_invalid', __( 'Client account number format must contain {number}.', 'projectpress' ) );
+				}
+				preg_match_all( '/\{([^}]+)\}/', $format, $placeholders );
+				$allowed_placeholders = array( 'prefix', 'number', 'year', 'year_short', 'month', 'day' );
+				foreach ( $placeholders[1] ?? array() as $placeholder ) {
+					if ( ! in_array( $placeholder, $allowed_placeholders, true ) ) {
+						return new WP_Error( 'projectpress_client_account_format_invalid', __( 'Client account number format contains an unsupported placeholder.', 'projectpress' ) );
+					}
+				}
+				if ( $start < 1 || $length < 1 || $length > 12 ) {
+					return new WP_Error( 'projectpress_client_account_sequence_invalid', __( 'Starting number and number length are invalid.', 'projectpress' ) );
+				}
+			}
+		}
 		foreach ( $fields[ $group ] as $key ) {
 			$value = $input[ $key ] ?? null;
-			if ( is_bool( $defaults[ $key ] ) ) {
+			if ( 'general' === $group && in_array( $key, array(
+				'client_account_numbers_enabled',
+				'client_account_number_manual',
+			), true ) ) {
+				$value = array_key_exists( $key, $input ) ? $input[ $key ] : $defaults[$key];
+				$output[ $key ] = in_array( $value, array( true, false, 1, 0, '1', '0' ), true )
+					? in_array( $value, array( true, 1, '1' ), true )
+					: (bool) $defaults[$key];
+			} elseif ( 'general' === $group && 'client_account_number_format' === $key ) {
+				$output[ $key ] = trim( (string) ( $value ?? $defaults[$key] ) );
+			} elseif ( 'general' === $group && 'client_account_number_prefix' === $key ) {
+				$output[ $key ] = SanitizationHelper::text( (string) ( $value ?? $defaults[$key] ) );
+			} elseif ( 'general' === $group && in_array( $key, array(
+				'client_account_number_start',
+				'client_account_number_length',
+				'client_account_number_next',
+			), true ) ) {
+				$number = absint( $value ?? $defaults[$key] );
+				if ( 'client_account_number_length' === $key && $number < 1 ) {
+					return $this->invalid_field( $key );
+				}
+				if ( 'client_account_number_start' === $key && $number < 1 ) {
+					return $this->invalid_field( $key );
+				}
+				if ( 'client_account_number_next' === $key && $number < 1 ) {
+					$number = 1;
+				}
+				$output[ $key ] = $number;
+			} elseif ( is_bool( $defaults[ $key ] ) ) {
 				$value = array_key_exists( $key, $input ) ? $input[ $key ] : false;
 				if ( ! in_array( $value, array( true, false, 1, 0, '1', '0' ), true ) ) {
 					return $this->invalid_field( $key );
@@ -122,6 +187,37 @@ final class FunctionsSettings {
 	}
 
 	public function general_save(): void { $this->save_group( 'general' ); }
+	public function client_account_sequence_save(): void {
+		if ( ! PermissionHelper::can_any( array( 'manage_options', 'projectpress_settings_general_edit' ) ) ) {
+			wp_die( esc_html__( 'You are not allowed to change client account numbering.', 'projectpress' ) );
+		}
+		check_admin_referer( 'projectpress_client_account_sequence_save' );
+
+		$next = absint( wp_unslash( $_POST['client_account_number_next'] ?? 1 ) );
+		if ( $next < 1 ) {
+			$this->redirect_after_save( 'general', false, __( 'The next account sequence number must be positive.', 'projectpress' ) );
+		}
+
+		$group = Settings::get_group( 'general', array() );
+		$format = (string) ( $group['client_account_number_format'] ?? '{prefix}-{number}' );
+		$prefix = (string) ( $group['client_account_number_prefix'] ?? 'CLI' );
+		$length = absint( $group['client_account_number_length'] ?? 5 );
+		$number = str_pad( (string) $next, max( 1, $length ), '0', STR_PAD_LEFT );
+		$generated = str_replace(
+			array( '{prefix}', '{number}', '{year}', '{year_short}', '{month}', '{day}' ),
+			array( $prefix, $number, gmdate( 'Y' ), gmdate( 'y' ), gmdate( 'm' ), gmdate( 'd' ) ),
+			$format
+		);
+
+		$existing = DBHelper::get_row( 'clients', array( 'account_number' => $generated ) );
+		if ( is_array( $existing ) ) {
+			$this->redirect_after_save( 'general', false, __( 'That sequence value would generate an account number already in use.', 'projectpress' ) );
+		}
+
+		$group['client_account_number_next'] = $next;
+		$result = Settings::set_group( 'general', $group );
+		$this->redirect_after_save( 'general', $result, $result ? __( 'Client account sequence updated.', 'projectpress' ) : __( 'Failed to update the client account sequence.', 'projectpress' ) );
+	}
 	public function projects_save(): void { $this->save_group( 'projects' ); }
 	public function work_save(): void { $this->save_group( 'work' ); }
 	public function layout_save(): void { $this->save_group( 'layout' ); }
@@ -154,7 +250,19 @@ final class FunctionsSettings {
 		if ( 'work' === $group && ! Defaults::migrate_work_settings() ) {
 			$this->redirect_after_save( $group, false, __( 'Work settings could not be migrated. No new settings were saved.', 'projectpress' ) );
 		}
-		$result = Settings::set_group( $group, array_merge( Settings::get_group( $group, array() ), $clean ) );
+		$existing = Settings::get_group( $group, array() );
+		if ( 'general' === $group ) {
+			if ( array_key_exists( 'client_account_number_next', $input ) ) {
+				$clean['client_account_number_next'] = absint( $input['client_account_number_next'] );
+			} else {
+				$clean['client_account_number_next'] = absint( $existing['client_account_number_next'] ?? $clean['client_account_number_start'] );
+			}
+			$client_count = DBHelper::count( 'clients' );
+			if ( 0 === $client_count && absint( $existing['client_account_number_next'] ?? 1 ) === absint( $existing['client_account_number_start'] ?? 1 ) ) {
+				$clean['client_account_number_next'] = absint( $clean['client_account_number_start'] );
+			}
+		}
+		$result = Settings::set_group( $group, array_merge( $existing, $clean ) );
 		$this->redirect_after_save( $group, $result, $result ? __( 'ProjectPress settings saved successfully.', 'projectpress' ) : __( 'Failed to save ProjectPress settings.', 'projectpress' ) );
 	}
 

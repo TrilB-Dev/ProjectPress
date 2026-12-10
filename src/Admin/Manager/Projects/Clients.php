@@ -17,6 +17,7 @@ use ProjectPress\Includes\Project\Client\Client;
 use ProjectPress\Includes\Project\Client\ClientRepository;
 use ProjectPress\Includes\Project\Client\ClientService;
 use ProjectPress\Includes\Project\Financial\FinancialRepository;
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -485,6 +486,8 @@ final class Clients {
 	 */
 	private function render_client_form_modal( ?Client $client = null ): void {
 		$client_id = $client ? $client->get_id() : 0;
+		$general_settings = Settings::get_group( Settings::GENERAL, array() );
+		$manual_account_numbers = in_array( $general_settings['client_account_number_manual'] ?? false, array( true, 1, '1' ), true );
 		$modal_id = $client
 			? 'projectpress-client-edit-modal-' . $client_id
 			: 'projectpress-client-create-modal';
@@ -497,7 +500,7 @@ final class Clients {
 			aria-labelledby="<?php echo esc_attr( $title_id ); ?>"
 			aria-hidden="true"
 		>
-			<div class="modal-dialog modal-l modal-dialog-centered modal-dialog-scrollable">
+			<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
 				<div class="modal-content">
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<div class="modal-header">
@@ -533,7 +536,9 @@ final class Clients {
 										$client ? $client->get_account_number() : '',
 										array( 
 											'id' => 'projectpress-client-account-number', 
-											'class' => 'w-100' 
+											'class' => 'w-100',
+											'disabled' => ! $manual_account_numbers,
+											'placeholder' => $manual_account_numbers ? '' : __( 'Assigned automatically', 'projectpress' )
 										)
 									); ?>
 								</div>

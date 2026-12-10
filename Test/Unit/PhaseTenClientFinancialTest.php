@@ -17,6 +17,17 @@ use ProjectPress\Includes\Project\Financial\Quote;
 
 final class PhaseTenClientFinancialTest extends TestCase
 {
+	public function testClientAccountNumberDefaultsAreCanonical(): void
+	{
+		$general = \ProjectPress\Includes\Core\Defaults::default_settings()['general'];
+		$this->assertTrue($general['client_account_numbers_enabled']);
+		$this->assertSame('{prefix}-{number}', $general['client_account_number_format']);
+		$this->assertSame('CLI', $general['client_account_number_prefix']);
+		$this->assertSame(1, $general['client_account_number_start']);
+		$this->assertSame(5, $general['client_account_number_length']);
+		$this->assertSame(1, $general['client_account_number_next']);
+		$this->assertFalse($general['client_account_number_manual']);
+	}
 	public function testClientRepositoryUsesDbHelperOnly(): void
 	{
 		$source = file_get_contents(

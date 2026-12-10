@@ -6,6 +6,7 @@
  */
 namespace ProjectPress\Includes\Project\Client;
 
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -86,8 +87,32 @@ final class ClientService {
         if (is_wp_error($data)) {
             return $data;
         }
+        $account_resolution = $this->resolve_account_number($input, $data);
+        if (is_wp_error($account_resolution)) {
+            return $account_resolution;
+        }
+        $account_number = $account_resolution["account_number"] ?? "";
+        if ("" !== $account_number) {
+            $existing = $this->repository->find_by_account_number($account_number);
+            if ($existing) {
+                return new WP_Error(
+                    "projectpress_client_account_number_duplicate",
+                    __("The client account number is already in use.", "projectpress"),
+                );
+            }
+            $data["account_number"] = $account_number;
+        }
         $client = $this->repository->create($data);
         if ($client) {
+            $general = Settings::get_group(Settings::GENERAL, []);
+            if (
+                in_array($general["client_account_numbers_enabled"] ?? true, [true, 1, "1"], true)
+                && "" !== (string) $general["client_account_number_format"]
+                && "" === sanitize_text_field((string) ($input["account_number"] ?? ""))
+            ) {
+                $general["client_account_number_next"] = absint($account_resolution["next_sequence"] ?? 1);
+                Settings::set_group(Settings::GENERAL, $general);
+            }
             do_action("projectpress_client_created", $client);
         }
         return $client ?:
@@ -116,12 +141,69 @@ final class ClientService {
         if (is_wp_error($data)) {
             return $data;
         }
+        $general = Settings::get_group(Settings::GENERAL, []);
+        $manual = in_array($general["client_account_number_manual"] ?? false, [true, 1, "1"], true);
+        $requested = sanitize_text_field((string) ($input["account_number"] ?? ""));
+        if ($manual && "" !== $requested) {
+            $duplicate = $this->repository->find_by_account_number($requested);
+            if ($duplicate && $duplicate->get_id() !== $client_id) {
+                return new WP_Error(
+                    "projectpress_client_account_number_duplicate",
+                    __("The client account number is already in use.", "projectpress"),
+                );
+            }
+            $data["account_number"] = $requested;
+        } elseif (!$manual) {
+            $data["account_number"] = $existing->get_account_number();
+        }
         $client = $this->repository->update($client_id, $data);
         if ($client) {
             do_action("projectpress_client_updated", $client);
         }
         return $client ?:
             new WP_Error("projectpress_client_update_failed", __("The client could not be updated.", "projectpress"));
+    }
+    /**
+     * Resolve an account number for a new client.
+     *
+     * @param array $input Submitted client input.
+     * @param array $data Validated client data.
+     * @return string|WP_Error
+     */
+    private function resolve_account_number(array $input, array $data) {
+        $general = Settings::get_group(Settings::GENERAL, []);
+        $manual = in_array($general["client_account_number_manual"] ?? false, [true, 1, "1"], true);
+        $manual_number = sanitize_text_field((string) ($input["account_number"] ?? ""));
+
+        if ($manual && "" !== $manual_number) {
+            return ["account_number" => $manual_number, "next_sequence" => absint($general["client_account_number_next"] ?? 1)];
+        }
+        $enabled = in_array($general["client_account_numbers_enabled"] ?? true, [true, 1, "1"], true);
+        if (!$enabled) {
+            return ["account_number" => "", "next_sequence" => absint($general["client_account_number_next"] ?? 1)];
+        }
+
+        $format = (string) ($general["client_account_number_format"] ?? "{prefix}-{number}");
+        $prefix = (string) ($general["client_account_number_prefix"] ?? "CLI");
+        $length = max(1, min(12, absint($general["client_account_number_length"] ?? 5)));
+        $sequence = max(1, absint($general["client_account_number_next"] ?? 1));
+
+        for ($attempt = 0; $attempt < 10000; $attempt++) {
+            $padded = str_pad((string) $sequence, $length, "0", STR_PAD_LEFT);
+            $account_number = str_replace(
+                ["{prefix}", "{number}", "{year}", "{year_short}", "{month}", "{day}"],
+                [$prefix, $padded, gmdate("Y"), gmdate("y"), gmdate("m"), gmdate("d")],
+                $format,
+            );
+            if (!$this->repository->find_by_account_number($account_number)) {
+                return ["account_number" => $account_number, "next_sequence" => $sequence + 1];
+            }
+            $sequence++;
+        }
+        return new WP_Error(
+            "projectpress_client_account_number_sequence",
+            __("ProjectPress could not find an unused client account number.", "projectpress"),
+        );
     }
     /**
      * Deletes a client.

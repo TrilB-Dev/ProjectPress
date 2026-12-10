@@ -28,6 +28,15 @@ final class ClientRepository {
         return is_array($row) ? new Client($row) : null;
     }
 
+    public function find_by_account_number(string $account_number): ?Client {
+        $account_number = sanitize_text_field($account_number);
+        if ("" === $account_number) {
+            return null;
+        }
+        $row = DBHelper::get_row("clients", ["account_number" => $account_number]);
+        return is_array($row) ? new Client($row) : null;
+    }
+
     /**
      * Retrieves all clients matching the specified criteria.
      *

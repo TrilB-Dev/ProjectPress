@@ -141,6 +141,63 @@
       });
     });
 
+    const initClientAccountPreview = () => {
+      const enabled = root.querySelector('[name="projectpress_general[client_account_numbers_enabled]"]');
+      const format = root.querySelector('[name="projectpress_general[client_account_number_format]"]');
+      const prefix = root.querySelector('[name="projectpress_general[client_account_number_prefix]"]');
+      const length = root.querySelector('[name="projectpress_general[client_account_number_length]"]');
+      const next = root.querySelector('[name="projectpress_general[client_account_number_next]"]');
+      const preview = root.querySelector('[data-client-account-preview]');
+      const prefixStatus = root.querySelector('[data-client-account-prefix-status]');
+      if (!format || !prefix || !length || !next || !preview) {
+        return;
+      }
+
+      const update = () => {
+        const active = !enabled || enabled.checked;
+        const generatedRows = root.querySelectorAll('[data-client-account-generated]');
+        generatedRows.forEach((row) => {
+          row.hidden = !active;
+          row.querySelectorAll('input, select, textarea, button').forEach((field) => {
+            field.disabled = !active;
+          });
+        });
+
+        if (!active) {
+          preview.textContent = '';
+          return;
+        }
+
+        let template = format.value || '{prefix}-{number}';
+        const sequence = String(Math.max(1, Number.parseInt(next.value, 10) || 1)).padStart(
+          Math.max(1, Math.min(12, Number.parseInt(length.value, 10) || 5)),
+          '0'
+        );
+        const now = new Date();
+        template = template
+          .replaceAll('{prefix}', prefix.value || '')
+          .replaceAll('{number}', sequence)
+          .replaceAll('{year}', String(now.getFullYear()))
+          .replaceAll('{year_short}', String(now.getFullYear()).slice(-2))
+          .replaceAll('{month}', String(now.getMonth() + 1).padStart(2, '0'))
+          .replaceAll('{day}', String(now.getDate()).padStart(2, '0'));
+        preview.textContent = template;
+
+        if (prefixStatus) {
+          const formatValue = String(format.value || '');
+          prefixStatus.textContent = formatValue.includes('{prefix}')
+            ? ''
+            : 'Not used by current format';
+        }
+      };
+
+      [enabled, format, prefix, length, next].filter(Boolean).forEach((input) => {
+        input.addEventListener('change', update);
+        input.addEventListener('input', update);
+      });
+      update();
+    };
+
     /**
      * Activate a layout settings tab.
      *
@@ -209,6 +266,7 @@
             window.history.pushState({}, '', `${window.location.pathname}${window.location.search}#${response.data.tab === 'layout' ? `layout-${response.data.layout_section}` : response.data.tab}`);
           }
           bindForms();
+          initClientAccountPreview();
           const nextContent = panel.querySelector('.projectpress-settings-tab-content');
           if (nextContent) {
             requestAnimationFrame(() => nextContent.classList.remove('is-loading'));
@@ -276,6 +334,7 @@
     }
     updateConditionalFields();
     bindForms();
+    initClientAccountPreview();
     updateConditionalFields();
   };
 

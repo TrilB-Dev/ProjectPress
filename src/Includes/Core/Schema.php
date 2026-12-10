@@ -1379,7 +1379,7 @@ final class Schema {
                 "updated_by bigint(20) unsigned DEFAULT NULL,\n" .
                 "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
                 "PRIMARY KEY (id),\n" .
-                "KEY account_number (account_number),\n" .
+                "UNIQUE KEY account_number (account_number),\n" .
                 "KEY fname (fname),\n" .
                 "KEY lname (lname),\n" .
                 "KEY orgname (orgname),\n" .
