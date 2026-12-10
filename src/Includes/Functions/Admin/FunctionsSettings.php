@@ -22,261 +22,389 @@ use ProjectPress\Includes\Project\Work\UserStoryService;
 use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+if (!defined("ABSPATH")) {
+    exit();
+}
 
 final class FunctionsSettings {
-	public function register_settings(): void {}
+    public function register_settings(): void {}
 
-	/** @return array<string, array<string, string>> Select values shared by forms and validation. */
-	public static function allowed_values( string $group ): array {
-		if ( 'projects' === $group ) {
-			return array(
-				'default_status' => ProjectClassificationRepository::value_choices('pp_project_status'),
-				'default_priority' => ProjectClassificationRepository::value_choices('pp_project_priority'),
-				'default_visibility' => ProjectClassificationRepository::value_choices('pp_project_visibility'),
-			);
-		}
-		if ( 'content' === $group ) {
-			return array_fill_keys( array_keys( Defaults::default_settings()['content'] ), Defaults::content_publication_states() );
-		}
-		if ( 'work' !== $group ) { return array(); }
-		$labels = array(
-			'todo' => __( 'To Do', 'projectpress' ), 'in_progress' => __( 'In Progress', 'projectpress' ),
-			'blocked' => __( 'Blocked', 'projectpress' ), 'done' => __( 'Done', 'projectpress' ),
-			'planned' => __( 'Planned', 'projectpress' ), 'active' => __( 'Active', 'projectpress' ),
-			'completed' => __( 'Completed', 'projectpress' ), 'cancelled' => __( 'Cancelled', 'projectpress' ),
-			'draft' => __( 'Draft', 'projectpress' ), 'approved' => __( 'Approved', 'projectpress' ),
-			'rejected' => __( 'Rejected', 'projectpress' ), 'backlog' => __( 'Backlog', 'projectpress' ),
-			'ready' => __( 'Ready', 'projectpress' ),
-		);
-		$output = array( 'default_task_priority' => ProjectClassificationRepository::value_choices('pp_project_priority') );
-		foreach ( array(
-			'default_task_status' => TaskService::statuses(),
-			'default_milestone_status' => MilestoneService::statuses(),
-			'default_requirement_status' => RequirementService::statuses(),
-			'default_feature_status' => FeatureService::statuses(),
-			'default_story_status' => UserStoryService::statuses(),
-		) as $key => $values ) {
-			$output[ $key ] = array_intersect_key( $labels, array_flip( $values ) );
-		}
-		return $output;
-	}
+    /** @return array<string, array<string, string>> Select values shared by forms and validation. */
+    public static function allowed_values(string $group): array {
+        if ("projects" === $group) {
+            return [
+                "default_status" => ProjectClassificationRepository::value_choices("pp_project_status"),
+                "default_priority" => ProjectClassificationRepository::value_choices("pp_project_priority"),
+                "default_visibility" => ProjectClassificationRepository::value_choices("pp_project_visibility"),
+            ];
+        }
+        if ("content" === $group) {
+            return array_fill_keys(
+                array_keys(Defaults::default_settings()["content"]),
+                Defaults::content_publication_states(),
+            );
+        }
+        if ("work" !== $group) {
+            return [];
+        }
+        $labels = [
+            "todo" => __("To Do", "projectpress"),
+            "in_progress" => __("In Progress", "projectpress"),
+            "blocked" => __("Blocked", "projectpress"),
+            "done" => __("Done", "projectpress"),
+            "planned" => __("Planned", "projectpress"),
+            "active" => __("Active", "projectpress"),
+            "completed" => __("Completed", "projectpress"),
+            "cancelled" => __("Cancelled", "projectpress"),
+            "draft" => __("Draft", "projectpress"),
+            "approved" => __("Approved", "projectpress"),
+            "rejected" => __("Rejected", "projectpress"),
+            "backlog" => __("Backlog", "projectpress"),
+            "ready" => __("Ready", "projectpress"),
+        ];
+        $output = ["default_task_priority" => ProjectClassificationRepository::value_choices("pp_project_priority")];
+        foreach (
+            [
+                "default_task_status" => TaskService::statuses(),
+                "default_milestone_status" => MilestoneService::statuses(),
+                "default_requirement_status" => RequirementService::statuses(),
+                "default_feature_status" => FeatureService::statuses(),
+                "default_story_status" => UserStoryService::statuses(),
+            ]
+            as $key => $values
+        ) {
+            $output[$key] = array_intersect_key($labels, array_flip($values));
+        }
+        return $output;
+    }
 
-	/**
-	 * Validate only editable global fields; unrendered preferences remain untouched.
-	 *
-	 * @param string $group Owning group.
-	 * @param mixed  $input Submitted values.
-	 * @return array|WP_Error Validated values or an explicit error.
-	 */
-	public function sanitize_group( string $group, $input ) {
-		if ( ! is_array( $input ) ) {
-			return new WP_Error( 'projectpress_settings_invalid', __( 'Settings must be submitted as an array.', 'projectpress' ) );
-		}
-		$fields = array(
-			'general' => array(
-				'product_name',
-				'product_description',
-				'items_per_page',
-				'client_account_numbers_enabled',
-				'client_account_number_format',
-				'client_account_number_prefix',
-				'client_account_number_start',
-				'client_account_number_length',
-				'client_account_number_next',
-				'client_account_number_manual',
-			),
-			'projects' => array( 'default_status', 'default_priority', 'default_visibility' ),
-			'work' => array_keys( Defaults::default_settings()['work'] ),
-			'layout' => array( 'workspace_compact_header', 'workspace_show_activity', 'dashboard_show_summary' ),
-			'notifications' => array( 'enabled' ),
-			'activity' => array( 'enabled' ),
-			'tools' => array( 'debug_logging', 'console_logging' ),
-			'content' => array_keys( Defaults::default_settings()['content'] ),
-			'reporting' => array( 'show_totals', 'show_status_breakdown' ),
-			'api' => array( 'resources_enabled', 'writes_enabled' ),
-		);
-		if ( ! isset( $fields[ $group ] ) ) {
-			return new WP_Error( 'projectpress_settings_group_invalid', __( 'This settings group cannot be saved.', 'projectpress' ) );
-		}
-		$output = array();
-		$choices = self::allowed_values( $group );
-		$defaults = Defaults::default_settings()[ $group ];
-		if ( 'general' === $group ) {
-			$enabled = in_array( $input['client_account_numbers_enabled'] ?? $defaults['client_account_numbers_enabled'], array( true, 1, '1' ), true );
-			$format = trim( (string) ( $input['client_account_number_format'] ?? $defaults['client_account_number_format'] ) );
-			$prefix = SanitizationHelper::text( (string) ( $input['client_account_number_prefix'] ?? $defaults['client_account_number_prefix'] ) );
-			$start = absint( $input['client_account_number_start'] ?? $defaults['client_account_number_start'] );
-			$length = absint( $input['client_account_number_length'] ?? $defaults['client_account_number_length'] );
-			$next = absint( $input['client_account_number_next'] ?? $defaults['client_account_number_next'] );
-			$manual = in_array( $input['client_account_number_manual'] ?? $defaults['client_account_number_manual'], array( true, 1, '1' ), true );
+    /**
+     * Validate only editable global fields; unrendered preferences remain untouched.
+     *
+     * @param string $group Owning group.
+     * @param mixed  $input Submitted values.
+     * @return array|WP_Error Validated values or an explicit error.
+     */
+    public function sanitize_group(string $group, $input) {
+        if (!is_array($input)) {
+            return new WP_Error(
+                "projectpress_settings_invalid",
+                __("Settings must be submitted as an array.", "projectpress"),
+            );
+        }
+        $fields = [
+            "general" => [
+                "product_name",
+                "product_description",
+                "items_per_page",
+                "client_account_numbers_enabled",
+                "client_account_number_format",
+                "client_account_number_prefix",
+                "client_account_number_start",
+                "client_account_number_length",
+                "client_account_number_next",
+                "client_account_number_manual",
+            ],
+            "projects" => ["default_status", "default_priority", "default_visibility"],
+            "work" => array_keys(Defaults::default_settings()["work"]),
+            "layout" => ["workspace_compact_header", "workspace_show_activity", "dashboard_show_summary"],
+            "notifications" => ["enabled"],
+            "activity" => ["enabled"],
+            "tools" => ["debug_logging", "console_logging"],
+            "content" => array_keys(Defaults::default_settings()["content"]),
+            "reporting" => ["show_totals", "show_status_breakdown"],
+            "api" => ["resources_enabled", "writes_enabled"],
+        ];
+        if (!isset($fields[$group])) {
+            return new WP_Error(
+                "projectpress_settings_group_invalid",
+                __("This settings group cannot be saved.", "projectpress"),
+            );
+        }
+        $output = [];
+        $choices = self::allowed_values($group);
+        $defaults = Defaults::default_settings()[$group];
+        if ("general" === $group) {
+            $enabled = in_array(
+                $input["client_account_numbers_enabled"] ?? $defaults["client_account_numbers_enabled"],
+                [true, 1, "1"],
+                true,
+            );
+            $format = trim(
+                (string) ($input["client_account_number_format"] ?? $defaults["client_account_number_format"]),
+            );
+            $prefix = SanitizationHelper::text(
+                (string) ($input["client_account_number_prefix"] ?? $defaults["client_account_number_prefix"]),
+            );
+            $start = absint($input["client_account_number_start"] ?? $defaults["client_account_number_start"]);
+            $length = absint($input["client_account_number_length"] ?? $defaults["client_account_number_length"]);
+            $next = absint($input["client_account_number_next"] ?? $defaults["client_account_number_next"]);
+            $manual = in_array(
+                $input["client_account_number_manual"] ?? $defaults["client_account_number_manual"],
+                [true, 1, "1"],
+                true,
+            );
 
-			if ( $enabled ) {
-				if ( '' === $format || false === strpos( $format, '{number}' ) ) {
-					return new WP_Error( 'projectpress_client_account_format_invalid', __( 'Client account number format must contain {number}.', 'projectpress' ) );
-				}
-				preg_match_all( '/\{([^}]+)\}/', $format, $placeholders );
-				$allowed_placeholders = array( 'prefix', 'number', 'year', 'year_short', 'month', 'day' );
-				foreach ( $placeholders[1] ?? array() as $placeholder ) {
-					if ( ! in_array( $placeholder, $allowed_placeholders, true ) ) {
-						return new WP_Error( 'projectpress_client_account_format_invalid', __( 'Client account number format contains an unsupported placeholder.', 'projectpress' ) );
-					}
-				}
-				if ( $start < 1 || $length < 1 || $length > 12 ) {
-					return new WP_Error( 'projectpress_client_account_sequence_invalid', __( 'Starting number and number length are invalid.', 'projectpress' ) );
-				}
-			}
-		}
-		foreach ( $fields[ $group ] as $key ) {
-			$value = $input[ $key ] ?? null;
-			if ( 'general' === $group && in_array( $key, array(
-				'client_account_numbers_enabled',
-				'client_account_number_manual',
-			), true ) ) {
-				$value = array_key_exists( $key, $input ) ? $input[ $key ] : $defaults[$key];
-				$output[ $key ] = in_array( $value, array( true, false, 1, 0, '1', '0' ), true )
-					? in_array( $value, array( true, 1, '1' ), true )
-					: (bool) $defaults[$key];
-			} elseif ( 'general' === $group && 'client_account_number_format' === $key ) {
-				$output[ $key ] = trim( (string) ( $value ?? $defaults[$key] ) );
-			} elseif ( 'general' === $group && 'client_account_number_prefix' === $key ) {
-				$output[ $key ] = SanitizationHelper::text( (string) ( $value ?? $defaults[$key] ) );
-			} elseif ( 'general' === $group && in_array( $key, array(
-				'client_account_number_start',
-				'client_account_number_length',
-				'client_account_number_next',
-			), true ) ) {
-				$number = absint( $value ?? $defaults[$key] );
-				if ( 'client_account_number_length' === $key && $number < 1 ) {
-					return $this->invalid_field( $key );
-				}
-				if ( 'client_account_number_start' === $key && $number < 1 ) {
-					return $this->invalid_field( $key );
-				}
-				if ( 'client_account_number_next' === $key && $number < 1 ) {
-					$number = 1;
-				}
-				$output[ $key ] = $number;
-			} elseif ( is_bool( $defaults[ $key ] ) ) {
-				$value = array_key_exists( $key, $input ) ? $input[ $key ] : false;
-				if ( ! in_array( $value, array( true, false, 1, 0, '1', '0' ), true ) ) {
-					return $this->invalid_field( $key );
-				}
-				$output[ $key ] = in_array( $value, array( true, 1, '1' ), true );
-			} elseif ( isset( $choices[ $key ] ) ) {
-				if ( ! is_string( $value ) || ! array_key_exists( $value, $choices[ $key ] ) ) {
-					return $this->invalid_field( $key );
-				}
-				$output[ $key ] = $value;
-			} elseif ( 'items_per_page' === $key ) {
-				if ( ( ! is_int( $value ) && ! is_string( $value ) ) || ! preg_match( '/^[0-9]+$/D', (string) $value ) || (int) $value < 1 || (int) $value > 100 ) {
-					return $this->invalid_field( $key );
-				}
-				$output[ $key ] = (int) $value;
-			} else {
-				if ( ! is_string( $value ) ) { return $this->invalid_field( $key ); }
-				$output[ $key ] = 'product_description' === $key ? SanitizationHelper::textarea( $value ) : SanitizationHelper::text( $value );
-				if ( 'product_name' === $key && '' === $output[ $key ] ) { return $this->invalid_field( $key ); }
-			}
-		}
-		return $output;
-	}
+            if ($enabled) {
+                if ("" === $format || false === strpos($format, "{number}")) {
+                    return new WP_Error(
+                        "projectpress_client_account_format_invalid",
+                        __("Client account number format must contain {number}.", "projectpress"),
+                    );
+                }
+                preg_match_all("/\{([^}]+)\}/", $format, $placeholders);
+                $allowed_placeholders = ["prefix", "number", "year", "year_short", "month", "day"];
+                foreach ($placeholders[1] ?? [] as $placeholder) {
+                    if (!in_array($placeholder, $allowed_placeholders, true)) {
+                        return new WP_Error(
+                            "projectpress_client_account_format_invalid",
+                            __("Client account number format contains an unsupported placeholder.", "projectpress"),
+                        );
+                    }
+                }
+                if ($start < 1 || $length < 1 || $length > 12) {
+                    return new WP_Error(
+                        "projectpress_client_account_sequence_invalid",
+                        __("Starting number and number length are invalid.", "projectpress"),
+                    );
+                }
+            }
+        }
+        foreach ($fields[$group] as $key) {
+            $value = $input[$key] ?? null;
+            if (
+                "general" === $group &&
+                in_array($key, ["client_account_numbers_enabled", "client_account_number_manual"], true)
+            ) {
+                $value = array_key_exists($key, $input) ? $input[$key] : $defaults[$key];
+                $output[$key] = in_array($value, [true, false, 1, 0, "1", "0"], true)
+                    ? in_array($value, [true, 1, "1"], true)
+                    : (bool) $defaults[$key];
+            } elseif ("general" === $group && "client_account_number_format" === $key) {
+                $output[$key] = trim((string) ($value ?? $defaults[$key]));
+            } elseif ("general" === $group && "client_account_number_prefix" === $key) {
+                $output[$key] = SanitizationHelper::text((string) ($value ?? $defaults[$key]));
+            } elseif (
+                "general" === $group &&
+                in_array(
+                    $key,
+                    ["client_account_number_start", "client_account_number_length", "client_account_number_next"],
+                    true,
+                )
+            ) {
+                $number = absint($value ?? $defaults[$key]);
+                if ("client_account_number_length" === $key && $number < 1) {
+                    return $this->invalid_field($key);
+                }
+                if ("client_account_number_start" === $key && $number < 1) {
+                    return $this->invalid_field($key);
+                }
+                if ("client_account_number_next" === $key && $number < 1) {
+                    $number = 1;
+                }
+                $output[$key] = $number;
+            } elseif (is_bool($defaults[$key])) {
+                $value = array_key_exists($key, $input) ? $input[$key] : false;
+                if (!in_array($value, [true, false, 1, 0, "1", "0"], true)) {
+                    return $this->invalid_field($key);
+                }
+                $output[$key] = in_array($value, [true, 1, "1"], true);
+            } elseif (isset($choices[$key])) {
+                if (!is_string($value) || !array_key_exists($value, $choices[$key])) {
+                    return $this->invalid_field($key);
+                }
+                $output[$key] = $value;
+            } elseif ("items_per_page" === $key) {
+                if (
+                    (!is_int($value) && !is_string($value)) ||
+                    !preg_match('/^[0-9]+$/D', (string) $value) ||
+                    (int) $value < 1 ||
+                    (int) $value > 100
+                ) {
+                    return $this->invalid_field($key);
+                }
+                $output[$key] = (int) $value;
+            }
+        }
+        return $output;
+    }
 
-	private function invalid_field( string $key ): WP_Error {
-		return new WP_Error( 'projectpress_settings_value_invalid', sprintf( __( 'Invalid setting: %s. No settings were saved.', 'projectpress' ), $key ) );
-	}
+    private function invalid_field(string $key): WP_Error {
+        return new WP_Error(
+            "projectpress_settings_value_invalid",
+            sprintf(__("Invalid setting: %s. No settings were saved.", "projectpress"), $key),
+        );
+    }
 
-	public function general_save(): void { $this->save_group( 'general' ); }
-	public function client_account_sequence_save(): void {
-		if ( ! PermissionHelper::can_any( array( 'manage_options', 'projectpress_settings_general_edit' ) ) ) {
-			wp_die( esc_html__( 'You are not allowed to change client account numbering.', 'projectpress' ) );
-		}
-		check_admin_referer( 'projectpress_client_account_sequence_save' );
+    public function general_save(): void {
+        $this->save_group("general");
+    }
+    public function client_account_sequence_save(): void {
+        if (!PermissionHelper::can_any(["manage_options", "projectpress_settings_general_edit"])) {
+            wp_die(esc_html__("You are not allowed to change client account numbering.", "projectpress"));
+        }
+        check_admin_referer("projectpress_client_account_sequence_save");
 
-		$next = absint( wp_unslash( $_POST['client_account_number_next'] ?? 1 ) );
-		if ( $next < 1 ) {
-			$this->redirect_after_save( 'general', false, __( 'The next account sequence number must be positive.', 'projectpress' ) );
-		}
+        $next = absint(wp_unslash($_POST["client_account_number_next"] ?? 1));
+        if ($next < 1) {
+            $this->redirect_after_save(
+                "general",
+                false,
+                __("The next account sequence number must be positive.", "projectpress"),
+            );
+        }
 
-		$group = Settings::get_group( 'general', array() );
-		$format = (string) ( $group['client_account_number_format'] ?? '{prefix}-{number}' );
-		$prefix = (string) ( $group['client_account_number_prefix'] ?? 'CLI' );
-		$length = absint( $group['client_account_number_length'] ?? 5 );
-		$number = str_pad( (string) $next, max( 1, $length ), '0', STR_PAD_LEFT );
-		$generated = str_replace(
-			array( '{prefix}', '{number}', '{year}', '{year_short}', '{month}', '{day}' ),
-			array( $prefix, $number, gmdate( 'Y' ), gmdate( 'y' ), gmdate( 'm' ), gmdate( 'd' ) ),
-			$format
-		);
+        $group = Settings::get_group("general", []);
+        $format = (string) ($group["client_account_number_format"] ?? "{prefix}-{number}");
+        $prefix = (string) ($group["client_account_number_prefix"] ?? "CLI");
+        $length = absint($group["client_account_number_length"] ?? 5);
+        $number = str_pad((string) $next, max(1, $length), "0", STR_PAD_LEFT);
+        $generated = str_replace(
+            ["{prefix}", "{number}", "{year}", "{year_short}", "{month}", "{day}"],
+            [$prefix, $number, gmdate("Y"), gmdate("y"), gmdate("m"), gmdate("d")],
+            $format,
+        );
 
-		$existing = DBHelper::get_row( 'clients', array( 'account_number' => $generated ) );
-		if ( is_array( $existing ) ) {
-			$this->redirect_after_save( 'general', false, __( 'That sequence value would generate an account number already in use.', 'projectpress' ) );
-		}
+        $existing = DBHelper::get_row("clients", ["account_number" => $generated]);
+        if (is_array($existing)) {
+            $this->redirect_after_save(
+                "general",
+                false,
+                __("That sequence value would generate an account number already in use.", "projectpress"),
+            );
+        }
 
-		$group['client_account_number_next'] = $next;
-		$result = Settings::set_group( 'general', $group );
-		$this->redirect_after_save( 'general', $result, $result ? __( 'Client account sequence updated.', 'projectpress' ) : __( 'Failed to update the client account sequence.', 'projectpress' ) );
-	}
-	public function projects_save(): void { $this->save_group( 'projects' ); }
-	public function work_save(): void { $this->save_group( 'work' ); }
-	public function layout_save(): void { $this->save_group( 'layout' ); }
-	public function notifications_save(): void { $this->save_group( 'notifications' ); }
-	public function activity_save(): void { $this->save_group( 'activity' ); }
-	public function tools_save(): void { $this->save_group( 'tools' ); }
-	public function content_save(): void { $this->save_group( 'content' ); }
-	public function reporting_save(): void { $this->save_group( 'reporting' ); }
-	public function api_save(): void { $this->save_group( 'api' ); }
+        $group["client_account_number_next"] = $next;
+        $result = Settings::set_group("general", $group);
+        $this->redirect_after_save(
+            "general",
+            $result,
+            $result
+                ? __("Client account sequence updated.", "projectpress")
+                : __("Failed to update the client account sequence.", "projectpress"),
+        );
+    }
+    public function projects_save(): void {
+        $this->save_group("projects");
+    }
+    public function work_save(): void {
+        $this->save_group("work");
+    }
+    public function layout_save(): void {
+        $this->save_group("layout");
+    }
+    public function notifications_save(): void {
+        $this->save_group("notifications");
+    }
+    public function activity_save(): void {
+        $this->save_group("activity");
+    }
+    public function tools_save(): void {
+        $this->save_group("tools");
+    }
+    public function content_save(): void {
+        $this->save_group("content");
+    }
+    public function reporting_save(): void {
+        $this->save_group("reporting");
+    }
+    public function api_save(): void {
+        $this->save_group("api");
+    }
 
-	public function save_settings(): void {
-		$action = SanitizationHelper::key( wp_unslash( $_POST['action'] ?? '' ) );
-		foreach ( array( 'general', 'projects', 'work', 'layout', 'access', 'notifications', 'activity', 'tools', 'content', 'reporting', 'api' ) as $group ) {
-			if ( 'projectpress_save_' . $group . '_settings' === $action ) {
-				$this->{$group . '_save'}();
-				return;
-			}
-		}
-		wp_die( esc_html__( 'Unknown ProjectPress settings action.', 'projectpress' ) );
-	}
+    public function save_settings(): void {
+        $action = SanitizationHelper::key(wp_unslash($_POST["action"] ?? ""));
+        foreach (
+            [
+                "general",
+                "projects",
+                "work",
+                "layout",
+                "access",
+                "notifications",
+                "activity",
+                "tools",
+                "content",
+                "reporting",
+                "api",
+            ]
+            as $group
+        ) {
+            if ("projectpress_save_" . $group . "_settings" === $action) {
+                $this->{$group . "_save"}();
+                return;
+            }
+        }
+        wp_die(esc_html__("Unknown ProjectPress settings action.", "projectpress"));
+    }
 
-	private function save_group( string $group ): void {
-		if ( ! PermissionHelper::can_any( array( 'manage_options', 'projectpress_settings_' . $group . '_edit' ) ) ) {
-			wp_die( esc_html__( 'You are not allowed to change these ProjectPress settings.', 'projectpress' ) );
-		}
-		check_admin_referer( 'projectpress_save_' . $group . '_settings' );
-		$input = wp_unslash( $_POST[ 'projectpress_' . $group ] ?? array() );
-		$clean = $this->sanitize_group( $group, $input );
-		if ( is_wp_error( $clean ) ) { $this->redirect_after_save( $group, false, $clean->get_error_message() ); }
-		if ( 'work' === $group && ! Defaults::migrate_work_settings() ) {
-			$this->redirect_after_save( $group, false, __( 'Work settings could not be migrated. No new settings were saved.', 'projectpress' ) );
-		}
-		$existing = Settings::get_group( $group, array() );
-		if ( 'general' === $group ) {
-			if ( array_key_exists( 'client_account_number_next', $input ) ) {
-				$clean['client_account_number_next'] = absint( $input['client_account_number_next'] );
-			} else {
-				$clean['client_account_number_next'] = absint( $existing['client_account_number_next'] ?? $clean['client_account_number_start'] );
-			}
-			$client_count = DBHelper::count( 'clients' );
-			if ( 0 === $client_count && absint( $existing['client_account_number_next'] ?? 1 ) === absint( $existing['client_account_number_start'] ?? 1 ) ) {
-				$clean['client_account_number_next'] = absint( $clean['client_account_number_start'] );
-			}
-		}
-		$result = Settings::set_group( $group, array_merge( $existing, $clean ) );
-		$this->redirect_after_save( $group, $result, $result ? __( 'ProjectPress settings saved successfully.', 'projectpress' ) : __( 'Failed to save ProjectPress settings.', 'projectpress' ) );
-	}
+    private function save_group(string $group): void {
+        if (!PermissionHelper::can_any(["manage_options", "projectpress_settings_" . $group . "_edit"])) {
+            wp_die(esc_html__("You are not allowed to change these ProjectPress settings.", "projectpress"));
+        }
+        check_admin_referer("projectpress_save_" . $group . "_settings");
+        $input = wp_unslash($_POST["projectpress_" . $group] ?? []);
+        $clean = $this->sanitize_group($group, $input);
+        if (is_wp_error($clean)) {
+            $this->redirect_after_save($group, false, $clean->get_error_message());
+        }
+        if ("work" === $group && !Defaults::migrate_work_settings()) {
+            $this->redirect_after_save(
+                $group,
+                false,
+                __("Work settings could not be migrated. No new settings were saved.", "projectpress"),
+            );
+        }
+        $existing = Settings::get_group($group, []);
+        if ("general" === $group) {
+            if (array_key_exists("client_account_number_next", $input)) {
+                $clean["client_account_number_next"] = absint($input["client_account_number_next"]);
+            } else {
+                $clean["client_account_number_next"] = absint(
+                    $existing["client_account_number_next"] ?? $clean["client_account_number_start"],
+                );
+            }
+            $client_count = DBHelper::count("clients");
+            if (
+                0 === $client_count &&
+                absint($existing["client_account_number_next"] ?? 1) ===
+                    absint($existing["client_account_number_start"] ?? 1)
+            ) {
+                $clean["client_account_number_next"] = absint($clean["client_account_number_start"]);
+            }
+        }
+        $result = Settings::set_group($group, array_merge($existing, $clean));
+        $this->redirect_after_save(
+            $group,
+            $result,
+            $result
+                ? __("ProjectPress settings saved successfully.", "projectpress")
+                : __("Failed to save ProjectPress settings.", "projectpress"),
+        );
+    }
 
-	public function access_save(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Only trusted administrators can change global role grants.', 'projectpress' ) );
-		}
-		check_admin_referer( 'projectpress_save_access_settings' );
-		$result = Roles::save_settings_grants( wp_unslash( $_POST['projectpress_access'] ?? array() ) );
-		$this->redirect_after_save( 'access', ! is_wp_error( $result ), is_wp_error( $result ) ? $result->get_error_message() : __( 'ProjectPress role grants saved.', 'projectpress' ) );
-	}
+    public function access_save(): void {
+        if (!current_user_can("manage_options")) {
+            wp_die(esc_html__("Only trusted administrators can change global role grants.", "projectpress"));
+        }
+        check_admin_referer("projectpress_save_access_settings");
+        $result = Roles::save_settings_grants(wp_unslash($_POST["projectpress_access"] ?? []));
+        $this->redirect_after_save(
+            "access",
+            !is_wp_error($result),
+            is_wp_error($result) ? $result->get_error_message() : __("ProjectPress role grants saved.", "projectpress"),
+        );
+    }
 
-	private function redirect_after_save( string $tab, bool $success, string $message ): void {
-		wp_safe_redirect( UrlHelper::admin_page( 'projectpress', array( 'group' => 'settings', 'tab' => $tab, $success ? 'settings_saved' : 'settings_failed' => '1', 'settings_message' => rawurlencode( $message ) ) ) );
-		exit;
-	}
+    private function redirect_after_save(string $tab, bool $success, string $message): void {
+        wp_safe_redirect(
+            UrlHelper::admin_page("projectpress", [
+                "group" => "settings",
+                "tab" => $tab,
+                $success ? "settings_saved" : "settings_failed" => "1",
+                "settings_message" => rawurlencode($message),
+            ]),
+        );
+        exit();
+    }
 }
