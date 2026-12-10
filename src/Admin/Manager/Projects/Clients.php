@@ -530,7 +530,7 @@ final class Clients {
 											<?php esc_html_e( 'Client Details', 'projectpress' ); ?>
 										</button>
 									</h2>
-									<div id="projectpress-client-accordion-collapse" class="accordion-collapse collapse" aria-labelledby="projectpress-client-accordion-heading" data-bs-parent="#projectpress-client-accordion">
+									<div id="projectpress-client-accordion-collapse" class="accordion-collapse collapse show" aria-labelledby="projectpress-client-accordion-heading" data-bs-parent="#projectpress-client-accordion">
 										<div class="accordion-body">
 											<div class="row g-3">
 												<div class="row">
