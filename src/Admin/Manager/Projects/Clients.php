@@ -497,7 +497,7 @@ final class Clients {
 			aria-labelledby="<?php echo esc_attr( $title_id ); ?>"
 			aria-hidden="true"
 		>
-			<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+			<div class="modal-dialog modal-l modal-dialog-centered modal-dialog-scrollable">
 				<div class="modal-content">
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<div class="modal-header">
@@ -521,6 +521,23 @@ final class Clients {
 							); ?>
 							<?php wp_nonce_field( 'projectpress_save_client' ); ?>
 							<div class="row g-3">
+								<div class="row">
+									<div class="col-md-4 offset-md-8">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-account-number',
+										__( 'Account Number', 'projectpress' ),
+										array( 'description' => __( 'Optional internal client account reference.', 'projectpress' ) )
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										'account_number',
+										$client ? $client->get_account_number() : '',
+										array( 
+											'id' => 'projectpress-client-account-number', 
+											'class' => 'w-100' 
+										)
+									); ?>
+								</div>
+							</div>
 								<div class="col-md-6">
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-fname',
@@ -659,6 +676,9 @@ final class Clients {
 												'type' => 'tel',
 												'class' => 'w-70'
 											)
+										),
+										array(
+											'class' => 'country-phone-code'
 										)
 									); ?>
 									<?php echo FormFieldHelper::form_text( 
