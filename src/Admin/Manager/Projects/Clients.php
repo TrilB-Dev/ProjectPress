@@ -525,22 +525,23 @@ final class Clients {
 							<?php wp_nonce_field( 'projectpress_save_client' ); ?>
 							<div class="row g-3">
 								<div class="row">
-									<div class="col-md-4 offset-md-8">
-									<?php echo FormFieldHelper::label(
-										'projectpress-client-account-number',
-										__( 'Account Number', 'projectpress' ),
-										array( 'description' => __( 'Optional internal client account reference.', 'projectpress' ) )
-									); ?>
-									<?php echo FormFieldHelper::text_input(
-										'account_number',
-										$client ? $client->get_account_number() : '',
-										array( 
-											'id' => 'projectpress-client-account-number', 
-											'class' => 'w-100',
-											'disabled' => ! $manual_account_numbers,
-											'placeholder' => $manual_account_numbers ? '' : __( 'Assigned automatically', 'projectpress' )
-										)
-									); ?>
+									<div class="col-md-6 offset-md-6">
+										<?php echo FormFieldHelper::label(
+											'projectpress-client-account-number',
+											__( 'Account Number', 'projectpress' ),
+											array( 'description' => __( 'Optional internal client account reference.', 'projectpress' ) )
+										); ?>
+										<?php echo FormFieldHelper::text_input(
+											'account_number',
+											$client ? $client->get_account_number() : '',
+											array( 
+												'id' => 'projectpress-client-account-number', 
+												'class' => 'w-100',
+												'disabled' => ! $manual_account_numbers,
+												'placeholder' => $manual_account_numbers ? '' : __( 'Assigned automatically', 'projectpress' )
+											)
+										); ?>
+									</div>
 								</div>
 							</div>
 							<div class="row g-3">
