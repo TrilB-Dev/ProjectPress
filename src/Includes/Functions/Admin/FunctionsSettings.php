@@ -94,9 +94,8 @@ final class FunctionsSettings {
         }
         $fields = [
             "general" => [
-                "product_name",
-                "product_description",
-                "items_per_page",
+                "root_name",
+                "root_description",
                 "client_account_numbers_enabled",
                 "client_account_number_format",
                 "client_account_number_prefix",
@@ -214,16 +213,6 @@ final class FunctionsSettings {
                     return $this->invalid_field($key);
                 }
                 $output[$key] = $value;
-            } elseif ("items_per_page" === $key) {
-                if (
-                    (!is_int($value) && !is_string($value)) ||
-                    !preg_match('/^[0-9]+$/D', (string) $value) ||
-                    (int) $value < 1 ||
-                    (int) $value > 100
-                ) {
-                    return $this->invalid_field($key);
-                }
-                $output[$key] = (int) $value;
             }
         }
         return $output;
