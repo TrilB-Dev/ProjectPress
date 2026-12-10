@@ -693,7 +693,14 @@ final class Clients {
 										__( 'Enter a valid phone number.', 'projectpress' ) 
 									); ?>
 								</div>
-								<div class="row">
+								<div class="row g-1">
+									<div class="col-12">
+										<h4>
+											<?php echo __( 'Address', 'projectpress' ); ?>
+										</h4>
+									</div>
+								</div>
+								<div class="row g-1">
 									<div class="col-md-6">
 										<?php echo FormFieldHelper::label(
 											'projectpress-client-country',
@@ -703,7 +710,7 @@ final class Clients {
 											'country',
 											array(
 												'data' => array(
-													'' => __( 'Select country code', 'projectpress' ),
+													'' => __( 'Select country', 'projectpress' ),
 												),
 												'selected' => $client ? (string) $client->get( 'country', '' ) : '',
 												'id' => 'projectpress-client-country',
@@ -716,8 +723,6 @@ final class Clients {
 										<?php echo FormFieldHelper::form_text(
 											__( 'Select the country of the client.', 'projectpress' )
 										) ?>
-									</div>
-									<div class="col-md-6">
 									</div>
 								</div>
 								<div class="col-md-6">
