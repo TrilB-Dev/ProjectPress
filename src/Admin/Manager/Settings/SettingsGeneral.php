@@ -33,8 +33,8 @@ final class SettingsGeneral {
     //prettier-ignore
     public function render( array $values ): void {
 		$can_edit            = current_user_can( 'manage_options' ) || current_user_can( 'projectpress_settings_general_edit' );
-		$root_name           = SanitizationHelper::text( (string) ( $values['root_name'] ?? $values['product_name'] ?? 'ProjectPress' ), 'ProjectPress' );
-		$root_description    = SanitizationHelper::textarea( (string) ( $values['root_description'] ?? $values['product_description'] ?? '' ) );
+		$root_name           = SanitizationHelper::text( (string) ( $values['root_name'] ?? 'ProjectPress' ), 'ProjectPress' );
+		$root_description    = SanitizationHelper::textarea( (string) ( $values['root_description'] ?? '' ) );
 		$enable_frontend     = in_array( $values['enable_frontend'] ?? false, array( true, 1, '1' ), true );
 		$frontend_page_id    = absint( $values['frontend_page_id'] ?? 0 );
 		$archive_title       = SanitizationHelper::text( (string) ( $values['archive_title'] ?? __( 'Projects', 'projectpress' ) ) );
@@ -241,7 +241,6 @@ final class SettingsGeneral {
 									array(
 										'id' => 'projectpress-enable-frontend',
 										'checked' => $enable_frontend,
-										'class' => 'w-100',
 										'disabled' => ! $can_edit
 									)
 								); ?>
@@ -808,7 +807,6 @@ final class SettingsGeneral {
 									array(
 										'id' => 'projectpress-include-archived',
 										'checked' => $project_list_include_archived,
-										'class' => 'w-100',
 										'disabled' => ! $can_edit
 									)
 								); ?>
@@ -937,7 +935,6 @@ final class SettingsGeneral {
 									array(
 										'id' => 'projectpress-calendar-overrides',
 										'checked' => $project_allow_calendar_overrides,
-										'class' => 'w-100',
 										'disabled' => ! $can_edit
 									)
 								); ?>
@@ -961,7 +958,6 @@ final class SettingsGeneral {
 									array(
 										'id' => 'projectpress-allow-indexing',
 										'checked' => $frontend_allow_indexing,
-										'class' => 'w-100',
 										'disabled' => ! $can_edit
 									)
 								); ?>
@@ -983,7 +979,6 @@ final class SettingsGeneral {
 									array(
 										'id' => 'projectpress-include-sitemap',
 										'checked' => $frontend_include_in_sitemap,
-										'class' => 'w-100',
 										'disabled' => ! $can_edit
 									)
 								); ?>
@@ -1005,7 +1000,6 @@ final class SettingsGeneral {
 									array(
 										'id' => 'projectpress-structured-metadata',
 										'checked' => $frontend_enable_structured_metadata,
-										'class' => 'w-100',
 										'disabled' => ! $can_edit
 									)
 								); ?>
