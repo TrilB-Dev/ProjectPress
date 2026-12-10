@@ -659,7 +659,7 @@ final class Clients {
 										)
 									); ?>
 									<div class="row">
-										<div class="col-md-4">
+										<div class="col-4">
 											<?php echo FormFieldHelper::bootstrap_select(
 											'phone_country_code',
 											array(
@@ -675,7 +675,7 @@ final class Clients {
 											)
 										);?>
 										</div>
-										<div class="col-md-8">
+										<div class="col-8">
 											<?php echo FormFieldHelper::text_input(
 											'phone',
 											$client ? $client->get_phone() : '',
