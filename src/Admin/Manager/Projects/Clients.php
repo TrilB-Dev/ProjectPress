@@ -661,19 +661,19 @@ final class Clients {
 									<div class="row">
 										<div class="col-4">
 											<?php echo FormFieldHelper::bootstrap_select(
-											'phone_country_code',
-											array(
-												'data' => array(
-													'' => __( 'Select country code', 'projectpress' ),
-												),
-												'selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
-												'id' => 'projectpress-client-phone-country-code',
-												'bscd_type' => 'country-phone',
-												'bscd_flags' => true,
-												'bscd_selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
-												'class' => 'country-phone-code'
-											)
-										);?>
+												'phone_country_code',
+												array(
+													'data' => array(
+														'' => __( 'Select country code', 'projectpress' ),
+													),
+													'selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
+													'id' => 'projectpress-client-phone-country-code',
+													'bscd_type' => 'country-phone',
+													'bscd_flags' => true,
+													'bscd_selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
+													'class' => 'country-phone-code'
+												)
+											);?>
 										</div>
 										<div class="col-8">
 											<?php echo FormFieldHelper::text_input(
