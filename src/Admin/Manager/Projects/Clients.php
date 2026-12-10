@@ -763,29 +763,7 @@ final class Clients {
 										array( 'id' => 'projectpress-client-postcode', 'class' => 'w-100' )
 									); ?>
 								</div>
-								<div class="col-md-4">
-									<?php echo FormFieldHelper::label(
-										'projectpress-client-country',
-										__( 'Country', 'projectpress' ),
-									); ?>
-									<?php echo FormFieldHelper::bootstrap_select(
-										'country',
-										array(
-											'data' => ! empty( $client->get_country() ?? '' ) ? array( (string) ( $client->get_country() ?? '' ) => (string) ( $client->get_country() ?? '' ) ) : array( '' => __( 'Select a country', 'projectpress' ) ),
-											'selected' => $client ? $client->get_country() : '',
-											'id' => 'projectpress-client-country',
-											'live_search' => true,
-											'width' => '100%',
-											'bscd_type' => 'country',
-											'bscd_group' => true,
-											'bscd_flags' => true,
-											'bscd_selected' => $client ? $client->get_country() : '',
-										)
-									); ?>
-									<?php echo FormFieldHelper::form_text(
-										__( 'Select the country of the client.', 'projectpress' )
-									) ?>
-							</div>
+								
 						</div>
 						<div class="modal-footer">
 							<?php echo FormFieldHelper::button( 
