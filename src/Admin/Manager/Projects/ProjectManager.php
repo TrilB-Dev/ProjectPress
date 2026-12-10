@@ -552,8 +552,6 @@ final class ProjectManager extends Manager {
 			"projects",
 		);
 
-		$this->header(__("Project Manager", "projectpress"));
-
 		switch ($tab) {
 			case "projects":
 				$this->global_projects->render_project_list();
