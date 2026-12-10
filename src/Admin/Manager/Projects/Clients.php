@@ -770,19 +770,27 @@ final class Clients {
 									<?php echo FormFieldHelper::text_input(
 										'city',
 										$client ? $client->get_city() : '',
-										array( 'id' => 'projectpress-client-city', 'class' => 'w-100' )
+										array( 
+											'id' => 'projectpress-client-city', 
+											'class' => 'w-100' 
+										)
 									); ?>
 								</div>
 								<div class="col-md-4" data-client-address-county-general>
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-county',
 										__( 'County / State', 'projectpress' ),
-										array( 'description' => __( 'Enter the county or state.', 'projectpress' ) )
+										array( 
+											'description' => __( 'Enter the county or state.', 'projectpress' ) 
+										)
 									); ?>
 									<?php echo FormFieldHelper::text_input(
 										'county',
 										$client ? $client->get_county() : '',
-										array( 'id' => 'projectpress-client-county', 'class' => 'w-100' )
+										array( 
+											'id' => 'projectpress-client-county', 
+											'class' => 'w-100' 
+										)
 									); ?>
 								</div>
 								<div class="col-md-4 d-none" data-client-address-county-us>
@@ -800,7 +808,7 @@ final class Clients {
 											'selected' => $client ? (string) $client->get( 'county', '' ) : '',
 											'id' => 'projectpress-client-county-us',
 											'live_search' => true,
-											'bscd_type' => 'us-state',
+											'bscd_type' => 'us-states',
 											'bscd_grouped' => true,
 											'bscd_selected' => $client ? (string) $client->get( 'county', '' ) : '',
 										)
@@ -820,7 +828,7 @@ final class Clients {
 											'selected' => $client ? (string) $client->get( 'county', '' ) : '',
 											'id' => 'projectpress-client-county-uk',
 											'live_search' => true,
-											'bscd_type' => 'uk-county',
+											'bscd_type' => 'uk-counties',
 											'bscd_grouped' => true,
 											'bscd_selected' => $client ? (string) $client->get( 'county', '' ) : '',
 										)

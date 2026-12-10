@@ -75,7 +75,13 @@
 			}
 		}
 	});
-
+	/**
+	 * Set the county variant based on the selected country.
+	 *
+	 * @param {HTMLElement} scope The scope element to search within.
+	 * @param {string} countryValue The selected country value.
+	 * @since 1.0.0
+	 */
 	const setCountyVariant = (scope, countryValue) => {
 		const modal = scope.closest('.modal') || scope;
 		const general = modal.querySelector('[data-client-address-county-general]');
@@ -90,7 +96,12 @@
 		us.classList.toggle('d-none', country !== 'US');
 		uk.classList.toggle('d-none', country !== 'GB');
 	};
-
+	/**
+	 * Initialize the country select elements for client addresses.
+	 *
+	 * @param {Event} event The change event.
+	 * @since 1.0.0
+	 */
 	document.querySelectorAll('[name="country"]').forEach((countrySelect) => {
 		const modal = countrySelect.closest('.modal');
 		if (!modal) {
