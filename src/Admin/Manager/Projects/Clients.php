@@ -658,8 +658,9 @@ final class Clients {
 											'tooltip' => __( 'Include the local number and country code separately if needed.', 'projectpress' ) 
 										)
 									); ?>
-									<?php echo FormFieldHelper::input_group(
-										FormFieldHelper::bootstrap_select(
+									<div class="row">
+										<div class="col-md-4">
+											<?php echo FormFieldHelper::bootstrap_select(
 											'phone_country_code',
 											array(
 												'data' => array(
@@ -672,8 +673,10 @@ final class Clients {
 												'bscd_selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
 												'class' => 'country-phone-code'
 											)
-										) .
-										FormFieldHelper::text_input(
+										);?>
+										</div>
+										<div class="col-md-8">
+											<?php echo FormFieldHelper::text_input(
 											'phone',
 											$client ? $client->get_phone() : '',
 											array(
@@ -681,11 +684,9 @@ final class Clients {
 												'type' => 'tel',
 												'class' => 'w-70'
 											)
-										),
-										array(
-											'class' => 'country-phone-code'
-										)
-									); ?>
+										); ?>
+										</div>
+									</div>
 									<?php echo FormFieldHelper::form_text( 
 										__( 'Enter a valid phone number.', 'projectpress' ) 
 									); ?>
