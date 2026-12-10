@@ -500,7 +500,7 @@ final class Clients {
 			aria-labelledby="<?php echo esc_attr( $title_id ); ?>"
 			aria-hidden="true"
 		>
-			<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+			<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
 				<div class="modal-content">
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<div class="modal-header">
