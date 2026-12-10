@@ -677,20 +677,114 @@ final class Clients {
 										</div>
 										<div class="col-7">
 											<?php echo FormFieldHelper::text_input(
-											'phone',
-											$client ? $client->get_phone() : '',
-											array(
-												'id' => 'projectpress-client-phone',
-												'type' => 'tel',
-												'class' => 'w-100'
-											)
-										); ?>
+												'phone',
+												$client ? $client->get_phone() : '',
+												array(
+													'id' => 'projectpress-client-phone',
+													'type' => 'tel',
+													'class' => 'w-100'
+												)
+											); ?>
 										</div>
 									</div>
 									<?php echo FormFieldHelper::form_text( 
 										__( 'Enter a valid phone number.', 'projectpress' ) 
 									); ?>
 								</div>
+								<div class="col-md-6">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-address1',
+										__( 'Address 1', 'projectpress' ),
+										array( 'description' => __( 'Enter the primary address line.', 'projectpress' ) )
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										'address1',
+										$client ? $client->get_address1() : '',
+										array( 'id' => 'projectpress-client-address1', 'class' => 'w-100' )
+									); ?>
+								</div>
+								<div class="col-md-6">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-address2',
+										__( 'Address 2', 'projectpress' ),
+										array( 'description' => __( 'Enter the secondary address line.', 'projectpress' ) )
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										'address2',
+										$client ? $client->get_address2() : '',
+										array( 'id' => 'projectpress-client-address2', 'class' => 'w-100' )
+									); ?>
+								</div>
+								<div class="col-md-4">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-town',
+										__( 'Town', 'projectpress' ),
+										array( 'description' => __( 'Enter the town.', 'projectpress' ) )
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										'town',
+										$client ? $client->get_town() : '',
+										array( 'id' => 'projectpress-client-town', 'class' => 'w-100' )
+									); ?>
+								</div>
+								<div class="col-md-4">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-city',
+										__( 'City', 'projectpress' ),
+										array( 'description' => __( 'Enter the city.', 'projectpress' ) )
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										'city',
+										$client ? $client->get_city() : '',
+										array( 'id' => 'projectpress-client-city', 'class' => 'w-100' )
+									); ?>
+								</div>
+								<div class="col-md-4">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-county',
+										__( 'County / State', 'projectpress' ),
+										array( 'description' => __( 'Enter the county or state.', 'projectpress' ) )
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										'county',
+										$client ? $client->get_county() : '',
+										array( 'id' => 'projectpress-client-county', 'class' => 'w-100' )
+									); ?>
+								</div>
+								<div class="col-md-4">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-postcode',
+										__( 'Post Code', 'projectpress' ),
+										array( 'description' => __( 'Enter the postal or zip code.', 'projectpress' ) )
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										'postcode',
+										$client ? $client->get_post_code() : '',
+										array( 'id' => 'projectpress-client-postcode', 'class' => 'w-100' )
+									); ?>
+								</div>
+								<div class="col-md-4">
+									<?php echo FormFieldHelper::label(
+										'projectpress-client-country',
+										__( 'Country', 'projectpress' ),
+									); ?>
+									<?php echo FormFieldHelper::bootstrap_select(
+										'country',
+										array(
+											'data' => ! empty( $client->get_country() ?? '' ) ? array( (string) ( $client->get_country() ?? '' ) => (string) ( $client->get_country() ?? '' ) ) : array( '' => __( 'Select a country', 'projectpress' ) ),
+											'selected' => $client ? $client->get_country() : '',
+											'id' => 'projectpress-client-country',
+											'live_search' => true,
+											'width' => '100%',
+											'bscd_type' => 'country',
+											'bscd_group' => true,
+											'bscd_flags' => true,
+											'bscd_selected' => $client ? $client->get_country() : '',
+										)
+									); ?>
+									<?php echo FormFieldHelper::form_text(
+										__( 'Select the country of the client.', 'projectpress' )
+									) ?>
 							</div>
 						</div>
 						<div class="modal-footer">
