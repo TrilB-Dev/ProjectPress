@@ -749,7 +749,7 @@ final class Clients {
 										array( 'id' => 'projectpress-client-address2', 'class' => 'w-100' )
 									); ?>
 								</div>
-								<div class="col-md-4">
+								<div class="col-md-6">
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-town',
 										__( 'Town', 'projectpress' ),
@@ -761,11 +761,13 @@ final class Clients {
 										array( 'id' => 'projectpress-client-town', 'class' => 'w-100' )
 									); ?>
 								</div>
-								<div class="col-md-4">
+								<div class="col-md-6">
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-city',
 										__( 'City', 'projectpress' ),
-										array( 'description' => __( 'Enter the city.', 'projectpress' ) )
+										array( 
+											'description' => __( 'Enter the city.', 'projectpress' ) 
+										)
 									); ?>
 									<?php echo FormFieldHelper::text_input(
 										'city',
@@ -776,7 +778,7 @@ final class Clients {
 										)
 									); ?>
 								</div>
-								<div class="col-md-4" data-client-address-county-general>
+								<div class="col-md-6" data-client-address-county-general>
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-county',
 										__( 'County / State', 'projectpress' ),
@@ -793,11 +795,13 @@ final class Clients {
 										)
 									); ?>
 								</div>
-								<div class="col-md-4 d-none" data-client-address-county-us>
+								<div class="col-md-6 d-none" data-client-address-county-us>
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-county',
 										__( 'County / State', 'projectpress' ),
-										array( 'description' => __( 'Enter the county or state.', 'projectpress' ) )
+										array( 
+											'description' => __( 'Choose the client\'s state.', 'projectpress' ) 
+										)
 									); ?>
 									<?php echo FormFieldHelper::bootstrap_select(
 										'county',
@@ -814,10 +818,13 @@ final class Clients {
 										)
 									);?>
 								</div>
-								<div class="col-md-4 d-none" data-client-address-county-uk>
+								<div class="col-md-6 d-none" data-client-address-county-uk>
 									<?php echo FormFieldHelper::label(
 										'projectpress-client-county',
 										__( 'County', 'projectpress' ),
+										array( 
+											'description' => __( 'Choose the client\'s county.', 'projectpress' ) 
+										)
 									); ?>
 									<?php echo FormFieldHelper::bootstrap_select(
 										'county',
