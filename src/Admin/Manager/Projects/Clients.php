@@ -659,7 +659,7 @@ final class Clients {
 										)
 									); ?>
 									<div class="row">
-										<div class="col-4">
+										<div class="col-5">
 											<?php echo FormFieldHelper::bootstrap_select(
 												'phone_country_code',
 												array(
@@ -675,14 +675,14 @@ final class Clients {
 												)
 											);?>
 										</div>
-										<div class="col-8">
+										<div class="col-7">
 											<?php echo FormFieldHelper::text_input(
 											'phone',
 											$client ? $client->get_phone() : '',
 											array(
 												'id' => 'projectpress-client-phone',
 												'type' => 'tel',
-												'class' => 'w-70'
+												'class' => 'w-100'
 											)
 										); ?>
 										</div>
