@@ -670,6 +670,7 @@ final class Clients {
 													'selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
 													'id' => 'projectpress-client-phone-country-code',
 													'bscd_type' => 'country-phone',
+													'live_search' => true,
 													'bscd_flags' => true,
 													'bscd_selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
 													'class' => 'country-phone-code'
@@ -706,6 +707,7 @@ final class Clients {
 												),
 												'selected' => $client ? (string) $client->get( 'country', '' ) : '',
 												'id' => 'projectpress-client-country',
+												'live_search' => true,
 												'bscd_type' => 'country',
 												'bscd_flags' => true,
 												'bscd_selected' => $client ? (string) $client->get( 'country', '' ) : '',
