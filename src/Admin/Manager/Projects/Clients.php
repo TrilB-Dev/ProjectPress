@@ -533,26 +533,47 @@ final class Clients {
 									<div id="projectpress-client-accordion-collapse" class="accordion-collapse collapse show" aria-labelledby="projectpress-client-accordion-heading" data-bs-parent="#projectpress-client-accordion">
 										<div class="accordion-body">
 											<div class="row g-3">
-												<div class="row">
-													<div class="col-md-6 offset-md-6">
-														<?php echo FormFieldHelper::label(
-															'projectpress-client-account-number',
-															__( 'Account Number', 'projectpress' )
-														); ?>
-														<?php echo FormFieldHelper::text_input(
-															'account_number',
-															$client ? $client->get_account_number() : '',
-															array( 
-																'id' => 'projectpress-client-account-number', 
-																'class' => 'w-100',
-																'disabled' => ! $manual_account_numbers,
-																'placeholder' => $manual_account_numbers ? '' : __( 'Assigned automatically', 'projectpress' )
-															)
-														); ?>
-														<?php echo FormFieldHelper::form_text( 
-															__( 'Enter the client’s account number.', 'projectpress' ) 
-														); ?>
-													</div>
+												<div class="col-md-4 offset-md-2">
+													<?php echo FormFieldHelper::label(
+														'projectpress-client-status',
+														__( 'Status', 'projectpress' ),
+													); ?>
+													<?php echo FormFieldHelper::bootstrap_select(
+														'status',
+														array(
+															'id' => 'projectpress-client-status',
+															'data' => array(
+																'active' => __( 'Active', 'projectpress' ),
+																'inactive' => __( 'Inactive', 'projectpress' ),
+																'prospect' => __( 'Prospect', 'projectpress' ),
+																'archived' => __( 'Archived', 'projectpress' ),
+															),
+															'selected' => $client ? $client->get_status() : 'active',
+															'width' => '100%',
+														)
+													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Select the client status.', 'projectpress' )
+													); ?>
+												</div>
+												<div class="col-md-6">
+													<?php echo FormFieldHelper::label(
+														'projectpress-client-account-number',
+														__( 'Account Number', 'projectpress' )
+													); ?>
+													<?php echo FormFieldHelper::text_input(
+														'account_number',
+														$client ? $client->get_account_number() : '',
+														array( 
+															'id' => 'projectpress-client-account-number', 
+															'class' => 'w-100',
+															'disabled' => ! $manual_account_numbers,
+															'placeholder' => $manual_account_numbers ? '' : __( 'Assigned automatically', 'projectpress' )
+														)
+													); ?>
+													<?php echo FormFieldHelper::form_text( 
+														__( 'Enter the client’s account number.', 'projectpress' ) 
+													); ?>
 												</div>
 											</div>
 											<div class="row g-3">
@@ -703,6 +724,41 @@ final class Clients {
 													</div>
 													<?php echo FormFieldHelper::form_text( 
 														__( 'Enter a valid phone number.', 'projectpress' ) 
+													); ?>
+												</div>
+												<div class="col-md-6">
+													<?php echo FormFieldHelper::label(
+														'projectpress-client-website',
+														__( 'Website', 'projectpress' ),
+													); ?>
+													<?php echo FormFieldHelper::input(
+														'website',
+														$client ? $client->get_website() : '',
+														array( 
+															'id' => 'projectpress-client-website', 
+															'type' => 'url', 
+															'class' => 'w-100' 
+														)
+													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Enter the full website URL.', 'projectpress' )
+													); ?>
+												</div>
+												<div class="col-md-6">
+													<?php echo FormFieldHelper::label(
+														'projectpress-client-tax-number',
+														__( 'VAT Number', 'projectpress' ),
+													); ?>
+													<?php echo FormFieldHelper::text_input(
+														'tax_number',
+														$client ? $client->get_tax_number() : '',
+														array( 
+															'id' => 'projectpress-client-tax-number', 
+															'class' => 'w-100' 
+														)
+													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Enter the VAT number of the client.', 'projectpress' )
 													); ?>
 												</div>
 											</div>
@@ -886,6 +942,37 @@ final class Clients {
 													); ?>
 													<?php echo FormFieldHelper::form_text(
 														__( 'Enter the postal or zip code.', 'projectpress' )
+													) ?>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="accordion-item">
+									<h2 class="accordion-header" id="projectpress-client-notes-heading">
+										<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#projectpress-client-notes-collapse" aria-expanded="false" aria-controls="projectpress-client-notes-heading">
+											<?php esc_html_e( 'Notes', 'projectpress' ); ?>
+										</button>
+									</h2>
+									<div id="projectpress-client-notes-collapse" class="accordion-collapse collapse" aria-labelledby="projectpress-client-notes-heading" data-bs-parent="#projectpress-client-accordion">
+										<div class="accordion-body">
+											<div class="row g-2">
+												<div class="col-12">
+													<?php echo FormFieldHelper::label(
+														'projectpress-client-notes',
+														__( 'Client Notes', 'projectpress' ),
+													); ?>
+													<?php echo FormFieldHelper::textarea(
+														'notes',
+														$client ? (string) $client->get( 'notes', '' ) : '',
+														array( 
+															'id' => 'projectpress-client-notes', 
+															'rows' => 8, 
+															'class' => 'w-100' 
+														)
+													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( 'Anything entered here will be used for internal use only.', 'projectpress' )
 													) ?>
 												</div>
 											</div>
