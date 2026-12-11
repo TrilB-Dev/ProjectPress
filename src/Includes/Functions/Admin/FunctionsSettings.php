@@ -14,6 +14,7 @@ use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Functions\Helpers\UrlHelper;
 use ProjectPress\Includes\Functions\Helpers\DBHelper;
 use ProjectPress\Includes\Project\Core\ProjectClassificationRepository;
+use ProjectPress\Includes\Project\Collaboration\ContentRepository;
 use ProjectPress\Includes\Project\Requirements\RequirementService;
 use ProjectPress\Includes\Project\Work\FeatureService;
 use ProjectPress\Includes\Project\Work\MilestoneService;
@@ -36,12 +37,64 @@ final class FunctionsSettings {
                 "default_status" => ProjectClassificationRepository::value_choices("pp_project_status"),
                 "default_priority" => ProjectClassificationRepository::value_choices("pp_project_priority"),
                 "default_visibility" => ProjectClassificationRepository::value_choices("pp_project_visibility"),
+                "project_default_owner_policy" => [
+                    "creator" => __("Project creator", "projectpress"),
+                    "selected_user" => __("Selected user", "projectpress"),
+                ],
+                "project_key_generation_mode" => [
+                    "automatic" => __("Automatic", "projectpress"),
+                    "automatic_with_manual_override" => __("Automatic with authorised manual entry", "projectpress"),
+                ],
+                "project_slug_generation" => [
+                    "from_name" => __("Generate from project name", "projectpress"),
+                    "from_name_with_manual_override" => __("Generate from name with authorised manual entry", "projectpress"),
+                ],
+                "frontend_landing_destination" => [
+                    "projects" => __("Project directory", "projectpress"),
+                    "dashboard" => __("Project dashboard", "projectpress"),
+                ],
+                "backend_landing_destination" => [
+                    "projects" => __("Project list", "projectpress"),
+                    "dashboard" => __("Project dashboard", "projectpress"),
+                ],
+                "project_default_workspace_tab" => [
+                    "overview" => __("Overview", "projectpress"),
+                    "details" => __("Details", "projectpress"),
+                    "members" => __("Members", "projectpress"),
+                    "tasks" => __("Tasks", "projectpress"),
+                    "milestones" => __("Milestones", "projectpress"),
+                    "planning" => __("Planning", "projectpress"),
+                ],
+                "project_list_order_by" => [
+                    "id" => __("Project ID", "projectpress"),
+                    "project_name" => __("Project name", "projectpress"),
+                    "status" => __("Status", "projectpress"),
+                    "priority" => __("Priority", "projectpress"),
+                    "start_date" => __("Start date", "projectpress"),
+                    "target_end_date" => __("Target end date", "projectpress"),
+                    "created_at" => __("Created date", "projectpress"),
+                    "updated_at" => __("Last updated", "projectpress"),
+                ],
+                "project_list_order" => [
+                    "ASC" => __("Ascending", "projectpress"),
+                    "DESC" => __("Descending", "projectpress"),
+                ],
+                "project_week_start" => [
+                    "inherit" => __("Inherit WordPress setting", "projectpress"),
+                    "0" => __("Sunday", "projectpress"),
+                    "1" => __("Monday", "projectpress"),
+                    "2" => __("Tuesday", "projectpress"),
+                    "3" => __("Wednesday", "projectpress"),
+                    "4" => __("Thursday", "projectpress"),
+                    "5" => __("Friday", "projectpress"),
+                    "6" => __("Saturday", "projectpress"),
+                ],
             ];
         }
         if ("content" === $group) {
             return array_fill_keys(
-                array_keys(Defaults::default_settings()["content"]),
-                Defaults::content_publication_states(),
+                array_keys(Settings::get_group("content", []) ?? []),
+                ContentRepository::publication_states(),
             );
         }
         if ("work" !== $group) {
@@ -104,13 +157,38 @@ final class FunctionsSettings {
                 "client_account_number_next",
                 "client_account_number_manual",
             ],
-            "projects" => ["default_status", "default_priority", "default_visibility"],
-            "work" => array_keys(Defaults::default_settings()["work"]),
+            "projects" => [
+                "default_status",
+                "default_priority",
+                "default_visibility",
+                "project_default_type_id",
+                "project_default_owner_policy",
+                "project_default_owner_id",
+                "project_default_team_id",
+                "project_key_generation_mode",
+                "project_key_prefix",
+                "project_slug_generation",
+                "frontend_landing_destination",
+                "backend_landing_destination",
+                "project_default_workspace_tab",
+                "frontend_projects_per_page",
+                "backend_projects_per_page",
+                "project_list_order_by",
+                "project_list_order",
+                "project_list_include_archived",
+                "project_date_format",
+                "project_time_format",
+                "project_week_start",
+                "project_working_days",
+                "project_working_hours_per_day",
+                "project_allow_calendar_overrides",
+            ],
+            "work" => array_keys(Settings::get_group("work", []) ?? []),
             "layout" => ["workspace_compact_header", "workspace_show_activity", "dashboard_show_summary"],
             "notifications" => ["enabled"],
             "activity" => ["enabled"],
             "tools" => ["debug_logging", "console_logging"],
-            "content" => array_keys(Defaults::default_settings()["content"]),
+            "content" => array_keys(Settings::get_group("content", []) ?? []),
             "reporting" => ["show_totals", "show_status_breakdown"],
             "api" => ["resources_enabled", "writes_enabled"],
         ];
@@ -122,7 +200,7 @@ final class FunctionsSettings {
         }
         $output = [];
         $choices = self::allowed_values($group);
-        $defaults = Defaults::default_settings()[$group];
+        $defaults = Settings::get_group($group, []) ?? [];
         $account_fields_submitted = "general" === $group && count(array_intersect(
             array(
                 "client_account_numbers_enabled",
@@ -214,6 +292,44 @@ final class FunctionsSettings {
                     $number = 1;
                 }
                 $output[$key] = $number;
+            } elseif (
+                "projects" === $group &&
+                in_array(
+                    $key,
+                    [
+                        "project_list_include_archived",
+                        "project_allow_calendar_overrides",
+                    ],
+                    true,
+                )
+            ) {
+                $value = array_key_exists($key, $input) ? $input[$key] : false;
+                $output[$key] = in_array($value, [true, 1, "1"], true);
+            } elseif (
+                "projects" === $group &&
+                in_array(
+                    $key,
+                    [
+                        "project_default_type_id",
+                        "project_default_owner_id",
+                        "project_default_team_id",
+                        "frontend_projects_per_page",
+                        "backend_projects_per_page",
+                        "project_working_hours_per_day",
+                    ],
+                    true,
+                )
+            ) {
+                $output[$key] = absint($value ?? $defaults[$key]);
+            } elseif ("projects" === $group && "project_working_days" === $key) {
+                $output[$key] = is_array($value)
+                    ? array_values(array_unique(array_map("intval", $value)))
+                    : $defaults[$key];
+            } elseif (
+                "projects" === $group &&
+                in_array($key, ["project_date_format", "project_time_format", "project_key_prefix"], true)
+            ) {
+                $output[$key] = SanitizationHelper::text((string) ($value ?? $defaults[$key]));
             } elseif (is_bool($defaults[$key])) {
                 $value = array_key_exists($key, $input) ? $input[$key] : false;
                 if (!in_array($value, [true, false, 1, 0, "1", "0"], true)) {

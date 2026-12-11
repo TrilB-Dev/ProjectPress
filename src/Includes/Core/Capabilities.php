@@ -119,6 +119,56 @@ class Capabilities {
                 "Edit Project Defaults",
                 "Allows editing ProjectPress project default settings.",
             ),
+            "projectpress_settings_work_view" => self::definition(
+                "ProjectPress Settings",
+                "View Work Defaults",
+                "Allows viewing ProjectPress work default settings.",
+            ),
+            "projectpress_settings_work_edit" => self::definition(
+                "ProjectPress Settings",
+                "Edit Work Defaults",
+                "Allows editing ProjectPress work default settings.",
+            ),
+            "projectpress_settings_content_view" => self::definition(
+                "ProjectPress Settings",
+                "View Content Settings",
+                "Allows viewing ProjectPress content and attachment settings.",
+            ),
+            "projectpress_settings_content_edit" => self::definition(
+                "ProjectPress Settings",
+                "Edit Content Settings",
+                "Allows editing ProjectPress content and attachment settings.",
+            ),
+            "projectpress_settings_reporting_view" => self::definition(
+                "ProjectPress Settings",
+                "View Reporting Settings",
+                "Allows viewing ProjectPress reporting settings.",
+            ),
+            "projectpress_settings_reporting_edit" => self::definition(
+                "ProjectPress Settings",
+                "Edit Reporting Settings",
+                "Allows editing ProjectPress reporting settings.",
+            ),
+            "projectpress_settings_api_view" => self::definition(
+                "ProjectPress Settings",
+                "View API Settings",
+                "Allows viewing ProjectPress API settings.",
+            ),
+            "projectpress_settings_api_edit" => self::definition(
+                "ProjectPress Settings",
+                "Edit API Settings",
+                "Allows editing ProjectPress API settings.",
+            ),
+            "projectpress_settings_data_view" => self::definition(
+                "ProjectPress Settings",
+                "View Data Settings",
+                "Allows viewing ProjectPress data and retention information.",
+            ),
+            "projectpress_settings_data_edit" => self::definition(
+                "ProjectPress Settings",
+                "Edit Data Settings",
+                "Allows managing ProjectPress data and retention settings.",
+            ),
             "projectpress_settings_layout_view" => self::definition(
                 "ProjectPress Settings",
                 "View Layout Settings",

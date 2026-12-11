@@ -20,6 +20,7 @@ use ProjectPress\Includes\Project\Core\TeamRepository;
 use ProjectPress\Includes\Project\Integration\ProjectExtensionRegistry;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Project\Tracking\ActivityRepository;
+use ProjectPress\Includes\Settings\Settings;
 
 if (!defined("ABSPATH")) {
 	exit();
@@ -819,7 +820,7 @@ final class ProjectManager extends Manager {
 				</div>
 			</div>
 
-			<?php if (!empty(\ProjectPress\Includes\Settings\Settings::get_group("layout", [])["workspace_show_activity"])): ?>
+			<?php if (!empty(Settings::get_group("layout", [])["workspace_show_activity"])): ?>
 			<div class="col-xl-5">
 				<div class="card card-body">
 					<h2 class="h4">

@@ -7,7 +7,6 @@
  */
 namespace ProjectPress\Includes\Project\Collaboration;
 
-use ProjectPress\Includes\Core\Defaults;
 use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
@@ -69,7 +68,7 @@ final class DocumentRepository {
 	public function create( int $project_id, array $data ) {
 		$settings = Settings::get_group( Settings::CONTENT, array() );
 		$state = $data['post_status'] ?? $settings['document_publication_state'] ?? 'publish';
-		if ( ! is_string( $state ) || ! array_key_exists( $state, Defaults::content_publication_states() ) ) {
+		if ( ! is_string( $state ) || ! array_key_exists( $state, ContentRepository::publication_states() ) ) {
 			return new WP_Error( 'projectpress_content_state_invalid', __( 'Invalid content publication state.', 'projectpress' ) );
 		}
 		$id = wp_insert_post(

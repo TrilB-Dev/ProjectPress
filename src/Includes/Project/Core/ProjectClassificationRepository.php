@@ -27,17 +27,50 @@ final class ProjectClassificationRepository {
      *
      * @var array<string>
      */
-    private const PROJECT_VALUE_TAXONOMIES = [
-        "pp_project_status",
-        "pp_project_priority",
-        "pp_project_visibility",
-    ];
+    private const PROJECT_VALUE_TAXONOMIES = ["pp_project_status", "pp_project_priority", "pp_project_visibility"];
+    /**
+     * Get enabled project type choices.
+     *
+     * @return array<int,string>
+     * @since 1.0.0
+     */
+    public static function type_choices(): array {
+        return self::term_choices("pp_project_type");
+    }
+    /**
+     * Get enabled term choices for a given taxonomy.
+     *
+     * @param string $taxonomy Taxonomy name.
+     * @return array<int,string>
+     * @since 1.0.0
+     */
+    private static function term_choices(string $taxonomy): array {
+        if (!function_exists("get_terms")) {
+            return [];
+        }
+        $terms = get_terms([
+            "taxonomy" => $taxonomy,
+            "hide_empty" => false,
+            "orderby" => "name",
+            "order" => "ASC",
+        ]);
+        $choices = [];
+        foreach (is_wp_error($terms) ? [] : $terms as $term) {
+            $enabled = function_exists("get_term_meta") ? get_term_meta($term->term_id, "_pp_enabled", true) : "";
+            if ("" !== (string) $enabled && !in_array($enabled, [true, 1, "1"], true)) {
+                continue;
+            }
+            $choices[(int) $term->term_id] = $term->name;
+        }
+        return $choices;
+    }
 
     /**
      * Get enabled term choices for a project value taxonomy.
      *
      * @param string $taxonomy Taxonomy name.
      * @return array<string,string>
+     * @since 1.0.0
      */
     public static function value_choices(string $taxonomy): array {
         if (!in_array($taxonomy, self::PROJECT_VALUE_TAXONOMIES, true)) {
@@ -183,20 +216,25 @@ final class ProjectClassificationRepository {
         update_term_meta($id, "_pp_enabled", empty($data["enabled"]) ? 0 : 1);
         return get_term($id, $taxonomy);
     }
-
+    /**
+     * update_term.
+     *
+     * @param string $taxonomy taxonomy parameter.
+     * @param int $term_id term ID parameter.
+     * @param string $name name parameter.
+     * @param array $data data parameter.
+     * @return \WP_Term|WP_Error update_term result.
+     * @since 1.0.0
+     */
     public function update_term(string $taxonomy, int $term_id, string $name, array $data = []) {
         if (!in_array($taxonomy, self::allowed_taxonomies(), true) || $term_id < 1) {
             return new WP_Error("projectpress_invalid_taxonomy", __("Invalid project classification.", "projectpress"));
         }
-        $result = wp_update_term(
-            $term_id,
-            $taxonomy,
-            [
-                "name" => $name,
-                "slug" => sanitize_title($data["slug"] ?? $name),
-                "description" => sanitize_textarea_field($data["description"] ?? ""),
-            ]
-        );
+        $result = wp_update_term($term_id, $taxonomy, [
+            "name" => $name,
+            "slug" => sanitize_title($data["slug"] ?? $name),
+            "description" => sanitize_textarea_field($data["description"] ?? ""),
+        ]);
         if (is_wp_error($result)) {
             return $result;
         }
@@ -206,7 +244,14 @@ final class ProjectClassificationRepository {
         update_term_meta($term_id, "_pp_enabled", empty($data["enabled"]) ? 0 : 1);
         return get_term($term_id, $taxonomy);
     }
-
+    /**
+     * delete_term.
+     *
+     * @param string $taxonomy taxonomy parameter.
+     * @param int $term_id term ID parameter.
+     * @return bool|WP_Error delete_term result.
+     * @since 1.0.0
+     */
     public function delete_term(string $taxonomy, int $term_id): bool|WP_Error {
         if (!in_array($taxonomy, self::allowed_taxonomies(), true) || $term_id < 1) {
             return new WP_Error("projectpress_invalid_taxonomy", __("Invalid project classification.", "projectpress"));

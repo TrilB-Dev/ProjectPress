@@ -6,7 +6,6 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;

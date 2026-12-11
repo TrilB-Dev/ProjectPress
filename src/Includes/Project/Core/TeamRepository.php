@@ -20,6 +20,14 @@ if (!defined("ABSPATH")) {
  * @since 1.0.0
  */
 final class TeamRepository {
+    public static function choices(): array {
+        $choices = [];
+        foreach ((new self())->all() as $team) {
+            $choices[(int) $team["id"]] = (string) $team["team_name"];
+        }
+        return $choices;
+    }
+
     /**
      * Get all teams.
      * @return array List of all teams.

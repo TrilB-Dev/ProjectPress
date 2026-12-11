@@ -37,48 +37,6 @@ final class Defaults {
         ];
     }
 
-    /** @return array<int, string> Canonical project states. */
-    public static function project_statuses(): array {
-        return array_keys(self::project_status_labels());
-    }
-
-    /** @return array<string, string> Canonical priority labels. */
-    public static function project_priority_labels(): array {
-        return [
-            "low" => __("Low", "projectpress"),
-            "normal" => __("Normal", "projectpress"),
-            "high" => __("High", "projectpress"),
-            "urgent" => __("Urgent", "projectpress"),
-        ];
-    }
-
-    /** @return array<int, string> Canonical project priorities. */
-    public static function project_priorities(): array {
-        return array_keys(self::project_priority_labels());
-    }
-
-    /** @return array<string, string> Canonical visibility labels. */
-    public static function project_visibility_labels(): array {
-        return [
-            "private" => __("Private", "projectpress"),
-            "public" => __("Public", "projectpress"),
-        ];
-    }
-
-    /** @return array<int, string> Canonical project visibilities. */
-    public static function project_visibilities(): array {
-        return array_keys(self::project_visibility_labels());
-    }
-
-    /** @return array<string, string> Supported WordPress publication states. */
-    public static function content_publication_states(): array {
-        return [
-            "publish" => __("Published", "projectpress"),
-            "draft" => __("Draft", "projectpress"),
-            "private" => __("Private", "projectpress"),
-        ];
-    }
-
     /**
      * Move legacy global work defaults without replacing configured destination values.
      *
@@ -185,6 +143,27 @@ final class Defaults {
                 "default_status" => self::PROJECT_STATUS_DEFAULT,
                 "default_priority" => self::PROJECT_PRIORITY_DEFAULT,
                 "default_visibility" => self::PROJECT_VISIBILITY_DEFAULT,
+                "project_default_type_id" => 0,
+                "project_default_owner_policy" => "creator",
+                "project_default_owner_id" => 0,
+                "project_default_team_id" => 0,
+                "project_key_generation_mode" => "automatic_with_manual_override",
+                "project_key_prefix" => "",
+                "project_slug_generation" => "from_name_with_manual_override",
+                "frontend_landing_destination" => "projects",
+                "backend_landing_destination" => "projects",
+                "project_default_workspace_tab" => "overview",
+                "frontend_projects_per_page" => 20,
+                "backend_projects_per_page" => 20,
+                "project_list_order_by" => "updated_at",
+                "project_list_order" => "DESC",
+                "project_list_include_archived" => false,
+                "project_date_format" => "",
+                "project_time_format" => "",
+                "project_week_start" => "inherit",
+                "project_working_days" => [1, 2, 3, 4, 5],
+                "project_working_hours_per_day" => 8,
+                "project_allow_calendar_overrides" => false,
             ],
             "work" => [
                 "default_task_status" => "todo",
@@ -740,81 +719,6 @@ final class Defaults {
             $term_id = is_array($result) ? (int) $result["term_id"] : (int) $result;
             update_term_meta($term_id, "_pp_colour", $data["_pp_colour"]);
             update_term_meta($term_id, "_pp_enabled", 1);
-        }
-    }
-    /**
-     * Define default changelog categories.
-     *
-     * This method inserts the default changelog categories into the database.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    public static function default_changelog_category(): void {
-        $ChangeLogCategories = [
-            "Removed" => [
-                "slug" => "removed",
-                "description" => "Items that have been removed",
-                "_pp_colour" => "#dc3545",
-            ],
-            "Added" => [
-                "slug" => "added",
-                "description" => "Items that have been added",
-                "_pp_colour" => "#28a745",
-            ],
-            "Updated" => [
-                "slug" => "updated",
-                "description" => "Items that have been updated",
-                "_pp_colour" => "#007cba",
-            ],
-            "Fixed" => [
-                "slug" => "fixed",
-                "description" => "Items that have been fixed",
-                "_pp_colour" => "#fd7e14",
-            ],
-            "Improved" => [
-                "slug" => "improved",
-                "description" => "Items that have been improved",
-                "_pp_colour" => "#6f42c1",
-            ],
-            "Security" => [
-                "slug" => "security",
-                "description" => "Security-related items",
-                "_pp_colour" => "#e83e8c",
-            ],
-            "Performance" => [
-                "slug" => "performance",
-                "description" => "Performance-related items",
-                "_pp_colour" => "#20c997",
-            ],
-            "Deprecated" => [
-                "slug" => "deprecated",
-                "description" => "Deprecated items",
-                "_pp_colour" => "#6610f2",
-            ],
-            "Documentation" => [
-                "slug" => "documentation",
-                "description" => "Documentation-related items",
-                "_pp_colour" => "#17a2b8",
-            ],
-            "Refactored" => [
-                "slug" => "refactored",
-                "description" => "Refactored items",
-                "_pp_colour" => "#8b4513",
-            ],
-        ];
-        foreach ($ChangeLogCategories as $category => $data) {
-            if (!term_exists($category, "pp_changelog_category")) {
-                $result = wp_insert_term($category, "pp_changelog_category");
-                if (!is_wp_error($result)) {
-                    // Set the color for the category
-                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
-                } else {
-                    LoggerHelper::write_log(
-                        "ModPress: Failed to create category term " . $category . ": " . $result->get_error_message(),
-                    );
-                }
-            }
         }
     }
     /**
@@ -1730,135 +1634,6 @@ final class Defaults {
                 if (is_wp_error($result)) {
                     LoggerHelper::write_log(
                         "ModPress: Failed to create file type term " . $name . ": " . $result->get_error_message(),
-                    );
-                }
-            }
-        }
-    }
-
-    /**
-     * Define default tags.
-     *
-     * This method inserts the default tags into the database.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    private static function default_tags(): void {
-        $tags = [
-            "UI" => [
-                "slug" => "ui",
-            ],
-            "Graphics" => [
-                "slug" => "graphics",
-            ],
-            "Performance" => [
-                "slug" => "performance",
-            ],
-            "Balance" => [
-                "slug" => "balance",
-            ],
-            "Quality of Life" => [
-                "slug" => "quality-of-life",
-            ],
-            "Multiplayer" => [
-                "slug" => "multiplayer",
-            ],
-            "Single Player" => [
-                "slug" => "single-player",
-            ],
-            "Survival" => [
-                "slug" => "survival",
-            ],
-            "Roleplaying" => [
-                "slug" => "roleplaying",
-            ],
-            "Adventure" => [
-                "slug" => "adventure",
-            ],
-            "Simulation" => [
-                "slug" => "simulation",
-            ],
-            "Strategy" => [
-                "slug" => "strategy",
-            ],
-            "Action" => [
-                "slug" => "action",
-            ],
-            "Horror" => [
-                "slug" => "horror",
-            ],
-            "Comedy" => [
-                "slug" => "comedy",
-            ],
-            "Realism" => [
-                "slug" => "realism",
-            ],
-            "Fantasy" => [
-                "slug" => "fantasy",
-            ],
-            "Sci-Fi" => [
-                "slug" => "sci-fi",
-            ],
-            "Medieval" => [
-                "slug" => "medieval",
-            ],
-            "Modern" => [
-                "slug" => "modern",
-            ],
-        ];
-        foreach ($tags as $tag => $tag_data) {
-            if (!term_exists($tag, "modpress_tags")) {
-                $result = wp_insert_term($tag, "modpress_tags", ["slug" => $tags[$tag]["slug"]]);
-                if (is_wp_error($result)) {
-                    LoggerHelper::write_log(
-                        "ModPress: Failed to create tag term " . $tag . ": " . $result->get_error_message(),
-                    );
-                }
-            }
-        }
-    }
-    /**
-     * Register default licences.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    private static function default_licences(): void {
-        $licences = [
-            "GPL" => [
-                "slug" => "gpl",
-            ],
-            "GPLv2" => [
-                "slug" => "gplv2",
-                "parent" => "gpl",
-            ],
-            "GPLv3" => [
-                "slug" => "gplv3",
-                "parent" => "gpl",
-            ],
-            "MIT" => [
-                "slug" => "mit",
-            ],
-            "Creative Commons" => [
-                "slug" => "creative-commons",
-            ],
-            "Proprietary" => [
-                "slug" => "proprietary",
-            ],
-            "Public Domain" => [
-                "slug" => "public-domain",
-            ],
-            "Unlicensed" => [
-                "slug" => "unlicensed",
-            ],
-        ];
-        foreach ($licences as $licence => $licence_data) {
-            if (!term_exists($licence, "modpress_licences")) {
-                $result = wp_insert_term($licence, "modpress_licences", ["slug" => $licences[$licence]["slug"]]);
-                if (is_wp_error($result)) {
-                    LoggerHelper::write_log(
-                        "ModPress: Failed to create licence term " . $licence . ": " . $result->get_error_message(),
                     );
                 }
             }

@@ -8,6 +8,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class FAHelper {
 	/**
+	 * Render a Font Awesome icon element.
+	 *
+	 * @param string $icon_name The icon name.
+	 * @param array  $options   Rendering options.
+	 * @return string The output markup.
+	 */
+	public static function icon( string $icon_name, array $options = [] ): string {
+		return self::render_icon( $icon_name, $options );
+	}
+
+	/**
 	 * Alias for render_icon.
 	 *
 	 * @param string $icon_name The icon name.

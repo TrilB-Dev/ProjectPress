@@ -7,7 +7,6 @@
  */
 namespace ProjectPress\Includes\Project\Collaboration;
 
-use ProjectPress\Includes\Core\Defaults;
 use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
@@ -20,6 +19,14 @@ if (!defined("ABSPATH")) {
  * @since 1.0.0
  */
 final class ContentRepository {
+    public static function publication_states(): array {
+        return [
+            "publish" => __("Published", "projectpress"),
+            "draft" => __("Draft", "projectpress"),
+            "private" => __("Private", "projectpress"),
+        ];
+    }
+
     /**
      * for_project.
      *
@@ -70,7 +77,7 @@ final class ContentRepository {
         $settings = Settings::get_group(Settings::CONTENT, []);
         $key = "pp_discussion" === $type ? "discussion_publication_state" : "note_publication_state";
         $state = $data["post_status"] ?? $settings[$key] ?? "publish";
-        if (!is_string($state) || !array_key_exists($state, Defaults::content_publication_states())) {
+        if (!is_string($state) || !array_key_exists($state, self::publication_states())) {
             return new WP_Error("projectpress_content_state_invalid", __("Invalid content publication state.", "projectpress"));
         }
         $id = wp_insert_post(

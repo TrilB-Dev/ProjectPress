@@ -6,7 +6,6 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
@@ -1488,33 +1487,33 @@ final class Project {
 			); ?>
 		<?php else: ?>
 			<?php
-   $input_type = in_array($type, ["integer", "decimal", "user"], true)
-       ? "number"
-       : ("email" === $type
-           ? "email"
-           : ("url" === $type
-               ? "url"
-               : ("date" === $type
-                   ? "date"
-                   : ("datetime" === $type
-                       ? "datetime-local"
-                       : "text"))));
-   $display =
-       "datetime" === $type && $value
-           ? gmdate("Y-m-d\TH:i", strtotime($value))
-           : ("date" === $type && $value
-               ? substr($value, 0, 10)
-               : $value);
-   ?>
-			<?php echo FormFieldHelper::input(
-				$name,
-				(string) $display,
-				[
-					"id" => $html_id,
-					"type" => $input_type,
-					"required" => $required,
-				],
-			); ?>
+				$input_type = in_array($type, ["integer", "decimal", "user"], true)
+					? "number"
+					: ("email" === $type
+						? "email"
+						: ("url" === $type
+							? "url"
+							: ("date" === $type
+								? "date"
+								: ("datetime" === $type
+									? "datetime-local"
+									: "text"))));
+									$display =
+										"datetime" === $type && $value
+											? gmdate("Y-m-d\TH:i", strtotime($value))
+											: ("date" === $type && $value
+												? substr($value, 0, 10)
+												: $value);
+									?>
+									<?php echo FormFieldHelper::input(
+										$name,
+										(string) $display,
+										[
+											"id" => $html_id,
+											"type" => $input_type,
+											"required" => $required,
+										],
+									); ?>
 		<?php endif; ?>
 		<?php
     }
@@ -1529,7 +1528,14 @@ final class Project {
     private function taxonomy_choices(string $taxonomy): array {
         return ProjectClassificationRepository::value_choices($taxonomy);
     }
-
+	/**
+     * Retrieves the name of a taxonomy term by its slug.
+     *
+     * @param string $taxonomy The taxonomy name.
+     * @param string $slug The term slug.
+     * @return string The term name.
+     * @since 1.0.0
+     */
     private function taxonomy_term_name(string $taxonomy, string $slug): string {
         if ("" === $slug) {
             return __("Unassigned", "projectpress");
@@ -1539,11 +1545,26 @@ final class Project {
             ? $term->name
             : ucwords(str_replace("_", " ", $slug));
     }
-
+    /**
+     * Retrieves the default value for a taxonomy term.
+     *
+     * @param string $taxonomy The taxonomy name.
+     * @param string $configured The configured default value.
+     * @param string $fallback The fallback default value.
+     * @return string The default value.
+     * @since 1.0.0
+     */
     private function taxonomy_default(string $taxonomy, string $configured, string $fallback): string {
         return ProjectClassificationRepository::value_default($taxonomy, $configured, $fallback);
     }
-
+    /**
+     * Generates choices for a select input.
+     *
+     * @param array $values The available values.
+     * @param string $all The label for the "all" option.
+     * @return array The choices array.
+     * @since 1.0.0
+     */
     private function choices(array $values, string $all): array {
         $choices = ["" => $all];
         foreach ($values as $value) {
