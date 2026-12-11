@@ -56,7 +56,7 @@ class ToolsManager extends Manager {
         if (!PermissionHelper::can($capabilities[$tool])) {
             wp_die(esc_html__("You are not authorized to access this ProjectPress tool.", "projectpress"));
         }
-        $this->header($this->title($tool));
+        $this->header();
         $screen = $this->resolve_tool_screen($tool);
         if (null !== $screen) {
             $screen->render_page_content();

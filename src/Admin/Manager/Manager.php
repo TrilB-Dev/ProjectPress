@@ -175,11 +175,10 @@ abstract class Manager {
     /**
      * Render the shared admin page header.
      *
-     * @param string $title Page title.
      * @return void
      * @since 1.0.0
      */
-    protected function header(string $title): void {
+    protected function header(): void {
         echo '<div class="wrap projectpress-admin">';
         Header::render();
         ?>
@@ -189,7 +188,7 @@ abstract class Manager {
 					<?php Sidebar::render(); ?>
 					<section class="col-12 col-lg flex-grow-1" aria-labelledby="projectpress-page-title">
 						<div class="projectpress-page-heading d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
-							<h1 class="h1 mb-0" id="projectpress-page-title"><?php echo esc_html($title); ?></h1>
+							<h1 class="h1 mb-0" id="projectpress-page-title"></h1>
 						</div>
 		<?php
     }

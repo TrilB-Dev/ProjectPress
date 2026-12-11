@@ -297,7 +297,7 @@ final class SettingsManager extends Manager {
     public function render(): void {
         $tab = $this->normalize_tab(SanitizationHelper::key(wp_unslash($_GET["tab"] ?? "general"), "general"));
 
-        $this->header(__("Settings", "projectpress"));
+        $this->header();
 
         if (!empty($_GET["settings_saved"])) {
             echo AlertHelper::get_admin_notice(

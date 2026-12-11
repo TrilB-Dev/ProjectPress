@@ -552,7 +552,7 @@ final class ProjectManager extends Manager {
 			"projects",
 		);
 
-		$this->header(__("Project Manager", "projectpress"));
+		$this->header();
 
 		switch ($tab) {
 			case "projects":
