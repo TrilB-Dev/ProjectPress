@@ -711,7 +711,7 @@ final class Clients {
 								</div>
 								<div class="accordion-item">
 									<h2 class="accordion-header" id="projectpress-client-address-heading">
-										<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#projectpress-client-address-collapse" aria-expanded="true" aria-controls="projectpress-client-address-collapse" data-bs-parent="#projectpress-client-accordion">
+										<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#projectpress-client-address-collapse" aria-expanded="true" aria-controls="projectpress-client-address-collapse">
 											<?php echo __( 'Address', 'projectpress' ); ?>
 										</button>
 									</h2>
