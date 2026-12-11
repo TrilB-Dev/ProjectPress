@@ -112,7 +112,7 @@ class ToolsManager extends Manager {
      * @return void
      */
     public function register_assets(Assets $assets): void {
-        $this->register_group_assets($assets, ["tools"], "tools");
+        $this->register_group_assets($assets, ["settings"], "settings");
     }
     /**
      * Returns the title for the given tool.

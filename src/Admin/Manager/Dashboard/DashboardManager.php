@@ -46,6 +46,7 @@ class DashboardManager extends Manager {
      * @since 1.0.0
      */
     public function register_assets(Assets $assets): void {
-        $this->register_group_assets($assets, ["dashboard"], "dashboard");
+        $dashboard_assets = $this->assets("dashboard");
+        $assets->register_group("dashboard", $dashboard_assets);
     }
 }

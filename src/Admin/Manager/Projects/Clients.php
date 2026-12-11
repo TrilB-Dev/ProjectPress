@@ -608,7 +608,8 @@ final class Clients {
 														'lname',
 														$client ? $client->get_last_name() : '',
 														array( 
-															'id' => 'projectpress-client-lname', 'class' => 'w-100' 
+															'id' => 'projectpress-client-lname', 
+															'class' => 'w-100' 
 														)
 													); ?>
 													<?php echo FormFieldHelper::form_text( 
