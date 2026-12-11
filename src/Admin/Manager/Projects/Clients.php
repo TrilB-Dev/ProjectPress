@@ -792,6 +792,7 @@ final class Clients {
 																'bscd_type' => 'country',
 																'bscd_flags' => true,
 																'bscd_selected' => $client ? (string) $client->get( 'country', '' ) : '',
+																'container' => 'body'
 															)
 														);?>
 														<?php echo FormFieldHelper::form_text(
