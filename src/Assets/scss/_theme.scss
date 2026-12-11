@@ -1,101 +1,146 @@
 .projectpress-admin {
-    --projectpress-blue: #2563eb;        /* WordPress-inspired primary */
-	--projectpress-light-blue: #3b82f6;  /* Lighter accent for hovers */
-	--projectpress-deep-blue: #1e3a8a;   /* Darker accent for headers */
-	--projectpress-microsoft-red: #d83b01;
-	--projectpress-microsoft-green: #107c10;
-	--projectpress-microsoft-yellow: #ffb900;
+    // ProjectPress brand
+    --projectpress-purple: #4b2bb6;
+    --projectpress-purple-light: #6847d6;
+    --projectpress-purple-dark: #2c187f;
 
-	--projectpress-ink: #152238;         /* Deep text / dark mode anchor */
-	--projectpress-navy: #102a43;        /* Sidebar / panel background */
-	--projectpress-paper: #f6f8fb;       /* Main background */
-	--projectpress-card: #ffffff;        /* Card surfaces */
-	--projectpress-line: #dce4ed;        /* Borders, dividers */
-	--projectpress-header: #eaf3f7;      /* Header + toolbar background */
+    --projectpress-blue: #1268bd;
+    --projectpress-light-blue: #159fe0;
+    --projectpress-deep-blue: #073b80;
 
-	--projectpress-success: #0f9d58;     /* Google/Microsoft hybrid green */
-	--projectpress-warning: #f4b400;     /* Warm amber */
-	--projectpress-danger: #d93025;      /* Strong red */
-	--projectpress-info: #1a73e8;        /* Informational blue */
+    --projectpress-cyan: #0aafe0;
+    --projectpress-teal: #0eb7b2;
+    --projectpress-teal-dark: #079b92;
 
-	--projectpress-text: #1f2937;        /* Primary text */
-	--projectpress-text-muted: #6b7280;  /* Secondary text */
-	--projectpress-link: #2563eb;        /* Links */
-	--projectpress-link-hover: #1d4ed8;  /* Hover links */
-	--projectpress-focus-ring: #3b82f6;  /* Focus outlines */
+    // Foundations
+    --projectpress-ink: #070d2d;
+    --projectpress-navy: #0b2251;
+    --projectpress-paper: #f5f8fc;
+    --projectpress-card: #ffffff;
+    --projectpress-line: #d4e0ed;
+    --projectpress-header: #e8f2fb;
 
-	--projectpress-dark-bg: #0d1117;
-	--projectpress-dark-card: #161b22;
-	--projectpress-dark-line: #30363d;
-	--projectpress-dark-text: #c9d1d9;
-	--projectpress-dark-text-muted: #8b949e;
+    // Semantic colours
+    --projectpress-success: #0bab9f;
+    --projectpress-warning: #fbb625;
+    --projectpress-danger: #d83b32;
+    --projectpress-info: #159fe0;
 
-	--bs-blue: var(--projectpress-blue);
-	--bs-primary: var(--projectpress-blue);
-	--bs-primary-rgb: 37, 99, 235;
-	--bs-secondary: var(--projectpress-text-muted);
-	--bs-secondary-rgb: 107, 114, 128;
-	--bs-success: var(--projectpress-success);
-	--bs-success-rgb: 15, 157, 88;
-	--bs-warning: var(--projectpress-warning);
-	--bs-warning-rgb: 244, 180, 0;
-	--bs-danger: var(--projectpress-danger);
-	--bs-danger-rgb: 217, 48, 37;
-	--bs-info: var(--projectpress-info);
-	--bs-info-rgb: 26, 115, 232;
-	--bs-light: var(--projectpress-paper);
-	--bs-light-rgb: 246, 248, 251;
-	--bs-dark: var(--projectpress-ink);
-	--bs-dark-rgb: 21, 34, 56;
-	--bs-body-color: var(--projectpress-text);
-	--bs-body-color-rgb: 31, 41, 55;
-	--bs-body-bg: var(--projectpress-paper);
-	--bs-body-bg-rgb: 246, 248, 251;
-	--bs-emphasis-color: var(--projectpress-ink);
-	--bs-emphasis-color-rgb: 21, 34, 56;
-	--bs-secondary-color: var(--projectpress-text-muted);
-	--bs-secondary-color-rgb: 107, 114, 128;
-	--bs-tertiary-color: var(--projectpress-text-muted);
-	--bs-tertiary-color-rgb: 107, 114, 128;
-	--bs-secondary-bg: var(--projectpress-card);
-	--bs-secondary-bg-rgb: 255, 255, 255;
-	--bs-tertiary-bg: var(--projectpress-header);
-	--bs-tertiary-bg-rgb: 234, 243, 247;
-	--bs-heading-color: var(--projectpress-ink);
-	--bs-link-color: var(--projectpress-link);
-	--bs-link-color-rgb: 37, 99, 235;
-	--bs-link-hover-color: var(--projectpress-link-hover);
-	--bs-link-hover-color-rgb: 29, 78, 216;
-	--bs-border-color: var(--projectpress-line);
+    // Typography / interaction
+    --projectpress-text: #18233a;
+    --projectpress-text-muted: #69758a;
+    --projectpress-link: #1268bd;
+    --projectpress-link-hover: #4b2bb6;
+    --projectpress-focus-ring: #159fe0;
+
+    // Dark theme foundations
+    --projectpress-dark-bg: #080d20;
+    --projectpress-dark-card: #101a35;
+    --projectpress-dark-line: #293b62;
+    --projectpress-dark-text: #e5edf7;
+    --projectpress-dark-text-muted: #9baac0;
+
+    // Bootstrap
+    --bs-blue: var(--projectpress-blue);
+    --bs-primary: var(--projectpress-purple);
+    --bs-primary-rgb: 75, 43, 182;
+
+    --bs-secondary: var(--projectpress-blue);
+    --bs-secondary-rgb: 18, 104, 189;
+
+    --bs-success: var(--projectpress-success);
+    --bs-success-rgb: 11, 171, 159;
+
+    --bs-warning: var(--projectpress-warning);
+    --bs-warning-rgb: 251, 182, 37;
+
+    --bs-danger: var(--projectpress-danger);
+    --bs-danger-rgb: 216, 59, 50;
+
+    --bs-info: var(--projectpress-info);
+    --bs-info-rgb: 21, 159, 224;
+
+    --bs-light: var(--projectpress-paper);
+    --bs-light-rgb: 245, 248, 252;
+
+    --bs-dark: var(--projectpress-ink);
+    --bs-dark-rgb: 7, 13, 45;
+
+    --bs-body-color: var(--projectpress-text);
+    --bs-body-color-rgb: 24, 35, 58;
+
+    --bs-body-bg: var(--projectpress-paper);
+    --bs-body-bg-rgb: 245, 248, 252;
+
+    --bs-emphasis-color: var(--projectpress-ink);
+    --bs-emphasis-color-rgb: 7, 13, 45;
+
+    --bs-secondary-color: var(--projectpress-text-muted);
+    --bs-secondary-color-rgb: 105, 117, 138;
+
+    --bs-tertiary-color: var(--projectpress-text-muted);
+    --bs-tertiary-color-rgb: 105, 117, 138;
+
+    --bs-secondary-bg: var(--projectpress-card);
+    --bs-secondary-bg-rgb: 255, 255, 255;
+
+    --bs-tertiary-bg: var(--projectpress-header);
+    --bs-tertiary-bg-rgb: 232, 242, 251;
+
+    --bs-heading-color: var(--projectpress-ink);
+
+    --bs-link-color: var(--projectpress-link);
+    --bs-link-color-rgb: 18, 104, 189;
+
+    --bs-link-hover-color: var(--projectpress-link-hover);
+    --bs-link-hover-color-rgb: 75, 43, 182;
+
+    --bs-border-color: var(--projectpress-line);
     --bs-border-width: 1.25px;
-	--bs-border-color-translucent: rgba(220, 228, 237, 0.75);
-	--bs-focus-ring-color: rgba(59, 130, 246, 0.25);
+    --bs-border-color-translucent: rgba(212, 224, 237, 0.75);
 
-	&[data-bs-theme='dark'],
-	[data-bs-theme='dark'] & {
-		--bs-primary: var(--projectpress-light-blue);
-		--bs-primary-rgb: 59, 130, 246;
-		--bs-body-color: var(--projectpress-dark-text);
-		--bs-body-color-rgb: 201, 209, 217;
-		--bs-body-bg: var(--projectpress-dark-bg);
-		--bs-body-bg-rgb: 13, 17, 23;
-		--bs-emphasis-color: #f0f6fc;
-		--bs-emphasis-color-rgb: 240, 246, 252;
-		--bs-secondary-color: var(--projectpress-dark-text-muted);
-		--bs-secondary-color-rgb: 139, 148, 158;
-		--bs-tertiary-color: var(--projectpress-dark-text-muted);
-		--bs-tertiary-color-rgb: 139, 148, 158;
-		--bs-secondary-bg: var(--projectpress-dark-card);
-		--bs-secondary-bg-rgb: 22, 27, 34;
-		--bs-tertiary-bg: var(--projectpress-dark-line);
-		--bs-tertiary-bg-rgb: 48, 54, 61;
-		--bs-heading-color: var(--bs-emphasis-color);
-		--bs-link-color: var(--projectpress-light-blue);
-		--bs-link-color-rgb: 59, 130, 246;
-		--bs-link-hover-color: #93c5fd;
-		--bs-link-hover-color-rgb: 147, 197, 253;
-		--bs-border-color: var(--projectpress-dark-line);
-		--bs-border-color-translucent: rgba(48, 54, 61, 0.75);
-		--bs-focus-ring-color: rgba(59, 130, 246, 0.35);
-	}
+    --bs-focus-ring-color: rgba(21, 159, 224, 0.28);
+
+    &[data-bs-theme="dark"],
+    [data-bs-theme="dark"] & {
+        --bs-primary: var(--projectpress-purple-light);
+        --bs-primary-rgb: 104, 71, 214;
+
+        --bs-secondary: var(--projectpress-light-blue);
+        --bs-secondary-rgb: 21, 159, 224;
+
+        --bs-body-color: var(--projectpress-dark-text);
+        --bs-body-color-rgb: 229, 237, 247;
+
+        --bs-body-bg: var(--projectpress-dark-bg);
+        --bs-body-bg-rgb: 8, 13, 32;
+
+        --bs-emphasis-color: #ffffff;
+        --bs-emphasis-color-rgb: 255, 255, 255;
+
+        --bs-secondary-color: var(--projectpress-dark-text-muted);
+        --bs-secondary-color-rgb: 155, 170, 192;
+
+        --bs-tertiary-color: var(--projectpress-dark-text-muted);
+        --bs-tertiary-color-rgb: 155, 170, 192;
+
+        --bs-secondary-bg: var(--projectpress-dark-card);
+        --bs-secondary-bg-rgb: 16, 26, 53;
+
+        --bs-tertiary-bg: #162448;
+        --bs-tertiary-bg-rgb: 22, 36, 72;
+
+        --bs-heading-color: var(--bs-emphasis-color);
+
+        --bs-link-color: #52c7f1;
+        --bs-link-color-rgb: 82, 199, 241;
+
+        --bs-link-hover-color: #9176ef;
+        --bs-link-hover-color-rgb: 145, 118, 239;
+
+        --bs-border-color: var(--projectpress-dark-line);
+        --bs-border-color-translucent: rgba(41, 59, 98, 0.8);
+
+        --bs-focus-ring-color: rgba(21, 159, 224, 0.4);
+    }
 }
