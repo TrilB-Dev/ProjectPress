@@ -1,5 +1,27 @@
 .projectpress-admin {
+    .bootstrap-select {
+        z-index: 1061;
+
+        .dropdown-menu {
+            max-height: calc(100vh - 8rem);
+            overflow-y: auto;
+            z-index: 1062;
+        }
+    }
+
     .bootstrap-select:not([class*="col-"]):not([class*="form-control"]):not(.input-group-btn) .country-phone-code {
         width: unset;
+    }
+
+    .modal {
+        .bootstrap-select.show {
+            z-index: 1061;
+        }
+
+        .bootstrap-select.show .dropdown-menu,
+        .bootstrap-select > .dropdown-menu {
+            max-height: calc(100vh - 8rem);
+            z-index: 1062;
+        }
     }
 }

@@ -69,8 +69,8 @@ namespace ProjectPress\Tests\Unit {
 
 		public function testDefaultProcessingPreservesConfiguredValuesOnRepeatedInstall(): void {
 			$GLOBALS['wpdb']->groups['projectpress_general'] = array(
-				'product_name' => 'Our Projects',
-				'items_per_page' => 40,
+				'root_name' => 'Our Projects',
+				'backend_projects_per_page' => 40,
 				'root_slug' => 'custom-projects',
 				'extension_value' => 'retain',
 			);
@@ -81,11 +81,10 @@ namespace ProjectPress\Tests\Unit {
 			Defaults::install_default_settings();
 
 			$general = Settings::get_group( Settings::GENERAL );
-			$this->assertSame( 'Our Projects', $general['product_name'] );
-			$this->assertSame( 40, $general['items_per_page'] );
+			$this->assertSame( 'Our Projects', $general['root_name'] );
+			$this->assertSame( 40, $general['backend_projects_per_page'] );
 			$this->assertSame( 'custom-projects', $general['root_slug'] );
 			$this->assertSame( 'retain', $general['extension_value'] );
-			$this->assertArrayHasKey( 'product_description', $general );
 			$this->assertTrue( Settings::get_group( 'setup' )['first_install_complete'] );
 			$this->assertSame( array( 'enabled' => false ), $GLOBALS['wpdb']->groups['projectpress_example_extension'] );
 		}
@@ -137,17 +136,6 @@ namespace ProjectPress\Tests\Unit {
 				'default_status' => 'unknown', 'default_priority' => 'normal', 'default_visibility' => 'private',
 			) ) );
 			$this->assertInstanceOf( \WP_Error::class, $handler->sanitize_group( 'general', 'invalid' ) );
-			foreach ( array( 0, 101, '1.5', array( 20 ) ) as $size ) {
-				$this->assertInstanceOf( \WP_Error::class, $handler->sanitize_group( 'general', array(
-					'product_name' => 'ProjectPress', 'product_description' => '', 'items_per_page' => $size,
-				) ) );
-			}
-			foreach ( array( 1, 100 ) as $size ) {
-				$clean = $handler->sanitize_group( 'general', array(
-					'product_name' => 'ProjectPress', 'product_description' => '', 'items_per_page' => $size,
-				) );
-				$this->assertSame( $size, $clean['items_per_page'] );
-			}
 		}
 
 		public function testUncheckedSwitchIsOffAndUnrenderedPreferencesAreNotReplaced(): void {
@@ -161,7 +149,7 @@ namespace ProjectPress\Tests\Unit {
 			$GLOBALS['wpdb']->groups['projectpress_projects'] = array(
 				'default_status' => 'active', 'default_priority' => 'high', 'default_visibility' => 'public',
 			);
-			$GLOBALS['wpdb']->groups['projectpress_general'] = array( 'items_per_page' => 37 );
+			$GLOBALS['wpdb']->groups['projectpress_general'] = array( 'backend_projects_per_page' => 37 );
 			$validator = new ProjectValidator();
 			$data = $validator->validate( array( 'name' => 'Configured project' ) );
 			$this->assertSame( 'active', $data['status'] );

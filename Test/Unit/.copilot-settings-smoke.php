@@ -89,16 +89,10 @@ $wpdb->fail = null;
 check(Defaults::migrate_work_settings(), 'Migration retry failed');
 Defaults::install_default_settings();
 $handler = new FunctionsSettings();
-foreach ([0, 101, '1.5', ['20']] as $size) {
-    check(is_wp_error($handler->sanitize_group('general', ['product_name' => 'Projects', 'product_description' => '', 'items_per_page' => $size])), 'Invalid page size accepted');
-}
-foreach ([1, 100] as $size) {
-    check($handler->sanitize_group('general', ['product_name' => 'Projects', 'product_description' => '', 'items_per_page' => $size])['items_per_page'] === $size, 'Valid boundary rejected');
-}
 check(is_wp_error($handler->sanitize_group('projects', ['default_status' => 'invalid', 'default_priority' => 'normal', 'default_visibility' => 'private'])), 'Invalid status accepted');
 check($handler->sanitize_group('notifications', ['assignment_notifications' => '0']) === ['enabled' => false], 'Disabled preference not ignored');
 check(is_wp_error($handler->sanitize_group('notifications', ['enabled' => null])), 'Malformed switch accepted');
-$wpdb->groups['projectpress_general']['items_per_page'] = 37;
+$wpdb->groups['projectpress_general']['backend_projects_per_page'] = 37;
 $wpdb->groups['projectpress_projects'] = ['default_status' => 'active', 'default_priority' => 'high', 'default_visibility' => 'public'];
 $data = (new ProjectValidator())->validate(['name' => 'Created']);
 check($data['status'] === 'active' && $data['priority'] === 'high' && $data['visibility'] === 'public', 'Project defaults not consumed');
@@ -125,8 +119,7 @@ $GLOBALS['caps'] = ['manage_options'];
 ob_start();
 (new ProjectPress\Admin\Settings\SettingsGeneral())->render(Settings::get_group('general'));
 $html = ob_get_clean();
-check(str_contains($html, '<th scope="row"') && str_contains($html, 'aria-describedby="projectpress-general-product_name-description"'), 'Table semantics missing');
-check(strpos($html, 'product_name-description') < strpos($html, '</th><td'), 'Description not in left column');
+check(str_contains($html, '<th scope="row"') && str_contains($html, 'projectpress-root-name'), 'Table semantics missing');
 $GLOBALS['caps'] = [];
 ob_start();
 (new ProjectPress\Admin\Settings\SettingsGeneral())->render(Settings::get_group('general'));

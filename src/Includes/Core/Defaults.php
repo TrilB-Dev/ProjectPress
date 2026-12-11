@@ -171,7 +171,6 @@ final class Defaults {
             "general" => [
                 "root_name" => "ProjectPress",
                 "root_description" => __("Project management powered by ProjectPress.", "projectpress"),
-                "items_per_page" => 20,
                 "root_slug" => "projectpress",
                 "permalink" => "%project_root%/%module_type%/%module_post%",
                 "client_account_numbers_enabled" => true,

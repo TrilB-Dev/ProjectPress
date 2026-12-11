@@ -36,7 +36,8 @@ final class ProjectQuery {
 	 * @since 1.0.0
 	 */
 	public function __construct( array $arguments = array() ) {
-		$default_page_size = $arguments['per_page'] ?? Settings::get_group( Settings::GENERAL, array() )['items_per_page'] ?? 20;
+		$general_settings = Settings::get_group( Settings::GENERAL, array() );
+		$default_page_size = $arguments['per_page'] ?? $general_settings['backend_projects_per_page'] ?? 20;
 		$this->arguments = array(
 			'status' => SanitizationHelper::key( $arguments['status'] ?? '' ),
 			'priority' => SanitizationHelper::key( $arguments['priority'] ?? '' ),
