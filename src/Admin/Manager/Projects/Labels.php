@@ -13,6 +13,7 @@ use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
 use ProjectPress\Includes\Project\Core\ProjectClassificationRepository;
+use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 
 if (!defined("ABSPATH")) {
     exit();
@@ -27,7 +28,11 @@ final class Labels extends Classifications {
     public function __construct() {
         parent::__construct("pp_project_label", __("Labels", "projectpress"));
     }
-
+    /**
+     * Render the label delete modal.
+     *
+     * @since 1.0.0
+     */
     public function render(string $active_taxonomy = ""): void {
         $groups = ProjectClassificationRegistry::tab_groups();
         $modules = ProjectClassificationRegistry::modules();
@@ -49,7 +54,7 @@ final class Labels extends Classifications {
             <div class="card-header bg-transparent border-bottom py-3">
                 <div class="d-flex align-items-center gap-3">
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary p-3">
-                        <?php echo \ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper::icon("tags", ["aria-hidden" => "true"]); ?>
+                        <?php echo FAHelper::icon("tags", ["aria-hidden" => "true"]); ?>
                     </span>
                     <div>
                         <h2 class="h4 mb-1"><?php esc_html_e("Labels &amp; Classifications", "projectpress"); ?></h2>
@@ -134,14 +139,54 @@ final class Labels extends Classifications {
                                 <?php echo DataTablesHelper::table(
                                     "projectpress-" . sanitize_html_class($taxonomy) . "-table",
                                     [
-                                        ["field" => "checkbox", "title" => "", "searchable" => false, "orderable" => false, "defaultContent" => ""],
-                                        ["field" => "name", "title" => __("Name", "projectpress"), "escape" => false, "defaultContent" => ""],
-                                        ["field" => "slug", "title" => __("Slug", "projectpress"), "escape" => false, "defaultContent" => ""],
-                                        ["field" => "colour", "title" => __("Colour", "projectpress"), "escape" => false, "defaultContent" => ""],
-                                        ["field" => "icon", "title" => __("Icon", "projectpress"), "defaultContent" => ""],
-                                        ["field" => "enabled", "title" => __("Status", "projectpress"), "defaultContent" => ""],
-                                        ["field" => "available", "title" => __("Available To", "projectpress"), "defaultContent" => ""],
-                                        ["field" => "actions", "title" => __("Actions", "projectpress"), "searchable" => false, "orderable" => false, "escape" => false, "defaultContent" => ""],
+                                        [
+                                            "field" => "checkbox", 
+                                            "title" => "", 
+                                            "searchable" => false, 
+                                            "orderable" => false, 
+                                            "defaultContent" => ""
+                                        ],
+                                        [
+                                            "field" => "name", 
+                                            "title" => __("Name", "projectpress"), 
+                                            "escape" => false, 
+                                            "defaultContent" => ""
+                                        ],
+                                        [
+                                            "field" => "slug", 
+                                            "title" => __("Slug", "projectpress"), 
+                                            "escape" => false, 
+                                            "defaultContent" => ""
+                                        ],
+                                        [
+                                            "field" => "colour", 
+                                            "title" => __("Colour", "projectpress"), 
+                                            "escape" => false, 
+                                            "defaultContent" => ""
+                                        ],
+                                        [
+                                            "field" => "icon", 
+                                            "title" => __("Icon", "projectpress"), 
+                                            "defaultContent" => ""
+                                        ],
+                                        [
+                                            "field" => "enabled", 
+                                            "title" => __("Status", "projectpress"), 
+                                            "defaultContent" => ""
+                                        ],
+                                        [
+                                            "field" => "available", 
+                                            "title" => __("Available To", "projectpress"), 
+                                            "defaultContent" => ""
+                                        ],
+                                        [
+                                            "field" => "actions", 
+                                            "title" => __("Actions", "projectpress"), 
+                                            "searchable" => false, 
+                                            "orderable" => false, 
+                                            "escape" => false, 
+                                            "defaultContent" => ""
+                                        ],
                                     ],
                                     $rows,
                                     [
@@ -169,7 +214,14 @@ final class Labels extends Classifications {
         <?php $this->render_label_delete_modal(); ?>
         <?php
     }
-
+    /**
+     * Generate the action buttons for a label.
+     *
+     * @param string $taxonomy Taxonomy name.
+     * @param \WP_Term $term Term for which to generate actions.
+     * @return string HTML for the action buttons.
+     * @since 1.0.0
+     */
     private function label_actions(string $taxonomy, \WP_Term $term): string {
         $edit_id = "projectpress-label-edit-" . sanitize_key($taxonomy) . "-" . $term->term_id;
         return
@@ -197,7 +249,15 @@ final class Labels extends Classifications {
             ) .
             "</div>";
     }
-
+    /**
+     * Render the label modal.
+     *
+     * @param string $taxonomy Taxonomy name.
+     * @param string $title Modal title.
+     * @param \WP_Term|null $term Term being edited, or null for creation.
+     * @param array $modules Modules associated with the label.
+     * @since 1.0.0
+     */
     private function render_label_modal(string $taxonomy, string $title, ?\WP_Term $term, array $modules): void {
         $term_id = $term ? (int) $term->term_id : 0;
         $modal_id = $term
@@ -302,7 +362,11 @@ final class Labels extends Classifications {
         </div>
         <?php
     }
-
+    /**
+     * Render the label delete modal.
+     *
+     * @since 1.0.0
+     */ 
     private function render_label_delete_modal(): void {
         ?>
         <div class="modal fade" id="projectpress-classification-delete-modal" tabindex="-1" aria-hidden="true">
