@@ -40,7 +40,7 @@ final class Labels extends Classifications {
          * @var string
          * @since 1.0.0
          */
-        $groups = ProjectClassificationRegistry::tab_groups();
+        $tabs = ProjectClassificationRegistry::tab_groups();
         /**
          * Active taxonomy key.
          *
@@ -74,7 +74,7 @@ final class Labels extends Classifications {
          *
          * @since 1.0.0
          */
-        foreach ($groups as $taxonomies) {
+        foreach ($tabs as $taxonomies) {
             foreach ($taxonomies as $taxonomy => $label) {
                 if ("" === $first_taxonomy) {
                     $first_taxonomy = $taxonomy;
@@ -101,7 +101,7 @@ final class Labels extends Classifications {
             <div class="card-body p-0">
                 <div class="navbar">
                     <ul class="nav nav-tabs px-3 pt-3" role="tablist">
-                        <?php foreach ($groups as $group => $taxonomies): ?>
+                        <?php foreach ($tabs as $group => $taxonomies): ?>
                             <?php foreach ($taxonomies as $taxonomy => $label): ?>
                                 <li class="nav-item" role="presentation">
                                     <button
@@ -121,7 +121,7 @@ final class Labels extends Classifications {
                     </ul>
                 </div>
                 <div class="tab-content p-3">
-                    <?php foreach ($groups as $group => $taxonomies): ?>
+                    <?php foreach ($tabs as $group => $taxonomies): ?>
                         <?php foreach ($taxonomies as $taxonomy => $label): ?>
                             <?php
                             $terms = $repository->terms($taxonomy);
@@ -165,14 +165,31 @@ final class Labels extends Classifications {
                             >
                                 <div class="align-items-right justify-content-between gap-3 mb-3">
                                     <h3 class="h5 mb-0"><?php echo esc_html($label); ?></h3>
-                                    <button
-                                        type="button"
-                                        class="btn btn-primary"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#projectpress-label-create-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
-                                    >
-                                        <?php esc_html_e("Add", "projectpress"); ?>
-                                    </button>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <?php if (in_array($taxonomy, ["pp_status", "pp_priority"], true)): ?>
+                                            <?php echo FormFieldHelper::bootstrap_select(
+                                                "projectpress_" . sanitize_key($taxonomy) . "_available_filter",
+                                                [
+                                                    "id" => "projectpress-" . sanitize_key($taxonomy) . "-availability-filter",
+                                                    "data" => ["" => __("All modules", "projectpress")] + $modules,
+                                                    "selected" => "",
+                                                    "live_search" => true,
+                                                    "dropup_auto" => true,
+                                                    "container" => "body",
+                                                    "width" => "240px",
+                                                    "data_projectpress_available_filter" => $taxonomy,
+                                                ],
+                                            ); ?>
+                                        <?php endif; ?>
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#projectpress-label-create-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
+                                        >
+                                            <?php esc_html_e("Add", "projectpress"); ?>
+                                        </button>
+                                    </div>
                                 </div>
                                 <?php echo DataTablesHelper::table(
                                     "projectpress-" . sanitize_html_class($taxonomy) . "-table",
@@ -241,7 +258,7 @@ final class Labels extends Classifications {
             </div>
         </div>
 
-        <?php foreach ($groups as $group => $taxonomies): ?>
+        <?php foreach ($tabs as $tab => $taxonomies): ?>
             <?php foreach ($taxonomies as $taxonomy => $label): ?>
                 <?php $this->render_label_modal($taxonomy, $label, null, $modules); ?>
                 <?php foreach ($repository->terms($taxonomy) as $term): ?>

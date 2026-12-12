@@ -61,6 +61,7 @@ function initializeTable(element) {
     instances.set(element, instance);
     selections.set(element, new Set());
     bindCheckboxSelection(element, instance);
+    bindAvailabilityFilter(element, instance);
     element.dispatchEvent(new CustomEvent('projectpress:datatables:initialized', {
       detail: { instance, table: element },
     }));
@@ -74,6 +75,31 @@ function initializeTable(element) {
     element.classList.add('projectpress-datatables-error');
     return null;
   }
+}
+
+function bindAvailabilityFilter(element, instance) {
+  const pane = element.closest('.tab-pane');
+  const filter = pane?.querySelector('select[name$="_available_filter"]');
+  if (!filter) {
+    return;
+  }
+
+  const headers = Array.from(element.querySelectorAll('thead th'));
+  const availableIndex = headers.findIndex((header) => header.dataset.field === 'available');
+  if (availableIndex < 0) {
+    return;
+  }
+
+  const applyFilter = () => {
+    const selected = filter.value ? String(filter.value) : '';
+    const moduleLabel = selected
+      ? String(filter.selectedOptions?.[0]?.textContent || '').trim()
+      : '';
+    instance.column(availableIndex).search(moduleLabel, false, true, true).draw();
+  };
+
+  filter.addEventListener('change', applyFilter);
+  filter.addEventListener('changed.bs.select', applyFilter);
 }
 
 function bindCheckboxSelection(element, instance) {
