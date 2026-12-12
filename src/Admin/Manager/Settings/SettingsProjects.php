@@ -6,6 +6,7 @@
  * @subpackage Admin\Settings
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Settings;
 
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
@@ -159,10 +160,6 @@ final class SettingsProjects {
                                         "data" => $status_options,
                                         "selected" => $default_status,
                                         "live_search" => true,
-                                        "dropup_auto" => true,
-                                        "container" => "body",
-                                        "size" => 8,
-                                        "width" => "100%",
                                         "disabled" => !$can_edit,
                                     ]
                                 ); ?>
@@ -190,10 +187,6 @@ final class SettingsProjects {
                                         "data" => $priority_options,
                                         "selected" => $default_priority,
                                         "live_search" => true,
-                                        "dropup_auto" => true,
-                                        "container" => "body",
-                                        "size" => 8,
-                                        "width" => "100%",
                                         "disabled" => !$can_edit,
                                     ]
                                 ); ?>
@@ -221,10 +214,6 @@ final class SettingsProjects {
                                         "data" => $visibility_options,
                                         "selected" => $default_visibility,
                                         "live_search" => true,
-                                        "dropup_auto" => true,
-                                        "container" => "body",
-                                        "size" => 8,
-                                        "width" => "100%",
                                         "disabled" => !$can_edit,
                                     ]
                                 ); ?>
@@ -248,9 +237,6 @@ final class SettingsProjects {
 										"data" => array( 0 => __( "No default type", "projectpress" ) ) + $project_type_options,
 										"selected" => $project_default_type_id,
 										"live_search" => true,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -276,9 +262,6 @@ final class SettingsProjects {
 											"selected_user" => __( "Selected user", "projectpress" ),
 										),
 										"selected" => $project_default_owner_policy,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -302,9 +285,6 @@ final class SettingsProjects {
 										"data" => array( 0 => __( "Select a user", "projectpress" ) ) + $project_owner_options,
 										"selected" => $project_default_owner_id,
 										"live_search" => true,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -328,9 +308,6 @@ final class SettingsProjects {
 										"data" => array( 0 => __( "No default team", "projectpress" ) ) + $project_team_options,
 										"selected" => $project_default_team_id,
 										"live_search" => true,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -356,9 +333,6 @@ final class SettingsProjects {
 											"automatic_with_manual_override" => __( "Automatic with authorised manual entry", "projectpress" ),
 										),
 										"selected" => $project_key_generation_mode,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -406,9 +380,6 @@ final class SettingsProjects {
 											"from_name_with_manual_override" => __( "Generate from name with authorised manual entry", "projectpress" ),
 										),
 										"selected" => $project_slug_generation,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -434,9 +405,6 @@ final class SettingsProjects {
 											"dashboard" => __( "Project dashboard", "projectpress" ),
 										),
 										"selected" => $frontend_landing_destination,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -462,9 +430,6 @@ final class SettingsProjects {
 											"dashboard" => __( "Project dashboard", "projectpress" ),
 										),
 										"selected" => $backend_landing_destination,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -491,9 +456,6 @@ final class SettingsProjects {
 											"planning" => __( "Planning", "projectpress" ),
 										),
 										"selected" => $project_default_workspace_tab,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -568,9 +530,6 @@ final class SettingsProjects {
 											"updated_at" => __( "Last updated", "projectpress" ),
 										),
 										"selected" => $project_list_order_by,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -593,9 +552,6 @@ final class SettingsProjects {
 											"DESC" => __( "Descending", "projectpress" ),
 										),
 										"selected" => $project_list_order,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -674,9 +630,6 @@ final class SettingsProjects {
 										"id" => "projectpress-week-start",
 										"data" => array( "inherit" => __( "Inherit WordPress setting", "projectpress" ) ) + $weekday_options,
 										"selected" => $project_week_start,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
@@ -704,9 +657,6 @@ final class SettingsProjects {
 										),
 										"selected" => $project_working_days,
 										"actions_box" => true,
-										"dropup_auto" => true,
-										"container" => "body",
-										"width" => "100%",
 										"disabled" => ! $can_edit,
 									)
 								); ?>
