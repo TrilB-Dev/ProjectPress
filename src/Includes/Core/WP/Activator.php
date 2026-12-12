@@ -14,6 +14,7 @@ namespace ProjectPress\Includes\Core\WP;
 use ProjectPress\Includes\Core\Capabilities;
 use ProjectPress\Includes\Core\Defaults;
 use ProjectPress\Includes\Core\Roles;
+use ProjectPress\Includes\Includes;
 use ProjectPress\Includes\Plugins\Plugins;
 use ProjectPress\Includes\Settings\SettingsManager;
 use ProjectPress\Includes\Settings\Settings;
@@ -47,12 +48,21 @@ final class Activator {
      * @return void
      */
     public static function activate(?array $callbacks = null): void {
+        if (function_exists("load_plugin_textdomain") && defined("PROJECTPRESS_FILE")) {
+            load_plugin_textdomain(
+                "projectpress",
+                false,
+                dirname(plugin_basename(PROJECTPRESS_FILE)) . "/languages",
+            );
+        }
+
         Settings::register_group("setup", [
             "first_install_complete" => false,
             "onboarding_steps_complete" => 0,
         ]);
 
         Plugins::get_instance()->init();
+        Includes::get_instance()->init();
         Database::install();
         Database::update();
         Roles::install();

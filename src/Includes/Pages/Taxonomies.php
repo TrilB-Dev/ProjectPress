@@ -94,39 +94,6 @@ final class Taxonomies {
         $definitions["pp_status"]["show_in_labels"] = true;
         $definitions["pp_priority"]["show_in_labels"] = true;
 
-        $parent_types = [
-            "pp_project_type" => ["Project Types", "project", $project_modules, true, []],
-            "pp_document_type" => ["Document Types", "content", ["document"], true, ["pp_document"]],
-            "pp_issue_type" => ["Issue Types", "governance", ["issue"], false, []],
-            "pp_dependency_type" => ["Dependency Types", "governance", ["dependency"], false, []],
-            "pp_decision_type" => ["Decision Types", "governance", ["decision"], false, []],
-            "pp_bug_type" => ["Bug Types", "quality", ["bug"], false, []],
-            "pp_bug_severity" => ["Bug Severities", "quality", ["bug"], false, []],
-            "pp_test_case_type" => ["Test Case Types", "quality", ["test_case"], false, []],
-            "pp_test_environment" => ["Test Environments", "quality", ["environment"], false, []],
-            "pp_sprint_type" => ["Sprint Types", "delivery", ["sprint"], false, []],
-            "pp_release_type" => ["Release Types", "delivery", ["release"], false, []],
-            "pp_deployment_type" => ["Deployment Types", "delivery", ["deployment"], false, []],
-            "pp_environment_type" => ["Environment Types", "delivery", ["environment"], false, []],
-            "pp_invoice_type" => ["Invoice Types", "financial", ["invoice"], false, []],
-            "pp_expense_type" => ["Expense Types", "financial", ["expense"], false, []],
-            "pp_component_type" => ["Component Types", "composition", ["component"], false, []],
-            "pp_package_type" => ["Package Types", "composition", ["package"], false, []],
-            "pp_asset_type" => ["Asset Types", "composition", ["asset"], false, []],
-            "pp_license_type" => ["Licence Types", "composition", ["license"], false, []],
-            "pp_provenance_type" => ["Provenance Types", "composition", ["provenance"], false, []],
-            "pp_relationship_type" => ["Relationship Types", "composition", ["composition"], false, []],
-            "pp_supplier_type" => ["Supplier Types", "composition", ["composition"], false, []],
-        ];
-
-        foreach ($parent_types as $taxonomy => [$label, $group, $modules, $hierarchical, $post_types]) {
-            $definitions[$taxonomy] = self::definition($label, $group, $modules, $hierarchical, $post_types);
-            $definitions[$taxonomy]["show_in_labels"] = false;
-        }
-
-        $definitions["pp_status"]["show_in_labels"] = true;
-        $definitions["pp_priority"]["show_in_labels"] = true;
-
         return $definitions;
     }
 
@@ -203,7 +170,14 @@ final class Taxonomies {
             "_pp_available" => [
                 "type" => "array",
                 "single" => true,
-                "show_in_rest" => true,
+                "show_in_rest" => [
+                    "schema" => [
+                        "type" => "array",
+                        "items" => [
+                            "type" => "string",
+                        ],
+                    ],
+                ],
                 "sanitize_callback" => "rest_sanitize_array",
             ],
         ];

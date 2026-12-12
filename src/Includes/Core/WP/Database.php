@@ -13,6 +13,7 @@ if (!defined("ABSPATH")) {
 }
 
 final class Database {
+    private static bool $synchronised = false;
     /**
      * Registered plugin tables.
      *
@@ -163,6 +164,9 @@ final class Database {
      * @since 1.0.0
      */
     public static function synchronise(): bool {
+        if (self::$synchronised) {
+            return true;
+        }
         Schema::register_tables();
         $success = true;
         foreach (array_keys(array_merge(self::$registered_core_tables, self::$registered_plugin_tables)) as $table) {
@@ -172,6 +176,9 @@ final class Database {
         }
         if ($success && function_exists("update_option")) {
             update_option("projectpress_db_version", defined("PROJECTPRESS_VERSION") ? PROJECTPRESS_VERSION : "1.0.0");
+        }
+        if ($success) {
+            self::$synchronised = true;
         }
         return $success;
     }
