@@ -71,18 +71,7 @@ final class Defaults {
      * @since 1.0.0
      */
     public static function install_defaults(): void {
-        //self::default_changelog_category();
-        //self::default_file_type();
-        //self::default_project_status();
-        //self::default_project_priority();
-        //self::default_project_visibility();
-        self::default_project_labels();
-        self::default_project_types();
-        self::default_project_categories();
-        self::default_document_type();
-        self::seed_classification_terms();
-        //self::default_tags();
-        //self::default_licences();
+        self::default_terms();
     }
     /**
      * Seed canonical classification terms and term meta during activation.
@@ -90,8 +79,84 @@ final class Defaults {
      * @return void
      * @since 1.0.0
      */
-    public static function seed_classification_terms(): void {
+    public static function default_terms(): void {
         $terms = [
+            "pp_project_category" => [
+                "Technology" => [
+                    "slug" => "technology",
+                    "description" => "Projects concerning software, infrastructure and digital systems.",
+                    "_pp_colour" => "#2563eb",
+                    "_pp_available" => ["project"],
+                ],
+                "Operations" => [
+                    "slug" => "operations",
+                    "description" => "Projects concerning internal processes and service delivery.",
+                    "_pp_colour" => "#15803d",
+                    "_pp_available" => ["project"],
+                ],
+                "Marketing" => [
+                    "slug" => "marketing",
+                    "description" => "Projects concerning campaigns, promotion and audience engagement.",
+                    "_pp_colour" => "#db2777",
+                    "_pp_available" => ["project"],
+                ],
+                "Design" => [
+                    "slug" => "design",
+                    "description" => "Projects concerning visual design and user experience.",
+                    "_pp_colour" => "#7c3aed",
+                    "_pp_available" => ["project"],
+                ],
+                "Finance" => [
+                    "slug" => "finance",
+                    "description" => "Projects concerning financial processes and management.",
+                    "_pp_colour" => "#b45309",
+                    "_pp_available" => ["project"],
+                ],
+                "Compliance" => [
+                    "slug" => "compliance",
+                    "description" => "Projects concerning regulatory obligations and organisational standards.",
+                    "_pp_colour" => "#475569",
+                    "_pp_available" => ["project"],
+                ],
+            ],
+            "pp_project_label" => [
+                "Internal" => [
+                    "slug" => "internal",
+                    "description" => "Work intended primarily for internal stakeholders.",
+                    "_pp_colour" => "#475569",
+                    "_pp_available" => ["project"],
+                ],
+                "Client-facing" => [
+                    "slug" => "client-facing",
+                    "description" => "Work involving client deliverables or experiences.",
+                    "_pp_colour" => "#2563eb",
+                    "_pp_available" => ["project"],
+                ],
+                "Cross-functional" => [
+                    "slug" => "cross-functional",
+                    "description" => "Work involving multiple departments or disciplines.",
+                    "_pp_colour" => "#7c3aed",
+                    "_pp_available" => ["project"],
+                ],
+                "Innovation" => [
+                    "slug" => "innovation",
+                    "description" => "Work exploring new approaches, products or capabilities.",
+                    "_pp_colour" => "#0891b2",
+                    "_pp_available" => ["project"],
+                ],
+                "Process Improvement" => [
+                    "slug" => "process-improvement",
+                    "description" => "Work improving the efficiency or quality of existing processes.",
+                    "_pp_colour" => "#15803d",
+                    "_pp_available" => ["project"],
+                ],
+                "External Dependency" => [
+                    "slug" => "external-dependency",
+                    "description" => "Work involving dependencies on external organisations or services.",
+                    "_pp_colour" => "#b45309",
+                    "_pp_available" => ["project"],
+                ],
+            ],
             "pp_status" => [
                 "Planning" => [
                     "slug" => "planning",
@@ -468,6 +533,82 @@ final class Defaults {
                     "_pp_available" => ["risk", "bug"],
                 ],
             ],
+            "pp_document_type" => [
+                "Specification" => [
+                    "slug" => "specification",
+                    "description" => "Requirements, technical specifications and acceptance criteria.",
+                    "_pp_colour" => "#2563eb",
+                    "_pp_icon" => "fa-solid fa-file-lines",
+                ],
+                "Plan" => [
+                    "slug" => "plan",
+                    "description" => "Project, delivery and implementation plans.",
+                    "_pp_colour" => "#7c3aed",
+                    "_pp_icon" => "fa-solid fa-list-check",
+                ],
+                "Guide" => [
+                    "slug" => "guide",
+                    "description" => "Instructions, procedures and reference documentation.",
+                    "_pp_colour" => "#0891b2",
+                    "_pp_icon" => "fa-solid fa-book-open",
+                ],
+                "Report" => [
+                    "slug" => "report",
+                    "description" => "Progress, analysis and project outcome reports.",
+                    "_pp_colour" => "#15803d",
+                    "_pp_icon" => "fa-solid fa-chart-column",
+                ],
+                "Meeting Record" => [
+                    "slug" => "meeting-record",
+                    "description" => "Meeting agendas, minutes and recorded actions.",
+                    "_pp_colour" => "#b45309",
+                    "_pp_icon" => "fa-solid fa-clipboard",
+                ],
+                "Policy" => [
+                    "slug" => "policy",
+                    "description" => "Policies, standards and governance documentation.",
+                    "_pp_colour" => "#475569",
+                    "_pp_icon" => "fa-solid fa-scale-balanced",
+                ],
+            ],
+            "pp_project_type" => [
+                "Development" => [
+                    "slug" => "development",
+                    "description" => "Creating or extending software, products and systems.",
+                    "_pp_colour" => "#2563eb",
+                    "_pp_icon" => "fa-solid fa-code",
+                ],
+                "Implementation" => [
+                    "slug" => "implementation",
+                    "description" => "Introducing an existing solution, service or process.",
+                    "_pp_colour" => "#0891b2",
+                    "_pp_icon" => "fa-solid fa-gears",
+                ],
+                "Maintenance" => [
+                    "slug" => "maintenance",
+                    "description" => "Maintaining and improving existing products or services.",
+                    "_pp_colour" => "#b45309",
+                    "_pp_icon" => "fa-solid fa-screwdriver-wrench",
+                ],
+                "Research" => [
+                    "slug" => "research",
+                    "description" => "Investigating opportunities, requirements and possible solutions.",
+                    "_pp_colour" => "#7c3aed",
+                    "_pp_icon" => "fa-solid fa-magnifying-glass",
+                ],
+                "Migration" => [
+                    "slug" => "migration",
+                    "description" => "Moving data, systems or services between environments.",
+                    "_pp_colour" => "#c2410c",
+                    "_pp_icon" => "fa-solid fa-right-left",
+                ],
+                "Operational" => [
+                    "slug" => "operational",
+                    "description" => "Coordinating ongoing business or service activities.",
+                    "_pp_colour" => "#15803d",
+                    "_pp_icon" => "fa-solid fa-business-time",
+                ],
+            ],
         ];
 
         foreach ($terms as $taxonomy => $taxonomy_terms) {
@@ -481,7 +622,7 @@ final class Defaults {
                 }
                 $term_id = is_array($result) ? (int) $result["term_id"] : (int) $result;
                 update_term_meta($term_id, "_pp_colour", $data["_pp_colour"]);
-                update_term_meta($term_id, "_pp_icon", "");
+                update_term_meta($term_id, "_pp_icon", $data["_pp_icon"]);
                 update_term_meta($term_id, "_pp_sort_order", 0);
                 update_term_meta($term_id, "_pp_enabled", 1);
                 update_term_meta($term_id, "_pp_available", $data["_pp_available"]);
@@ -635,395 +776,6 @@ final class Defaults {
             foreach ($terms as $term_id) {
                 wp_delete_term((int) $term_id, $taxonomy);
             }
-        }
-    }
-    /**
-     * Encode an array of parent IDs into a serialized string.
-     *
-     * @param array $ids The array of parent IDs.
-     * @return string|null The serialized string of parent IDs or null if empty.
-     * @since 1.0.0
-     */
-    private static function encode_parent_ids(array $ids = []): ?string {
-        $values = array_values(array_unique(array_filter(array_map("absint", $ids))));
-        return empty($values) ? null : serialize($values);
-    }
-    /**
-     * Get a map of term slugs to term IDs for a given taxonomy.
-     *
-     * @param string $taxonomy The taxonomy to retrieve terms for.
-     * @return array An associative array mapping term slugs to term IDs.
-     * @since 1.0.0
-     */
-    private static function get_term_id_map(string $taxonomy): array {
-        $terms = get_terms([
-            "taxonomy" => $taxonomy,
-            "hide_empty" => false,
-        ]);
-
-        if (is_wp_error($terms) || empty($terms)) {
-            return [];
-        }
-
-        $map = [];
-        foreach ($terms as $term) {
-            $map[$term->slug] = (int) $term->term_id;
-        }
-
-        return $map;
-    }
-    /**
-     * Define default document types.
-     *
-     * This method inserts the default document types into the database.
-     * @return void
-     * @since 1.0.0
-     */
-    public static function default_document_type(): void {
-        $document_type_options = [
-            "Specification" => [
-                "slug" => "specification",
-                "description" => "Requirements, technical specifications and acceptance criteria.",
-                "_pp_colour" => "#2563eb",
-                "_pp_icon" => "fa-solid fa-file-lines",
-            ],
-            "Plan" => [
-                "slug" => "plan",
-                "description" => "Project, delivery and implementation plans.",
-                "_pp_colour" => "#7c3aed",
-                "_pp_icon" => "fa-solid fa-list-check",
-            ],
-            "Guide" => [
-                "slug" => "guide",
-                "description" => "Instructions, procedures and reference documentation.",
-                "_pp_colour" => "#0891b2",
-                "_pp_icon" => "fa-solid fa-book-open",
-            ],
-            "Report" => [
-                "slug" => "report",
-                "description" => "Progress, analysis and project outcome reports.",
-                "_pp_colour" => "#15803d",
-                "_pp_icon" => "fa-solid fa-chart-column",
-            ],
-            "Meeting Record" => [
-                "slug" => "meeting-record",
-                "description" => "Meeting agendas, minutes and recorded actions.",
-                "_pp_colour" => "#b45309",
-                "_pp_icon" => "fa-solid fa-clipboard",
-            ],
-            "Policy" => [
-                "slug" => "policy",
-                "description" => "Policies, standards and governance documentation.",
-                "_pp_colour" => "#475569",
-                "_pp_icon" => "fa-solid fa-scale-balanced",
-            ],
-        ];
-        foreach ($document_type_options as $type => $data) {
-            if (!term_exists($type, "pp_document_type")) {
-                $result = wp_insert_term($type, "pp_document_type");
-                if (!is_wp_error($result)) {
-                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
-                    update_term_meta($result["term_id"], "_pp_icon", $data["_pp_icon"]);
-                } else {
-                    LoggerHelper::write_log(
-                        "ProjectPress: Failed to create document type term " .
-                            $type .
-                            ": " .
-                            $result->get_error_message(),
-                    );
-                }
-            }
-        }
-    }
-    /**
-     * Define default project types.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    private static function default_project_types(): void {
-        $project_type_options = [
-            "Development" => [
-                "slug" => "development",
-                "description" => "Creating or extending software, products and systems.",
-                "_pp_colour" => "#2563eb",
-                "_pp_icon" => "fa-solid fa-code",
-            ],
-            "Implementation" => [
-                "slug" => "implementation",
-                "description" => "Introducing an existing solution, service or process.",
-                "_pp_colour" => "#0891b2",
-                "_pp_icon" => "fa-solid fa-gears",
-            ],
-            "Maintenance" => [
-                "slug" => "maintenance",
-                "description" => "Maintaining and improving existing products or services.",
-                "_pp_colour" => "#b45309",
-                "_pp_icon" => "fa-solid fa-screwdriver-wrench",
-            ],
-            "Research" => [
-                "slug" => "research",
-                "description" => "Investigating opportunities, requirements and possible solutions.",
-                "_pp_colour" => "#7c3aed",
-                "_pp_icon" => "fa-solid fa-magnifying-glass",
-            ],
-            "Migration" => [
-                "slug" => "migration",
-                "description" => "Moving data, systems or services between environments.",
-                "_pp_colour" => "#c2410c",
-                "_pp_icon" => "fa-solid fa-right-left",
-            ],
-            "Operational" => [
-                "slug" => "operational",
-                "description" => "Coordinating ongoing business or service activities.",
-                "_pp_colour" => "#15803d",
-                "_pp_icon" => "fa-solid fa-business-time",
-            ],
-        ];
-        foreach ($project_type_options as $type => $data) {
-            if (!term_exists($type, "pp_project_type")) {
-                $result = wp_insert_term($type, "pp_project_type");
-                if (!is_wp_error($result)) {
-                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
-                    update_term_meta($result["term_id"], "_pp_icon", $data["_pp_icon"]);
-                } else {
-                    LoggerHelper::write_log(
-                        "ProjectPress: Failed to create project type term " .
-                            $type .
-                            ": " .
-                            $result->get_error_message(),
-                    );
-                }
-            }
-        }
-    }
-    /**
-     * Set default project categories.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    private static function default_project_categories(): void {
-        $project_category_options = [
-            "Technology" => [
-                "slug" => "technology",
-                "description" => "Projects concerning software, infrastructure and digital systems.",
-                "_pp_colour" => "#2563eb",
-                "_pp_icon" => "fa-solid fa-laptop-code",
-            ],
-            "Operations" => [
-                "slug" => "operations",
-                "description" => "Projects concerning internal processes and service delivery.",
-                "_pp_colour" => "#15803d",
-                "_pp_icon" => "fa-solid fa-gears",
-            ],
-            "Marketing" => [
-                "slug" => "marketing",
-                "description" => "Projects concerning campaigns, promotion and audience engagement.",
-                "_pp_colour" => "#db2777",
-                "_pp_icon" => "fa-solid fa-bullhorn",
-            ],
-            "Design" => [
-                "slug" => "design",
-                "description" => "Projects concerning visual design and user experience.",
-                "_pp_colour" => "#7c3aed",
-                "_pp_icon" => "fa-solid fa-palette",
-            ],
-            "Finance" => [
-                "slug" => "finance",
-                "description" => "Projects concerning financial processes and management.",
-                "_pp_colour" => "#b45309",
-                "_pp_icon" => "fa-solid fa-coins",
-            ],
-            "Compliance" => [
-                "slug" => "compliance",
-                "description" => "Projects concerning regulatory obligations and organisational standards.",
-                "_pp_colour" => "#475569",
-                "_pp_icon" => "fa-solid fa-scale-balanced",
-            ],
-        ];
-        foreach ($project_category_options as $category => $data) {
-            if (!term_exists($category, "pp_project_category")) {
-                $result = wp_insert_term($category, "pp_project_category");
-                if (!is_wp_error($result)) {
-                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
-                    update_term_meta($result["term_id"], "_pp_icon", $data["_pp_icon"]);
-                } else {
-                    LoggerHelper::write_log(
-                        "ProjectPress: Failed to create project category term " .
-                            $category .
-                            ": " .
-                            $result->get_error_message(),
-                    );
-                }
-            }
-        }
-    }
-    /**
-     * Define default project labels.
-     *
-     * This method inserts the default project labels into the database.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    private static function default_project_labels(): void {
-        $project_label_options = [
-            "Internal" => [
-                "slug" => "internal",
-                "description" => "Work intended primarily for internal stakeholders.",
-                "_pp_colour" => "#475569",
-                "_pp_icon" => "fa-solid fa-building",
-            ],
-            "Client-facing" => [
-                "slug" => "client-facing",
-                "description" => "Work involving client deliverables or experiences.",
-                "_pp_colour" => "#2563eb",
-                "_pp_icon" => "fa-solid fa-handshake",
-            ],
-            "Cross-functional" => [
-                "slug" => "cross-functional",
-                "description" => "Work involving multiple departments or disciplines.",
-                "_pp_colour" => "#7c3aed",
-                "_pp_icon" => "fa-solid fa-people-group",
-            ],
-            "Innovation" => [
-                "slug" => "innovation",
-                "description" => "Work exploring new approaches, products or capabilities.",
-                "_pp_colour" => "#0891b2",
-                "_pp_icon" => "fa-solid fa-lightbulb",
-            ],
-            "Process Improvement" => [
-                "slug" => "process-improvement",
-                "description" => "Work improving the efficiency or quality of existing processes.",
-                "_pp_colour" => "#15803d",
-                "_pp_icon" => "fa-solid fa-arrow-trend-up",
-            ],
-            "External Dependency" => [
-                "slug" => "external-dependency",
-                "description" => "Work involving dependencies on external organisations or services.",
-                "_pp_colour" => "#b45309",
-                "_pp_icon" => "fa-solid fa-link",
-            ],
-        ];
-        foreach ($project_label_options as $label => $data) {
-            if (!term_exists($label, "pp_project_label")) {
-                $result = wp_insert_term($label, "pp_project_label");
-                if (!is_wp_error($result)) {
-                    update_term_meta($result["term_id"], "_pp_colour", $data["_pp_colour"]);
-                    update_term_meta($result["term_id"], "_pp_icon", $data["_pp_icon"]);
-                } else {
-                    LoggerHelper::write_log(
-                        "ProjectPress: Failed to create project label term " .
-                            $label .
-                            ": " .
-                            $result->get_error_message(),
-                    );
-                }
-            }
-        }
-    }
-    /**
-     * Define default project visibility values.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    private static function default_project_visibility(): void {
-        $visibility_options = [
-            "Private" => [
-                "slug" => "private",
-                "description" => "Only authorised users can view the project.",
-                "_pp_colour" => "#475569",
-            ],
-            "Team" => [
-                "slug" => "team",
-                "description" => "Assigned project teams can view the project.",
-                "_pp_colour" => "#2563eb",
-            ],
-            "Public" => [
-                "slug" => "public",
-                "description" => "The project is available through supported public views.",
-                "_pp_colour" => "#15803d",
-            ],
-        ];
-
-        foreach ($visibility_options as $visibility => $data) {
-            $term = term_exists($visibility, "pp_project_visibility");
-            if (!$term) {
-                $result = wp_insert_term($visibility, "pp_project_visibility", ["slug" => $data["slug"]]);
-            } else {
-                $result = $term;
-            }
-
-            if (is_wp_error($result)) {
-                LoggerHelper::write_log(
-                    "ProjectPress: Failed to create project visibility term " .
-                        $visibility .
-                        ": " .
-                        $result->get_error_message(),
-                );
-                continue;
-            }
-
-            $term_id = is_array($result) ? (int) $result["term_id"] : (int) $result;
-            update_term_meta($term_id, "_pp_colour", $data["_pp_colour"]);
-            update_term_meta($term_id, "_pp_enabled", 1);
-        }
-    }
-
-    /**
-     * Define default project priorities.
-     *
-     * This method inserts the default project priorities into the database.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    public static function default_project_priority(): void {
-        $priority_options = [
-            "Low" => [
-                "slug" => "low",
-                "description" => "Project has a low level of urgency.",
-                "_pp_colour" => "#6c757d",
-            ],
-            "Normal" => [
-                "slug" => "normal",
-                "description" => "Project follows standard scheduling and attention.",
-                "_pp_colour" => "#2563eb",
-            ],
-            "High" => [
-                "slug" => "high",
-                "description" => "Project requires elevated attention.",
-                "_pp_colour" => "#b45309",
-            ],
-            "Urgent" => [
-                "slug" => "urgent",
-                "description" => "Project requires immediate attention.",
-                "_pp_colour" => "#b91c1c",
-            ],
-        ];
-        foreach ($priority_options as $priority => $data) {
-            $term = term_exists($priority, "pp_priority");
-            if (!$term) {
-                $result = wp_insert_term($priority, "pp_priority", ["slug" => $data["slug"]]);
-            } else {
-                $result = $term;
-            }
-
-            if (is_wp_error($result)) {
-                LoggerHelper::write_log(
-                    "ProjectPress: Failed to create project priority term " .
-                        $priority .
-                        ": " .
-                        $result->get_error_message(),
-                );
-                continue;
-            }
-
-            $term_id = is_array($result) ? (int) $result["term_id"] : (int) $result;
-            update_term_meta($term_id, "_pp_colour", $data["_pp_colour"]);
-            update_term_meta($term_id, "_pp_enabled", 1);
         }
     }
     /**

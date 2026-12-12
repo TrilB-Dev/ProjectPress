@@ -172,11 +172,41 @@ class Plugin {
      * @since 1.0.0
      */
     private function define_core_hooks(): void {
+        /**
+         * Include core classes and initialize properties.
+         *
+         * @since 1.0.0
+         */
         $this->includes = Includes::get_instance();
+        /**
+         * Assets helper.
+         *
+         * @since 1.0.0
+         */
         $this->assets = new Assets();
+        /**
+         * Register assets.
+         *
+         * @since 1.0.0
+         */
         $this->assets->register();
+        /**
+         * Admin helper.
+         *
+         * @since 1.0.0
+         */
         $this->admin = new Admin($this->assets);
+        /**
+         * Frontend helper.
+         *
+         * @since 1.0.0
+         */
         $this->frontend = new Frontend();
+        /**
+         * Plugins helper.
+         *
+         * @since 1.0.0
+         */
         $this->plugins = Plugins::get_instance();
 
         $this->loader->add_action("init", $this->includes, "init");
