@@ -14,6 +14,20 @@ if (!defined("ABSPATH")) {
 
 final class Database {
     /**
+     * Synchronised database version.
+     *
+     * @var string|null
+     * @since 1.0.0
+     */
+    private static ?string $synchronised_version = null;
+    /**
+     * Whether the database is synchronised.
+     *
+     * @var bool
+     * @since 1.0.0
+     */
+    private static bool $synchronised = false;
+    /**
      * Registered plugin tables.
      *
      * @var array<string, callable>
@@ -137,6 +151,9 @@ final class Database {
         if (self::table_exists($table)) {
             $statement = self::avoid_duplicate_unique_indexes($table, $statement);
         }
+        if ("clients" === $table && self::table_has_unique_key($table, "account_number")) {
+            $statement = self::remove_table_line($statement, "UNIQUE KEY account_number");
+        }
         $result = dbDelta($statement);
         return self::table_exists($table) && is_array($result);
     }
@@ -168,14 +185,57 @@ final class Database {
         }
 
         foreach (array_keys($existing_unique_names) as $index_name) {
-            $statement = preg_replace(
-                '/^\s*UNIQUE\s+KEY\s+`?' . preg_quote((string) $index_name, '/') . '`?\s*\([^;]*\),?\s*$/mi',
-                '',
-                $statement,
-            ) ?? $statement;
+            $statement =
+                preg_replace(
+                    "/^\s*UNIQUE\s+KEY\s+`?" . preg_quote((string) $index_name, "/") . '`?\s*\([^;]*\),?\s*$/mi',
+                    "",
+                    $statement,
+                ) ?? $statement;
         }
 
         return $statement;
+    }
+    /**
+     * Remove a line from a CREATE TABLE statement.
+     *
+     * @param string $statement CREATE TABLE SQL.
+     * @param string $needle Text to search for.
+     * @return string Filtered CREATE TABLE SQL.
+     */
+    private static function remove_table_line(string $statement, string $needle): string {
+        $lines = preg_split('/\r?\n/', $statement);
+        if (!is_array($lines)) {
+            return $statement;
+        }
+        $filtered = [];
+        foreach ($lines as $line) {
+            if (false !== stripos(trim($line), $needle)) {
+                continue;
+            }
+            $filtered[] = $line;
+        }
+        return implode("\n", $filtered);
+    }
+    /**
+     * Check if a table has a unique key.
+     *
+     * @param string $table Table name.
+     * @param string $index_name Index name.
+     * @return bool True if the table has the unique key, false otherwise.
+     */
+    private static function table_has_unique_key(string $table, string $index_name): bool {
+        global $wpdb;
+        $table_name = self::table_name($table);
+        $indexes = $wpdb->get_results("SHOW INDEX FROM `{$table_name}`", ARRAY_A);
+        if (!is_array($indexes)) {
+            return false;
+        }
+        foreach ($indexes as $index) {
+            if ((string) ($index["Key_name"] ?? "") === $index_name && 0 === (int) ($index["Non_unique"] ?? 1)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -203,6 +263,13 @@ final class Database {
      * @since 1.0.0
      */
     public static function synchronise(): bool {
+        if (self::$synchronised) {
+            return true;
+        }
+        $version = defined("PROJECTPRESS_VERSION") ? (string) PROJECTPRESS_VERSION : "1.0.0";
+        if (self::$synchronised_version === $version) {
+            return true;
+        }
         Schema::register_tables();
         $success = true;
         foreach (array_keys(array_merge(self::$registered_core_tables, self::$registered_plugin_tables)) as $table) {
@@ -212,6 +279,12 @@ final class Database {
         }
         if ($success && function_exists("update_option")) {
             update_option("projectpress_db_version", defined("PROJECTPRESS_VERSION") ? PROJECTPRESS_VERSION : "1.0.0");
+        }
+        if ($success) {
+            self::$synchronised_version = $version;
+        }
+        if ($success) {
+            self::$synchronised = true;
         }
         return $success;
     }

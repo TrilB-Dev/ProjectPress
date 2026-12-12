@@ -27,14 +27,14 @@ final class Defaults {
      */
     public static function project_status_labels(): array {
         return [
-            "planning" => __("Planning", "projectpress"),
-            "pending" => __("Pending", "projectpress"),
-            "active" => __("Active", "projectpress"),
-            "on_hold" => __("On Hold", "projectpress"),
-            "in_review" => __("In Review", "projectpress"),
-            "completed" => __("Completed", "projectpress"),
-            "cancelled" => __("Cancelled", "projectpress"),
-            "archived" => __("Archived", "projectpress"),
+            "planning" => "Planning",
+            "pending" => "Pending",
+            "active" => "Active",
+            "on_hold" => "On Hold",
+            "in_review" => "In Review",
+            "completed" => "Completed",
+            "cancelled" => "Cancelled",
+            "archived" => "Archived",
         ];
     }
 
@@ -497,10 +497,7 @@ final class Defaults {
     public static function install_default_settings(): void {
         if (!self::migrate_work_settings()) {
             wp_die(
-                esc_html__(
-                    "ProjectPress work settings could not be migrated. Existing values have been retained.",
-                    "projectpress",
-                ),
+                "ProjectPress work settings could not be migrated. Existing values have been retained.",
             );
         }
         $default_settings = self::default_settings();
@@ -516,7 +513,7 @@ final class Defaults {
             }
 
             if (!SettingsManager::set_group($section, $group_settings)) {
-                wp_die(esc_html__("ProjectPress default settings could not be saved.", "projectpress"));
+                wp_die("ProjectPress default settings could not be saved.");
             }
         }
     }
@@ -534,7 +531,7 @@ final class Defaults {
             ],
             "general" => [
                 "root_name" => "ProjectPress",
-                "root_description" => __("Project management powered by ProjectPress.", "projectpress"),
+                "root_description" => "Project management powered by ProjectPress.",
                 "root_slug" => "projectpress",
                 "permalink" => "%project_root%/%module_type%/%module_post%",
                 "client_account_numbers_enabled" => true,
@@ -546,8 +543,8 @@ final class Defaults {
                 "client_account_number_manual" => false,
             ],
             "projects" => [
-                "default_status" => self::PROJECT_STATUS_DEFAULT,
-                "default_priority" => self::PROJECT_PRIORITY_DEFAULT,
+                "default_status" => "planning",
+                "default_priority" => "normal",
                 "default_visibility" => self::PROJECT_VISIBILITY_DEFAULT,
                 "project_default_type_id" => 0,
                 "project_default_owner_policy" => "creator",
