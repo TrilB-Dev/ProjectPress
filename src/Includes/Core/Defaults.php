@@ -496,9 +496,7 @@ final class Defaults {
      */
     public static function install_default_settings(): void {
         if (!self::migrate_work_settings()) {
-            wp_die(
-                "ProjectPress work settings could not be migrated. Existing values have been retained.",
-            );
+            wp_die("ProjectPress work settings could not be migrated. Existing values have been retained.");
         }
         $default_settings = self::default_settings();
 
@@ -673,81 +671,6 @@ final class Defaults {
         }
 
         return $map;
-    }
-
-    /**
-     * Define default Project statuses.
-     *
-     * This method inserts the default Project statuses into the database.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    private static function default_project_status(): void {
-        $project_status_options = [
-            "Planning" => [
-                "slug" => "planning",
-                "description" => "Project scope and plans are being defined.",
-                "_pp_colour" => "#6c757d",
-            ],
-            "Pending" => [
-                "slug" => "pending",
-                "description" => "Project is awaiting approval or commencement.",
-                "_pp_colour" => "#b45309",
-            ],
-            "Active" => [
-                "slug" => "active",
-                "description" => "Project work is in progress.",
-                "_pp_colour" => "#2563eb",
-            ],
-            "On Hold" => [
-                "slug" => "on_hold",
-                "description" => "Project work is temporarily paused.",
-                "_pp_colour" => "#c2410c",
-            ],
-            "In Review" => [
-                "slug" => "in_review",
-                "description" => "Project deliverables are awaiting review.",
-                "_pp_colour" => "#7c3aed",
-            ],
-            "Completed" => [
-                "slug" => "completed",
-                "description" => "Project work has been completed.",
-                "_pp_colour" => "#15803d",
-            ],
-            "Cancelled" => [
-                "slug" => "cancelled",
-                "description" => "Project has been discontinued.",
-                "_pp_colour" => "#b91c1c",
-            ],
-            "Archived" => [
-                "slug" => "archived",
-                "description" => "Project has been archived.",
-                "_pp_colour" => "#475569",
-            ],
-        ];
-        foreach ($project_status_options as $status => $data) {
-            $term = term_exists($status, "pp_status");
-            if (!$term) {
-                $result = wp_insert_term($status, "pp_status", ["slug" => $data["slug"]]);
-            } else {
-                $result = $term;
-            }
-
-            if (is_wp_error($result)) {
-                LoggerHelper::write_log(
-                    "ProjectPress: Failed to create project status term " .
-                        $status .
-                        ": " .
-                        $result->get_error_message(),
-                );
-                continue;
-            }
-
-            $term_id = is_array($result) ? (int) $result["term_id"] : (int) $result;
-            update_term_meta($term_id, "_pp_colour", $data["_pp_colour"]);
-            update_term_meta($term_id, "_pp_enabled", 1);
-        }
     }
     /**
      * Define default document types.

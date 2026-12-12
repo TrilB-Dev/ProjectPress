@@ -13,6 +13,12 @@ if (!defined("ABSPATH")) {
 }
 
 final class Taxonomies {
+    /**
+     * Returns the taxonomy definitions.
+     *
+     * @return array
+     * @since 1.0.0
+     */
     public static function definitions(): array {
         $project_modules = ["project"];
         $content_modules = ["content", "document", "discussion", "note"];
@@ -57,8 +63,18 @@ final class Taxonomies {
             "pp_project_tag" => self::definition("Project Tags", "project", $project_modules),
             "pp_project_label" => self::definition("Project Labels", "project", $project_modules),
             "pp_project_visibility" => self::definition("Project Visibility", "project", $project_modules),
-            "pp_content_category" => self::definition("Content Categories", "content", $content_modules, true, ["pp_note", "pp_document", "pp_update", "pp_discussion"]),
-            "pp_content_tag" => self::definition("Content Tags", "content", $content_modules, false, ["pp_note", "pp_document", "pp_update", "pp_discussion"]),
+            "pp_content_category" => self::definition("Content Categories", "content", $content_modules, true, [
+                "pp_note",
+                "pp_document",
+                "pp_update",
+                "pp_discussion",
+            ]),
+            "pp_content_tag" => self::definition("Content Tags", "content", $content_modules, false, [
+                "pp_note",
+                "pp_document",
+                "pp_update",
+                "pp_discussion",
+            ]),
         ];
 
         $parent_types = [
@@ -96,8 +112,24 @@ final class Taxonomies {
 
         return $definitions;
     }
-
-    private static function definition(string $label, string $group, array $modules, bool $hierarchical = false, array $post_types = []): array {
+    /**
+     * Returns the taxonomy definition array.
+     *
+     * @param string $label
+     * @param string $group
+     * @param array $modules
+     * @param bool $hierarchical
+     * @param array $post_types
+     * @return array
+     * @since 1.0.0
+     */
+    private static function definition(
+        string $label,
+        string $group,
+        array $modules,
+        bool $hierarchical = false,
+        array $post_types = [],
+    ): array {
         return [
             "label" => $label,
             "group" => $group,
@@ -107,7 +139,12 @@ final class Taxonomies {
             "show_in_labels" => true,
         ];
     }
-
+    /**
+     * Registers the taxonomies.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public static function register(): void {
         foreach (self::definitions() as $taxonomy => $definition) {
             self::create(
@@ -118,7 +155,16 @@ final class Taxonomies {
             );
         }
     }
-
+    /**
+     * Creates a taxonomy if it does not exist.
+     *
+     * @param string $taxonomy
+     * @param string $label
+     * @param bool $hierarchical
+     * @param array $post_types
+     * @return bool
+     * @since 1.0.0
+     */
     private static function create(string $taxonomy, string $label, bool $hierarchical, array $post_types = []): bool {
         $created = true;
         if (!taxonomy_exists($taxonomy)) {
@@ -140,7 +186,12 @@ final class Taxonomies {
         }
         return $created;
     }
-
+    /**
+     * Returns the taxonomy meta fields.
+     *
+     * @return array
+     * @since 1.0.0
+     */
     private static function taxonomy_meta_fields(): array {
         return [
             "_pp_colour" => [
