@@ -34,10 +34,46 @@ final class Labels extends Classifications {
      * @since 1.0.0
      */
     public function render(string $active_taxonomy = ""): void {
+        /**
+         * Active taxonomy key.
+         *
+         * @var string
+         * @since 1.0.0
+         */
         $groups = ProjectClassificationRegistry::tab_groups();
+        /**
+         * Active taxonomy key.
+         *
+         * @var string
+         * @since 1.0.0
+         */
+        $active_taxonomy = $active_taxonomy;
+        /**
+         * Registered modules.
+         *
+         * @var array<string, callable>
+         * @since 1.0.0
+         */
         $modules = ProjectClassificationRegistry::modules();
+        /**
+         * Project classification repository.
+         *
+         * @var ProjectClassificationRepository
+         * @since 1.0.0
+         */
         $repository = new ProjectClassificationRepository();
+        /**
+         * First taxonomy key.
+         *
+         * @var string
+         * @since 1.0.0
+         */
         $first_taxonomy = "";
+        /**
+         * Iterate through groups to find the first taxonomy.
+         *
+         * @since 1.0.0
+         */
         foreach ($groups as $taxonomies) {
             foreach ($taxonomies as $taxonomy => $label) {
                 if ("" === $first_taxonomy) {
@@ -56,32 +92,34 @@ final class Labels extends Classifications {
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary p-3">
                         <?php echo FAHelper::icon("tags", ["aria-hidden" => "true"]); ?>
                     </span>
-                    <div>
+                    <div class="flex-grow-1">
                         <h2 class="h4 mb-1"><?php esc_html_e("Labels &amp; Classifications", "projectpress"); ?></h2>
                         <p class="text-secondary mb-0"><?php esc_html_e("Manage shared terms and control where each term is available.", "projectpress"); ?></p>
                     </div>
                 </div>
             </div>
             <div class="card-body p-0">
-                <ul class="nav nav-tabs px-3 pt-3" role="tablist">
-                    <?php foreach ($groups as $group => $taxonomies): ?>
-                        <?php foreach ($taxonomies as $taxonomy => $label): ?>
-                            <li class="nav-item" role="presentation">
-                                <button
-                                    type="button"
-                                    class="nav-link <?php echo $taxonomy === $active_taxonomy ? "active" : ""; ?>"
-                                    id="projectpress-label-tab-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
-                                    data-bs-toggle="tab"
-                                    data-bs-target="#projectpress-label-pane-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
-                                    role="tab"
-                                    aria-selected="<?php echo $taxonomy === $active_taxonomy ? "true" : "false"; ?>"
-                                >
-                                    <?php echo esc_html($label); ?>
-                                </button>
-                            </li>
+                <div class="navbar">
+                    <ul class="nav nav-tabs px-3 pt-3" role="tablist">
+                        <?php foreach ($groups as $group => $taxonomies): ?>
+                            <?php foreach ($taxonomies as $taxonomy => $label): ?>
+                                <li class="nav-item" role="presentation">
+                                    <button
+                                        type="button"
+                                        class="nav-link <?php echo $taxonomy === $active_taxonomy ? "active" : ""; ?>"
+                                        id="projectpress-label-tab-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
+                                        data-bs-toggle="tab"
+                                        data-bs-target="#projectpress-label-pane-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
+                                        role="tab"
+                                        aria-selected="<?php echo $taxonomy === $active_taxonomy ? "true" : "false"; ?>"
+                                    >
+                                        <?php echo esc_html($label); ?>
+                                    </button>
+                                </li>
+                            <?php endforeach; ?>
                         <?php endforeach; ?>
-                    <?php endforeach; ?>
-                </ul>
+                    </ul>
+                </div>
                 <div class="tab-content p-3">
                     <?php foreach ($groups as $group => $taxonomies): ?>
                         <?php foreach ($taxonomies as $taxonomy => $label): ?>
@@ -125,7 +163,7 @@ final class Labels extends Classifications {
                                 role="tabpanel"
                                 aria-labelledby="projectpress-label-tab-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
                             >
-                                <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                                <div class="align-items-right justify-content-between gap-3 mb-3">
                                     <h3 class="h5 mb-0"><?php echo esc_html($label); ?></h3>
                                     <button
                                         type="button"
@@ -300,8 +338,23 @@ final class Labels extends Classifications {
                             <table class="form-table table align-middle mb-0" role="presentation">
                                 <tbody>
                                     <tr>
-                                        <th scope="row"><?php echo FormFieldHelper::label($modal_id . "-name", __("Name", "projectpress")); ?></th>
-                                        <td><?php echo FormFieldHelper::text_input("name", $name, ["id" => $modal_id . "-name", "required" => true, "class" => "w-100"]); ?></td>
+                                        <th scope="row">
+                                            <?php echo FormFieldHelper::label(
+                                                $modal_id . "-name", 
+                                                __("Name", "projectpress")
+                                            ); ?>
+                                        </th>
+                                        <td>
+                                            <?php echo FormFieldHelper::text_input(
+                                                "name", 
+                                                $name, 
+                                                [
+                                                    "id" => $modal_id . "-name", 
+                                                    "required" => true, 
+                                                    "class" => "w-100"
+                                                ]
+                                            ); ?>
+                                        </td>
                                     </tr>
                                     <tr>
                                         <th scope="row"><?php echo FormFieldHelper::label($modal_id . "-slug", __("Slug", "projectpress")); ?></th>
