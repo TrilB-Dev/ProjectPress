@@ -57,14 +57,14 @@ final class ProjectValidator {
 		}
 
 		$allowed = array(
-			'status' => ProjectClassificationRepository::value_slugs('pp_project_status'),
-			'priority' => ProjectClassificationRepository::value_slugs('pp_project_priority'),
+			'status' => ProjectClassificationRepository::value_slugs('pp_status'),
+			'priority' => ProjectClassificationRepository::value_slugs('pp_priority'),
 			'visibility' => ProjectClassificationRepository::value_slugs('pp_project_visibility'),
 		);
 		$global_defaults = Settings::get_group( Settings::PROJECTS, array() );
 		$fallbacks = array(
-			'status' => ProjectClassificationRepository::value_default('pp_project_status', $global_defaults['default_status'] ?? '', 'planning'),
-			'priority' => ProjectClassificationRepository::value_default('pp_project_priority', $global_defaults['default_priority'] ?? '', 'normal'),
+			'status' => ProjectClassificationRepository::value_default('pp_status', $global_defaults['default_status'] ?? '', 'planning'),
+			'priority' => ProjectClassificationRepository::value_default('pp_priority', $global_defaults['default_priority'] ?? '', 'normal'),
 			'visibility' => ProjectClassificationRepository::value_default('pp_project_visibility', $global_defaults['default_visibility'] ?? '', 'private'),
 		);
 

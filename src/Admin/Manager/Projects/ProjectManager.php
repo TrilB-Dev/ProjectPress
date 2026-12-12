@@ -445,8 +445,8 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_project_restore", [$this->global_projects, "handle_global_restore"]);
 		add_action("admin_post_projectpress_project_delete", [$this->global_projects, "handle_global_delete"]);
 		add_action("admin_post_projectpress_projects_bulk", [$this->global_projects, "handle_global_bulk"]);
-		add_action("admin_post_projectpress_classification_save", [$this->types, "handle_save"]);
-		add_action("admin_post_projectpress_classification_delete", [$this->types, "handle_delete"]);
+		add_action("admin_post_projectpress_classification_save", [$this->labels, "handle_save"]);
+		add_action("admin_post_projectpress_classification_delete", [$this->labels, "handle_delete"]);
 		add_action("admin_post_projectpress_team_save", [$this->global_teams, "handle_global_save"]);
 		add_action("admin_post_projectpress_team_delete", [$this->global_teams, "handle_global_delete"]);
 		add_action("admin_post_projectpress_team_member_save", [$this->global_teams, "handle_global_member_save"]);
@@ -568,16 +568,16 @@ final class ProjectManager extends Manager {
 				);
 				break;
 			case "categories":
-				$this->categories->render();
+				$this->labels->render("pp_project_category");
 				break;
 			case "tags":
-				$this->tags->render();
+				$this->labels->render("pp_project_tag");
 				break;
 			case "types":
-				$this->types->render();
+				$this->labels->render("pp_project_type");
 				break;
 			case "labels":
-				$this->labels->render();
+				$this->labels->render(RequestHelper::get_key("taxonomy", ""));
 				break;
 			case "fields":
 				$this->fields->render();

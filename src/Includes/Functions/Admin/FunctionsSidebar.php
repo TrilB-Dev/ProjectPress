@@ -144,24 +144,6 @@ final class FunctionsSidebar {
                         "capability" => "projectpress_clients_view",
                     ],
                     [
-                        "label" => __("Types", "projectpress"),
-                        "icon" => "fa-solid fa-shapes",
-                        "link" => "projectpress&group=project-manager&tab=types",
-                        "capability" => "projectpress_projects_taxonomies",
-                    ],
-                    [
-                        "label" => __("Categories", "projectpress"),
-                        "icon" => "fa-solid fa-folder-tree",
-                        "link" => "projectpress&group=project-manager&tab=categories",
-                        "capability" => "projectpress_projects_taxonomies",
-                    ],
-                    [
-                        "label" => __("Tags", "projectpress"),
-                        "icon" => "fa-solid fa-tags",
-                        "link" => "projectpress&group=project-manager&tab=tags",
-                        "capability" => "projectpress_projects_taxonomies",
-                    ],
-                    [
                         "label" => __("Labels", "projectpress"),
                         "icon" => "fa-solid fa-tag",
                         "link" => "projectpress&group=project-manager&tab=labels",

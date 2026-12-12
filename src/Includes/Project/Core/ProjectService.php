@@ -187,7 +187,7 @@ final class ProjectService {
         }
         $project_defaults = Settings::get_group(Settings::PROJECTS, []);
         $restored_status = ProjectClassificationRepository::value_default(
-            "pp_project_status",
+            "pp_status",
             $project_defaults["default_status"] ?? "",
             "planning",
         );

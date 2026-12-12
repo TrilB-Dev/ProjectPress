@@ -68,8 +68,10 @@
 		if (classificationTrigger) {
 			const modal = document.querySelector('#projectpress-classification-delete-modal');
 			const idInput = modal?.querySelector('input[name="term_id"]');
+			const taxonomyInput = modal?.querySelector('input[name="taxonomy"]');
 			const message = modal?.querySelector('[data-classification-delete-message]');
 			if (idInput) idInput.value = classificationTrigger.dataset.classificationId || '';
+			if (taxonomyInput) taxonomyInput.value = classificationTrigger.dataset.classificationTaxonomy || '';
 			if (message) {
 				message.textContent = `Are you sure you want to delete ${classificationTrigger.dataset.classificationName || 'this classification'}?`;
 			}

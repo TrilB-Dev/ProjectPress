@@ -11,6 +11,7 @@ namespace ProjectPress\Includes\Project\Quality;
 
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -144,11 +145,23 @@ final class QualityService {
         if ("" === $title) {
             return new WP_Error("projectpress_quality_title_required", __("A title is required.", "projectpress"));
         }
+        $status = sanitize_key((string) ($input["status"] ?? ("bug" === $this->type ? "open" : "pending")));
+        $status_taxonomy = "bug" === $this->type ? "pp_status" : ("test_case" === $this->type ? "pp_status" : ("test_cycle" === $this->type ? "pp_status" : ""));
+        $status_module = "bug" === $this->type ? "bug" : ("test_case" === $this->type ? "test_case" : ("test_cycle" === $this->type ? "test_cycle" : "quality"));
+        $status_choices = "" !== $status_taxonomy ? ProjectClassificationRegistry::choices($status_taxonomy, $status_module) : [];
+        if (!empty($status_choices) && !array_key_exists($status, $status_choices)) {
+            return new WP_Error("projectpress_quality_status_invalid", __("The quality status is invalid.", "projectpress"));
+        }
+        $severity = sanitize_key((string) ($input["severity"] ?? "normal"));
+        $severity_choices = "bug" === $this->type ? ProjectClassificationRegistry::choices("pp_bug_severity", "bug") : [];
+        if (!empty($severity_choices) && !array_key_exists($severity, $severity_choices)) {
+            return new WP_Error("projectpress_quality_severity_invalid", __("The quality severity is invalid.", "projectpress"));
+        }
         return [
             "title" => $title,
             "description" => sanitize_textarea_field((string) ($input["description"] ?? "")),
-            "status" => sanitize_key((string) ($input["status"] ?? ("bug" === $this->type ? "open" : "pending"))),
-            "severity" => sanitize_key((string) ($input["severity"] ?? "normal")),
+            "status" => $status,
+            "severity" => $severity,
             "target_type" => sanitize_key((string) ($input["target_type"] ?? "")),
             "target_id" => absint($input["target_id"] ?? 0),
         ];

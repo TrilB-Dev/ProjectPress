@@ -312,8 +312,8 @@ final class Project {
 		}
 		$row["owner"] = $owner ? $owner->display_name : __("Unassigned", "projectpress");
 		$row["type"] = empty($type_names) ? __("Unassigned", "projectpress") : implode(", ", $type_names);
-		$row["status"] = $this->taxonomy_term_name("pp_project_status", $projects->get_status());
-		$row["priority"] = $this->taxonomy_term_name("pp_project_priority", $projects->get_priority());
+		$row["status"] = $this->taxonomy_term_name("pp_status", $projects->get_status());
+		$row["priority"] = $this->taxonomy_term_name("pp_priority", $projects->get_priority());
 		$row["start_date"] = $projects->get_start_date() ? $projects->get_start_date()->format("Y-m-d") : "";
 		$row["target_end_date"] = $projects->get_target_end_date() ? $projects->get_target_end_date()->format("Y-m-d") : "";
 		$modal_id = "projectpress-project-modal-" . absint($projects->get_id());
@@ -367,8 +367,8 @@ final class Project {
 			: "projectpress-new-project-modal";
 		$title_id = $modal_id . "-title";
 
-		$status_choices = $this->taxonomy_choices("pp_project_status");
-		$priority_choices = $this->taxonomy_choices("pp_project_priority");
+		$status_choices = $this->taxonomy_choices("pp_status");
+		$priority_choices = $this->taxonomy_choices("pp_priority");
 		$visibility_choices = $this->taxonomy_choices("pp_project_visibility");
 
 		$project_name = $project ? $project->get_name() : "";
@@ -380,10 +380,10 @@ final class Project {
 			: (string) get_current_user_id();
 		$project_status = $project
 			? $project->get_status()
-			: $this->taxonomy_default("pp_project_status", $defaults["default_status"] ?? "", "planning");
+			: $this->taxonomy_default("pp_status", $defaults["default_status"] ?? "", "planning");
 		$project_priority = $project
 			? $project->get_priority()
-			: $this->taxonomy_default("pp_project_priority", $defaults["default_priority"] ?? "", "normal");
+			: $this->taxonomy_default("pp_priority", $defaults["default_priority"] ?? "", "normal");
 		$project_visibility = $project
 			? $project->get_visibility()
 			: $this->taxonomy_default("pp_project_visibility", $defaults["default_visibility"] ?? "", "private");

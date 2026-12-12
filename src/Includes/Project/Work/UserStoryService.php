@@ -9,6 +9,8 @@
 
 namespace ProjectPress\Includes\Project\Work;
 
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
+
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
 use ProjectPress\Includes\Settings\Settings;
@@ -69,7 +71,8 @@ final class UserStoryService {
      * @since 1.0.0
      */
     public static function statuses(): array {
-        return ["backlog", "ready", "in_progress", "completed", "cancelled"];
+        $choices = ProjectClassificationRegistry::choices("pp_status", "story");
+        return array_keys($choices);
     }
     /**
      * Create.

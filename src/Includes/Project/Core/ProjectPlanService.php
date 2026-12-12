@@ -101,12 +101,47 @@ final class ProjectPlanService {
         ?FeatureRepository $features = null,
         ?UserStoryRepository $stories = null,
     ) {
+        /*
+         * Initialise the project plan service properties.
+         *
+         * @since 1.0.0
+         */
         $this->projects = $projects;
+        /*
+         * Initialise the project permissions.
+         *
+         * @since 1.0.0
+         */
         $this->permissions = $permissions;
+        /*
+         * Initialise the milestones.
+         *
+         * @since 1.0.0
+         */
         $this->milestones = $milestones;
+        /*
+         * Initialise the tasks.
+         *
+         * @since 1.0.0
+         */
         $this->tasks = $tasks;
+        /*
+         * Initialise the requirements.
+         *
+         * @since 1.0.0
+         */
         $this->requirements = $requirements ?? new RequirementRepository();
+        /*
+         * Initialise the features.
+         *
+         * @since 1.0.0
+         */
         $this->features = $features ?? new FeatureRepository();
+        /*
+         * Initialise the user stories.
+         *
+         * @since 1.0.0
+         */
         $this->stories = $stories ?? new UserStoryRepository();
     }
 

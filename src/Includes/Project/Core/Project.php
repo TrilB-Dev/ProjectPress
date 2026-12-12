@@ -154,8 +154,8 @@ final class Project {
         $this->description = (string) ($data["description"] ?? ($data["project_description"] ?? ""));
         $this->parent_id = self::nullable_id($data["parent_id"] ?? null);
         $this->owner_id = self::nullable_id($data["owner_id"] ?? null);
-        $this->status = (string) ($data["status"] ?? ProjectClassificationRepository::value_default("pp_project_status", "", "planning"));
-        $this->priority = (string) ($data["priority"] ?? ProjectClassificationRepository::value_default("pp_project_priority", "", "normal"));
+        $this->status = (string) ($data["status"] ?? ProjectClassificationRepository::value_default("pp_status", "", "planning"));
+        $this->priority = (string) ($data["priority"] ?? ProjectClassificationRepository::value_default("pp_priority", "", "normal"));
         $this->visibility = (string) ($data["visibility"] ?? ProjectClassificationRepository::value_default("pp_project_visibility", "", "private"));
         $this->start_date = self::date($data["start_date"] ?? null);
         $this->target_end_date = self::date($data["target_end_date"] ?? null);

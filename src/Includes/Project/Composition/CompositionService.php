@@ -9,6 +9,7 @@ namespace ProjectPress\Includes\Project\Composition;
 
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
 use WP_Error;
 if (!defined("ABSPATH")) {
     exit();
@@ -149,6 +150,11 @@ final class CompositionService {
         if ("relationship" !== $this->type && "sbom" !== $this->type && "" === $name) {
             return new WP_Error("projectpress_composition_name_required", __("A name is required.", "projectpress"));
         }
+        $relationship_type = sanitize_key((string) ($input["relationship_type"] ?? ""));
+        $relationship_choices = ProjectClassificationRegistry::choices("pp_relationship_type", "composition");
+        if (!empty($relationship_choices) && "" !== $relationship_type && !array_key_exists($relationship_type, $relationship_choices)) {
+            return new WP_Error("projectpress_composition_relationship_invalid", __("The composition relationship type is invalid.", "projectpress"));
+        }
         return [
             "name" => $name,
             "version" => sanitize_text_field((string) ($input["version"] ?? "")),
@@ -160,7 +166,7 @@ final class CompositionService {
             "source_id" => absint($input["source_id"] ?? 0),
             "target_type" => sanitize_key((string) ($input["target_type"] ?? "")),
             "target_id" => absint($input["target_id"] ?? 0),
-            "relationship_type" => sanitize_key((string) ($input["relationship_type"] ?? "")),
+            "relationship_type" => $relationship_type,
             "format" => sanitize_key((string) ($input["format"] ?? "generic")),
             "payload" => wp_json_encode($input["payload"] ?? []),
         ];

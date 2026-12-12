@@ -34,8 +34,8 @@ final class FunctionsSettings {
     public static function allowed_values(string $group): array {
         if ("projects" === $group) {
             return [
-                "default_status" => ProjectClassificationRepository::value_choices("pp_project_status"),
-                "default_priority" => ProjectClassificationRepository::value_choices("pp_project_priority"),
+                "default_status" => ProjectClassificationRepository::value_choices("pp_status"),
+                "default_priority" => ProjectClassificationRepository::value_choices("pp_priority"),
                 "default_visibility" => ProjectClassificationRepository::value_choices("pp_project_visibility"),
                 "project_default_owner_policy" => [
                     "creator" => __("Project creator", "projectpress"),
@@ -115,7 +115,7 @@ final class FunctionsSettings {
             "backlog" => __("Backlog", "projectpress"),
             "ready" => __("Ready", "projectpress"),
         ];
-        $output = ["default_task_priority" => ProjectClassificationRepository::value_choices("pp_project_priority")];
+        $output = ["default_task_priority" => ProjectClassificationRepository::value_choices("pp_priority")];
         foreach (
             [
                 "default_task_status" => TaskService::statuses(),

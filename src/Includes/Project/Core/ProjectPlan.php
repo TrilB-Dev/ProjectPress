@@ -85,11 +85,41 @@ final class ProjectPlan {
         array $features = [],
         array $user_stories = [],
     ) {
+        /*
+         * Initialise the project plan properties.
+         *
+         * @since 1.0.0
+         */
         $this->project_id = absint($project_id);
+        /*
+         * Initialise the milestones.
+         *
+         * @since 1.0.0
+         */
         $this->milestones = array_values($milestones);
+        /*
+         * Initialise the work items.
+         *
+         * @since 1.0.0
+         */
         $this->work_items = array_values($work_items);
+        /*
+         * Initialise the requirements.
+         *
+         * @since 1.0.0
+         */
         $this->requirements = array_values($requirements);
+        /*
+         * Initialise the features.
+         *
+         * @since 1.0.0
+         */
         $this->features = array_values($features);
+        /*
+         * Initialise the user stories.
+         *
+         * @since 1.0.0
+         */
         $this->user_stories = array_values($user_stories);
     }
 

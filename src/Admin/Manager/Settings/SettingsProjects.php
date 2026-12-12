@@ -29,8 +29,8 @@ final class SettingsProjects {
      */
     public function render(array $values): void {
         $can_edit = current_user_can("manage_options") || current_user_can("projectpress_settings_projects_edit");
-        $status_options = ProjectClassificationRepository::value_choices("pp_project_status");
-        $priority_options = ProjectClassificationRepository::value_choices("pp_project_priority");
+        $status_options = ProjectClassificationRepository::value_choices("pp_status");
+        $priority_options = ProjectClassificationRepository::value_choices("pp_priority");
         $visibility_options = ProjectClassificationRepository::value_choices("pp_project_visibility");
         $default_status = (string) ($values["default_status"] ?? "planning");
         $default_priority = (string) ($values["default_priority"] ?? "normal");

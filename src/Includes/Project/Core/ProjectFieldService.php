@@ -56,8 +56,23 @@ final class ProjectFieldService {
         ProjectRepository $projects,
         ProjectPermissions $permissions,
     ) {
+        /*
+         * Initialise the repository.
+         *
+         * @since 1.0.0
+         */
         $this->repository = $repository;
+        /*
+         * Initialise the project repository.
+         *
+         * @since 1.0.0
+         */
         $this->projects = $projects;
+        /*
+         * Initialise the project permissions.
+         *
+         * @since 1.0.0
+         */
         $this->permissions = $permissions;
     }
 

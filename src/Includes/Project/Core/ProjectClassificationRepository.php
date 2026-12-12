@@ -26,8 +26,9 @@ final class ProjectClassificationRepository {
      * Taxonomies that provide project status, priority, and visibility choices.
      *
      * @var array<string>
+     * @since 1.0.0
      */
-    private const PROJECT_VALUE_TAXONOMIES = ["pp_project_status", "pp_project_priority", "pp_project_visibility"];
+    private const PROJECT_VALUE_TAXONOMIES = ["pp_status", "pp_priority", "pp_project_visibility"];
     /**
      * Get enabled project type choices.
      *
@@ -36,6 +37,56 @@ final class ProjectClassificationRepository {
      */
     public static function type_choices(): array {
         return self::term_choices("pp_project_type");
+    }
+    /**
+     * Get enabled project status choices.
+     *
+     * @return array<int,string>
+     * @since 1.0.0
+     */
+    public static function status_choices(): array {
+        return self::term_choices("pp_status");
+    }
+    /**
+     * Get enabled project priority choices.
+     *
+     * @return array<int,string>
+     * @since 1.0.0
+     */
+    public static function priority_choices(): array {
+        return self::term_choices("pp_priority");
+    }
+    /**
+     * Get enabled project visibility choices.
+     *
+     * @return array<int,string>
+     * @since 1.0.0
+     */
+    public static function visibility_choices(): array {
+        return self::term_choices("pp_project_visibility");
+    }
+    /**
+     * Get enabled module choices for a given taxonomy.
+     *
+     * @param string $taxonomy Taxonomy name.
+     * @param string $module Module key.
+     * @return array<string,string>
+     * @since 1.0.0
+     */
+    public static function module_choices(string $taxonomy, string $module = ""): array {
+        return ProjectClassificationRegistry::choices($taxonomy, $module);
+    }
+    /**
+     * Check if a module is available for a given term.
+     *
+     * @param int $term_id Term ID.
+     * @param string $module Module key.
+     * @return bool True if the module is available, false otherwise.
+     * @since 1.0.0
+     */
+    public static function is_available(int $term_id, string $module): bool {
+        $available = (array) get_term_meta($term_id, "_pp_available", true);
+        return empty($available) || ProjectClassificationRegistry::is_available($module, $available);
     }
     /**
      * Get enabled term choices for a given taxonomy.
@@ -72,32 +123,11 @@ final class ProjectClassificationRepository {
      * @return array<string,string>
      * @since 1.0.0
      */
-    public static function value_choices(string $taxonomy): array {
-        if (!in_array($taxonomy, self::PROJECT_VALUE_TAXONOMIES, true)) {
+    public static function value_choices(string $taxonomy, string $module = ""): array {
+        if (!in_array($taxonomy, ProjectClassificationRegistry::taxonomy_keys(), true)) {
             return [];
         }
-        if (!function_exists("get_terms") || !function_exists("get_term_meta")) {
-            return [];
-        }
-
-        $terms = get_terms([
-            "taxonomy" => $taxonomy,
-            "hide_empty" => false,
-            "orderby" => "meta_value_num",
-            "meta_key" => "_pp_sort_order",
-            "order" => "ASC",
-        ]);
-        $choices = [];
-
-        foreach (is_wp_error($terms) ? [] : $terms as $term) {
-            $enabled = get_term_meta($term->term_id, "_pp_enabled", true);
-            if ("" !== (string) $enabled && !in_array($enabled, [true, 1, "1"], true)) {
-                continue;
-            }
-            $choices[$term->slug] = $term->name;
-        }
-
-        return $choices;
+        return ProjectClassificationRegistry::choices($taxonomy, $module);
     }
 
     /**
@@ -129,8 +159,7 @@ final class ProjectClassificationRepository {
         if (array_key_exists($fallback, $choices)) {
             return $fallback;
         }
-        $first_choice = array_key_first($choices);
-        return false !== $first_choice ? (string) $first_choice : $fallback;
+        return "";
     }
     /**
      * Allowed project taxonomies.
@@ -139,7 +168,7 @@ final class ProjectClassificationRepository {
      * @since 1.0.0
      */
     public static function allowed_taxonomies(): array {
-        return ["pp_project_type", "pp_project_category", "pp_project_tag", "pp_project_label"];
+        return ProjectClassificationRegistry::taxonomy_keys();
     }
 
     /**
@@ -214,6 +243,13 @@ final class ProjectClassificationRepository {
         update_term_meta($id, "_pp_icon", sanitize_key($data["icon"] ?? ""));
         update_term_meta($id, "_pp_sort_order", absint($data["sort_order"] ?? 0));
         update_term_meta($id, "_pp_enabled", empty($data["enabled"]) ? 0 : 1);
+        $available = [];
+        foreach ((array) ($data["available"] ?? []) as $module => $enabled) {
+            if (!empty($enabled)) {
+                $available[] = sanitize_key($module);
+            }
+        }
+        update_term_meta($id, "_pp_available", array_values(array_unique($available)));
         return get_term($id, $taxonomy);
     }
     /**
@@ -242,6 +278,13 @@ final class ProjectClassificationRepository {
         update_term_meta($term_id, "_pp_icon", sanitize_key($data["icon"] ?? ""));
         update_term_meta($term_id, "_pp_sort_order", absint($data["sort_order"] ?? 0));
         update_term_meta($term_id, "_pp_enabled", empty($data["enabled"]) ? 0 : 1);
+        $available = [];
+        foreach ((array) ($data["available"] ?? []) as $module => $enabled) {
+            if (!empty($enabled)) {
+                $available[] = sanitize_key($module);
+            }
+        }
+        update_term_meta($term_id, "_pp_available", array_values(array_unique($available)));
         return get_term($term_id, $taxonomy);
     }
     /**

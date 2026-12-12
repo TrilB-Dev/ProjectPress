@@ -20,7 +20,13 @@ if (!defined("ABSPATH")) {
  * @since 1.0.0
  */
 final class ProjectFieldRepository {
-    /** @param bool $enabled_only @return array @since 1.0.0 */
+    /**
+     * Retrieves all project fields.
+     *
+     * @param bool $enabled_only Whether to retrieve only enabled fields.
+     * @return array
+     * @since 1.0.0
+     */
     public function all(bool $enabled_only = false): array {
         return DBHelper::get_all(
             "project_fields",

@@ -11,6 +11,7 @@ namespace ProjectPress\Includes\Project\Delivery;
 
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -144,10 +145,21 @@ final class DeliveryService {
         if ("" === $name) {
             return new WP_Error("projectpress_delivery_name_required", __("A name is required.", "projectpress"));
         }
+        $status = sanitize_key((string) ($input["status"] ?? "planned"));
+        $taxonomy = "sprint" === $this->type
+            ? "pp_status"
+            : ("release" === $this->type ? "pp_status" : ("deployment" === $this->type ? "pp_status" : ("environment" === $this->type ? "pp_status" : "")));
+        $module = "sprint" === $this->type
+            ? "sprint"
+            : ("release" === $this->type ? "release" : ("deployment" === $this->type ? "deployment" : ("environment" === $this->type ? "environment" : "delivery")));
+        $choices = "" !== $taxonomy ? ProjectClassificationRegistry::choices($taxonomy, $module) : [];
+        if (!empty($choices) && !array_key_exists($status, $choices)) {
+            return new WP_Error("projectpress_delivery_status_invalid", __("The delivery status is invalid.", "projectpress"));
+        }
         return [
             "name" => $name,
             "description" => sanitize_textarea_field((string) ($input["description"] ?? "")),
-            "status" => sanitize_key((string) ($input["status"] ?? "planned")),
+            "status" => $status,
             "version" => sanitize_text_field((string) ($input["version"] ?? "")),
             "start_date" => sanitize_text_field((string) ($input["start_date"] ?? "")),
             "end_date" => sanitize_text_field((string) ($input["end_date"] ?? "")),

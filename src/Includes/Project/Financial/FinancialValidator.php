@@ -6,6 +6,7 @@
  */
 namespace ProjectPress\Includes\Project\Financial;
 
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -39,8 +40,9 @@ final class FinancialValidator {
 			return new WP_Error( 'projectpress_expense_amount_invalid', __( 'Expense amount cannot be negative.', 'projectpress' ) );
 		}
 		$status = sanitize_key( (string) ( $input['status'] ?? 'draft' ) );
-		if ( ! in_array( $status, array( 'draft', 'pending', 'approved', 'rejected', 'paid', 'cancelled' ), true ) ) {
-			$status = 'draft';
+		$status = $this->classification_status( 'pp_status', 'expense', $status );
+		if ( is_wp_error( $status ) ) {
+			return $status;
 		}
 		return array(
 			'client_id' => absint( $input['client_id'] ?? 0 ),
@@ -62,8 +64,9 @@ final class FinancialValidator {
 
 	public function validate_quote( array $input ): array|WP_Error {
 		$status = sanitize_key( (string) ( $input['status'] ?? 'draft' ) );
-		if ( ! in_array( $status, array( 'draft', 'sent', 'accepted', 'declined', 'expired', 'cancelled', 'converted' ), true ) ) {
-			$status = 'draft';
+		$status = $this->classification_status( 'pp_status', 'quote', $status );
+		if ( is_wp_error( $status ) ) {
+			return $status;
 		}
 		$number = sanitize_text_field( (string) ( $input['quote_number'] ?? '' ) );
 		return array(
@@ -85,8 +88,9 @@ final class FinancialValidator {
 
 	public function validate_invoice( array $input ): array|WP_Error {
 		$status = sanitize_key( (string) ( $input['status'] ?? 'draft' ) );
-		if ( ! in_array( $status, array( 'draft', 'sent', 'part_paid', 'paid', 'overdue', 'void', 'cancelled' ), true ) ) {
-			$status = 'draft';
+		$status = $this->classification_status( 'pp_status', 'invoice', $status );
+		if ( is_wp_error( $status ) ) {
+			return $status;
 		}
 		$number = sanitize_text_field( (string) ( $input['invoice_number'] ?? '' ) );
 		if ( '' === $number ) {
@@ -112,6 +116,16 @@ final class FinancialValidator {
 			'notes' => sanitize_textarea_field( (string) ( $input['notes'] ?? '' ) ),
 			'terms' => sanitize_textarea_field( (string) ( $input['terms'] ?? '' ) ),
 		);
+	}
+
+	private function classification_status( string $taxonomy, string $module, string $status ): string|WP_Error {
+		$choices = ProjectClassificationRegistry::choices( $taxonomy, $module );
+		if ( ! empty( $choices ) ) {
+			return array_key_exists( $status, $choices )
+				? $status
+				: new WP_Error( 'projectpress_financial_status_invalid', __( 'The financial status is invalid.', 'projectpress' ) );
+		}
+		return $status;
 	}
 
 	private function minor_units( mixed $value ): int {

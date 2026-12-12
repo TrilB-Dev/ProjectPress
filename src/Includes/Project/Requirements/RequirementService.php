@@ -9,6 +9,8 @@
 
 namespace ProjectPress\Includes\Project\Requirements;
 
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
+
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
 use ProjectPress\Includes\Settings\Settings;
@@ -69,7 +71,8 @@ final class RequirementService {
      * @since 1.0.0
      */
     public static function statuses(): array {
-        return ["draft", "approved", "in_progress", "completed", "rejected"];
+        $choices = ProjectClassificationRegistry::choices("pp_status", "requirement");
+        return array_keys($choices);
     }
     /**
      * Priorities.
@@ -78,7 +81,8 @@ final class RequirementService {
      * @since 1.0.0
      */
     public static function priorities(): array {
-        return ["low", "normal", "high", "urgent"];
+        $choices = ProjectClassificationRegistry::choices("pp_priority", "requirement");
+        return array_keys($choices);
     }
     /**
      * Create.

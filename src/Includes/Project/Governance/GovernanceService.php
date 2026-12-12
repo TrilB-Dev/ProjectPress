@@ -11,6 +11,7 @@ namespace ProjectPress\Includes\Project\Governance;
 
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -144,10 +145,19 @@ final class GovernanceService {
         if ("" === $title) {
             return new WP_Error("projectpress_governance_title_required", __("A title is required.", "projectpress"));
         }
+        $status = sanitize_key((string) ($input["status"] ?? "open"));
+        $taxonomy = "risk" === $this->type
+            ? "pp_status"
+            : ("issue" === $this->type ? "pp_status" : ("dependency" === $this->type ? "pp_status" : ("decision" === $this->type ? "pp_status" : "")));
+        $module = sanitize_key($this->type);
+        $choices = "" !== $taxonomy ? ProjectClassificationRegistry::choices($taxonomy, $module) : [];
+        if (!empty($choices) && !array_key_exists($status, $choices)) {
+            return new WP_Error("projectpress_governance_status_invalid", __("The governance status is invalid.", "projectpress"));
+        }
         $data = [
             "title" => $title,
             "description" => sanitize_textarea_field((string) ($input["description"] ?? "")),
-            "status" => sanitize_key((string) ($input["status"] ?? "open")),
+            "status" => $status,
             "probability" => sanitize_key((string) ($input["probability"] ?? "")),
             "impact" => sanitize_key((string) ($input["impact"] ?? "")),
             "target_type" => sanitize_key((string) ($input["target_type"] ?? "")),

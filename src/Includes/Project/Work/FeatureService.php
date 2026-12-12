@@ -9,6 +9,8 @@
 
 namespace ProjectPress\Includes\Project\Work;
 
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
+
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
 use ProjectPress\Includes\Settings\Settings;
@@ -69,7 +71,8 @@ final class FeatureService {
      * @since 1.0.0
      */
     public static function statuses(): array {
-        return ["planned", "in_progress", "completed", "cancelled"];
+        $choices = ProjectClassificationRegistry::choices("pp_status", "feature");
+        return array_keys($choices);
     }
     /**
      * Create.

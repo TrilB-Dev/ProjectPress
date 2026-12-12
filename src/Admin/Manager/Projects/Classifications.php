@@ -244,7 +244,14 @@ class Classifications {
 			'description' => RequestHelper::text( $_POST, 'description', '' ),
 			'colour' => RequestHelper::text( $_POST, 'colour', '' ),
 			'icon' => RequestHelper::key( $_POST, 'icon', '' ),
+			'sort_order' => RequestHelper::integer( $_POST, 'sort_order', 0 ),
 			'enabled' => RequestHelper::boolean( $_POST, 'enabled', false ),
+			'available' => is_array( $_POST['available'] ?? null )
+				? array_map(
+					static fn( $value ): bool => in_array( $value, array( true, 1, '1' ), true ),
+					wp_unslash( $_POST['available'] )
+				)
+				: array(),
 		);
 		$result = $term_id > 0
 			? $this->repository->update_term( $taxonomy, $term_id, $name, $data )
@@ -270,7 +277,7 @@ class Classifications {
 			'pp_project_tag' => 'tags',
 			'pp_project_label' => 'labels',
 		);
-		$url = admin_url( 'admin.php?page=projectpress&group=project-manager&tab=' . ( $tabs[ $taxonomy ] ?? 'projects' ) );
+		$url = admin_url( 'admin.php?page=projectpress&group=project-manager&tab=labels&taxonomy=' . rawurlencode( $taxonomy ) );
 		$url = is_wp_error( $result ) || false === $result
 			? add_query_arg( 'project_error', rawurlencode( is_wp_error( $result ) ? $result->get_error_message() : __( 'The classification could not be saved or deleted.', 'projectpress' ) ), $url )
 			: add_query_arg( 'project_saved', '1', $url );

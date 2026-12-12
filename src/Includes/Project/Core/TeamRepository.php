@@ -22,7 +22,7 @@ if (!defined("ABSPATH")) {
 final class TeamRepository {
     public static function choices(): array {
         $choices = [];
-        foreach ((new self())->all() as $team) {
+        foreach (new self()->all() as $team) {
             $choices[(int) $team["id"]] = (string) $team["team_name"];
         }
         return $choices;
@@ -58,7 +58,13 @@ final class TeamRepository {
     public function create(array $data) {
         return DBHelper::insert("teams", $data, ["%s", "%s", "%s", "%d", "%s", "%d", "%s", "%d", "%s"]);
     }
-
+    /**
+     * Delete a team.
+     *
+     * @param int $team_id Team ID.
+     * @return bool True on success, false on failure.
+     * @since 1.0.0
+     */
     public function delete(int $team_id): bool {
         $team_id = absint($team_id);
         DBHelper::delete("team_members", ["team_id" => $team_id]);

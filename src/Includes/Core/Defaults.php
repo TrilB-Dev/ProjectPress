@@ -9,6 +9,7 @@ namespace ProjectPress\Includes\Core;
 use ProjectPress\Includes\Settings\SettingsManager;
 use ProjectPress\Includes\Functions\Helpers\DBHelper;
 use ProjectPress\Includes\Functions\Helpers\LoggerHelper;
+use ProjectPress\Includes\Pages\Taxonomies;
 
 if (!defined("ABSPATH")) {
     exit();
@@ -79,8 +80,92 @@ final class Defaults {
         self::default_project_types();
         self::default_project_categories();
         self::default_document_type();
+        self::seed_classification_terms();
         //self::default_tags();
         //self::default_licences();
+    }
+    /**
+     * Seed canonical classification terms and term meta during activation.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public static function seed_classification_terms(): void {
+        $terms = [
+            "pp_status" => [
+                "Planning" => ["slug" => "planning", "description" => "Work is being planned.", "_pp_colour" => "#64748b", "_pp_available" => ["project"]],
+                "Pending" => ["slug" => "pending", "description" => "Work is awaiting action.", "_pp_colour" => "#b45309", "_pp_available" => ["project", "deployment", "quote", "invoice", "payment"]],
+                "Active" => ["slug" => "active", "description" => "Work is active.", "_pp_colour" => "#2563eb", "_pp_available" => ["project", "milestone", "sprint", "test_case"]],
+                "On Hold" => ["slug" => "on_hold", "description" => "Work is temporarily paused.", "_pp_colour" => "#c2410c", "_pp_available" => ["project"]],
+                "In Review" => ["slug" => "in_review", "description" => "Work is awaiting review.", "_pp_colour" => "#7c3aed", "_pp_available" => ["project"]],
+                "Completed" => ["slug" => "completed", "description" => "Work has been completed.", "_pp_colour" => "#15803d", "_pp_available" => ["project", "milestone", "requirement", "feature", "story", "issue", "test_cycle", "sprint", "release"]],
+                "Cancelled" => ["slug" => "cancelled", "description" => "Work has been cancelled.", "_pp_colour" => "#475569", "_pp_available" => ["project", "milestone", "feature", "story", "issue", "dependency", "test_cycle", "sprint", "release", "deployment", "quote", "invoice"]],
+                "Archived" => ["slug" => "archived", "description" => "The record is archived.", "_pp_colour" => "#475569", "_pp_available" => ["project", "license", "composition", "sbom"]],
+                "To Do" => ["slug" => "todo", "description" => "Work has not started.", "_pp_colour" => "#64748b", "_pp_available" => ["task"]],
+                "In Progress" => ["slug" => "in_progress", "description" => "Work is in progress.", "_pp_colour" => "#2563eb", "_pp_available" => ["task", "milestone", "requirement", "feature", "story", "issue", "bug", "test_cycle", "sprint", "deployment"]],
+                "Blocked" => ["slug" => "blocked", "description" => "Work cannot proceed.", "_pp_colour" => "#dc2626", "_pp_available" => ["task", "dependency"]],
+                "Done" => ["slug" => "done", "description" => "Work is finished.", "_pp_colour" => "#15803d", "_pp_available" => ["task"]],
+                "Planned" => ["slug" => "planned", "description" => "Work is planned.", "_pp_colour" => "#64748b", "_pp_available" => ["milestone", "feature", "test_cycle", "sprint", "release"]],
+                "Draft" => ["slug" => "draft", "description" => "The record is a draft.", "_pp_colour" => "#64748b", "_pp_available" => ["requirement", "test_case", "quote", "invoice", "expense", "composition", "sbom"]],
+                "Approved" => ["slug" => "approved", "description" => "The record is approved.", "_pp_colour" => "#15803d", "_pp_available" => ["requirement", "decision", "expense", "license"]],
+                "Rejected" => ["slug" => "rejected", "description" => "The record was rejected.", "_pp_colour" => "#dc2626", "_pp_available" => ["requirement", "decision", "quote", "expense"]],
+                "Backlog" => ["slug" => "backlog", "description" => "Work is waiting in the backlog.", "_pp_colour" => "#64748b", "_pp_available" => ["story"]],
+                "Ready" => ["slug" => "ready", "description" => "Work is ready to begin.", "_pp_colour" => "#0f766e", "_pp_available" => ["story"]],
+                "Open" => ["slug" => "open", "description" => "The record is open.", "_pp_colour" => "#2563eb", "_pp_available" => ["risk", "issue", "dependency"]],
+                "Monitoring" => ["slug" => "monitoring", "description" => "The risk is being monitored.", "_pp_colour" => "#b45309", "_pp_available" => ["risk"]],
+                "Mitigated" => ["slug" => "mitigated", "description" => "The risk has been mitigated.", "_pp_colour" => "#15803d", "_pp_available" => ["risk"]],
+                "Resolved" => ["slug" => "resolved", "description" => "The record is resolved.", "_pp_colour" => "#15803d", "_pp_available" => ["issue", "dependency", "bug"]],
+                "Closed" => ["slug" => "closed", "description" => "The record is closed.", "_pp_colour" => "#475569", "_pp_available" => ["risk", "issue", "bug"]],
+                "Proposed" => ["slug" => "proposed", "description" => "The decision is proposed.", "_pp_colour" => "#2563eb", "_pp_available" => ["decision"]],
+                "Superseded" => ["slug" => "superseded", "description" => "The decision was superseded.", "_pp_colour" => "#475569", "_pp_available" => ["decision"]],
+                "New" => ["slug" => "new", "description" => "The bug is new.", "_pp_colour" => "#2563eb", "_pp_available" => ["bug"]],
+                "Triaged" => ["slug" => "triaged", "description" => "The bug was triaged.", "_pp_colour" => "#7c3aed", "_pp_available" => ["bug"]],
+                "Deprecated" => ["slug" => "deprecated", "description" => "The record is deprecated.", "_pp_colour" => "#475569", "_pp_available" => ["test_case", "composition"]],
+                "In Preparation" => ["slug" => "in_preparation", "description" => "The release is being prepared.", "_pp_colour" => "#2563eb", "_pp_available" => ["release"]],
+                "Released" => ["slug" => "released", "description" => "The release was published.", "_pp_colour" => "#15803d", "_pp_available" => ["release"]],
+                "Succeeded" => ["slug" => "succeeded", "description" => "The deployment succeeded.", "_pp_colour" => "#15803d", "_pp_available" => ["deployment"]],
+                "Failed" => ["slug" => "failed", "description" => "The operation failed.", "_pp_colour" => "#dc2626", "_pp_available" => ["deployment", "payment"]],
+                "Rolled Back" => ["slug" => "rolled_back", "description" => "The deployment was rolled back.", "_pp_colour" => "#7c3aed", "_pp_available" => ["deployment"]],
+                "Available" => ["slug" => "available", "description" => "The environment is available.", "_pp_colour" => "#15803d", "_pp_available" => ["environment"]],
+                "Maintenance" => ["slug" => "maintenance", "description" => "The environment is in maintenance.", "_pp_colour" => "#b45309", "_pp_available" => ["environment"]],
+                "Unavailable" => ["slug" => "unavailable", "description" => "The environment is unavailable.", "_pp_colour" => "#dc2626", "_pp_available" => ["environment"]],
+                "Sent" => ["slug" => "sent", "description" => "The financial record was sent.", "_pp_colour" => "#2563eb", "_pp_available" => ["quote", "invoice"]],
+                "Accepted" => ["slug" => "accepted", "description" => "The quote was accepted.", "_pp_colour" => "#15803d", "_pp_available" => ["quote"]],
+                "Expired" => ["slug" => "expired", "description" => "The financial record expired.", "_pp_colour" => "#475569", "_pp_available" => ["quote"]],
+                "Part Paid" => ["slug" => "part_paid", "description" => "The invoice is partially paid.", "_pp_colour" => "#b45309", "_pp_available" => ["invoice"]],
+                "Paid" => ["slug" => "paid", "description" => "The record is paid.", "_pp_colour" => "#15803d", "_pp_available" => ["invoice", "payment", "expense"]],
+                "Overdue" => ["slug" => "overdue", "description" => "The invoice is overdue.", "_pp_colour" => "#dc2626", "_pp_available" => ["invoice"]],
+                "Processing" => ["slug" => "processing", "description" => "The payment is processing.", "_pp_colour" => "#2563eb", "_pp_available" => ["payment"]],
+                "Refunded" => ["slug" => "refunded", "description" => "The payment was refunded.", "_pp_colour" => "#7c3aed", "_pp_available" => ["payment"]],
+                "Submitted" => ["slug" => "submitted", "description" => "The expense was submitted.", "_pp_colour" => "#2563eb", "_pp_available" => ["expense"]],
+                "Reimbursed" => ["slug" => "reimbursed", "description" => "The expense was reimbursed.", "_pp_colour" => "#0f766e", "_pp_available" => ["expense"]],
+                "Verified" => ["slug" => "verified", "description" => "The composition was verified.", "_pp_colour" => "#15803d", "_pp_available" => ["composition"]],
+                "Generated" => ["slug" => "generated", "description" => "The SBOM was generated.", "_pp_colour" => "#2563eb", "_pp_available" => ["sbom"]],
+                "Validated" => ["slug" => "validated", "description" => "The SBOM was validated.", "_pp_colour" => "#15803d", "_pp_available" => ["sbom"]],
+            ],
+            "pp_priority" => [
+                "Low" => ["slug" => "low", "description" => "Low priority.", "_pp_colour" => "#64748b", "_pp_available" => ["project", "task", "requirement", "risk", "issue", "bug", "test_case"]],
+                "Normal" => ["slug" => "normal", "description" => "Normal priority.", "_pp_colour" => "#2563eb", "_pp_available" => ["project", "task", "requirement", "risk", "issue", "bug", "test_case"]],
+                "Medium" => ["slug" => "medium", "description" => "Medium priority.", "_pp_colour" => "#2563eb", "_pp_available" => ["risk"]],
+                "High" => ["slug" => "high", "description" => "High priority.", "_pp_colour" => "#ea580c", "_pp_available" => ["project", "task", "requirement", "risk", "issue", "bug", "test_case"]],
+                "Urgent" => ["slug" => "urgent", "description" => "Urgent priority.", "_pp_colour" => "#dc2626", "_pp_available" => ["project", "task", "requirement", "issue", "bug"]],
+                "Critical" => ["slug" => "critical", "description" => "Critical priority.", "_pp_colour" => "#dc2626", "_pp_available" => ["risk", "bug"]],
+            ],
+        ];
+
+        foreach ($terms as $taxonomy => $taxonomy_terms) {
+            foreach ($taxonomy_terms as $name => $data) {
+                $existing = term_exists($data["slug"], $taxonomy);
+                $result = $existing ?: wp_insert_term($name, $taxonomy, ["slug" => $data["slug"], "description" => $data["description"]]);
+                if (is_wp_error($result)) { continue; }
+                $term_id = is_array($result) ? (int) $result["term_id"] : (int) $result;
+                update_term_meta($term_id, "_pp_colour", $data["_pp_colour"]);
+                update_term_meta($term_id, "_pp_icon", "");
+                update_term_meta($term_id, "_pp_sort_order", 0);
+                update_term_meta($term_id, "_pp_enabled", 1);
+                update_term_meta($term_id, "_pp_available", $data["_pp_available"]);
+            }
+        }
     }
     /**
      * Install the default settings for the plugin.
@@ -235,7 +320,7 @@ final class Defaults {
      */
     private static function delete_default_terms(): void {
         $taxonomies = array_unique(
-            array_merge(get_taxonomies([], "names"), ["pp_document_type", "pp_project_status", "pp_project_priority"]),
+            array_merge(get_taxonomies([], "names"), ["pp_document_type", "pp_status", "pp_priority"]),
         );
         foreach ($taxonomies as $taxonomy) {
             if (0 !== strpos((string) $taxonomy, "pp_")) {
@@ -345,9 +430,9 @@ final class Defaults {
             ],
         ];
         foreach ($project_status_options as $status => $data) {
-            $term = term_exists($status, "pp_project_status");
+            $term = term_exists($status, "pp_status");
             if (!$term) {
-                $result = wp_insert_term($status, "pp_project_status", ["slug" => $data["slug"]]);
+                $result = wp_insert_term($status, "pp_status", ["slug" => $data["slug"]]);
             } else {
                 $result = $term;
             }
@@ -699,9 +784,9 @@ final class Defaults {
             ],
         ];
         foreach ($priority_options as $priority => $data) {
-            $term = term_exists($priority, "pp_project_priority");
+            $term = term_exists($priority, "pp_priority");
             if (!$term) {
-                $result = wp_insert_term($priority, "pp_project_priority", ["slug" => $data["slug"]]);
+                $result = wp_insert_term($priority, "pp_priority", ["slug" => $data["slug"]]);
             } else {
                 $result = $term;
             }

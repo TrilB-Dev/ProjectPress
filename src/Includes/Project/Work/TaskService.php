@@ -9,6 +9,8 @@
 
 namespace ProjectPress\Includes\Project\Work;
 
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
+
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
 use ProjectPress\Includes\Settings\Settings;
@@ -65,7 +67,8 @@ final class TaskService {
      * @since 1.0.0
      */
     public static function statuses(): array {
-        return ["todo", "in_progress", "blocked", "done"];
+        $choices = ProjectClassificationRegistry::choices("pp_status", "task");
+        return array_keys($choices);
     }
     /**
      * Priorities.
@@ -74,7 +77,8 @@ final class TaskService {
      * @since 1.0.0
      */
     public static function priorities(): array {
-        return ["low", "normal", "high", "urgent"];
+        $choices = ProjectClassificationRegistry::choices("pp_priority", "task");
+        return array_keys($choices);
     }
     /**
      * Create.

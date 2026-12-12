@@ -104,10 +104,22 @@ final class TeamService {
         do_action("projectpress_team_created", $id);
         return $this->repository->find((int) $id);
     }
-
+    /**
+     * Add a member to a team.
+     *
+     * @param int    $team_id Team ID.
+     * @param int    $user_id User ID.
+     * @param string $role    Member role.
+     * @param string $status  Member status.
+     * @return bool True on success, false on failure.
+     * @since 1.0.0
+     */
     public function update(int $team_id, array $input) {
         if (!$this->can_manage()) {
-            return new WP_Error("projectpress_team_forbidden", __("You do not have permission to manage teams.", "projectpress"));
+            return new WP_Error(
+                "projectpress_team_forbidden",
+                __("You do not have permission to manage teams.", "projectpress"),
+            );
         }
         $team = $this->repository->find($team_id);
         if (!$team) {
@@ -127,21 +139,36 @@ final class TeamService {
             "updated_at" => current_time("mysql", true),
         ]);
         if (!$updated) {
-            return new WP_Error("projectpress_team_update_failed", __("The team could not be updated.", "projectpress"));
+            return new WP_Error(
+                "projectpress_team_update_failed",
+                __("The team could not be updated.", "projectpress"),
+            );
         }
         do_action("projectpress_team_updated", $team_id);
         return $this->repository->find($team_id);
     }
-
+    /**
+     * Delete a team.
+     *
+     * @param int $team_id Team ID.
+     * @return true|WP_Error True on success or WP_Error on failure.
+     * @since 1.0.0
+     */
     public function delete(int $team_id) {
         if (!$this->can_manage()) {
-            return new WP_Error("projectpress_team_forbidden", __("You do not have permission to manage teams.", "projectpress"));
+            return new WP_Error(
+                "projectpress_team_forbidden",
+                __("You do not have permission to manage teams.", "projectpress"),
+            );
         }
         if (!$this->repository->find($team_id)) {
             return new WP_Error("projectpress_team_not_found", __("Team not found.", "projectpress"));
         }
         if (!$this->repository->delete($team_id)) {
-            return new WP_Error("projectpress_team_delete_failed", __("The team could not be deleted.", "projectpress"));
+            return new WP_Error(
+                "projectpress_team_delete_failed",
+                __("The team could not be deleted.", "projectpress"),
+            );
         }
         do_action("projectpress_team_deleted", $team_id);
         return true;

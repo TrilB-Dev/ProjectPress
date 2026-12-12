@@ -15,6 +15,8 @@
 
 namespace ProjectPress\Includes\Project\Work;
 
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
+
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
 use ProjectPress\Includes\Settings\Settings;
@@ -78,7 +80,8 @@ final class MilestoneService {
      * @since 1.0.0
      */
     public static function statuses(): array {
-        return ["planned", "active", "completed", "cancelled"];
+        $choices = ProjectClassificationRegistry::choices("pp_status", "milestone");
+        return array_keys($choices);
     }
 
     /**
