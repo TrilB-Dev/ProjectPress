@@ -48,14 +48,6 @@ final class Activator {
      * @return void
      */
     public static function activate(?array $callbacks = null): void {
-        if (function_exists("load_plugin_textdomain") && defined("PROJECTPRESS_FILE")) {
-            load_plugin_textdomain(
-                "projectpress",
-                false,
-                dirname(plugin_basename(PROJECTPRESS_FILE)) . "/languages",
-            );
-        }
-
         Settings::register_group("setup", [
             "first_install_complete" => false,
             "onboarding_steps_complete" => 0,

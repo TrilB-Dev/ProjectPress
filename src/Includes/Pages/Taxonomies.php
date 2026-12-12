@@ -99,7 +99,7 @@ final class Taxonomies {
 
     private static function definition(string $label, string $group, array $modules, bool $hierarchical = false, array $post_types = []): array {
         return [
-            "label" => __($label, "projectpress"),
+            "label" => $label,
             "group" => $group,
             "modules" => $modules,
             "hierarchical" => $hierarchical,

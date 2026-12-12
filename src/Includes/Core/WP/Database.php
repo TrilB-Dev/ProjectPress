@@ -13,7 +13,6 @@ if (!defined("ABSPATH")) {
 }
 
 final class Database {
-    private static bool $synchronised = false;
     /**
      * Registered plugin tables.
      *
@@ -135,8 +134,48 @@ final class Database {
         if (!is_string($statement) || "" === trim($statement)) {
             return false;
         }
+        if (self::table_exists($table)) {
+            $statement = self::avoid_duplicate_unique_indexes($table, $statement);
+        }
         $result = dbDelta($statement);
         return self::table_exists($table) && is_array($result);
+    }
+
+    /**
+     * Remove unique-key declarations that already exist on an installed table.
+     *
+     * dbDelta can issue duplicate-key ALTER statements for existing unique
+     * indexes because it compares CREATE TABLE text differently across WordPress
+     * versions.
+     *
+     * @param string $table Table key.
+     * @param string $statement CREATE TABLE SQL.
+     * @return string Filtered CREATE TABLE SQL.
+     */
+    private static function avoid_duplicate_unique_indexes(string $table, string $statement): string {
+        global $wpdb;
+        $table_name = self::table_name($table);
+        $existing_indexes = $wpdb->get_results("SHOW INDEX FROM `{$table_name}`", ARRAY_A);
+        if (!is_array($existing_indexes)) {
+            return $statement;
+        }
+
+        $existing_unique_names = [];
+        foreach ($existing_indexes as $index) {
+            if (!empty($index["Key_name"]) && 0 === (int) ($index["Non_unique"] ?? 1)) {
+                $existing_unique_names[(string) $index["Key_name"]] = true;
+            }
+        }
+
+        foreach (array_keys($existing_unique_names) as $index_name) {
+            $statement = preg_replace(
+                '/^\s*UNIQUE\s+KEY\s+`?' . preg_quote((string) $index_name, '/') . '`?\s*\([^;]*\),?\s*$/mi',
+                '',
+                $statement,
+            ) ?? $statement;
+        }
+
+        return $statement;
     }
 
     /**
@@ -164,9 +203,6 @@ final class Database {
      * @since 1.0.0
      */
     public static function synchronise(): bool {
-        if (self::$synchronised) {
-            return true;
-        }
         Schema::register_tables();
         $success = true;
         foreach (array_keys(array_merge(self::$registered_core_tables, self::$registered_plugin_tables)) as $table) {
@@ -176,9 +212,6 @@ final class Database {
         }
         if ($success && function_exists("update_option")) {
             update_option("projectpress_db_version", defined("PROJECTPRESS_VERSION") ? PROJECTPRESS_VERSION : "1.0.0");
-        }
-        if ($success) {
-            self::$synchronised = true;
         }
         return $success;
     }
