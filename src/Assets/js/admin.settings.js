@@ -141,6 +141,57 @@
       });
     });
 
+    /**
+     * Initialize Bootstrap Select positioning for dynamically loaded settings.
+     *
+     * @param {ParentNode} scope Content containing select elements.
+     */
+    const initBootstrapSelects = (scope = panel) => {
+      if (!window.Selectpicker) {
+        return;
+      }
+
+      scope.querySelectorAll('select.selectpicker').forEach((select) => {
+        select.dataset.container = select.dataset.container || 'body';
+        select.dataset.dropupAuto = select.dataset.dropupAuto || 'true';
+        select.dataset.width = select.dataset.width || '100%';
+
+        const picker = window.Selectpicker.getInstance(select);
+        if (picker) {
+          picker.refresh();
+        }
+
+        if (select.dataset.projectpressSelectPositionBound === 'true') {
+          return;
+        }
+        select.dataset.projectpressSelectPositionBound = 'true';
+
+        select.addEventListener('show.bs.select', () => {
+          root.querySelectorAll('select.selectpicker').forEach((otherSelect) => {
+            if (otherSelect === select) {
+              return;
+            }
+            const otherPicker = window.Selectpicker.getInstance(otherSelect);
+            if (otherPicker) {
+              otherPicker.close();
+            }
+          });
+
+          const activePicker = window.Selectpicker.getInstance(select);
+          if (activePicker) {
+            activePicker.refresh();
+          }
+        });
+
+        select.addEventListener('shown.bs.select', () => {
+          const activePicker = window.Selectpicker.getInstance(select);
+          if (activePicker) {
+            requestAnimationFrame(() => activePicker.refresh());
+          }
+        });
+      });
+    };
+
     const initClientAccountPreview = () => {
       const enabled = root.querySelector('[name="projectpress_general[client_account_numbers_enabled]"]');
       const format = root.querySelector('[name="projectpress_general[client_account_number_format]"]');
@@ -266,6 +317,7 @@
             window.history.pushState({}, '', `${window.location.pathname}${window.location.search}#${response.data.tab === 'layout' ? `layout-${response.data.layout_section}` : response.data.tab}`);
           }
           bindForms();
+          initBootstrapSelects(panel);
           initClientAccountPreview();
           const nextContent = panel.querySelector('.projectpress-settings-tab-content');
           if (nextContent) {
@@ -334,6 +386,7 @@
     }
     updateConditionalFields();
     bindForms();
+    initBootstrapSelects(panel);
     initClientAccountPreview();
     updateConditionalFields();
   };

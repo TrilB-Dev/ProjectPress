@@ -26,6 +26,21 @@
 		> .card-body > .btn {
 			margin-top: 1rem;
 		}
+
+		.bootstrap-select {
+			position: relative;
+			z-index: 1061;
+
+			&.show {
+				z-index: 1063;
+			}
+
+			.dropdown-menu {
+				max-height: calc(100vh - 8rem);
+				overflow-y: auto;
+				z-index: 1062;
+			}
+		}
 	}
 
 	.projectpress-settings-tab-content {
@@ -36,5 +51,9 @@
 			pointer-events: none;
 		}
 	}
+}
+
+.bs-container {
+	z-index: 1063;
 }
 
