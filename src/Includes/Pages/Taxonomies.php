@@ -4,6 +4,7 @@
  *
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ProjectPress\Includes\Pages;
 
 use ProjectPress\Includes\Core\Taxonomy;
@@ -24,57 +25,94 @@ final class Taxonomies {
         $content_modules = ["content", "document", "discussion", "note"];
 
         $definitions = [
-            "pp_status" => self::definition("Statuses", "status", [
-                "project",
-                "task",
-                "milestone",
-                "requirement",
-                "feature",
-                "story",
-                "risk",
-                "issue",
-                "dependency",
-                "decision",
-                "bug",
-                "test_case",
-                "test_cycle",
-                "sprint",
-                "release",
-                "deployment",
-                "environment",
-                "quote",
-                "invoice",
-                "payment",
-                "expense",
-                "license",
-                "composition",
-                "sbom",
-            ]),
-            "pp_priority" => self::definition("Priorities", "priority", [
-                "project",
-                "task",
-                "requirement",
-                "risk",
-                "issue",
-                "bug",
-                "test_case",
-            ]),
-            "pp_project_category" => self::definition("Project Categories", "project", $project_modules, true),
-            "pp_project_tag" => self::definition("Project Tags", "project", $project_modules),
-            "pp_project_label" => self::definition("Project Labels", "project", $project_modules),
-            "pp_project_visibility" => self::definition("Project Visibility", "project", $project_modules),
-            "pp_content_category" => self::definition("Content Categories", "content", $content_modules, true, [
-                "pp_note",
-                "pp_document",
-                "pp_update",
-                "pp_discussion",
-            ]),
-            "pp_content_tag" => self::definition("Content Tags", "content", $content_modules, false, [
-                "pp_note",
-                "pp_document",
-                "pp_update",
-                "pp_discussion",
-            ]),
+            "pp_status" => self::definition(
+                "Statuses", 
+                "status", 
+                [
+                    "project",
+                    "task",
+                    "milestone",
+                    "requirement",
+                    "feature",
+                    "story",
+                    "risk",
+                    "issue",
+                    "dependency",
+                    "decision",
+                    "bug",
+                    "test_case",
+                    "test_cycle",
+                    "sprint",
+                    "release",
+                    "deployment",
+                    "environment",
+                    "quote",
+                    "invoice",
+                    "payment",
+                    "expense",
+                    "license",
+                    "composition",
+                    "sbom",
+                ]
+            ),
+            "pp_priority" => self::definition(
+                "Priorities", 
+                "priority", 
+                [
+                    "project",
+                    "task",
+                    "requirement",
+                    "risk",
+                    "issue",
+                    "bug",
+                    "test_case",
+                ]
+            ),
+            "pp_project_category" => self::definition(
+                "Project Categories", 
+                "project", 
+                $project_modules, 
+                true
+            ),
+            "pp_project_tag" => self::definition(
+                "Project Tags", 
+                "project", 
+                $project_modules
+            ),
+            "pp_project_label" => self::definition(
+                "Project Labels", 
+                "project", 
+                $project_modules
+            ),
+            "pp_project_visibility" => self::definition(
+                "Project Visibility", 
+                "project", 
+                $project_modules
+            ),
+            "pp_content_category" => self::definition(
+                "Content Categories", 
+                "content", 
+                $content_modules, 
+                true, 
+                [
+                    "pp_note",
+                    "pp_document",
+                    "pp_update",
+                    "pp_discussion",
+                ]
+            ),
+            "pp_content_tag" => self::definition(
+                "Content Tags", 
+                "content", 
+                $content_modules, 
+                false, 
+                [
+                    "pp_note",
+                    "pp_document",
+                    "pp_update",
+                    "pp_discussion",
+                ]
+            ),
         ];
 
         $parent_types = [
