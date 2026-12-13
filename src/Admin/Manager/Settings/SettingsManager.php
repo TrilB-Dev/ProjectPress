@@ -6,7 +6,7 @@
  * @subpackage Admin\Settings
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Settings;
 
 use ProjectPress\Admin\Manager\Manager;
@@ -325,7 +325,7 @@ final class SettingsManager extends Manager {
             );
         }
 
-        echo '<div id="projectpress-settings-panel" data-current-tab="' . esc_attr($tab) . '">';
+        echo '<div class="projectpress-settings-panel" id="projectpress-settings-panel" data-current-tab="' . esc_attr($tab) . '">';
         $this->render_tab_content($tab);
         echo "</div>";
 
@@ -348,7 +348,9 @@ final class SettingsManager extends Manager {
         }
 
         if (in_array($tab, ["plugins", "third-party"], true)) {
+            echo '<div class="projectpress-plugins-panel">';
             $this->plugins_page->render($tab);
+            echo "</div>";
             return;
         }
         echo '<p class="text-secondary">' .

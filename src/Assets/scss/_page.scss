@@ -1,21 +1,24 @@
 .projectpress-admin {
-	.projectpress-editor-form {
-		max-width: 960px;
-	}
+    .projectpress-page {
+        .projectpress-editor-form {
+            max-width: 960px;
+        }
 
-	.form-table {
-		th {
-			width: 30%;
-			min-width: 150px;
-		}
+        .form-table {
+            th {
+                width: 30%;
+                min-width: 150px;
+            }
 
-		input[type='text'],
-		textarea,
-		select {
-			width: min(100%, 640px);
-		}
+            input[type="text"],
+            textarea,
+            select {
+                width: min(100%, 640px);
+            }
 
-		select[multiple] { min-height: 9rem; }
-	}
+            select[multiple] {
+                min-height: 9rem;
+            }
+        }
+    }
 }
-

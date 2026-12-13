@@ -554,6 +554,7 @@ final class ProjectManager extends Manager {
 		);
 
 		$this->header();
+		echo '<div class="projectpress-projects-panel">';
 
 		switch ($tab) {
 			case "projects":
@@ -588,6 +589,7 @@ final class ProjectManager extends Manager {
 			default:
 				$this->global_projects->render_project_list();
 		}
+		echo "</div>";
 
 		$this->footer();
 	}
@@ -619,8 +621,10 @@ final class ProjectManager extends Manager {
 		);
 		$this->tabs = $tabs;
 		$this->header($this->project->get_name());
+		echo '<div class="projectpress-projects-panel">';
 		$this->render_workspace_header($tab);
 		$this->render_tab($tab);
+		echo "</div>";
 		$this->footer();
 	}
 

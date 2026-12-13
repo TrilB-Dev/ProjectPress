@@ -57,10 +57,12 @@ class ToolsManager extends Manager {
             wp_die(esc_html__("You are not authorized to access this ProjectPress tool.", "projectpress"));
         }
         $this->header();
+        echo '<div class="projectpress-tools-panel">';
         $screen = $this->resolve_tool_screen($tool);
         if (null !== $screen) {
             $screen->render_page_content();
         }
+        echo "</div>";
         $this->footer();
     }
 
