@@ -1,60 +1,43 @@
 .projectpress-admin {
-	.nav-tabs {
-		border-bottom-color: var(--bs-border-color);
+    .nav-tabs {
+        border-bottom-color: var(--bs-border-color);
 
-		.nav-link {
-			color: var(--bs-secondary-color);
+        .nav-link {
+            color: var(--bs-secondary-color);
 
-			&.active {
-				color: var(--bs-primary);
-				font-weight: 600;
-			}
-		}
-	}
+            &.active {
+                color: var(--bs-primary);
+                font-weight: 600;
+            }
+        }
+    }
 
-	.projectpress-settings-form,
-	.projectpress-import-form {
-		width: 100%;
-		max-width: 100%;
-	}
+    .projectpress-settings-form,
+    .projectpress-import-form {
+        width: 100%;
+        max-width: 100%;
+    }
 
-	.projectpress-settings-form {
-		.tab-content {
-			margin-top: 1rem;
-		}
+    .projectpress-settings-form {
+        .tab-content {
+            margin-top: 1rem;
+        }
 
-		> .card-body > .btn {
-			margin-top: 1rem;
-		}
+        > .card-body > .btn {
+            margin-top: 1rem;
+        }
+    }
 
-		.bootstrap-select {
-			position: relative;
-			z-index: 1061;
+    .projectpress-settings-tab-content {
+        transition: opacity 150ms ease;
 
-			&.show {
-				z-index: 1063;
-			}
-
-			.dropdown-menu {
-				max-height: calc(100vh - 8rem);
-				overflow-y: auto;
-				z-index: 1062;
-				pointer-events: auto;
-			}
-		}
-	}
-
-	.projectpress-settings-tab-content {
-		transition: opacity 150ms ease;
-
-		&.is-loading {
-			opacity: .65;
-			pointer-events: none;
-		}
-	}
+        &.is-loading {
+            opacity: 0.65;
+            pointer-events: none;
+        }
+    }
 }
 
 .bs-container {
-	z-index: 1063;
+    z-index: 1063;
 }
-
