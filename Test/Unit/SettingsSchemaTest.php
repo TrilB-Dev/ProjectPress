@@ -154,6 +154,9 @@ namespace ProjectPress\Tests\Unit {
 				'currency_decimal_places' => '2',
 				'default_hourly_cost_rate' => '12.50',
 				'tax_name' => 'Sales Tax',
+				'default_budget_type' => 'hours',
+				'child_project_budget_treatment' => 'roll_up',
+				'unapproved_time_treatment' => 'include_actual',
 			) );
 
 			$this->assertIsArray( $clean );
@@ -163,6 +166,9 @@ namespace ProjectPress\Tests\Unit {
 			$this->assertSame( 2, $clean['currency_decimal_places'] );
 			$this->assertSame( '12.50', $clean['default_hourly_cost_rate'] );
 			$this->assertSame( 'Sales Tax', $clean['tax_name'] );
+			$this->assertSame( 'hours', $clean['default_budget_type'] );
+			$this->assertSame( 'roll_up', $clean['child_project_budget_treatment'] );
+			$this->assertSame( 'include_actual', $clean['unapproved_time_treatment'] );
 		}
 
 		public function testGlobalDefaultsApplyOnlyWhenCreationValuesAreOmitted(): void {

@@ -101,7 +101,9 @@ final class FunctionsSettings {
             return [
                 "currency_position" => [
                     "before" => __("Before amount", "projectpress"),
+                    "before_space" => __("Before amount with space", "projectpress"),
                     "after" => __("After amount", "projectpress"),
+                    "after_space" => __("After amount with space", "projectpress"),
                 ],
                 "negative_amount_format" => [
                     "minus" => __("Minus sign", "projectpress"),
@@ -110,24 +112,25 @@ final class FunctionsSettings {
                 "default_budget_type" => [
                     "none" => __("No budget", "projectpress"),
                     "fixed" => __("Fixed amount", "projectpress"),
-                    "time" => __("Time budget", "projectpress"),
+                    "hours" => __("Time budget", "projectpress"),
                     "cost" => __("Cost budget", "projectpress"),
+                    "recurring" => __("Recurring budget", "projectpress"),
                 ],
                 "child_project_budget_treatment" => [
-                    "standalone" => __("Standalone", "projectpress"),
-                    "roll_up" => __("Roll up to parent", "projectpress"),
-                    "exclude" => __("Exclude from parent", "projectpress"),
+                    "independent" => __("Independent budgets", "projectpress"),
+                    "included_parent" => __("Included within the parent budget", "projectpress"),
+                    "roll_up" => __("Separate budgets with totals rolled up to the parent", "projectpress"),
                 ],
                 "time_rounding_method" => [
-                    "exact" => __("Exact", "projectpress"),
+                    "exact" => __("Do not round", "projectpress"),
                     "nearest" => __("Nearest interval", "projectpress"),
                     "up" => __("Round up", "projectpress"),
                     "down" => __("Round down", "projectpress"),
                 ],
                 "unapproved_time_treatment" => [
-                    "estimated_only" => __("Estimate only", "projectpress"),
-                    "exclude" => __("Exclude", "projectpress"),
-                    "include" => __("Include", "projectpress"),
+                    "exclude" => __("Exclude from all financial totals", "projectpress"),
+                    "estimated_only" => __("Include in estimates only", "projectpress"),
+                    "include_actual" => __("Include in actual costs", "projectpress"),
                 ],
                 "forecast_basis" => [
                     "planned_work" => __("Planned work", "projectpress"),
@@ -228,7 +231,6 @@ final class FunctionsSettings {
                 "project_allow_calendar_overrides",
             ],
             "work" => array_keys(Settings::get_group("work", []) ?? []),
-            "finance" => array_keys(Settings::get_group("finance", []) ?? []),
             "finance" => [
                 "enable_costing",
                 "enable_billable_time",
@@ -501,6 +503,22 @@ final class FunctionsSettings {
             ) {
                 $decimal = str_replace(",", ".", (string) ($value ?? $defaults[$key]));
                 $output[$key] = is_numeric($decimal) ? number_format((float) $decimal, 2, ".", "") : "0.00";
+            } elseif (
+                "finance" === $group &&
+                in_array(
+                    $key,
+                    [
+                        "currency_decimal_separator",
+                        "currency_thousands_separator",
+                        "tax_name",
+                        "default_currency",
+                    ],
+                    true,
+                )
+            ) {
+                $output[$key] = array_key_exists($key, $input)
+                    ? SanitizationHelper::text((string) $input[$key], (string) $defaults[$key])
+                    : $defaults[$key];
             } elseif (is_bool($defaults[$key])) {
                 $value = array_key_exists($key, $input) ? $input[$key] : false;
                 if (!in_array($value, [true, false, 1, 0, "1", "0"], true)) {
