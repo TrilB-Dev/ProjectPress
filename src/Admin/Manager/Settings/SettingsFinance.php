@@ -377,21 +377,7 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-                                <?php echo FormFieldHelper::bootstrap_select(
-                                    "projectpress_finance[currency_position]",
-                                    [
-                                        "data" => [
-                                            "before" => __("Before amount (£100.00)", "projectpress"),
-                                            "before_space" => __("Before amount with space (£ 100.00)", "projectpress"),
-                                            "after" => __("After amount (100.00£)", "projectpress"),
-                                            "after_space" => __("After amount with space (100.00 £)", "projectpress"),
-                                        ],
-                                        "selected" => $currency_position,
-                                        "id" => "projectpress-currency-position",
-                                        "disabled" => !$can_edit,
-                                    ]
-                                ); ?>
-								<?php echo FormFieldHelper::select(
+                                <?php echo FormFieldHelper::select(
                                     "projectpress_finance[currency_position]",
                                     [
                                         "before" => __("Before amount (£100.00)", "projectpress"),
