@@ -110,28 +110,23 @@ final class SettingsFinance {
             (string) ($values["project_owner_finance_visibility"] ?? "summary"),
             "summary",
         );
-
-        $currency_options = [
-            "GBP" => __("GBP — Pound sterling", "projectpress"),
-            "EUR" => __("EUR — Euro", "projectpress"),
-            "USD" => __("USD — US dollar", "projectpress"),
-            "CAD" => __("CAD — Canadian dollar", "projectpress"),
-            "AUD" => __("AUD — Australian dollar", "projectpress"),
-            "NZD" => __("NZD — New Zealand dollar", "projectpress"),
-            "JPY" => __("JPY — Japanese yen", "projectpress"),
-            "CHF" => __("CHF — Swiss franc", "projectpress"),
-            "CNY" => __("CNY — Chinese yuan", "projectpress"),
-            "INR" => __("INR — Indian rupee", "projectpress"),
-        ];
         ?>
 		<?php if ($can_edit): ?>
 			<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>" class="projectpress-settings-form">
-				<?php echo FormFieldHelper::input("action", "projectpress_save_finance_settings", [
-        "type" => "hidden",
-    ]); ?>
-				<?php echo FormFieldHelper::input("projectpress_tab", "finance", [
-        "type" => "hidden",
-    ]); ?>
+				<?php echo FormFieldHelper::input(
+                    "action", 
+                    "projectpress_save_finance_settings", 
+                    [
+                        "type" => "hidden",
+                    ]
+                ); ?>
+				<?php echo FormFieldHelper::input(
+                    "projectpress_tab", 
+                    "finance", 
+                    [
+                        "type" => "hidden",
+                    ]
+                ); ?>
 				<?php wp_nonce_field("projectpress_save_finance_settings"); ?>
 		<?php endif; ?>
 
@@ -143,10 +138,12 @@ final class SettingsFinance {
 					</span>
 					<div>
 						<h2 class="h5 mb-1"><?php esc_html_e("Finance", "projectpress"); ?></h2>
-						<p class="text-secondary mb-0"><?php esc_html_e(
-          "Configure global currency, costing, billing, budgets, expenses, taxes, and forecasting defaults.",
-          "projectpress",
-      ); ?></p>
+						<p class="text-secondary mb-0">
+                            <?php esc_html_e(
+                                "Configure global currency, costing, billing, budgets, expenses, taxes, and forecasting defaults.",
+                                "projectpress",
+                            ); ?>
+                    </p>
 					</div>
 				</div>
 			</div>
@@ -160,149 +157,177 @@ final class SettingsFinance {
 						</tr>
 						<tr>
 							<th scope="row">
-								<?php echo FormFieldHelper::label("projectpress-enable-costing", __("Project Costing", "projectpress"), [
-            "description" => __("Enable project costing and financial calculations.", "projectpress"),
-            "tooltip" => __("Makes the Costing area and cost calculations available to projects.", "projectpress"),
-        ]); ?>
+								<?php echo FormFieldHelper::label(
+                                    "projectpress-enable-costing", 
+                                    __("Project Costing", "projectpress"), 
+                                    [
+                                        "description" => __("Enable project costing and financial calculations.", "projectpress"),
+                                        "tooltip" => __("Makes the Costing area and cost calculations available to projects.", "projectpress"),
+                                    ]
+                                ); ?>
 							</th>
 							<td>
 								<?php echo FormFieldHelper::checkbox(
-            "projectpress_finance[enable_costing]",
-            true,
-            __("Enable project costing and financial calculations", "projectpress"),
-            [
-                "id" => "projectpress-enable-costing",
-                "checked" => $enable_costing,
-                "class" => "w-100",
-                "disabled" => !$can_edit,
-            ],
-        ); ?>
+                                    "projectpress_finance[enable_costing]",
+                                    true,
+                                    __("Enable project costing and financial calculations", "projectpress"),
+                                    [
+                                        "id" => "projectpress-enable-costing",
+                                        "checked" => $enable_costing,
+                                        "class" => "w-100",
+                                        "disabled" => !$can_edit,
+                                    ],
+                                ); ?>
 							</td>
 						</tr>
 						<tr>
 							<th scope="row">
-								<?php echo FormFieldHelper::label("projectpress-enable-billable-time", __("Billable Time", "projectpress"), [
-            "description" => __("Controls billable-time recording and billing-rate use.", "projectpress"),
-            "tooltip" => __("Enables billable-time values and associated billing calculations.", "projectpress"),
-        ]); ?>
+								<?php echo FormFieldHelper::label(
+                                    "projectpress-enable-billable-time", 
+                                    __("Billable Time", "projectpress"), 
+                                    [
+                                        "description" => __("Controls billable-time recording and billing-rate use.", "projectpress"),
+                                        "tooltip" => __("Enables billable-time values and associated billing calculations.", "projectpress"),
+                                    ]
+                                ); ?>
 							</th>
 							<td>
 								<?php echo FormFieldHelper::checkbox(
-            "projectpress_finance[enable_billable_time]",
-            true,
-            __("Enable billable time and billing rates", "projectpress"),
-            [
-                "id" => "projectpress-enable-billable-time",
-                "checked" => $enable_billable_time,
-                "class" => "w-100",
-                "disabled" => !$can_edit,
-            ],
-        ); ?>
+                                    "projectpress_finance[enable_billable_time]",
+                                    true,
+                                    __("Enable billable time and billing rates", "projectpress"),
+                                    [
+                                        "id" => "projectpress-enable-billable-time",
+                                        "checked" => $enable_billable_time,
+                                        "class" => "w-100",
+                                        "disabled" => !$can_edit,
+                                    ],
+                                ); ?>
 							</td>
 						</tr>
 						<tr>
 							<th scope="row">
-								<?php echo FormFieldHelper::label("projectpress-enable-budgets", __("Project Budgets", "projectpress"), [
-            "description" => __("Controls project, milestone, and task budget features.", "projectpress"),
-            "tooltip" => __("Makes budget setup and tracking available throughout project work.", "projectpress"),
-        ]); ?>
+								<?php echo FormFieldHelper::label(
+                                    "projectpress-enable-budgets", 
+                                    __("Project Budgets", "projectpress"), 
+                                    [
+                                        "description" => __("Controls project, milestone, and task budget features.", "projectpress"),
+                                        "tooltip" => __("Makes budget setup and tracking available throughout project work.", "projectpress"),
+                                    ]
+                                ); ?>
 							</th>
 							<td>
 								<?php echo FormFieldHelper::checkbox(
-            "projectpress_finance[enable_budgets]",
-            true,
-            __("Enable project, milestone, and task budgets", "projectpress"),
-            [
-                "id" => "projectpress-enable-budgets",
-                "checked" => $enable_budgets,
-                "class" => "w-100",
-                "disabled" => !$can_edit,
-            ],
-        ); ?>
+                                    "projectpress_finance[enable_budgets]",
+                                    true,
+                                    __("Enable project, milestone, and task budgets", "projectpress"),
+                                    [
+                                        "id" => "projectpress-enable-budgets",
+                                        "checked" => $enable_budgets,
+                                        "class" => "w-100",
+                                        "disabled" => !$can_edit,
+                                    ],
+                                ); ?>
 							</td>
 						</tr>
 						<tr>
 							<th scope="row">
-								<?php echo FormFieldHelper::label("projectpress-enable-expenses", __("Project Expenses", "projectpress"), [
-            "description" => __("Controls project expense recording.", "projectpress"),
-            "tooltip" => __("Allows expenses to be attached to projects and included in costing.", "projectpress"),
-        ]); ?>
+								<?php echo FormFieldHelper::label(
+                                    "projectpress-enable-expenses", 
+                                    __("Project Expenses", "projectpress"), 
+                                    [
+                                        "description" => __("Controls project expense recording.", "projectpress"),
+                                        "tooltip" => __("Allows expenses to be attached to projects and included in costing.", "projectpress"),
+                                    ]
+                                ); ?>
 							</th>
 							<td>
 								<?php echo FormFieldHelper::checkbox(
-            "projectpress_finance[enable_expenses]",
-            true,
-            __("Enable project expense recording", "projectpress"),
-            [
-                "id" => "projectpress-enable-expenses",
-                "checked" => $enable_expenses,
-                "class" => "w-100",
-                "disabled" => !$can_edit,
-            ],
-        ); ?>
+                                    "projectpress_finance[enable_expenses]",
+                                    true,
+                                    __("Enable project expense recording", "projectpress"),
+                                    [
+                                        "id" => "projectpress-enable-expenses",
+                                        "checked" => $enable_expenses,
+                                        "class" => "w-100",
+                                        "disabled" => !$can_edit,
+                                    ],
+                                ); ?>
 							</td>
 						</tr>
 						<tr>
 							<th scope="row">
-								<?php echo FormFieldHelper::label("projectpress-enable-taxes", __("Taxes", "projectpress"), [
-            "description" => __("Controls tax calculation features.", "projectpress"),
-            "tooltip" => __("Enables tax names, rates, and tax-inclusive costing options.", "projectpress"),
-        ]); ?>
+								<?php echo FormFieldHelper::label(
+                                    "projectpress-enable-taxes", 
+                                    __("Taxes", "projectpress"), 
+                                    [
+                                        "description" => __("Controls tax calculation features.", "projectpress"),
+                                        "tooltip" => __("Enables tax names, rates, and tax-inclusive costing options.", "projectpress"),
+                                    ]
+                                ); ?>
 							</th>
 							<td>
 								<?php echo FormFieldHelper::checkbox(
-            "projectpress_finance[enable_taxes]",
-            true,
-            __("Enable tax calculations for project costing", "projectpress"),
-            [
-                "id" => "projectpress-enable-taxes",
-                "checked" => $enable_taxes,
-                "class" => "w-100",
-                "disabled" => !$can_edit,
-            ],
-        ); ?>
+                                    "projectpress_finance[enable_taxes]",
+                                    true,
+                                    __("Enable tax calculations for project costing", "projectpress"),
+                                    [
+                                        "id" => "projectpress-enable-taxes",
+                                        "checked" => $enable_taxes,
+                                        "class" => "w-100",
+                                        "disabled" => !$can_edit,
+                                    ],
+                                ); ?>
 							</td>
 						</tr>
 						<tr>
 							<th scope="row">
-								<?php echo FormFieldHelper::label("projectpress-enable-forecasting", __("Financial Forecasting", "projectpress"), [
-            "description" => __("Controls financial forecast features.", "projectpress"),
-            "tooltip" => __("Enables estimated cost-at-completion reporting and forecast values.", "projectpress"),
-        ]); ?>
+								<?php echo FormFieldHelper::label(
+                                    "projectpress-enable-forecasting", 
+                                    __("Financial Forecasting", "projectpress"), 
+                                    [
+                                        "description" => __("Controls financial forecast features.", "projectpress"),
+                                        "tooltip" => __("Enables estimated cost-at-completion reporting and forecast values.", "projectpress"),
+                                    ]
+                                ); ?>
 							</th>
 							<td>
 								<?php echo FormFieldHelper::checkbox(
-            "projectpress_finance[enable_forecasting]",
-            true,
-            __("Enable estimated cost-at-completion forecasts", "projectpress"),
-            [
-                "id" => "projectpress-enable-forecasting",
-                "checked" => $enable_forecasting,
-                "class" => "w-100",
-                "disabled" => !$can_edit,
-            ],
-        ); ?>
+                                    "projectpress_finance[enable_forecasting]",
+                                    true,
+                                    __("Enable estimated cost-at-completion forecasts", "projectpress"),
+                                    [
+                                        "id" => "projectpress-enable-forecasting",
+                                        "checked" => $enable_forecasting,
+                                        "class" => "w-100",
+                                        "disabled" => !$can_edit,
+                                    ],
+                                ); ?>
 							</td>
 						</tr>
 						<tr>
 							<th scope="row">
-								<?php echo FormFieldHelper::label("projectpress-enable-profitability", __("Profitability", "projectpress"), [
-            "description" => __("Controls profit and margin calculations.", "projectpress"),
-            "tooltip" => __("Makes profitability totals and margins available in financial reporting.", "projectpress"),
-        ]); ?>
+								<?php echo FormFieldHelper::label(
+                                    "projectpress-enable-profitability", 
+                                    __("Profitability", "projectpress"), 
+                                    [
+                                        "description" => __("Controls profit and margin calculations.", "projectpress"),
+                                        "tooltip" => __("Makes profitability totals and margins available in financial reporting.", "projectpress"),
+                                    ]
+                                ); ?>
 							</th>
 							<td>
 								<?php echo FormFieldHelper::checkbox(
-            "projectpress_finance[enable_profitability]",
-            true,
-            __("Enable profit and margin calculations", "projectpress"),
-            [
-                "id" => "projectpress-enable-profitability",
-                "checked" => $enable_profitability,
-                "class" => "w-100",
-                "disabled" => !$can_edit,
-            ],
-        ); ?>
+                                    "projectpress_finance[enable_profitability]",
+                                    true,
+                                    __("Enable profit and margin calculations", "projectpress"),
+                                    [
+                                        "id" => "projectpress-enable-profitability",
+                                        "checked" => $enable_profitability,
+                                        "class" => "w-100",
+                                        "disabled" => !$can_edit,
+                                    ],
+                                ); ?>
 							</td>
 						</tr>
 						<tr>
@@ -325,13 +350,23 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::select(
-                                    "projectpress_finance[default_currency]", 
-                                    $currency_options, 
-                                    $default_currency, 
+                                <?php echo FormFieldHelper::bootstrap_select(
+                                    "projectpress_finance[default_currency]",
                                     [
+                                        "data" => [
+                                            "" => __("Select a currency", "projectpress")
+                                        ],
+                                        "selected" => $default_currency,
                                         "id" => "projectpress-default-currency",
-                                        "class" => "w-100",
+                                        "bscd_type" => "currency",
+                                        "bscd_currency_format" => "flag-code-symbol",
+                                        "live_search" => true,
+                                        "bscd_flags" => true,
+                                        "bscd_selected" => $default_currency,
+                                        "dropup_auto" => true,
+                                        "size" => 8,
+                                        "width" => "fit",
+                                        "class" => "currency-select",
                                         "disabled" => !$can_edit,
                                     ]
                                 ); ?>

@@ -22,6 +22,7 @@
         .bootstrap-select > .dropdown-menu {
             max-height: calc(100vh - 8rem);
             z-index: 1062;
+            pointer-events: auto;
         }
     }
 }

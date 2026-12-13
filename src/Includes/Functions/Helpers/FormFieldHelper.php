@@ -622,7 +622,6 @@ final class FormFieldHelper {
 	private static function render_bootstrap_select( string $name, array $options ): string {
 
 		$options['dropup_auto'] = $options['dropup_auto'] ?? true;
-		$options['container']    = $options['container'] ?? 'body';
 		$options['width']        = $options['width'] ?? '100%';
 
 		$explicit_data = array(

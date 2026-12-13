@@ -707,7 +707,6 @@ final class Clients {
 																	'live_search' => true,
 																	'bscd_flags' => true,
 																	'bscd_selected' => $client ? (string) $client->get( 'phone_country_code', '' ) : '',
-																	'container' => 'body',
 																	'dropup_auto' => true,
 																	'size' => 8,
 																	'width' => 'fit',
@@ -797,11 +796,9 @@ final class Clients {
 																'bscd_type' => 'country',
 																'bscd_flags' => true,
 																'bscd_selected' => $client ? (string) $client->get( 'country', '' ) : '',
-																'container' => 'body',
 																'dropup_auto' => true,
 																'size' => 10,
-																'width' => '100%',
-																'container' => 'body'
+																'width' => '100%'
 															)
 														);?>
 														<?php echo FormFieldHelper::form_text(
@@ -908,7 +905,6 @@ final class Clients {
 															'bscd_type' => 'us-states',
 															'bscd_grouped' => true,
 															'bscd_selected' => $client ? (string) $client->get( 'county', '' ) : '',
-															'container' => 'body',
 															'dropup_auto' => true,
 														)
 													);?>
@@ -933,7 +929,6 @@ final class Clients {
 															'bscd_type' => 'uk-counties',
 															'bscd_grouped' => true,
 															'bscd_selected' => $client ? (string) $client->get( 'county', '' ) : '',
-															'container' => 'body',
 															'dropup_auto' => true,
 														)
 													);?>

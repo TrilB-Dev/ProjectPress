@@ -31,6 +31,7 @@ use ProjectPress\Admin\Manager\Projects\Requirements;
 use ProjectPress\Admin\Manager\Projects\Tasks;
 use ProjectPress\Admin\Manager\Projects\Teams;
 use ProjectPress\Admin\Manager\Projects\WorkspaceContent;
+use ProjectPress\Includes\Settings\Settings;
 if (!defined("ABSPATH")) {
 	exit();
 }
@@ -360,7 +361,7 @@ final class Project {
 	 * @since 1.0.0
 	 */
 	public function render_project_modal(?DomainProject $project = null, bool $auto_open = false): void {
-		$defaults = \ProjectPress\Includes\Settings\Settings::get_group("projects", []);
+		$defaults = Settings::get_group("projects", []);
 		$project_id = $project ? $project->get_id() : 0;
 		$modal_id = $project
 			? "projectpress-project-modal-" . $project_id
@@ -520,7 +521,7 @@ final class Project {
 															'description' => __( "Enter the key of the project", "projectpress" ),
 															'tooltip' => __( "The project key is a unique identifier for the project.", "projectpress" ),
 														]
-													); ?>
+													);?>
 												</th>
 												<td>
 													<?php echo FormFieldHelper::text_input(
@@ -642,7 +643,7 @@ final class Project {
 														[
 															'tooltip' => __( "The project priority indicates the importance of the project.", "projectpress" ),
 														]
-													); ?>
+													);?>
 													<?php echo FormFieldHelper::bootstrap_select(
 														"priority",
 														[
@@ -651,10 +652,10 @@ final class Project {
 															"selected" => $project_priority,
 															"width" => "100%",
 														],
-													); ?>
+													);?>
 													<?php echo FormFieldHelper::form_text(
 														__( "Select the priority of the project", "projectpress" )
-													); ?>
+													);?>
 												</td>
 												<td>
 													<?php echo FormFieldHelper::label(
@@ -663,7 +664,7 @@ final class Project {
 														[
 															'tooltip' => __( "The project visibility determines who can see the project.", "projectpress" ),
 														]
-													); ?>
+													);?>
 													<?php echo FormFieldHelper::bootstrap_select(
 														"visibility",
 														[
@@ -672,10 +673,10 @@ final class Project {
 															"selected" => $project_visibility,
 															"width" => "100%",
 														],
-													); ?>
+													);?>
 													<?php echo FormFieldHelper::form_text(
 														__( "Select the visibility of this project", "projectpress" )
-													); ?>
+													);?>
 												</td>
 											</tr>
 											<tr>
@@ -775,7 +776,7 @@ final class Project {
 																"actions_box" => true,
 																"width" => "100%",
 															],
-														); ?>
+														);?>
 														<?php echo FormFieldHelper::form_text(
 															$classification["description"],
 															[
@@ -783,7 +784,7 @@ final class Project {
 															]
 														); ?>
 													</td>
-												<?php endforeach; ?>
+												<?php endforeach;?>
 											</tr>
 											<?php
 												$field_values = $project ? $this->fields->values($project_id) : [];
@@ -818,8 +819,8 @@ final class Project {
 															); ?>
 														</td>
 													</tr>
-												<?php endforeach; ?>
-											<?php endif; ?>
+												<?php endforeach;?>
+											<?php endif;?>
 										</tbody>
 									</table>
 								</div>
