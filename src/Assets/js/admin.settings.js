@@ -152,7 +152,6 @@
       }
 
       scope.querySelectorAll('select.selectpicker').forEach((select) => {
-        select.dataset.container = select.dataset.container || 'body';
         select.dataset.dropupAuto = select.dataset.dropupAuto || 'true';
         select.dataset.width = select.dataset.width || '100%';
 
@@ -190,6 +189,18 @@
           }
         });
       });
+
+      root.addEventListener('pointerdown', (event) => {
+        if (event.target.closest('.bootstrap-select, .bs-container, .bs-searchbox')) {
+          return;
+        }
+        scope.querySelectorAll('select.selectpicker').forEach((select) => {
+          const picker = window.Selectpicker.getInstance(select);
+          if (picker) {
+            picker.close();
+          }
+        });
+      }, true);
     };
 
     const initClientAccountPreview = () => {
