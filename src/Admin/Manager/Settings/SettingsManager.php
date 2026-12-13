@@ -54,6 +54,13 @@ final class SettingsManager extends Manager {
      */
     private SettingsWork $work_page;
     /**
+     * Finance settings renderer.
+     *
+     * @var SettingsFinance
+     * @since 1.0.0
+     */
+    private SettingsFinance $finance_page;
+    /**
      * Content settings renderer.
      *
      * @var SettingsContent
@@ -157,6 +164,7 @@ final class SettingsManager extends Manager {
         $this->general_page = new SettingsGeneral();
         $this->projects_page = new SettingsProjects();
         $this->work_page = new SettingsWork();
+        $this->finance_page = new SettingsFinance();
         $this->content_page = new SettingsContent();
         $this->reporting_page = new SettingsReporting();
         $this->api_page = new SettingsApi();
@@ -187,6 +195,7 @@ final class SettingsManager extends Manager {
                 "general",
                 "projects",
                 "work",
+                "finance",
                 "layout",
                 "access",
                 "notifications",
@@ -359,6 +368,9 @@ final class SettingsManager extends Manager {
                 break;
             case "work":
                 $this->work_page->render($values);
+                break;
+            case "finance":
+                $this->finance_page->render($values);
                 break;
             case "content":
                 $this->content_page->render($values);
