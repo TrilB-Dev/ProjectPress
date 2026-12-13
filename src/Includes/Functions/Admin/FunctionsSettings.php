@@ -131,8 +131,8 @@ final class FunctionsSettings {
                 ],
                 "forecast_basis" => [
                     "planned_work" => __("Planned work", "projectpress"),
-                    "current_progress" => __("Current progress", "projectpress"),
-                    "budget" => __("Budget", "projectpress"),
+                    "current_velocity" => __("Current project velocity", "projectpress"),
+                    "manual" => __("Manual forecast", "projectpress"),
                 ],
                 "project_owner_finance_visibility" => [
                     "none" => __("None", "projectpress"),
