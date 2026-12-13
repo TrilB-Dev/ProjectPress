@@ -198,6 +198,12 @@ final class FunctionsSidebar {
                         "capability" => "projectpress_settings_work_view",
                     ],
                     [
+                        "label" => __("Finance", "projectpress"),
+                        "icon" => "fa-solid fa-sterling-sign",
+                        "link" => "projectpress&group=settings&tab=finance",
+                        "capability" => "projectpress_settings_finance_view",
+                    ],
+                    [
                         "label" => __("Notifications", "projectpress"),
                         "icon" => "fa-solid fa-bell",
                         "link" => "projectpress&group=settings&tab=notifications",
