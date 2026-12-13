@@ -97,6 +97,50 @@ final class FunctionsSettings {
                 ContentRepository::publication_states(),
             );
         }
+        if ("finance" === $group) {
+            return [
+                "currency_position" => [
+                    "before" => __("Before amount", "projectpress"),
+                    "after" => __("After amount", "projectpress"),
+                ],
+                "negative_amount_format" => [
+                    "minus" => __("Minus sign", "projectpress"),
+                    "parentheses" => __("Parentheses", "projectpress"),
+                ],
+                "default_budget_type" => [
+                    "none" => __("No budget", "projectpress"),
+                    "fixed" => __("Fixed amount", "projectpress"),
+                    "time" => __("Time budget", "projectpress"),
+                    "cost" => __("Cost budget", "projectpress"),
+                ],
+                "child_project_budget_treatment" => [
+                    "standalone" => __("Standalone", "projectpress"),
+                    "roll_up" => __("Roll up to parent", "projectpress"),
+                    "exclude" => __("Exclude from parent", "projectpress"),
+                ],
+                "time_rounding_method" => [
+                    "exact" => __("Exact", "projectpress"),
+                    "nearest" => __("Nearest interval", "projectpress"),
+                    "up" => __("Round up", "projectpress"),
+                    "down" => __("Round down", "projectpress"),
+                ],
+                "unapproved_time_treatment" => [
+                    "estimated_only" => __("Estimate only", "projectpress"),
+                    "exclude" => __("Exclude", "projectpress"),
+                    "include" => __("Include", "projectpress"),
+                ],
+                "forecast_basis" => [
+                    "planned_work" => __("Planned work", "projectpress"),
+                    "current_progress" => __("Current progress", "projectpress"),
+                    "budget" => __("Budget", "projectpress"),
+                ],
+                "project_owner_finance_visibility" => [
+                    "none" => __("None", "projectpress"),
+                    "summary" => __("Summary", "projectpress"),
+                    "full" => __("Full", "projectpress"),
+                ],
+            ];
+        }
         if ("work" !== $group) {
             return [];
         }
@@ -184,6 +228,61 @@ final class FunctionsSettings {
                 "project_allow_calendar_overrides",
             ],
             "work" => array_keys(Settings::get_group("work", []) ?? []),
+            "finance" => array_keys(Settings::get_group("finance", []) ?? []),
+            "finance" => [
+                "enable_costing",
+                "enable_billable_time",
+                "enable_budgets",
+                "enable_expenses",
+                "enable_taxes",
+                "enable_forecasting",
+                "enable_profitability",
+                "default_currency",
+                "currency_position",
+                "currency_decimal_places",
+                "currency_decimal_separator",
+                "currency_thousands_separator",
+                "negative_amount_format",
+                "default_hourly_cost_rate",
+                "allow_member_cost_rates",
+                "allow_project_cost_rate_overrides",
+                "allow_task_cost_rate_overrides",
+                "overtime_cost_multiplier",
+                "default_hourly_billing_rate",
+                "allow_member_billing_rates",
+                "allow_project_billing_rate_overrides",
+                "allow_task_billing_rate_overrides",
+                "time_billable_by_default",
+                "default_budget_type",
+                "default_budget_amount",
+                "allow_project_budget_overrides",
+                "allow_milestone_budgets",
+                "allow_task_budgets",
+                "budget_warning_threshold",
+                "budget_critical_threshold",
+                "allow_budget_overrun",
+                "child_project_budget_treatment",
+                "minimum_costable_minutes",
+                "time_rounding_interval",
+                "time_rounding_method",
+                "unapproved_time_treatment",
+                "require_expense_approval",
+                "allow_expense_attachments",
+                "allow_billable_expenses",
+                "expenses_billable_by_default",
+                "default_expense_markup",
+                "tax_name",
+                "default_tax_rate",
+                "amounts_include_tax",
+                "allow_project_tax_overrides",
+                "tax_labour",
+                "tax_expenses",
+                "forecast_basis",
+                "forecast_include_planned_tasks",
+                "forecast_include_unassigned_work",
+                "forecast_include_proposed_expenses",
+                "project_owner_finance_visibility",
+            ],
             "layout" => ["workspace_compact_header", "workspace_show_activity", "dashboard_show_summary"],
             "notifications" => ["enabled"],
             "activity" => ["enabled"],
@@ -330,6 +429,78 @@ final class FunctionsSettings {
                 in_array($key, ["project_date_format", "project_time_format", "project_key_prefix"], true)
             ) {
                 $output[$key] = SanitizationHelper::text((string) ($value ?? $defaults[$key]));
+            } elseif (
+                "finance" === $group &&
+                in_array(
+                    $key,
+                    [
+                        "enable_costing",
+                        "enable_billable_time",
+                        "enable_budgets",
+                        "enable_expenses",
+                        "enable_taxes",
+                        "enable_forecasting",
+                        "enable_profitability",
+                        "allow_member_cost_rates",
+                        "allow_project_cost_rate_overrides",
+                        "allow_task_cost_rate_overrides",
+                        "allow_member_billing_rates",
+                        "allow_project_billing_rate_overrides",
+                        "allow_task_billing_rate_overrides",
+                        "time_billable_by_default",
+                        "allow_project_budget_overrides",
+                        "allow_milestone_budgets",
+                        "allow_task_budgets",
+                        "allow_budget_overrun",
+                        "require_expense_approval",
+                        "allow_expense_attachments",
+                        "allow_billable_expenses",
+                        "expenses_billable_by_default",
+                        "amounts_include_tax",
+                        "allow_project_tax_overrides",
+                        "tax_labour",
+                        "tax_expenses",
+                        "forecast_include_planned_tasks",
+                        "forecast_include_unassigned_work",
+                        "forecast_include_proposed_expenses",
+                    ],
+                    true,
+                )
+            ) {
+                $value = array_key_exists($key, $input) ? $input[$key] : false;
+                $output[$key] = in_array($value, [true, 1, "1"], true);
+            } elseif (
+                "finance" === $group &&
+                in_array(
+                    $key,
+                    [
+                        "currency_decimal_places",
+                        "budget_warning_threshold",
+                        "budget_critical_threshold",
+                        "minimum_costable_minutes",
+                        "time_rounding_interval",
+                    ],
+                    true,
+                )
+            ) {
+                $output[$key] = absint($value ?? $defaults[$key]);
+            } elseif (
+                "finance" === $group &&
+                in_array(
+                    $key,
+                    [
+                        "default_hourly_cost_rate",
+                        "overtime_cost_multiplier",
+                        "default_hourly_billing_rate",
+                        "default_budget_amount",
+                        "default_expense_markup",
+                        "default_tax_rate",
+                    ],
+                    true,
+                )
+            ) {
+                $decimal = str_replace(",", ".", (string) ($value ?? $defaults[$key]));
+                $output[$key] = is_numeric($decimal) ? number_format((float) $decimal, 2, ".", "") : "0.00";
             } elseif (is_bool($defaults[$key])) {
                 $value = array_key_exists($key, $input) ? $input[$key] : false;
                 if (!in_array($value, [true, false, 1, 0, "1", "0"], true)) {
@@ -337,10 +508,13 @@ final class FunctionsSettings {
                 }
                 $output[$key] = in_array($value, [true, 1, "1"], true);
             } elseif (isset($choices[$key])) {
-                if (!is_string($value) || !array_key_exists($value, $choices[$key])) {
+                if ("finance" === $group && !array_key_exists($key, $input)) {
+                    $output[$key] = $defaults[$key];
+                } elseif (!is_string($value) || !array_key_exists($value, $choices[$key])) {
                     return $this->invalid_field($key);
+                } else {
+                    $output[$key] = $value;
                 }
-                $output[$key] = $value;
             } elseif (is_string($value)) {
                 $output[$key] = $key === "root_description"
                     ? SanitizationHelper::textarea($value)
@@ -411,6 +585,9 @@ final class FunctionsSettings {
     public function work_save(): void {
         $this->save_group("work");
     }
+    public function finance_save(): void {
+        $this->save_group("finance");
+    }
     public function layout_save(): void {
         $this->save_group("layout");
     }
@@ -440,6 +617,7 @@ final class FunctionsSettings {
                 "general",
                 "projects",
                 "work",
+                "finance",
                 "layout",
                 "access",
                 "notifications",

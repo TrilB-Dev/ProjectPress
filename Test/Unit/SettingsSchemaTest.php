@@ -145,6 +145,26 @@ namespace ProjectPress\Tests\Unit {
 			$this->assertInstanceOf( \WP_Error::class, $handler->sanitize_group( 'notifications', array( 'enabled' => array( '1' ) ) ) );
 		}
 
+		public function testFinanceSanitizesSwitchesNumbersAndStrings(): void {
+			$handler = new FunctionsSettings();
+			$clean = $handler->sanitize_group( 'finance', array(
+				'enable_costing' => '1',
+				'enable_taxes' => '0',
+				'default_currency' => 'USD',
+				'currency_decimal_places' => '2',
+				'default_hourly_cost_rate' => '12.50',
+				'tax_name' => 'Sales Tax',
+			) );
+
+			$this->assertIsArray( $clean );
+			$this->assertTrue( $clean['enable_costing'] );
+			$this->assertFalse( $clean['enable_taxes'] );
+			$this->assertSame( 'USD', $clean['default_currency'] );
+			$this->assertSame( 2, $clean['currency_decimal_places'] );
+			$this->assertSame( '12.50', $clean['default_hourly_cost_rate'] );
+			$this->assertSame( 'Sales Tax', $clean['tax_name'] );
+		}
+
 		public function testGlobalDefaultsApplyOnlyWhenCreationValuesAreOmitted(): void {
 			$GLOBALS['wpdb']->groups['projectpress_projects'] = array(
 				'default_status' => 'active', 'default_priority' => 'high', 'default_visibility' => 'public',

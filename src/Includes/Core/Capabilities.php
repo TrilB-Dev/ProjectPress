@@ -129,6 +129,16 @@ class Capabilities {
                 "Edit Work Defaults",
                 "Allows editing ProjectPress work default settings.",
             ),
+            "projectpress_settings_finance_view" => self::definition(
+                "ProjectPress Settings",
+                "View Finance Settings",
+                "Allows viewing ProjectPress finance settings.",
+            ),
+            "projectpress_settings_finance_edit" => self::definition(
+                "ProjectPress Settings",
+                "Edit Finance Settings",
+                "Allows editing ProjectPress finance settings.",
+            ),
             "projectpress_settings_content_view" => self::definition(
                 "ProjectPress Settings",
                 "View Content Settings",

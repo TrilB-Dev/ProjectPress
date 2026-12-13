@@ -117,6 +117,8 @@ final class SettingsAccess {
 				<?php $render_grant_row("projectpress_settings_projects_edit", $capabilities["projectpress_settings_projects_edit"]); ?>
 				<?php $render_grant_row("projectpress_settings_work_view", $capabilities["projectpress_settings_work_view"]); ?>
 				<?php $render_grant_row("projectpress_settings_work_edit", $capabilities["projectpress_settings_work_edit"]); ?>
+				<?php $render_grant_row("projectpress_settings_finance_view", $capabilities["projectpress_settings_finance_view"]); ?>
+				<?php $render_grant_row("projectpress_settings_finance_edit", $capabilities["projectpress_settings_finance_edit"]); ?>
 				<?php $render_grant_row("projectpress_settings_layout_view", $capabilities["projectpress_settings_layout_view"]); ?>
 				<?php $render_grant_row("projectpress_settings_layout_edit", $capabilities["projectpress_settings_layout_edit"]); ?>
 				<?php $render_grant_row("projectpress_settings_access_view", $capabilities["projectpress_settings_access_view"]); ?>
