@@ -167,14 +167,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+                                <?php echo FormFieldHelper::switch(
                                     "projectpress_finance[enable_costing]",
                                     true,
                                     __("Enable project costing and financial calculations", "projectpress"),
                                     [
                                         "id" => "projectpress-enable-costing",
                                         "checked" => $enable_costing,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -192,14 +191,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[enable_billable_time]",
                                     true,
                                     __("Enable billable time and billing rates", "projectpress"),
                                     [
                                         "id" => "projectpress-enable-billable-time",
                                         "checked" => $enable_billable_time,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -217,14 +215,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[enable_budgets]",
                                     true,
                                     __("Enable project, milestone, and task budgets", "projectpress"),
                                     [
                                         "id" => "projectpress-enable-budgets",
                                         "checked" => $enable_budgets,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -242,14 +239,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[enable_expenses]",
                                     true,
                                     __("Enable project expense recording", "projectpress"),
                                     [
                                         "id" => "projectpress-enable-expenses",
                                         "checked" => $enable_expenses,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -267,14 +263,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[enable_taxes]",
                                     true,
                                     __("Enable tax calculations for project costing", "projectpress"),
                                     [
                                         "id" => "projectpress-enable-taxes",
                                         "checked" => $enable_taxes,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -292,14 +287,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[enable_forecasting]",
                                     true,
                                     __("Enable estimated cost-at-completion forecasts", "projectpress"),
                                     [
                                         "id" => "projectpress-enable-forecasting",
                                         "checked" => $enable_forecasting,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -317,14 +311,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[enable_profitability]",
                                     true,
                                     __("Enable profit and margin calculations", "projectpress"),
                                     [
                                         "id" => "projectpress-enable-profitability",
                                         "checked" => $enable_profitability,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -384,6 +377,20 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
+                                <?php echo FormFieldHelper::bootstrap_select(
+                                    "projectpress_finance[currency_position]",
+                                    [
+                                        "data" => [
+                                            "before" => __("Before amount (£100.00)", "projectpress"),
+                                            "before_space" => __("Before amount with space (£ 100.00)", "projectpress"),
+                                            "after" => __("After amount (100.00£)", "projectpress"),
+                                            "after_space" => __("After amount with space (100.00 £)", "projectpress"),
+                                        ],
+                                        "selected" => $currency_position,
+                                        "id" => "projectpress-currency-position",
+                                        "disabled" => !$can_edit,
+                                    ]
+                                ); ?>
 								<?php echo FormFieldHelper::select(
                                     "projectpress_finance[currency_position]",
                                     [
@@ -556,14 +563,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_member_cost_rates]",
                                     true,
                                     __("Allow individual member cost rates", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-member-cost-rates",
                                         "checked" => $allow_member_cost_rates,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -581,14 +587,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_project_cost_rate_overrides]",
                                     true,
                                     __("Allow projects to override the default cost rate", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-project-cost-overrides",
                                         "checked" => $allow_project_cost_rate_overrides,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -606,14 +611,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_task_cost_rate_overrides]",
                                     true,
                                     __("Allow tasks to override the applicable cost rate", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-task-cost-overrides",
                                         "checked" => $allow_task_cost_rate_overrides,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -689,14 +693,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_member_billing_rates]",
                                     true,
                                     __("Allow individual member billing rates", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-member-billing-rates",
                                         "checked" => $allow_member_billing_rates,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -714,14 +717,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_project_billing_rate_overrides]",
                                     true,
                                     __("Allow projects to override the default billing rate", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-project-billing-overrides",
                                         "checked" => $allow_project_billing_rate_overrides,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -739,14 +741,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_task_billing_rate_overrides]",
                                     true,
                                     __("Allow tasks to override the applicable billing rate", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-task-billing-overrides",
                                         "checked" => $allow_task_billing_rate_overrides,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -764,14 +765,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[time_billable_by_default]",
                                     true,
                                     __("Mark new time entries as billable by default", "projectpress"),
                                     [
                                         "id" => "projectpress-time-billable-default",
                                         "checked" => $time_billable_by_default,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -850,14 +850,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_project_budget_overrides]",
                                     true,
                                     __("Allow authorised users to change project budget defaults", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-project-budget-overrides",
                                         "checked" => $allow_project_budget_overrides,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -875,14 +874,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_milestone_budgets]",
                                     true,
                                     __("Allow budgets to be assigned to milestones", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-milestone-budgets",
                                         "checked" => $allow_milestone_budgets,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -900,14 +898,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_task_budgets]",
                                     true,
                                     __("Allow budgets to be assigned to tasks", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-task-budgets",
                                         "checked" => $allow_task_budgets,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -979,14 +976,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_budget_overrun]",
                                     true,
                                     __("Permit costs and time to be recorded after the budget is exceeded", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-budget-overrun",
                                         "checked" => $allow_budget_overrun,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1158,14 +1154,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[require_expense_approval]",
                                     true,
                                     __("Require approval before expenses become actual costs", "projectpress"),
                                     [
                                         "id" => "projectpress-require-expense-approval",
                                         "checked" => $require_expense_approval,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1183,14 +1178,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_expense_attachments]",
                                     true,
                                     __("Allow receipts and supporting files on expenses", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-expense-attachments",
                                         "checked" => $allow_expense_attachments,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1208,14 +1202,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_billable_expenses]",
                                     true,
                                     __("Allow expenses to be marked as billable", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-billable-expenses",
                                         "checked" => $allow_billable_expenses,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1233,14 +1226,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[expenses_billable_by_default]",
                                     true,
                                     __("Mark new expenses as billable by default", "projectpress"),
                                     [
                                         "id" => "projectpress-expenses-billable-default",
                                         "checked" => $expenses_billable_by_default,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1340,14 +1332,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[amounts_include_tax]",
                                     true,
                                     __("Treat entered financial amounts as including tax", "projectpress"),
                                     [
                                         "id" => "projectpress-amounts-include-tax",
                                         "checked" => $amounts_include_tax,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1365,14 +1356,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[allow_project_tax_overrides]",
                                     true,
                                     __("Allow projects to override the default tax settings", "projectpress"),
                                     [
                                         "id" => "projectpress-allow-project-tax-overrides",
                                         "checked" => $allow_project_tax_overrides,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1390,14 +1380,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[tax_labour]",
                                     true,
                                     __("Apply tax to billable labour", "projectpress"),
                                     [
                                         "id" => "projectpress-tax-labour",
                                         "checked" => $tax_labour,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1415,14 +1404,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[tax_expenses]",
                                     true,
                                     __("Apply tax to billable expenses", "projectpress"),
                                     [
                                         "id" => "projectpress-tax-expenses",
                                         "checked" => $tax_expenses,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1472,14 +1460,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[forecast_include_planned_tasks]",
                                     true,
                                     __("Include planned tasks in financial forecasts", "projectpress"),
                                     [
                                         "id" => "projectpress-forecast-planned-tasks",
                                         "checked" => $forecast_include_planned_tasks,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1496,14 +1483,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[forecast_include_unassigned_work]",
                                     true,
                                     __("Include unassigned work in financial forecasts", "projectpress"),
                                     [
                                         "id" => "projectpress-forecast-unassigned-work",
                                         "checked" => $forecast_include_unassigned_work,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
@@ -1520,14 +1506,13 @@ final class SettingsFinance {
                                 ); ?>
 							</th>
 							<td>
-								<?php echo FormFieldHelper::checkbox(
+								<?php echo FormFieldHelper::switch(
                                     "projectpress_finance[forecast_include_proposed_expenses]",
                                     true,
                                     __("Include proposed expenses in financial forecasts", "projectpress"),
                                     [
                                         "id" => "projectpress-forecast-proposed-expenses",
                                         "checked" => $forecast_include_proposed_expenses,
-                                        "class" => "w-100",
                                         "disabled" => !$can_edit,
                                     ],
                                 ); ?>
