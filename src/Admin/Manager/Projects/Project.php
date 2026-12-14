@@ -444,7 +444,6 @@ final class Project {
 								],
 							); ?>
 						</div>
-
 						<div class="modal-body">
 							<?php echo FormFieldHelper::input(
 								"action",
@@ -614,17 +613,14 @@ final class Project {
 												</td>
 											</tr>
 											<tr>
-												<th scope="row">
+												<td>
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-status",
 														__( "Project Status", "projectpress" ),
 														[
 															'tooltip' => __( "The project status indicates the current state of the project.", "projectpress" ),
-															'description' => __( "Select the status of the project", "projectpress" ),
 														]
 													); ?>
-												</th>
-												<td>
 													<?php echo FormFieldHelper::bootstrap_select(
 														"status",
 														[
@@ -634,20 +630,18 @@ final class Project {
 															"class" => "",
 														],
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( "Select the status of the project", "projectpress" ),
+													); ?>
 												</td>
-											</tr>
-											<tr>
-												<th scope="row">
+												<td>
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-priority",
 														__( "Project Priority", "projectpress" ),
 														[
 															'tooltip' => __( "The project priority indicates the importance of the project.", "projectpress" ),
-															'description' => __( "Select the priority of the project", "projectpress" )
 														]
 													);?>
-												</th>
-												<td>
 													<?php echo FormFieldHelper::bootstrap_select(
 														"priority",
 														[
@@ -657,20 +651,20 @@ final class Project {
 															"class" => "w-100",
 														],
 													);?>
+													<?php echo FormFieldHelper::form_text(
+														__( "Select the priority of the project", "projectpress" ),
+													); ?>
 												</td>
 											</tr>
 											<tr>
-												<th scope="row">
+												<td>
 													<?php echo FormFieldHelper::label(
 														"projectpress-new-project-visibility",
 														__( "Project Visibility", "projectpress" ),
 														[
 															'tooltip' => __( "The project visibility determines who can see the project.", "projectpress" ),
-															'description' => __( "Select the visibility of the project", "projectpress" )
 														]
 													);?>
-												</th>
-												<td>
 													<?php echo FormFieldHelper::bootstrap_select(
 														"visibility",
 														[
@@ -680,20 +674,18 @@ final class Project {
 															"class" => "w-100",
 														],
 													);?>
+													<?php echo FormFieldHelper::form_text(
+														__( "Select the visibility of the project", "projectpress" ),
+													); ?>
 												</td>
-											</tr>
-											<tr>
-												<th scope="row">
+												<td>
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-start-date",
 														__( "Project Start Date", "projectpress" ),
 														[
 															'tooltip' => __( "Select the start date of the project", "projectpress" ),
-															'description' => __( "Select the start date of the project", "projectpress" )
 														]
 													); ?>
-												</th>
-												<td>
 													<?php echo FormFieldHelper::input(
 														"start_date",
 														$project_start_date,
@@ -703,20 +695,20 @@ final class Project {
 															"class" => "w-100"
 														],
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( "Select the start date of the project", "projectpress" ),
+													); ?>
 												</td>
 											</tr>
 											<tr>
-												<th scope="row">
+												<td>
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-target-date",
 														__( "Project Target Date", "projectpress" ),
 														[
 															'tooltip' => __( "The target completion date is used to track the expected end of the project and give an estimate of the project timeline.", "projectpress" ),
-															'description' => __( "Select the target completion date of the project", "projectpress" )
 														]
 													); ?>
-												</th>
-												<td>
 													<?php echo FormFieldHelper::input(
 														"target_end_date",
 														$project_target_date,
@@ -726,20 +718,18 @@ final class Project {
 															"class" => "w-100"
 														],
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( "Select the target completion date of the project", "projectpress" ),
+													); ?>
 												</td>
-											</tr>
-											<tr>
-												<th scope="row">
+												<td>
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-project_categories",
 														__("Categories", "projectpress"),
 														[
 															"tooltip" => __("Categories provide a structured way to group similar projects, such as Plugins, Websites, Mods, or Internal Projects.", "projectpress"),
-															'description' => __("Select one or more categories for the project.", "projectpress")
 														],
 													); ?>
-												</th>
-												<td>
 													<?php
 													$category_choices = [];
 													foreach ($this->classifications->terms("pp_project_category") as $term) {
@@ -759,20 +749,20 @@ final class Project {
 															"actions_box" => true,
 														],
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( "Select one or more categories for the project.", "projectpress" ),
+													); ?>
 												</td>
 											</tr>
 											<tr>
-												<th scope="row">
+												<td>
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-project_tags",
 														__("Tags", "projectpress"),
 														[
 															"tooltip" => __("Tags provide flexible, searchable keywords for describing a project. A project can have multiple tags, such as WordPress, PHP, API, or Starfield.", "projectpress"),
-															'description' => __("Add one or more tags to describe the project.", "projectpress")
 														],
 													); ?>
-												</th>
-												<td>
 													<?php
 													$tag_choices = [];
 													foreach ($this->classifications->terms("pp_project_tag") as $term) {
@@ -792,20 +782,18 @@ final class Project {
 															"actions_box" => true,
 														],
 													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( "Add one or more tags to describe the project.", "projectpress" ),
+													); ?>
 												</td>
-											</tr>
-											<tr>
-												<th scope="row">
+												<td>
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-project_labels",
 														__("Labels", "projectpress"),
 														[
 															"tooltip" => __("Labels provide quick visual identifiers for projects and can be used for attributes such as Development, Maintenance, Client Work, or Research.", "projectpress"),
-															'description' => __("Apply labels to visually identify and organise projects using meaningful attributes.", "projectpress")
 														],
 													); ?>
-												</th>
-												<td>
 													<?php
 													$label_choices = [];
 													foreach ($this->classifications->terms("pp_project_label") as $term) {
@@ -824,6 +812,9 @@ final class Project {
 															"live_search" => true,
 															"actions_box" => true,
 														],
+													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__( "Apply labels to visually identify and organise projects using meaningful attributes.", "projectpress" ),
 													); ?>
 												</td>
 											</tr>
