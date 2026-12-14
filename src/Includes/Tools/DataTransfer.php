@@ -1,270 +1,235 @@
 <?php
 /**
- * DataTransfer class for exporting and importing plugin data.
+ * ProjectPress data export and import transfer.
  *
  * @package ProjectPress\Includes\Tools
  */
+
 namespace ProjectPress\Includes\Tools;
 
-use ProjectPress\Includes\Core\PostType;
-use ProjectPress\Includes\Core\Taxonomy;
+use ProjectPress\Includes\Core\WP\Database;
+use ProjectPress\Includes\Core\Schema;
+use ProjectPress\Includes\Functions\Helpers\DBHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
-use ProjectPress\Includes\Functions\Helpers\PostHelper;
-use ProjectPress\Includes\Functions\Helpers\QueryHelper;
-use ProjectPress\Includes\Functions\Helpers\TaxonomyHelper;
+use ProjectPress\Includes\Pages\Taxonomies;
+use ProjectPress\Includes\Settings\Settings;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
+if (!defined("ABSPATH")) {
+    exit();
 }
 
 final class DataTransfer {
-	/**
-	 * The current version of the export format.
-	 *
-	 * @since 1.0.0
-	 */
-	public const VERSION = 1;
-	/**
-	 * Export all plugin data as an associative array.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return array The exported plugin data.
-	 */
-	public static function export(): array {
-		$data  = array(
-			'version'    => self::VERSION,
-			'wikis'      => array(),
-			'pages'      => array(),
-			'categories' => array(),
-			'tags'       => array(),
-		);
-		$query = QueryHelper::posts(
-			array(
-				'post_type'      => array( PostType::WIKI, PostType::PAGE ),
-				'post_status'    => 'any',
-				'posts_per_page' => -1,
-			)
-		);
-		while ( $query->have_posts() ) {
-			$query->the_post();
-			$post = PostHelper::current();
-			if ( ! $post ) {
-				continue;
-			}
+    public const VERSION = 2;
 
-			$item = array(
-				'id'         => $post->ID,
-				'title'      => $post->post_title,
-				'content'    => $post->post_content,
-				'excerpt'    => $post->post_excerpt,
-				'status'     => $post->post_status,
-				'wiki_id'    => absint( get_post_meta( $post->ID, '_wikipress_wiki_id', true ) ),
-				'categories' => TaxonomyHelper::names( TaxonomyHelper::terms( Taxonomy::CATEGORY, $post->ID ) ),
-				'tags'       => TaxonomyHelper::names( TaxonomyHelper::terms( Taxonomy::TAG, $post->ID ) ),
-			);
-			$data[ $post->post_type === PostType::WIKI ? 'wikis' : 'pages' ][] = $item;
-		}
-		wp_reset_postdata();
-		foreach ( array(
-			'categories' => Taxonomy::CATEGORY,
-			'tags'       => Taxonomy::TAG,
-		) as $key => $taxonomy ) {
-			$terms = TaxonomyHelper::terms( $taxonomy );
-			foreach ( $terms as $term ) {
-				$data[ $key ][] = array(
-					'name'        => $term->name,
-					'slug'        => $term->slug,
-					'description' => $term->description,
-				);
-			}
-		}
-		return $data;
-	}
-	/**
-	 * Export all plugin data as a JSON string.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param int $flags Optional. JSON encode flags. Default 0.
-	 * @return string The exported plugin data as a JSON string.
-	 */
-	public static function export_json( int $flags = 0 ): string {
-		$json = wp_json_encode( self::export(), $flags );
-		return is_string( $json ) ? $json : '';
-	}
-	/**
-	 * Validate the imported plugin data.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param mixed $data The data to validate.
-	 * @return array An array containing the validation result and any errors.
-	 */
-	public static function validate( $data ): array {
-		$errors = array();
-		if ( ! is_array( $data ) ) {
-			return array(
-				'valid'  => false,
-				'errors' => array( __( 'The import data must be an object.', 'wikipress' ) ),
-			);
-		}
-		if ( absint( $data['version'] ?? 0 ) !== self::VERSION ) {
-			$errors[] = __( 'This ProjectPress export version is not supported.', 'wikipress' );
-		}
-		foreach ( array( 'wikis', 'pages', 'categories', 'tags' ) as $key ) {
-			if ( isset( $data[ $key ] ) && ! is_array( $data[ $key ] ) ) {
-				/* translators: %s is the name of the export section. */
-				$errors[] = sprintf( esc_html__( 'The %s export section must be an array.', 'wikipress' ), $key );
-			}
-		}
+    public static function export(): array {
+        Schema::register_tables();
+        $content_post_types = ["pp_note", "pp_document", "pp_update", "pp_discussion"];
+        $excluded_tables = ["settings", "analytics", "logs"];
+        $tables = [];
 
-		return array(
-			'valid'  => empty( $errors ),
-			'errors' => $errors,
-		);
-	}
+        foreach (array_merge(Database::get_core_tables(), Database::get_plugin_tables()) as $table => $schema) {
+            $table = sanitize_key((string) $table);
+            if ("" === $table || in_array($table, $excluded_tables, true) || !DBHelper::table_exists($table)) {
+                continue;
+            }
+            $tables[$table] = DBHelper::get_all($table);
+        }
 
-	/**
-	 * Import plugin data from an associative array.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param array $data The data to import.
-	 * @return array|\WP_Error An array containing the import results or a WP_Error on failure.
-	 */
-	public static function import( array $data ): array|\WP_Error {
-		$validation = self::validate( $data );
-		if ( ! $validation['valid'] ) {
-			return new \WP_Error( 'invalid_import', implode( ' ', $validation['errors'] ) );
-		}
-		$wiki_map = array();
-		$result   = array(
-			'wikis'      => 0,
-			'pages'      => 0,
-			'categories' => 0,
-			'tags'       => 0,
-			'errors'     => array(),
-		);
-		foreach ( (array) ( $data['wikis'] ?? array() ) as $wiki ) {
-			if ( ! is_array( $wiki ) ) {
-				$result['errors'][] = __( 'A Wiki entry was skipped because it was invalid.', 'wikipress' );
-				continue;
-			}
-			$id = wp_insert_post(
-				array(
-					'post_type'    => PostType::WIKI,
-					'post_title'   => SanitizationHelper::text( $wiki['title'] ?? '' ),
-					'post_content' => self::content( $wiki['content'] ?? '' ),
-					'post_status'  => self::status( $wiki['status'] ?? 'draft' ),
-				),
-				true
-			);
-			if ( ! is_wp_error( $id ) ) {
-				$wiki_map[ absint( $wiki['id'] ?? 0 ) ] = (int) $id;
-				++$result['wikis'];
-			} else {
-				$result['errors'][] = $id->get_error_message();
-			}
-		}
-		foreach ( (array) ( $data['pages'] ?? array() ) as $page ) {
-			if ( ! is_array( $page ) ) {
-				$result['errors'][] = __( 'A page entry was skipped because it was invalid.', 'wikipress' );
-				continue;
-			}
-			$id = wp_insert_post(
-				array(
-					'post_type'    => PostType::PAGE,
-					'post_title'   => SanitizationHelper::text( $page['title'] ?? '' ),
-					'post_content' => self::content( $page['content'] ?? '' ),
-					'post_excerpt' => SanitizationHelper::text( $page['excerpt'] ?? '' ),
-					'post_status'  => self::status( $page['status'] ?? 'draft' ),
-				),
-				true
-			);
-			if ( ! is_wp_error( $id ) ) {
-				++$result['pages'];
-				if ( ! empty( $wiki_map[ absint( $page['wiki_id'] ?? 0 ) ] ) ) {
-					update_post_meta( (int) $id, '_wikipress_wiki_id', $wiki_map[ absint( $page['wiki_id'] ?? 0 ) ] );
-				}
-				self::set_terms( (int) $id, $page['categories'] ?? array(), Taxonomy::CATEGORY );
-				self::set_terms( (int) $id, $page['tags'] ?? array(), Taxonomy::TAG );
-			} else {
-				$result['errors'][] = $id->get_error_message();
-			}
-		}
-		$result['categories'] = self::import_terms( (array) ( $data['categories'] ?? array() ), Taxonomy::CATEGORY );
-		$result['tags']       = self::import_terms( (array) ( $data['tags'] ?? array() ), Taxonomy::TAG );
-		return $result;
-	}
-	/**
-	 * Import plugin data from a JSON string.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param string $json The JSON string containing the data to import.
-	 * @return array|\WP_Error An array containing the import results or a WP_Error on failure.
-	 */
-	private static function import_terms( array $terms, string $taxonomy ): int {
-		$count = 0;
-		foreach ( $terms as $term ) {
-			if ( ! is_array( $term ) || empty( $term['name'] ) ) {
-				continue;
-			}
-			$inserted = wp_insert_term(
-				SanitizationHelper::text( $term['name'] ),
-				$taxonomy,
-				array(
-					'slug'        => SanitizationHelper::slug( $term['slug'] ?? '' ),
-					'description' => SanitizationHelper::textarea( $term['description'] ?? '' ),
-				)
-			);
-			if ( ! is_wp_error( $inserted ) ) {
-				++$count;
-			}
-		}
-		return $count;
-	}
-	/**
-	 * Set the terms for a specific post.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param int    $post_id The ID of the post.
-	 * @param array  $terms The terms to set for the post.
-	 * @param string $taxonomy The taxonomy to which the terms belong.
-	 */
-	private static function set_terms( int $post_id, $terms, string $taxonomy ): void {
-		wp_set_post_terms( $post_id, TaxonomyHelper::names( $terms ), $taxonomy, false );
-	}
-	/**
-	 * Sanitize and return a valid post status.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param mixed $status The status to sanitize.
-	 * @return string The sanitized post status.
-	 */
-	private static function status( $status ): string {
-		if ( ! is_scalar( $status ) ) {
-			return 'draft';
-		}
+        $taxonomy_terms = [];
+        foreach (array_keys(Taxonomies::definitions()) as $taxonomy) {
+            if (!taxonomy_exists($taxonomy)) {
+                continue;
+            }
+            $terms = get_terms(["taxonomy" => $taxonomy, "hide_empty" => false]);
+            foreach (is_wp_error($terms) ? [] : $terms as $term) {
+                $meta = [];
+                foreach (["_pp_colour", "_pp_icon", "_pp_sort_order", "_pp_enabled", "_pp_available"] as $meta_key) {
+                    $value = get_term_meta($term->term_id, $meta_key, true);
+                    if ("" !== $value && null !== $value) {
+                        $meta[$meta_key] = $value;
+                    }
+                }
+                $taxonomy_terms[$taxonomy][] = [
+                    "name" => $term->name,
+                    "slug" => $term->slug,
+                    "description" => $term->description,
+                    "meta" => $meta,
+                ];
+            }
+        }
 
-		$status = sanitize_key( (string) $status );
-		return in_array( $status, array( 'publish', 'draft', 'private' ), true ) ? $status : 'draft';
-	}
-	/**
-	 * Sanitize and return the post content.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param mixed $content The content to sanitize.
-	 * @return string The sanitized post content.
-	 */
-	private static function content( $content ): string {
-		return is_scalar( $content ) ? wp_kses_post( (string) $content ) : '';
-	}
+        $posts = [];
+        foreach ($content_post_types as $post_type) {
+            $records = get_posts([
+                "post_type" => $post_type,
+                "post_status" => "any",
+                "posts_per_page" => -1,
+                "orderby" => "ID",
+                "order" => "ASC",
+            ]);
+            foreach ($records as $post) {
+                $meta = get_post_meta($post->ID);
+                $export_meta = [];
+                foreach ($meta as $key => $values) {
+                    if (str_starts_with($key, "_pp_")) {
+                        $export_meta[$key] = count($values) === 1 ? maybe_unserialize($values[0]) : array_map("maybe_unserialize", $values);
+                    }
+                }
+                $posts[] = [
+                    "post_type" => $post->post_type,
+                    "title" => $post->post_title,
+                    "content" => $post->post_content,
+                    "excerpt" => $post->post_excerpt,
+                    "status" => $post->post_status,
+                    "author" => (int) $post->post_author,
+                    "parent" => (int) $post->post_parent,
+                    "meta" => $export_meta,
+                ];
+            }
+        }
+
+        return [
+            "format" => "projectpress",
+            "version" => self::VERSION,
+            "exported_at" => gmdate("c"),
+            "site" => get_bloginfo("name"),
+            "settings" => Settings::get_all(),
+            "tables" => $tables,
+            "taxonomies" => $taxonomy_terms,
+            "posts" => $posts,
+        ];
+    }
+
+    public static function export_json(int $flags = 0): string {
+        $json = wp_json_encode(self::export(), $flags);
+        return is_string($json) ? $json : "";
+    }
+
+    public static function validate($data): array {
+        $errors = [];
+        if (!is_array($data)) {
+            return ["valid" => false, "errors" => [__("The import data must be a JSON object.", "projectpress")]];
+        }
+        if (($data["format"] ?? "") !== "projectpress") {
+            $errors[] = __("This is not a ProjectPress export.", "projectpress");
+        }
+        if (absint($data["version"] ?? 0) !== self::VERSION) {
+            $errors[] = __("This ProjectPress export version is not supported.", "projectpress");
+        }
+        foreach (["settings", "tables", "taxonomies", "posts"] as $section) {
+            if (isset($data[$section]) && !is_array($data[$section])) {
+                $errors[] = sprintf(__("The %s export section must be an object or array.", "projectpress"), $section);
+            }
+        }
+        return ["valid" => empty($errors), "errors" => $errors];
+    }
+
+    public static function import(array $data): array|\WP_Error {
+        $validation = self::validate($data);
+        if (!$validation["valid"]) {
+            return new \WP_Error("invalid_import", implode(" ", $validation["errors"]));
+        }
+
+        $result = ["settings" => 0, "tables" => 0, "taxonomies" => 0, "posts" => 0, "errors" => []];
+
+        foreach ((array) ($data["settings"] ?? []) as $group => $values) {
+            $group = sanitize_key((string) $group);
+            if ("" !== $group && is_array($values)) {
+                if (Settings::set_group($group, $values)) {
+                    ++$result["settings"];
+                }
+            }
+        }
+
+        Schema::register_tables();
+        $registered = array_merge(Database::get_core_tables(), Database::get_plugin_tables());
+        foreach ((array) ($data["tables"] ?? []) as $table => $rows) {
+            $table = sanitize_key((string) $table);
+            if (!isset($registered[$table]) || !is_array($rows) || in_array($table, ["settings", "analytics", "logs"], true)) {
+                continue;
+            }
+            if (!DBHelper::table_exists($table)) {
+                DBHelper::create_table($table);
+            }
+            if (!DBHelper::truncate_table($table)) {
+                continue;
+            }
+            $columns = self::table_columns($table);
+            foreach ($rows as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+                $row = array_intersect_key($row, array_fill_keys($columns, true));
+                if (!empty($row) && false !== DBHelper::insert($table, $row)) {
+                    ++$result["tables"];
+                }
+            }
+        }
+
+        foreach ((array) ($data["taxonomies"] ?? []) as $taxonomy => $terms) {
+            $taxonomy = sanitize_key((string) $taxonomy);
+            if (!taxonomy_exists($taxonomy) || !is_array($terms)) {
+                continue;
+            }
+            foreach ($terms as $term) {
+                if (!is_array($term) || empty($term["name"])) {
+                    continue;
+                }
+                $inserted = wp_insert_term(
+                    SanitizationHelper::text((string) $term["name"]),
+                    $taxonomy,
+                    [
+                        "slug" => SanitizationHelper::slug((string) ($term["slug"] ?? "")),
+                        "description" => SanitizationHelper::textarea((string) ($term["description"] ?? "")),
+                    ],
+                );
+                $term_id = is_wp_error($inserted) ? ($inserted->get_error_data()["term_id"] ?? 0) : (int) ($inserted["term_id"] ?? 0);
+                if ($term_id > 0) {
+                    foreach ((array) ($term["meta"] ?? []) as $meta_key => $meta_value) {
+                        $meta_key = (string) $meta_key;
+                        if (preg_match('/^_pp_[a-z0-9_]+$/', $meta_key)) {
+                            update_term_meta($term_id, $meta_key, $meta_value);
+                        }
+                    }
+                    ++$result["taxonomies"];
+                }
+            }
+        }
+
+        $allowed_post_types = ["pp_note", "pp_document", "pp_update", "pp_discussion"];
+        foreach ((array) ($data["posts"] ?? []) as $post) {
+            if (!is_array($post) || !in_array($post["post_type"] ?? "", $allowed_post_types, true)) {
+                continue;
+            }
+            $post_id = wp_insert_post([
+                "post_type" => SanitizationHelper::key((string) $post["post_type"]),
+                "post_title" => SanitizationHelper::text((string) ($post["title"] ?? "")),
+                "post_content" => wp_kses_post((string) ($post["content"] ?? "")),
+                "post_excerpt" => SanitizationHelper::text((string) ($post["excerpt"] ?? "")),
+                "post_status" => in_array($post["status"] ?? "draft", ["publish", "draft", "private", "pending"], true) ? $post["status"] : "draft",
+                "post_author" => absint($post["author"] ?? get_current_user_id()),
+                "post_parent" => absint($post["parent"] ?? 0),
+            ], true);
+            if (is_wp_error($post_id)) {
+                $result["errors"][] = $post_id->get_error_message();
+                continue;
+            }
+            foreach ((array) ($post["meta"] ?? []) as $meta_key => $meta_value) {
+                $meta_key = (string) $meta_key;
+                if (preg_match('/^_pp_[a-z0-9_]+$/', $meta_key)) {
+                    update_post_meta((int) $post_id, $meta_key, $meta_value);
+                }
+            }
+            ++$result["posts"];
+        }
+
+        return $result;
+    }
+
+    private static function table_columns(string $table): array {
+        global $wpdb;
+        $table_name = DBHelper::table_name($table);
+        $columns = $wpdb->get_results("SHOW COLUMNS FROM `{$table_name}`", ARRAY_A);
+        return is_array($columns) ? array_values(array_map(static fn(array $column): string => (string) $column["Field"], $columns)) : [];
+    }
 }
-
-
-

@@ -3,6 +3,8 @@
  * ToolsManager class for ProjectPress plugin.
  *
  * @package ProjectPress
+ * @subpackage Admin/Manager/Tools
+ * @since 1.0.0
  */
 namespace ProjectPress\Admin\Manager\Tools;
 
@@ -12,7 +14,7 @@ use ProjectPress\Admin\Manager\Tools\Reset;
 use ProjectPress\Admin\Manager\Tools\Import;
 use ProjectPress\Admin\Manager\Tools\Export;
 use ProjectPress\Admin\Manager\Tools\General;
-use ProjectPress\Admin\Manager\Tools\Licencing;
+use ProjectPress\Admin\Manager\Tools\Data;
 use ProjectPress\Assets\Assets;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
@@ -51,7 +53,7 @@ class ToolsManager extends Manager {
             "import" => "projectpress_tools_import",
             "export" => "projectpress_tools_export",
             "general" => "projectpress_tools_general",
-            "licencing" => "projectpress_tools_licencing",
+            "data" => "projectpress_tools_general",
         ];
         if (!PermissionHelper::can($capabilities[$tool])) {
             wp_die(esc_html__("You are not authorized to access this ProjectPress tool.", "projectpress"));
@@ -79,7 +81,7 @@ class ToolsManager extends Manager {
             $tool = RequestHelper::get_key("tab", "debug");
         }
 
-        $valid_tools = ["debug", "reset", "import", "export", "general", "licencing"];
+        $valid_tools = ["debug", "reset", "import", "export", "general", "data"];
         return in_array($tool, $valid_tools, true) ? $tool : "debug";
     }
 
@@ -102,8 +104,8 @@ class ToolsManager extends Manager {
                 return new Reset();
             case "export":
                 return new Export();
-            case "licencing":
-                return new Licencing();
+            case "data":
+                return new Data();
         }
     }
     /**
@@ -114,7 +116,7 @@ class ToolsManager extends Manager {
      * @return void
      */
     public function register_assets(Assets $assets): void {
-        $this->register_group_assets($assets, ["settings"], "settings");
+        $this->register_group_assets($assets, ["tools"], "tools");
     }
     /**
      * Returns the title for the given tool.
@@ -130,7 +132,7 @@ class ToolsManager extends Manager {
             "import" => __("Import", "projectpress"),
             "export" => __("Export", "projectpress"),
             "general" => __("General", "projectpress"),
-            "licencing" => __("Licencing", "projectpress"),
+            "data" => __("Data & Retention", "projectpress"),
         ][$tool];
     }
 }

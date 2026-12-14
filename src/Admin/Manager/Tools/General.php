@@ -2,8 +2,11 @@
 /**
  * General tool settings for ProjectPress.
  *
- * @package ProjectPress\Admin\Manager\Tools
+ * @package ProjectPress
+ * @subpackage Admin/Manager/Tools
+ * @since 1.0.0
  */
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Tools;
 
 use ProjectPress\Assets\Assets;
@@ -14,7 +17,6 @@ use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\LoaderHelper;
 use ProjectPress\Includes\Functions\Helpers\PermissionHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
-use ProjectPress\Includes\Functions\Helpers\UrlHelper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,6 +27,8 @@ final class General extends ToolsManager {
 	 * Register the general tools settings save action.
 	 *
 	 * @param LoaderHelper|null $loader Optional loader instance.
+	 * @return void
+	 * @since 1.0.0
 	 */
 	public function __construct( ?LoaderHelper $loader = null ) {
 		parent::__construct( false );
@@ -49,6 +53,7 @@ final class General extends ToolsManager {
 	 * Render the general tools settings page.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render_page_content(): void {
 		if ( '1' === RequestHelper::get_text( 'tables_reinstalled' ) ) {
@@ -59,14 +64,6 @@ final class General extends ToolsManager {
 		}
 
 		?>
-		<div class="card shadow-sm mb-4">
-			<div class="card-body">
-				<h2 class="h5"><?php esc_html_e( 'Global data policy', 'projectpress' ); ?></h2>
-				<p class="text-secondary"><?php esc_html_e( 'Automatic cleanup and uninstall deletion are not implemented. Data is preserved; obsolete cleanup preferences cannot be edited here.', 'projectpress' ); ?></p>
-				<a class="btn btn-outline-primary" href="<?php echo esc_url( UrlHelper::admin_page( 'projectpress', array( 'group' => 'settings', 'tab' => 'data' ) ) ); ?>"><?php esc_html_e( 'View Data & Retention', 'projectpress' ); ?></a>
-			</div>
-		</div>
-
 		<div class="card shadow-sm">
 			<div class="card-body">
 				<h2 class="h5"><?php esc_html_e( 'Database repair', 'projectpress' ); ?></h2>
@@ -106,6 +103,7 @@ final class General extends ToolsManager {
 	 * Save the general tools settings.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function handle_save(): void {
 		if ( ! PermissionHelper::can( 'projectpress_tools_general' ) ) {
@@ -121,6 +119,7 @@ final class General extends ToolsManager {
 	 * Recreate the registered ProjectPress database tables.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function handle_reinstall_tables(): void {
 		if ( ! PermissionHelper::can( 'projectpress_tools_general' ) ) {
@@ -142,6 +141,7 @@ final class General extends ToolsManager {
 	 *
 	 * @param bool $full_reinstall Whether to drop all ProjectPress tables before recreating them.
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function reinstall_tables( bool $full_reinstall = false ): bool {
 		Schema::register_tables();
@@ -172,11 +172,9 @@ final class General extends ToolsManager {
 	 *
 	 * @param Assets $assets Assets manager instance.
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_assets( Assets $assets ): void {
 		$this->register_page_assets( $assets, array( 'projectpress' ), 'tools' );
 	}
 }
-
-
-

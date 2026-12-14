@@ -203,6 +203,37 @@
       }, true);
     };
 
+    const initProjectFormatFields = (scope = panel) => {
+      [
+        {
+          selectId: 'projectpress-date-format',
+          rowId: 'projectpress-date-format-custom-row',
+        },
+        {
+          selectId: 'projectpress-time-format',
+          rowId: 'projectpress-time-format-custom-row',
+        },
+      ].forEach(({ selectId, rowId }) => {
+        const select = scope.querySelector(`#${selectId}`);
+        const row = scope.querySelector(`#${rowId}`);
+        if (!select || !row) {
+          return;
+        }
+
+        const update = () => {
+          const custom = select.value === 'custom';
+          row.classList.toggle('d-none', !custom);
+          row.hidden = !custom;
+          row.querySelectorAll('input, select, textarea, button').forEach((field) => {
+            field.disabled = !custom;
+          });
+        };
+
+        select.addEventListener('change', update);
+        update();
+      });
+    };
+
     const initClientAccountPreview = () => {
       const enabled = root.querySelector('[name="projectpress_general[client_account_numbers_enabled]"]');
       const format = root.querySelector('[name="projectpress_general[client_account_number_format]"]');
@@ -329,6 +360,7 @@
           }
           bindForms();
           initBootstrapSelects(panel);
+          initProjectFormatFields(panel);
           initClientAccountPreview();
           const nextContent = panel.querySelector('.projectpress-settings-tab-content');
           if (nextContent) {
@@ -398,6 +430,7 @@
     updateConditionalFields();
     bindForms();
     initBootstrapSelects(panel);
+    initProjectFormatFields(panel);
     initClientAccountPreview();
     updateConditionalFields();
   };

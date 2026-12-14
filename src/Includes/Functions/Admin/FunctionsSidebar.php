@@ -234,18 +234,6 @@ final class FunctionsSidebar {
                         "capability" => "projectpress_settings_api_view",
                     ],
                     [
-                        "label" => __("Data & Retention", "projectpress"),
-                        "icon" => "fa-solid fa-database",
-                        "link" => "projectpress&group=settings&tab=data",
-                        "capability" => "projectpress_settings_data_view",
-                    ],
-                    [
-                        "label" => __("Tools / Diagnostics", "projectpress"),
-                        "icon" => "fa-solid fa-wrench",
-                        "link" => "projectpress&group=settings&tab=tools",
-                        "capability" => "projectpress_settings_tools_view",
-                    ],
-                    [
                         "label" => __("Plugins", "projectpress"),
                         "icon" => "fa-solid fa-puzzle-piece",
                         "link" => "projectpress&group=settings&tab=plugins",
@@ -264,10 +252,10 @@ final class FunctionsSidebar {
                         "capability" => "projectpress_tools_general",
                     ],
                     [
-                        "label" => __("Integrations", "projectpress"),
-                        "icon" => "fa-solid fa-plug",
-                        "link" => "projectpress&group=tools&tab=integrations",
-                        "capability" => "projectpress_tools_integrations",
+                        "label" => __("Data & Retention", "projectpress"),
+                        "icon" => "fa-solid fa-database",
+                        "link" => "projectpress&group=tools&tab=data",
+                        "capability" => "projectpress_tools_general",
                     ],
                     [
                         "label" => __("Debug", "projectpress"),

@@ -40,11 +40,9 @@ final class Roles {
                 "access",
                 "notifications",
                 "activity",
-                "tools",
                 "content",
                 "reporting",
                 "api",
-                "data",
             ]
             as $group
         ) {

@@ -133,8 +133,6 @@ final class SettingsAccess {
     ); ?>
 				<?php $render_grant_row("projectpress_settings_activity_view", $capabilities["projectpress_settings_activity_view"]); ?>
 				<?php $render_grant_row("projectpress_settings_activity_edit", $capabilities["projectpress_settings_activity_edit"]); ?>
-				<?php $render_grant_row("projectpress_settings_tools_view", $capabilities["projectpress_settings_tools_view"]); ?>
-				<?php $render_grant_row("projectpress_settings_tools_edit", $capabilities["projectpress_settings_tools_edit"]); ?>
 				<?php $render_grant_row("projectpress_settings_content_view", $capabilities["projectpress_settings_content_view"]); ?>
 				<?php $render_grant_row("projectpress_settings_content_edit", $capabilities["projectpress_settings_content_edit"]); ?>
 				<?php $render_grant_row(
@@ -147,8 +145,6 @@ final class SettingsAccess {
     ); ?>
 				<?php $render_grant_row("projectpress_settings_api_view", $capabilities["projectpress_settings_api_view"]); ?>
 				<?php $render_grant_row("projectpress_settings_api_edit", $capabilities["projectpress_settings_api_edit"]); ?>
-				<?php $render_grant_row("projectpress_settings_data_view", $capabilities["projectpress_settings_data_view"]); ?>
-				<?php $render_grant_row("projectpress_settings_data_edit", $capabilities["projectpress_settings_data_edit"]); ?>
 				</tbody>
 			</table>
 			</div>

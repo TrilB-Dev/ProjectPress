@@ -34,9 +34,9 @@ final class FunctionsSettings {
     public static function allowed_values(string $group): array {
         if ("projects" === $group) {
             return [
-                "default_status" => ProjectClassificationRepository::value_choices("pp_status"),
-                "default_priority" => ProjectClassificationRepository::value_choices("pp_priority"),
-                "default_visibility" => ProjectClassificationRepository::value_choices("pp_project_visibility"),
+                "default_status" => ProjectClassificationRepository::value_choices("pp_status", "project"),
+                "default_priority" => ProjectClassificationRepository::value_choices("pp_priority", "project"),
+                "default_visibility" => FunctionsProjects::project_visibility_labels(),
                 "project_default_owner_policy" => [
                     "creator" => __("Project creator", "projectpress"),
                     "selected_user" => __("Selected user", "projectpress"),
@@ -88,6 +88,22 @@ final class FunctionsSettings {
                     "4" => __("Thursday", "projectpress"),
                     "5" => __("Friday", "projectpress"),
                     "6" => __("Saturday", "projectpress"),
+                ],
+                "project_date_format" => [
+                    "inherit" => __("Inherit WordPress setting", "projectpress"),
+                    "F j, Y" => __("F j, Y", "projectpress"),
+                    "l, js F, Y" => __("l, js F, Y", "projectpress"),
+                    "Y-m-d" => __("Y-m-d", "projectpress"),
+                    "m/d/Y" => __("m/d/Y", "projectpress"),
+                    "d/m/Y" => __("d/m/Y", "projectpress"),
+                    "d.m.Y" => __("d.m.Y", "projectpress"),
+                    "custom" => __("Custom", "projectpress"),
+                ],
+                "project_time_format" => [
+                    "inherit" => __("Inherit WordPress setting", "projectpress"),
+                    "g:i a" => __("g:i a", "projectpress"),
+                    "H:i" => __("H:i", "projectpress"),
+                    "custom" => __("Custom", "projectpress"),
                 ],
             ];
         }
@@ -224,7 +240,9 @@ final class FunctionsSettings {
                 "project_list_order",
                 "project_list_include_archived",
                 "project_date_format",
+                "project_date_format_custom",
                 "project_time_format",
+                "project_time_format_custom",
                 "project_week_start",
                 "project_working_days",
                 "project_working_hours_per_day",
@@ -288,7 +306,6 @@ final class FunctionsSettings {
             "layout" => ["workspace_compact_header", "workspace_show_activity", "dashboard_show_summary"],
             "notifications" => ["enabled"],
             "activity" => ["enabled"],
-            "tools" => ["debug_logging", "console_logging"],
             "content" => array_keys(Settings::get_group("content", []) ?? []),
             "reporting" => ["show_totals", "show_status_breakdown"],
             "api" => ["resources_enabled", "writes_enabled"],
@@ -428,9 +445,27 @@ final class FunctionsSettings {
                     : $defaults[$key];
             } elseif (
                 "projects" === $group &&
-                in_array($key, ["project_date_format", "project_time_format", "project_key_prefix"], true)
+                in_array(
+                    $key,
+                    [
+                        "project_date_format",
+                        "project_date_format_custom",
+                        "project_time_format",
+                        "project_time_format_custom",
+                        "project_key_prefix",
+                    ],
+                    true,
+                )
             ) {
-                $output[$key] = SanitizationHelper::text((string) ($value ?? $defaults[$key]));
+                $sanitized = SanitizationHelper::text((string) ($value ?? $defaults[$key]));
+                if (
+                    in_array($key, ["project_date_format", "project_time_format"], true) &&
+                    isset($choices[$key]) &&
+                    !array_key_exists($sanitized, $choices[$key])
+                ) {
+                    return $this->invalid_field($key);
+                }
+                $output[$key] = $sanitized;
             } elseif (
                 "finance" === $group &&
                 in_array(
@@ -615,9 +650,6 @@ final class FunctionsSettings {
     public function activity_save(): void {
         $this->save_group("activity");
     }
-    public function tools_save(): void {
-        $this->save_group("tools");
-    }
     public function content_save(): void {
         $this->save_group("content");
     }
@@ -640,7 +672,6 @@ final class FunctionsSettings {
                 "access",
                 "notifications",
                 "activity",
-                "tools",
                 "content",
                 "reporting",
                 "api",

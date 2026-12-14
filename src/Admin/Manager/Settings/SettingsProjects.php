@@ -11,6 +11,7 @@ namespace ProjectPress\Admin\Manager\Settings;
 
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
+use ProjectPress\Includes\Functions\Admin\FunctionsProjects;
 use ProjectPress\Includes\Project\Core\ProjectClassificationRepository;
 use ProjectPress\Includes\Project\Core\TeamRepository;
 use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
@@ -29,9 +30,9 @@ final class SettingsProjects {
      */
     public function render(array $values): void {
         $can_edit = current_user_can("manage_options") || current_user_can("projectpress_settings_projects_edit");
-        $status_options = ProjectClassificationRepository::value_choices("pp_status");
-        $priority_options = ProjectClassificationRepository::value_choices("pp_priority");
-        $visibility_options = ProjectClassificationRepository::value_choices("pp_project_visibility");
+        $status_options = ProjectClassificationRepository::value_choices("pp_status", "project");
+        $priority_options = ProjectClassificationRepository::value_choices("pp_priority", "project");
+        $visibility_options = FunctionsProjects::project_visibility_labels();
         $default_status = (string) ($values["default_status"] ?? "planning");
         $default_priority = (string) ($values["default_priority"] ?? "normal");
         $default_visibility = (string) ($values["default_visibility"] ?? "private");
@@ -75,8 +76,10 @@ final class SettingsProjects {
             [true, 1, "1"],
             true,
         );
-        $project_date_format = SanitizationHelper::text((string) ($values["project_date_format"] ?? ""));
-        $project_time_format = SanitizationHelper::text((string) ($values["project_time_format"] ?? ""));
+        $project_date_format = SanitizationHelper::text((string) ($values["project_date_format"] ?? "inherit"));
+        $project_time_format = SanitizationHelper::text((string) ($values["project_time_format"] ?? "inherit"));
+        $project_date_format_custom = SanitizationHelper::text((string) ($values["project_date_format_custom"] ?? ""));
+        $project_time_format_custom = SanitizationHelper::text((string) ($values["project_time_format_custom"] ?? ""));
         $project_week_start = SanitizationHelper::key((string) ($values["project_week_start"] ?? "inherit"), "inherit");
         $project_working_days = array_map(
             "intval",
@@ -103,6 +106,21 @@ final class SettingsProjects {
             4 => __("Thursday", "projectpress"),
             5 => __("Friday", "projectpress"),
             6 => __("Saturday", "projectpress"),
+        ];
+		$date_format_options = [
+            "F j, Y" => date_i18n("F j, Y"),
+			"l, js F, Y" => date_i18n("l, js F, Y"),
+            "Y-m-d" => date_i18n("Y-m-d"),
+            "m/d/Y" => date_i18n("m/d/Y"),
+            "d/m/Y" => date_i18n("d/m/Y"),
+			"d.m.Y" => date_i18n("d.m.Y"),
+			"custom" => __("Custom", "projectpress")
+
+        ];
+		$time_format_options = [
+            "g:i a" => date_i18n("g:i a"),
+            "H:i" => date_i18n("H:i"),
+			"custom" => __("Custom", "projectpress")
         ];
         ?>
 		<?php if ($can_edit): ?>
@@ -439,7 +457,10 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-workspace-tab",
-									__( "Default Project Workspace Section", "projectpress" )
+									__( "Default Project Workspace Section", "projectpress" ),
+									array(
+										"description" => __( "Select the default section displayed in the project workspace.", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
@@ -465,7 +486,10 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-frontend-per-page",
-									__( "Frontend Projects Per Page", "projectpress" )
+									__( "Frontend Projects Per Page", "projectpress" ),
+									array(
+										"description" => __( "Specify the number of projects displayed per page on the frontend.", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
@@ -488,7 +512,10 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-backend-per-page",
-									__( "Backend Projects Per Page", "projectpress" )
+									__( "Backend Projects Per Page", "projectpress" ),
+									array(
+										"description" => __( "Specify the number of projects displayed per page in the backend.", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
@@ -511,7 +538,10 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-list-order-by",
-									__( "Default Project Sorting", "projectpress" )
+									__( "Default Project Sorting", "projectpress" ),
+									array(
+										"description" => __( "Select the default sorting criteria for project lists.", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
@@ -539,7 +569,10 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-list-order",
-									__( "Default Sort Direction", "projectpress" )
+									__( "Default Sort Direction", "projectpress" ),
+									array(
+										"description" => __( "Select the default sort direction for project lists.", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
@@ -561,7 +594,10 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-include-archived",
-									__( "Archived Projects", "projectpress" )
+									__( "Archived Projects", "projectpress" ),
+									array(
+										"description" => __( "Manage the visibility of archived projects in project lists.", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
@@ -582,15 +618,42 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-date-format",
-									__( "Date Format", "projectpress" )
+									__( "Date Format", "projectpress" ),
+									array(
+										"description" => __( "You have the option to choose a different Date format from that which is used by wordpress. If you wish to stick with the WordPress setting, select 'Inherit WordPress setting'.", "projectpress" )
+									)
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::bootstrap_select(
+									"projectpress_projects[project_date_format]",
+									array(
+										"id" => "projectpress-date-format",
+										"data" => array( 
+											"inherit" => __( "Inherit WordPress setting", "projectpress" ) 
+										) + $date_format_options,
+										"selected" => $project_date_format,
+										"disabled" => ! $can_edit,
+									)
+								); ?>
+							</td>
+						</tr>
+						<tr class="<?php echo "custom" === $project_date_format ? "" : "d-none"; ?>" id="projectpress-date-format-custom-row">
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									"projectpress-date-format-custom",
+									__( "Custom Date Format", "projectpress" ),
+									array(
+										"description" => __( "You can enter a custom date format by using the PHP date format characters. For more information, refer to the PHP date documentation. <br><a href='https://wordpress.org/documentation/article/customize-date-and-time-format/' target='_blank'>Documentation on Customizing Date and Time Format</a>", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
 								<?php echo FormFieldHelper::text_input(
-									"projectpress_projects[project_date_format]",
-									$project_date_format,
+									"projectpress_projects[project_date_format_custom]",
+									$project_date_format_custom,
 									array(
-										"id" => "projectpress-date-format",
+										"id" => "projectpress-date-format-custom",
 										"class" => "w-100",
 										"disabled" => ! $can_edit,
 									)
@@ -601,15 +664,42 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-time-format",
-									__( "Time Format", "projectpress" )
+									__( "Time Format", "projectpress" ),
+									array(
+										"description" => __( "You have the option to choose a different Time format from that which is used by wordpress. If you wish to stick with the WordPress setting, select 'Inherit WordPress setting'.", "projectpress" )
+									)
+								); ?>
+							</th>
+							<td>
+								<?php echo FormFieldHelper::bootstrap_select(
+									"projectpress_projects[project_time_format]",
+									array(
+										"id" => "projectpress-time-format",
+										"data" => array( 
+											"inherit" => __( "Inherit WordPress setting", "projectpress" ) 
+										) + $time_format_options,
+										"selected" => $project_time_format,
+										"disabled" => ! $can_edit,
+									)
+								); ?>
+							</td>
+						</tr>
+						<tr class="<?php echo "custom" === $project_time_format ? "" : "d-none"; ?>" id="projectpress-time-format-custom-row">
+							<th scope="row">
+								<?php echo FormFieldHelper::label(
+									"projectpress-time-format-custom",
+									__( "Time Format", "projectpress" ),
+									array(
+										"description" => __( "You can enter a custom time format by using the PHP date format characters. For more information, refer to the PHP date documentation. <br><a href='https://wordpress.org/documentation/article/customize-date-and-time-format/' target='_blank'>Documentation on Customizing Date and Time Format</a>", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
 								<?php echo FormFieldHelper::text_input(
-									"projectpress_projects[project_time_format]",
-									$project_time_format,
+									"projectpress_projects[project_time_format_custom]",
+									$project_time_format_custom,
 									array(
-										"id" => "projectpress-time-format",
+										"id" => "projectpress-time-format-custom",
 										"class" => "w-100",
 										"disabled" => ! $can_edit,
 									)
@@ -620,7 +710,10 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-week-start",
-									__( "Week Starts On", "projectpress" )
+									__( "Week Starts On", "projectpress" ),
+									array(
+										"description" => __( "You have the option to choose a different start day of the week from that which is used by wordpress. If you wish to stick with the WordPress setting, select 'Inherit WordPress setting'.", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
@@ -628,7 +721,9 @@ final class SettingsProjects {
 									"projectpress_projects[project_week_start]",
 									array(
 										"id" => "projectpress-week-start",
-										"data" => array( "inherit" => __( "Inherit WordPress setting", "projectpress" ) ) + $weekday_options,
+										"data" => array( 
+											"inherit" => __( "Inherit WordPress setting", "projectpress" ) 
+										) + $weekday_options,
 										"selected" => $project_week_start,
 										"disabled" => ! $can_edit,
 									)
@@ -639,7 +734,10 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-working-days",
-									__( "Working Days", "projectpress" )
+									__( "Working Days", "projectpress" ),
+									array(
+										"description" => __( "Select the days of the week that are considered working days for projects.", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
@@ -666,7 +764,10 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-working-hours",
-									__( "Standard Working Hours Per Day", "projectpress" )
+									__( "Standard Working Hours Per Day", "projectpress" ),
+									array(
+										"description" => __( "Specify the standard number of working hours per day for projects.", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>
@@ -689,7 +790,10 @@ final class SettingsProjects {
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
 									"projectpress-calendar-overrides",
-									__( "Project Calendar Overrides", "projectpress" )
+									__( "Project Calendar Overrides", "projectpress" ),
+									array(
+										"description" => __( "Allow authorised project-specific calendar overrides.", "projectpress" )
+									)
 								); ?>
 							</th>
 							<td>

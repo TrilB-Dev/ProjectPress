@@ -169,16 +169,6 @@ class Capabilities {
                 "Edit API Settings",
                 "Allows editing ProjectPress API settings.",
             ),
-            "projectpress_settings_data_view" => self::definition(
-                "ProjectPress Settings",
-                "View Data Settings",
-                "Allows viewing ProjectPress data and retention information.",
-            ),
-            "projectpress_settings_data_edit" => self::definition(
-                "ProjectPress Settings",
-                "Edit Data Settings",
-                "Allows managing ProjectPress data and retention settings.",
-            ),
             "projectpress_settings_layout_view" => self::definition(
                 "ProjectPress Settings",
                 "View Layout Settings",
@@ -218,16 +208,6 @@ class Capabilities {
                 "ProjectPress Settings",
                 "Edit Activity Settings",
                 "Allows editing ProjectPress activity settings.",
-            ),
-            "projectpress_settings_tools_view" => self::definition(
-                "ProjectPress Settings",
-                "View Tools Settings",
-                "Allows viewing ProjectPress diagnostic settings.",
-            ),
-            "projectpress_settings_tools_edit" => self::definition(
-                "ProjectPress Settings",
-                "Edit Tools Settings",
-                "Allows editing ProjectPress diagnostic settings.",
             ),
             "projectpress_settings_plugins_view" => self::definition(
                 "ProjectPress Settings",
@@ -286,7 +266,6 @@ class Capabilities {
                 "content" => __("Files & Content", "projectpress"),
                 "reporting" => __("Reporting", "projectpress"),
                 "api" => __("REST API", "projectpress"),
-                "data" => __("Data & Retention", "projectpress"),
             ]
             as $group => $label
         ) {
@@ -295,13 +274,11 @@ class Capabilities {
                 sprintf(__("View %s Settings", "projectpress"), $label),
                 sprintf(__("Allows viewing global %s settings.", "projectpress"), $label),
             );
-            if ("data" !== $group) {
-                $definitions["projectpress_settings_" . $group . "_edit"] = self::definition(
-                    "ProjectPress Settings",
-                    sprintf(__("Edit %s Settings", "projectpress"), $label),
-                    sprintf(__("Allows editing global %s settings.", "projectpress"), $label),
-                );
-            }
+            $definitions["projectpress_settings_" . $group . "_edit"] = self::definition(
+                "ProjectPress Settings",
+                sprintf(__("Edit %s Settings", "projectpress"), $label),
+                sprintf(__("Allows editing global %s settings.", "projectpress"), $label),
+            );
         }
         return array_merge($definitions, self::$extensions);
     }

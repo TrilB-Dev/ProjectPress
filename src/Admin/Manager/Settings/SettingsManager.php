@@ -82,14 +82,6 @@ final class SettingsManager extends Manager {
      */
     private SettingsApi $api_page;
     /**
-     * Data settings renderer.
-     *
-     * @var SettingsData
-     * @since 1.0.0
-     */
-    private SettingsData $data_page;
-
-    /**
      * Layout settings renderer.
      *
      * @var SettingsLayout
@@ -120,14 +112,6 @@ final class SettingsManager extends Manager {
      * @since 1.0.0
      */
     private SettingsActivity $activity_page;
-
-    /**
-     * Tools settings renderer.
-     *
-     * @var SettingsTools
-     * @since 1.0.0
-     */
-    private SettingsTools $tools_page;
 
     /**
      * Plugin settings renderer.
@@ -168,12 +152,10 @@ final class SettingsManager extends Manager {
         $this->content_page = new SettingsContent();
         $this->reporting_page = new SettingsReporting();
         $this->api_page = new SettingsApi();
-        $this->data_page = new SettingsData();
         $this->layout_page = new SettingsLayout();
         $this->access_page = new SettingsAccess();
         $this->notifications_page = new SettingsNotifications();
         $this->activity_page = new SettingsActivity();
-        $this->tools_page = new SettingsTools();
         $this->plugins_page = new SettingsPlugins();
         $this->plugin_functions = new FunctionsPlugins();
         $this->settings_functions = new FunctionsSettings();
@@ -201,7 +183,6 @@ final class SettingsManager extends Manager {
                 "access",
                 "notifications",
                 "activity",
-                "tools",
                 "content",
                 "reporting",
                 "api",
@@ -384,9 +365,6 @@ final class SettingsManager extends Manager {
             case "api":
                 $this->api_page->render($values);
                 break;
-            case "data":
-                $this->data_page->render($values);
-                break;
             case "layout":
                 $this->layout_page->render($values, $layout_section);
                 break;
@@ -398,9 +376,6 @@ final class SettingsManager extends Manager {
                 break;
             case "activity":
                 $this->activity_page->render($values);
-                break;
-            case "tools":
-                $this->tools_page->render($values);
                 break;
             default:
                 if ($this->plugins_page->has_settings_page($tab)) {
@@ -431,12 +406,10 @@ final class SettingsManager extends Manager {
             "content" => "projectpress_settings_content_view",
             "reporting" => "projectpress_settings_reporting_view",
             "api" => "projectpress_settings_api_view",
-            "data" => "projectpress_settings_data_view",
             "layout" => "projectpress_settings_layout_view",
             "access" => "projectpress_settings_access_view",
             "notifications" => "projectpress_settings_notifications_view",
             "activity" => "projectpress_settings_activity_view",
-            "tools" => "projectpress_settings_tools_view",
             "plugins" => "projectpress_settings_plugins_view",
             "third-party" => "projectpress_settings_plugins_ext_view",
         ];
@@ -466,12 +439,10 @@ final class SettingsManager extends Manager {
             "content",
             "reporting",
             "api",
-            "data",
             "layout",
             "access",
             "notifications",
             "activity",
-            "tools",
             "plugins",
             "third-party",
         ];
