@@ -700,6 +700,7 @@ final class Project {
 														[
 															"id" => "projectpress-project-start-date",
 															"type" => "date",
+															"class" => "w-100"
 														],
 													); ?>
 												</td>
@@ -722,6 +723,7 @@ final class Project {
 														[
 															"id" => "projectpress-project-target-date",
 															"type" => "date",
+															"class" => "w-100"
 														],
 													); ?>
 												</td>
@@ -755,7 +757,6 @@ final class Project {
 															"selected" => array_map("strval", $selected_categories),
 															"live_search" => true,
 															"actions_box" => true,
-															"width" => "100%",
 														],
 													); ?>
 												</td>
@@ -789,7 +790,6 @@ final class Project {
 															"selected" => array_map("strval", $selected_tags),
 															"live_search" => true,
 															"actions_box" => true,
-															"width" => "100%",
 														],
 													); ?>
 												</td>
@@ -823,7 +823,6 @@ final class Project {
 															"selected" => array_map("strval", $selected_labels),
 															"live_search" => true,
 															"actions_box" => true,
-															"width" => "100%",
 														],
 													); ?>
 												</td>
