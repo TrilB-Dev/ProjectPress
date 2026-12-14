@@ -6,6 +6,7 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\PermissionHelper;
@@ -61,6 +62,8 @@ final class Teams {
 	 *
 	 * @param DomainProjectManager|null $projects Project manager service.
 	 * @param ProjectPermissions|null $permissions Project permission service.
+	 * @return void
+	 * @since 1.0.0
 	 */
 	public function __construct(?DomainProjectManager $projects = null, ?ProjectPermissions $permissions = null) {
 		$this->projects = $projects ?? DomainProjectManager::get_instance();
@@ -74,6 +77,7 @@ final class Teams {
 	 *
 	 * @param Project $project Project record.
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render(Project $project): void {
 		$assignments = $this->teams->for_project($project->get_id());
@@ -222,6 +226,7 @@ final class Teams {
 	 * Handle a team assignment request.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function handle_assign(): void {
 		check_admin_referer("projectpress_workspace_project_team_assign");
@@ -245,6 +250,7 @@ final class Teams {
 	 * Handle a team removal request.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function handle_remove(): void {
 		check_admin_referer("projectpress_workspace_project_team_remove");
@@ -268,6 +274,7 @@ final class Teams {
 	 *
 	 * @param Project $project Project record.
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function can_manage(Project $project): bool {
 		return $this->permissions->can_edit($project) &&
@@ -279,6 +286,7 @@ final class Teams {
 	 *
 	 * @param string $value Machine value.
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function humanise(string $value): string {
 		return ucwords(str_replace("_", " ", $value));
@@ -290,6 +298,7 @@ final class Teams {
 	 * @param int $project_id Project identifier.
 	 * @param mixed $result Operation result.
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function redirect(int $project_id, $result): void {
 		$url = add_query_arg(
@@ -348,13 +357,47 @@ final class Teams {
 					<?php echo DataTablesHelper::table(
 						"projectpress-teams-table",
 						[
-							["field" => "checkbox", "title" => "", "searchable" => false, "orderable" => false, "defaultContent" => ""],
-							["field" => "name", "title" => __("Name", "projectpress"), "escape" => false, "defaultContent" => ""],
-							["field" => "owner", "title" => __("Owner", "projectpress"), "defaultContent" => ""],
-							["field" => "members", "title" => __("Members", "projectpress"), "defaultContent" => ""],
-							["field" => "projects", "title" => __("Projects", "projectpress"), "defaultContent" => ""],
-							["field" => "status", "title" => __("Status", "projectpress"), "defaultContent" => ""],
-							["field" => "actions", "title" => __("Actions", "projectpress"), "searchable" => false, "orderable" => false, "escape" => false, "defaultContent" => ""],
+							[
+								"field" => "checkbox", 
+								"title" => "", 
+								"searchable" => false, 
+								"orderable" => false, 
+								"defaultContent" => ""
+							],
+							[
+								"field" => "name", 
+								"title" => __("Name", "projectpress"), 
+								"escape" => false, 
+								"defaultContent" => ""
+							],
+							[
+								"field" => "owner", 
+								"title" => __("Owner", "projectpress"), 
+								"defaultContent" => ""
+							],
+							[
+								"field" => "members", 
+								"title" => __("Members", "projectpress"), 
+								"defaultContent" => ""
+							],
+							[
+								"field" => "projects", 
+								"title" => __("Projects", "projectpress"), 
+								"defaultContent" => ""
+							],
+							[
+								"field" => "status", 
+								"title" => __("Status", "projectpress"), 
+								"defaultContent" => ""
+							],
+							[
+								"field" => "actions", 
+								"title" => __("Actions", "projectpress"), 
+								"searchable" => false, 
+								"orderable" => false, 
+								"escape" => false, 
+								"defaultContent" => ""
+							],
 						],
 						$rows,
 						[
@@ -374,12 +417,24 @@ final class Teams {
 		}
 		$this->render_team_delete_modal();
 	}
-
+	/**
+	 * Returns the display name of the team owner.
+	 *
+	 * @param int $owner_id The ID of the owner.
+	 * @return string The display name of the owner or "Unassigned" if not found.
+	 * @since 1.0.0
+	 */
 	private function team_owner_name(int $owner_id): string {
 		$owner = $owner_id > 0 ? get_user_by("id", $owner_id) : false;
 		return $owner ? $owner->display_name : __("Unassigned", "projectpress");
 	}
-
+	/**
+	 * Returns the HTML for the team actions buttons.
+	 *
+	 * @param array $team The team data.
+	 * @return string The HTML for the actions buttons.
+	 * @since 1.0.0
+	 */
 	private function team_actions(array $team): string {
 		$team_id = (int) $team["id"];
 		return
@@ -430,38 +485,141 @@ final class Teams {
 							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e("Close", "projectpress"); ?>"></button>
 						</div>
 						<div class="modal-body">
-							<?php echo FormFieldHelper::input("action", "projectpress_team_save", ["type" => "hidden"]); ?>
-							<?php echo FormFieldHelper::input("team_id", (string) ($team_id ?? 0), ["type" => "hidden"]); ?>
+							<?php echo FormFieldHelper::input(
+								"action", 
+								"projectpress_team_save", 
+								[
+									"type" => "hidden"
+								]
+							); ?>
+							<?php echo FormFieldHelper::input(
+								"team_id", 
+								(string) ($team_id ?? 0), 
+								[
+									"type" => "hidden"
+								]
+							); ?>
 							<?php wp_nonce_field("projectpress_team_save"); ?>
 							<table class="form-table table align-middle mb-0" role="presentation">
 								<tbody>
 									<tr>
-										<th scope="row"><?php echo FormFieldHelper::label($modal_id . "-name", __("Name", "projectpress"), ["description" => __("The display name of the team.", "projectpress"), "tooltip" => __("Used throughout project team assignments.", "projectpress")]); ?></th>
-										<td><?php echo FormFieldHelper::text_input("name", $team ? (string) $team["team_name"] : "", ["id" => $modal_id . "-name", "required" => true, "class" => "w-100"]); ?></td>
+										<th scope="row">
+											<?php echo FormFieldHelper::label(
+												$modal_id . "-name", 
+												__("Name", "projectpress"), 
+												[
+													"description" => __("The display name of the team.", "projectpress"), 
+													"tooltip" => __("Used throughout project team assignments.", "projectpress")
+												]
+											); ?>
+										</th>
+										<td>
+											<?php echo FormFieldHelper::text_input(
+												"name", 
+												$team ? (string) $team["team_name"] : "", 
+												[
+													"id" => $modal_id . "-name", 
+													"required" => true, 
+													"class" => "w-100"
+												]
+											); ?>
+										</td>
 									</tr>
 									<tr>
-										<th scope="row"><?php echo FormFieldHelper::label($modal_id . "-slug", __("Slug", "projectpress"), ["description" => __("The URL-safe team identifier.", "projectpress")]); ?></th>
-										<td><?php echo FormFieldHelper::text_input("slug", $team ? (string) $team["team_slug"] : "", ["id" => $modal_id . "-slug", "class" => "w-100"]); ?></td>
+										<th scope="row">
+											<?php echo FormFieldHelper::label(
+												$modal_id . "-slug", 
+												__("Slug", "projectpress"), 
+												[
+													"description" => __("The URL-safe team identifier.", "projectpress"),
+													"tooltip" => __("Used in URLs and links.", "projectpress")
+												]
+											); ?>
+										</th>
+										<td>
+											<?php echo FormFieldHelper::text_input(
+												"slug", 
+												$team ? (string) $team["team_slug"] : "", 
+												[
+													"id" => $modal_id . "-slug", 
+													"class" => "w-100"
+												]
+											); ?>
+										</td>
 									</tr>
 									<tr>
-										<th scope="row"><?php echo FormFieldHelper::label($modal_id . "-owner", __("Owner", "projectpress"), ["description" => __("The WordPress user responsible for the team.", "projectpress")]); ?></th>
+										<th scope="row">
+											<?php echo FormFieldHelper::label(
+												$modal_id . "-owner", 
+												__("Owner", "projectpress"), 
+												[
+													"description" => __("The WordPress user responsible for the team.", "projectpress"),
+													"tooltip" => __("Select the user who will manage this team.", "projectpress")
+												]
+											); ?>
+										</th>
 										<td>
 											<?php
 											$user_options = ["" => __("Select an owner", "projectpress")];
 											foreach (get_users(["orderby" => "display_name", "fields" => ["ID", "display_name"]]) as $user) {
 												$user_options[(string) $user->ID] = $user->display_name;
 											}
-											echo FormFieldHelper::bootstrap_select("owner_id", ["id" => $modal_id . "-owner", "data" => $user_options, "selected" => $team ? (string) ($team["owner_id"] ?? "") : (string) get_current_user_id(), "live_search" => true, "width" => "100%"]);
+											echo FormFieldHelper::bootstrap_select(
+												"owner_id", 
+												[
+													"id" => $modal_id . "-owner", 
+													"data" => $user_options, 
+													"selected" => $team ? (string) ($team["owner_id"] ?? "") : (string) get_current_user_id(), 
+													"live_search" => true, 
+													"width" => "100%"
+												]
+											);
 											?>
 										</td>
 									</tr>
 									<tr>
-										<th scope="row"><?php echo FormFieldHelper::label($modal_id . "-status", __("Status", "projectpress"), ["description" => __("Controls whether the team is available.", "projectpress")]); ?></th>
-										<td><?php echo FormFieldHelper::bootstrap_select("status", ["id" => $modal_id . "-status", "data" => ["active" => __("Active", "projectpress"), "inactive" => __("Inactive", "projectpress")], "selected" => $team ? (string) ($team["status"] ?? "active") : "active", "width" => "100%"]); ?></td>
+										<th scope="row">
+											<?php echo FormFieldHelper::label(
+												$modal_id . "-status", 
+												__("Status", "projectpress"), 
+												[
+													"description" => __("Controls whether the team is available.", "projectpress")
+												]
+											); ?>
+										</th>
+										<td>
+											<?php echo FormFieldHelper::bootstrap_select(
+												"status", 
+												[
+													"id" => $modal_id . "-status", 
+													"data" => ["active" => __("Active", "projectpress"), "inactive" => __("Inactive", "projectpress")], 
+													"selected" => $team ? (string) ($team["status"] ?? "active") : "active", 
+													"width" => "100%"
+												]
+											); ?>
+										</td>
 									</tr>
 									<tr>
-										<th scope="row"><?php echo FormFieldHelper::label($modal_id . "-description", __("Description", "projectpress"), ["description" => __("Optional team description.", "projectpress")]); ?></th>
-										<td><?php echo FormFieldHelper::textarea("description", $team ? (string) $team["team_description"] : "", ["id" => $modal_id . "-description", "rows" => 4, "class" => "w-100"]); ?></td>
+										<th scope="row">
+											<?php echo FormFieldHelper::label(
+												$modal_id . "-description", 
+												__("Description", "projectpress"), 
+												[
+													"description" => __("Optional team description.", "projectpress")
+												]
+											); ?>
+										</th>
+										<td>
+											<?php echo FormFieldHelper::textarea(
+												"description", 
+												$team ? (string) $team["team_description"] : "", 
+												[
+													"id" => $modal_id . "-description", 
+													"rows" => 4, 
+													"class" => "w-100"
+												]
+											); ?>
+										</td>
 									</tr>
 									<?php if ($team): ?>
 										<tr>
@@ -499,8 +657,21 @@ final class Teams {
 							</table>
 						</div>
 						<div class="modal-footer">
-							<?php echo FormFieldHelper::button(__( "Cancel", "projectpress" ), ["type" => "button", "class" => "btn btn-outline-secondary", "data-bs-dismiss" => "modal"]); ?>
-							<?php echo FormFieldHelper::button($team ? __( "Update Team", "projectpress" ) : __( "Create Team", "projectpress" ), ["type" => "submit", "class" => "btn btn-primary"]); ?>
+							<?php echo FormFieldHelper::button(
+								__( "Cancel", "projectpress" ), 
+								[
+									"type" => "button", 
+									"class" => "btn btn-outline-secondary", 
+									"data-bs-dismiss" => "modal"
+								]
+							); ?>
+							<?php echo FormFieldHelper::button(
+								$team ? __( "Update Team", "projectpress" ) : __( "Create Team", "projectpress" ), 
+								[
+									"type" => "submit", 
+									"class" => "btn btn-primary"
+								]
+							); ?>
 						</div>
 					</form>
 				</div>

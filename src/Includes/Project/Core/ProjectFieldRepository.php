@@ -71,6 +71,22 @@ final class ProjectFieldRepository {
     }
 
     /**
+     * Deletes a project field and its project values.
+     *
+     * @param int $id Field ID.
+     * @return bool
+     * @since 1.0.0
+     */
+    public function delete(int $id): bool {
+        $id = absint($id);
+        if ($id < 1) {
+            return false;
+        }
+        DBHelper::delete("project_field_values", ["field_id" => $id]);
+        return DBHelper::delete("project_fields", ["id" => $id]);
+    }
+
+    /**
      * Retrieves all field values for a given project.
      *
      * @param int $project_id

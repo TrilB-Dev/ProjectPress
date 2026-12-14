@@ -149,6 +149,71 @@ final class ProjectFieldService {
     }
 
     /**
+     * Updates an existing global project field.
+     *
+     * @param int $id Field ID.
+     * @param array $input Field input.
+     * @return array|WP_Error
+     * @since 1.0.0
+     */
+    public function update(int $id, array $input) {
+        if (!$this->can_manage()) {
+            return new WP_Error("projectpress_fields_forbidden", __("You do not have permission to manage global fields.", "projectpress"));
+        }
+        $field = $this->repository->find(absint($id));
+        if (!$field) {
+            return new WP_Error("projectpress_field_not_found", __("The global field was not found.", "projectpress"));
+        }
+        $name = sanitize_text_field($input["name"] ?? "");
+        $key = sanitize_key($input["key"] ?? $name);
+        $type = sanitize_key($input["type"] ?? "text");
+        if ("" === $name || "" === $key) {
+            return new WP_Error("projectpress_field_required", __("A field name and key are required.", "projectpress"));
+        }
+        if (!in_array($type, self::types(), true)) {
+            return new WP_Error("projectpress_field_type_invalid", __("The field type is invalid.", "projectpress"));
+        }
+        $updated = $this->repository->update(absint($id), [
+            "field_key" => $key,
+            "field_name" => $name,
+            "field_description" => sanitize_textarea_field($input["description"] ?? ""),
+            "field_type" => $type,
+            "configuration" => wp_json_encode(is_array($input["configuration"] ?? null) ? $input["configuration"] : []),
+            "is_required" => empty($input["required"]) ? 0 : 1,
+            "is_enabled" => array_key_exists("enabled", $input) ? (empty($input["enabled"]) ? 0 : 1) : 1,
+            "sort_order" => absint($input["sort_order"] ?? 0),
+            "updated_by" => get_current_user_id(),
+            "updated_at" => current_time("mysql", true),
+        ]);
+        if (!$updated) {
+            return new WP_Error("projectpress_field_update_failed", __("The global field could not be updated.", "projectpress"));
+        }
+        do_action("projectpress_project_field_updated", absint($id));
+        return $this->repository->find(absint($id));
+    }
+
+    /**
+     * Deletes a global project field.
+     *
+     * @param int $id Field ID.
+     * @return bool|WP_Error
+     * @since 1.0.0
+     */
+    public function delete(int $id) {
+        if (!$this->can_manage()) {
+            return new WP_Error("projectpress_fields_forbidden", __("You do not have permission to manage global fields.", "projectpress"));
+        }
+        if (!$this->repository->find(absint($id))) {
+            return new WP_Error("projectpress_field_not_found", __("The global field was not found.", "projectpress"));
+        }
+        if (!$this->repository->delete(absint($id))) {
+            return new WP_Error("projectpress_field_delete_failed", __("The global field could not be deleted.", "projectpress"));
+        }
+        do_action("projectpress_project_field_deleted", absint($id));
+        return true;
+    }
+
+    /**
      * Saves the values of all global fields for a given project.
      *
      * @param int $project_id

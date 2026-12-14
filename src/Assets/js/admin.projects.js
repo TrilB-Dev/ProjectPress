@@ -53,6 +53,15 @@
 	 * @since 1.0.0
 	 */
 	document.addEventListener('click', (event) => {
+		const fieldTrigger = event.target.closest('[data-field-id][data-field-name]');
+		if (fieldTrigger) {
+			const modal = document.querySelector('#projectpress-field-delete-modal');
+			const idInput = modal?.querySelector('input[name="field_id"]');
+			const name = modal?.querySelector('[data-field-name]');
+			if (idInput) idInput.value = fieldTrigger.dataset.fieldId || '';
+			if (name) name.textContent = fieldTrigger.dataset.fieldName || '';
+		}
+
 		const teamTrigger = event.target.closest('[data-team-id][data-team-name]');
 		if (teamTrigger) {
 			const modal = document.querySelector('#projectpress-team-delete-modal');

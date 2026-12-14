@@ -452,6 +452,7 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_team_member_save", [$this->global_teams, "handle_global_member_save"]);
 		add_action("admin_post_projectpress_team_project_save", [$this->global_teams, "handle_global_project_save"]);
 		add_action("admin_post_projectpress_field_save", [$this->fields, "handle_save"]);
+		add_action("admin_post_projectpress_field_delete", [$this->fields, "handle_delete"]);
 		add_action("admin_post_projectpress_save_client", [$this->clients, "handle_save"]);
 		add_action("admin_post_projectpress_delete_client", [$this->clients, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_project_team_assign", [$this->members, "handle_assign"]);
