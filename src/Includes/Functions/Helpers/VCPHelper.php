@@ -23,6 +23,7 @@ class VCPHelper {
      * Register and enqueue the delegated media-picker script through the helper.
      *
      * @return void
+	 * @since 1.0.0
      */
     private static function register_and_enqueue_script(): void {
 
@@ -33,6 +34,7 @@ class VCPHelper {
         $script_handle = "projectpress-admin-vcp";
         $script_src = PROJECTPRESS_ASSETS_URL . "/dist/js/admin.vcp.js";
 		$script_dep = ["projectpress-bootstrap"];
+		
 		$style_handle = "projectpress-admin-vcp-style";
 		$style_src = PROJECTPRESS_ASSETS_URL . "/dist/css/admin.vcp.css";
 		$style_dep = ["projectpress-bootstrap"];

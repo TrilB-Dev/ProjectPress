@@ -422,7 +422,7 @@ final class Project {
 			aria-labelledby="<?php echo esc_attr($title_id); ?>"
 			aria-hidden="true"
 		>
-			<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+			<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
 				<div class="modal-content">
 					<form
 						method="post"
@@ -636,14 +636,19 @@ final class Project {
 													);
 													?>
 												</td>
-												<td>
+											</tr>
+											<tr>
+												<th>
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-priority",
 														__( "Project Priority", "projectpress" ),
 														[
 															'tooltip' => __( "The project priority indicates the importance of the project.", "projectpress" ),
+															'description' => __( "Select the priority of the project", "projectpress" )
 														]
 													);?>
+												</th>
+												<td>
 													<?php echo FormFieldHelper::bootstrap_select(
 														"priority",
 														[
@@ -653,18 +658,20 @@ final class Project {
 															"width" => "100%",
 														],
 													);?>
-													<?php echo FormFieldHelper::form_text(
-														__( "Select the priority of the project", "projectpress" )
-													);?>
 												</td>
-												<td>
+											</tr>
+											<tr>
+												<th>
 													<?php echo FormFieldHelper::label(
 														"projectpress-new-project-visibility",
 														__( "Project Visibility", "projectpress" ),
 														[
 															'tooltip' => __( "The project visibility determines who can see the project.", "projectpress" ),
+															'description' => __( "Select the visibility of the project", "projectpress" )
 														]
 													);?>
+												</th>
+												<td>
 													<?php echo FormFieldHelper::bootstrap_select(
 														"visibility",
 														[
@@ -674,13 +681,10 @@ final class Project {
 															"width" => "100%",
 														],
 													);?>
-													<?php echo FormFieldHelper::form_text(
-														__( "Select the visibility of this project", "projectpress" )
-													);?>
 												</td>
 											</tr>
 											<tr>
-												<td>
+												<th>
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-start-date",
 														__( "Project Start Date", "projectpress" ),
@@ -688,6 +692,8 @@ final class Project {
 															'tooltip' => __( "Select the start date of the project", "projectpress" )
 														]
 													); ?>
+												</th>
+												<td>
 													<?php echo FormFieldHelper::input(
 														"start_date",
 														$project_start_date,
@@ -700,7 +706,9 @@ final class Project {
 														__( "Select the start date of the project", "projectpress" )
 													); ?>
 												</td>
-												<td>
+											</tr>
+											<tr>
+												<th>
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-target-date",
 														__( "Project Target Date", "projectpress" ),
@@ -708,6 +716,8 @@ final class Project {
 															'tooltip' => __( "The target completion date is used to track the expected end of the project and give an estimate of the project timeline.", "projectpress" )
 														]
 													); ?>
+												</th>
+												<td>
 													<?php echo FormFieldHelper::input(
 														"target_end_date",
 														$project_target_date,
@@ -722,69 +732,115 @@ final class Project {
 												</td>
 											</tr>
 											<tr>
-												<?php foreach (
-													[
-														"project_categories" => [
-															"taxonomy" => "pp_project_category",
-															"label" => __("Categories", "projectpress"),
-															"description" => __("Organise the project into one or more broad categories to help group related projects.", "projectpress"),
-															"tooltip" => __("Categories provide a structured way to group similar projects, such as Plugins, Websites, Mods, or Internal Projects.", "projectpress")
+												<th scope="row">
+													<?php echo FormFieldHelper::label(
+														"projectpress-project-project_categories",
+														__("Categories", "projectpress"),
+														[
+															"tooltip" => __("Categories provide a structured way to group similar projects, such as Plugins, Websites, Mods, or Internal Projects.", "projectpress"),
 														],
-														"project_tags" => [
-															"taxonomy" => "pp_project_tag",
-															"label" => __("Tags", "projectpress"),
-															"description" => __("Add keywords that describe the project's topics, technologies, or other characteristics.", "projectpress"),
-															"tooltip" => __("Tags provide flexible, searchable keywords for describing a project. A project can have multiple tags, such as WordPress, PHP, API, or Starfield.", "projectpress")
+													); ?>
+												</th>
+												<td>
+													<?php
+													$category_choices = [];
+													foreach ($this->classifications->terms("pp_project_category") as $term) {
+														$category_choices[] = ["value" => (string) $term->term_id, "label" => $term->name];
+													}
+													$selected_categories = $project
+														? $this->classifications->assigned_term_ids($project_id, "pp_project_category")
+														: [];
+													?>
+													<?php echo FormFieldHelper::bootstrap_multiselect(
+														"project_categories",
+														[
+															"id" => "projectpress-project-project_categories",
+															"data" => $category_choices,
+															"selected" => array_map("strval", $selected_categories),
+															"live_search" => true,
+															"actions_box" => true,
+															"width" => "100%",
 														],
-														"project_labels" => [
-															"taxonomy" => "pp_project_label",
-															"label" => __("Labels", "projectpress"),
-															"description" => __("Apply labels to visually identify and organise projects using meaningful attributes.", "projectpress"),
-															"tooltip" => __("Labels provide quick visual identifiers for projects and can be used for attributes such as Development, Maintenance, Client Work, or Research.", "projectpress")
+													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__("Organise the project into one or more broad categories to help group related projects.", "projectpress"),
+														["id" => "projectpress-project-project_categories-description"],
+													); ?>
+												</td>
+											</tr>
+											<tr>
+												<th scope="row">
+													<?php echo FormFieldHelper::label(
+														"projectpress-project-project_tags",
+														__("Tags", "projectpress"),
+														[
+															"tooltip" => __("Tags provide flexible, searchable keywords for describing a project. A project can have multiple tags, such as WordPress, PHP, API, or Starfield.", "projectpress"),
 														],
-													] as $classification_field => $classification
-												): ?>
-													<td>
-														<?php
-														$classification_choices = [];
-														foreach ($this->classifications->terms($classification["taxonomy"]) as $term) {
-															$classification_choices[] = [
-																"value" => (string) $term->term_id,
-																"label" => $term->name,
-																"description" => $classification["description"] ?? "",
-																"tooltip" => $classification["tooltip"] ?? "",
-															];
-														}
-														$selected_classifications = $project
-															? $this->classifications->assigned_term_ids($project_id, $classification["taxonomy"])
-															: [];
-														?>
-														<?php echo FormFieldHelper::label(
-															"projectpress-project-" . $classification_field,
-															$classification["label"],
-															[
-																"tooltip" => $classification["tooltip"] ?? ""
-															]
-														); ?>
-														<?php echo FormFieldHelper::bootstrap_multiselect(
-															$classification_field,
-															[
-																"id" => "projectpress-project-" . $classification_field,
-																"data" => $classification_choices,
-																"selected" => array_map("strval", $selected_classifications),
-																"live_search" => true,
-																"actions_box" => true,
-																"width" => "100%",
-															],
-														);?>
-														<?php echo FormFieldHelper::form_text(
-															$classification["description"],
-															[
-																"id" => "projectpress-project-" . $classification_field . "-description",
-															]
-														); ?>
-													</td>
-												<?php endforeach;?>
+													); ?>
+												</th>
+												<td>
+													<?php
+													$tag_choices = [];
+													foreach ($this->classifications->terms("pp_project_tag") as $term) {
+														$tag_choices[] = ["value" => (string) $term->term_id, "label" => $term->name];
+													}
+													$selected_tags = $project
+														? $this->classifications->assigned_term_ids($project_id, "pp_project_tag")
+														: [];
+													?>
+													<?php echo FormFieldHelper::bootstrap_multiselect(
+														"project_tags",
+														[
+															"id" => "projectpress-project-project_tags",
+															"data" => $tag_choices,
+															"selected" => array_map("strval", $selected_tags),
+															"live_search" => true,
+															"actions_box" => true,
+															"width" => "100%",
+														],
+													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__("Add keywords that describe the project's topics, technologies, or other characteristics.", "projectpress"),
+														["id" => "projectpress-project-project_tags-description"],
+													); ?>
+												</td>
+											</tr>
+											<tr>
+												<th scope="row">
+													<?php echo FormFieldHelper::label(
+														"projectpress-project-project_labels",
+														__("Labels", "projectpress"),
+														[
+															"tooltip" => __("Labels provide quick visual identifiers for projects and can be used for attributes such as Development, Maintenance, Client Work, or Research.", "projectpress"),
+														],
+													); ?>
+												</th>
+												<td>
+													<?php
+													$label_choices = [];
+													foreach ($this->classifications->terms("pp_project_label") as $term) {
+														$label_choices[] = ["value" => (string) $term->term_id, "label" => $term->name];
+													}
+													$selected_labels = $project
+														? $this->classifications->assigned_term_ids($project_id, "pp_project_label")
+														: [];
+													?>
+													<?php echo FormFieldHelper::bootstrap_multiselect(
+														"project_labels",
+														[
+															"id" => "projectpress-project-project_labels",
+															"data" => $label_choices,
+															"selected" => array_map("strval", $selected_labels),
+															"live_search" => true,
+															"actions_box" => true,
+															"width" => "100%",
+														],
+													); ?>
+													<?php echo FormFieldHelper::form_text(
+														__("Apply labels to visually identify and organise projects using meaningful attributes.", "projectpress"),
+														["id" => "projectpress-project-project_labels-description"],
+													); ?>
+												</td>
 											</tr>
 											<?php
 												$field_values = $project ? $this->fields->values($project_id) : [];
