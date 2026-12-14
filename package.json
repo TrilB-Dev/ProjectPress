@@ -51,7 +51,8 @@
 		"datatables.net-searchbuilder-bs5": "^2.1.1",
 		"datatables.net-select-bs5": "^4.1.1",
 		"fontawesome": "^5.6.3",
-		"tinymce": "^8.8.2"
+		"tinymce": "^8.8.2",
+		"vanilla-calendar-pro": "^3.4.3"
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.65.1",
