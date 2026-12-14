@@ -47,6 +47,28 @@
 		});
 	}
 	/**
+	 * Show field options only for field types that support choices.
+	 */
+	const updateFieldOptionsRow = (typeSelect) => {
+		const modal = typeSelect.closest('.modal');
+		const optionsRow = modal?.querySelector('[data-field-options-row]');
+		if (!optionsRow) {
+			return;
+		}
+		const choiceType = ['radio', 'select', 'multi_select'].includes(typeSelect.value);
+		optionsRow.classList.toggle('d-none', !choiceType);
+		const optionsInput = optionsRow.querySelector('textarea[name="options"]');
+		if (optionsInput) {
+			optionsInput.disabled = !choiceType;
+		}
+	};
+
+	document.querySelectorAll('.modal select[name="type"]').forEach((typeSelect) => {
+		updateFieldOptionsRow(typeSelect);
+		typeSelect.addEventListener('change', () => updateFieldOptionsRow(typeSelect));
+	});
+
+	/**
 	 * Team and classification delete actions.
 	 *
 	 * @param {Event} event The click event.

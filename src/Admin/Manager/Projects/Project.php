@@ -1466,6 +1466,15 @@ final class Project {
         $value = $this->field_service->display_value($field, $row);
         $required = !empty($field["is_required"]);
         ?>
+		<?php
+			$field_configuration = json_decode((string) ($field["configuration"] ?? ""), true);
+			if (!is_array($field_configuration)) {
+				$field_configuration = [];
+			}
+			$field_options = is_array($field_configuration["options"] ?? null)
+				? $field_configuration["options"]
+				: [];
+		?>
 		<?php if ("textarea" === $type): ?>
 			<?php echo FormFieldHelper::textarea(
 				$name,
@@ -1476,7 +1485,17 @@ final class Project {
 					"rows" => 4,
 				],
 			); ?>
-		<?php elseif ("boolean" === $type): ?>
+		<?php elseif ("switch" === $type): ?>
+			<?php echo FormFieldHelper::switch(
+				$name,
+				"1",
+				__("Enabled", "projectpress"),
+				[
+					"id" => $html_id,
+					"checked" => "1" === (string) $value,
+				],
+			); ?>
+		<?php elseif ("checkbox" === $type): ?>
 			<?php echo FormFieldHelper::checkbox(
 				$name,
 				"1",
@@ -1486,9 +1505,69 @@ final class Project {
 					"checked" => "1" === (string) $value,
 				],
 			); ?>
+		<?php elseif ("radio" === $type): ?>
+			<div class="d-flex flex-column gap-2">
+				<?php foreach ($field_options as $option_value => $option_label): ?>
+					<?php echo FormFieldHelper::radio(
+						$name,
+						(string) $option_value,
+						(string) $option_label,
+						[
+							"id" => $html_id . "-" . sanitize_key((string) $option_value),
+							"checked" => (string) $option_value === (string) $value,
+							"required" => $required,
+						],
+					); ?>
+				<?php endforeach; ?>
+			</div>
+		<?php elseif ("select" === $type): ?>
+			<?php echo FormFieldHelper::bootstrap_select(
+				$name,
+				[
+					"id" => $html_id,
+					"data" => $field_options,
+					"selected" => $value,
+					"live_search" => count($field_options) > 10,
+					"width" => "100%",
+					"required" => $required,
+				],
+			); ?>
+		<?php elseif ("multi_select" === $type): ?>
+			<?php
+				$selected = json_decode((string) $value, true);
+				$selected = is_array($selected) ? $selected : [];
+			?>
+			<?php echo FormFieldHelper::bootstrap_multiselect(
+				$name . "[]",
+				[
+					"id" => $html_id,
+					"data" => $field_options,
+					"selected" => $selected,
+					"live_search" => count($field_options) > 10,
+					"width" => "100%",
+				],
+			); ?>
+		<?php elseif ("user_select" === $type): ?>
+			<?php
+				$user_options = ["" => __("Select a user", "projectpress")];
+				foreach (get_users(["orderby" => "display_name", "fields" => ["ID", "display_name"]]) as $user) {
+					$user_options[(string) $user->ID] = $user->display_name;
+				}
+			?>
+			<?php echo FormFieldHelper::bootstrap_select(
+				$name,
+				[
+					"id" => $html_id,
+					"data" => $user_options,
+					"selected" => $value,
+					"live_search" => true,
+					"width" => "100%",
+					"required" => $required,
+				],
+			); ?>
 		<?php else: ?>
 			<?php
-				$input_type = in_array($type, ["integer", "decimal", "user"], true)
+				$input_type = "number" === $type
 					? "number"
 					: ("email" === $type
 						? "email"
@@ -1496,9 +1575,13 @@ final class Project {
 							? "url"
 							: ("date" === $type
 								? "date"
-								: ("datetime" === $type
-									? "datetime-local"
-									: "text"))));
+								: ("time" === $type
+									? "time"
+									: ("datetime" === $type
+										? "datetime-local"
+										: ("color" === $type
+											? "color"
+											: "text"))))));
 									$display =
 										"datetime" === $type && $value
 											? gmdate("Y-m-d\TH:i", strtotime($value))

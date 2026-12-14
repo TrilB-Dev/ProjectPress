@@ -5,12 +5,13 @@
  * @package ProjectPress
  * @subpackage Admin\Manager\Projects
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 use ProjectPress\Includes\Project\Core\ProjectFieldRepository;
 use ProjectPress\Includes\Project\Core\ProjectFieldService;
@@ -22,9 +23,26 @@ if (!defined("ABSPATH")) {
 }
 
 final class Fields {
+    /**
+     * Project field repository
+     *
+     * @var ProjectFieldRepository
+     * @since 1.0.0
+     */
     private ProjectFieldRepository $repository;
+    /**
+     * Project field service
+     *
+     * @var ProjectFieldService
+     * @since 1.0.0
+     */
     private ProjectFieldService $service;
-
+    /**
+     * Constructor
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function __construct() {
         $this->repository = new ProjectFieldRepository();
         $this->service = new ProjectFieldService(
@@ -33,7 +51,12 @@ final class Fields {
             new ProjectPermissions(),
         );
     }
-
+    /**
+     * Render the global fields administration interface.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function render(): void {
         $fields = $this->repository->all();
         $rows = [];
@@ -86,14 +109,46 @@ final class Fields {
                     <?php echo DataTablesHelper::table(
                         "projectpress-global-fields-table",
                         [
-                            ["field" => "name", "title" => __("Field Name", "projectpress"), "escape" => false, "defaultContent" => ""],
-                            ["field" => "key", "title" => __("Key", "projectpress"), "escape" => false, "defaultContent" => ""],
-                            ["field" => "type", "title" => __("Field Type", "projectpress"), "escape" => false, "defaultContent" => ""],
-                            ["field" => "enabled", "title" => __("Enabled", "projectpress"), "escape" => false, "defaultContent" => ""],
-                            ["field" => "actions", "title" => __("Actions", "projectpress"), "escape" => false, "searchable" => false, "orderable" => false, "className" => "text-end", "defaultContent" => ""],
+                            [
+                                "field" => "name", 
+                                "title" => __("Field Name", "projectpress"), 
+                                "escape" => false, 
+                                "defaultContent" => ""
+                            ],
+                            [
+                                "field" => "key", 
+                                "title" => __("Key", "projectpress"), 
+                                "escape" => false, 
+                                "defaultContent" => ""
+                            ],
+                            [
+                                "field" => "type", 
+                                "title" => __("Field Type", "projectpress"), 
+                                "escape" => false, 
+                                "defaultContent" => ""
+                            ],
+                            [
+                                "field" => "enabled", 
+                                "title" => __("Enabled", "projectpress"), 
+                                "escape" => false, 
+                                "defaultContent" => ""
+                            ],
+                            [
+                                "field" => "actions", 
+                                "title" => __("Actions", "projectpress"), 
+                                "escape" => false, 
+                                "searchable" => false, 
+                                "orderable" => false, 
+                                "className" => "text-end", 
+                                "defaultContent" => ""
+                            ],
                         ],
                         $rows,
-                        ["class" => "table align-middle mb-0", "pageLength" => 25, "responsive" => true],
+                        [
+                            "class" => "table align-middle mb-0", 
+                            "pageLength" => 25, 
+                            "responsive" => true
+                        ],
                     ); ?>
                 </div>
             </div>
@@ -105,7 +160,13 @@ final class Fields {
         }
         $this->render_delete_modal();
     }
-
+    /**
+     * Generate the action buttons for a field.
+     *
+     * @param array $field The field data.
+     * @return string The HTML for the action buttons.
+     * @since 1.0.0
+     */
     private function field_actions(array $field): string {
         $field_id = (int) $field["id"];
         $actions =
@@ -137,7 +198,13 @@ final class Fields {
             "</div>";
         return $actions;
     }
-
+    /**
+     * Render the modal for creating or editing a field.
+     *
+     * @param array|null $field The field data, or null for creating a new field.
+     * @return void
+     * @since 1.0.0
+     */
     private function render_field_modal(?array $field): void {
         $field_id = $field ? (int) $field["id"] : 0;
         $modal_id = $field ? "projectpress-field-edit-modal-" . $field_id : "projectpress-field-create-modal";
@@ -145,6 +212,20 @@ final class Fields {
         $type_options = [];
         foreach (ProjectFieldService::types() as $type) {
             $type_options[$type] = $this->humanise_type($type);
+        }
+        $configuration = $field ? json_decode((string) ($field["configuration"] ?? ""), true) : [];
+        if (!is_array($configuration)) {
+            $configuration = [];
+        }
+        $configured_options = $configuration["options"] ?? [];
+        if (is_array($configured_options)) {
+            $option_lines = [];
+            foreach ($configured_options as $option_value => $option_label) {
+                $option_lines[] = (string) $option_value . ":" . (string) $option_label;
+            }
+            $options_text = implode("\n", $option_lines);
+        } else {
+            $options_text = "";
         }
         ?>
         <div class="modal fade" id="<?php echo esc_attr($modal_id); ?>" tabindex="-1" aria-labelledby="<?php echo esc_attr($title_id); ?>" aria-hidden="true">
@@ -164,26 +245,108 @@ final class Fields {
                             <table class="form-table table align-middle mb-0" role="presentation">
                                 <tbody>
                                     <tr>
-                                        <th scope="row"><?php echo FormFieldHelper::label($modal_id . "-name", __("Field Name", "projectpress")); ?></th>
-                                        <td><?php echo FormFieldHelper::text_input("name", $field["field_name"] ?? "", ["id" => $modal_id . "-name", "class" => "w-100", "required" => true]); ?></td>
+                                        <th scope="row">
+                                            <?php echo FormFieldHelper::label(
+                                                $modal_id . "-name", 
+                                                __("Field Name", "projectpress")
+                                            ); ?>
+                                        </th>
+                                        <td>
+                                            <?php echo FormFieldHelper::text_input(
+                                                "name", 
+                                                $field["field_name"] ?? "", 
+                                                [
+                                                    "id" => $modal_id . "-name", 
+                                                    "class" => "w-100", 
+                                                    "required" => true
+                                                ]
+                                            ); ?>
+                                        </td>
                                     </tr>
                                     <tr>
-                                        <th scope="row"><?php echo FormFieldHelper::label($modal_id . "-key", __("Field Key", "projectpress")); ?></th>
-                                        <td><?php echo FormFieldHelper::text_input("key", $field["field_key"] ?? "", ["id" => $modal_id . "-key", "class" => "w-100", "required" => true]); ?></td>
+                                        <th scope="row">
+                                            <?php echo FormFieldHelper::label(
+                                                $modal_id . "-key", 
+                                                __("Field Key", "projectpress")
+                                            ); ?>
+                                        </th>
+                                        <td>
+                                            <?php echo FormFieldHelper::text_input(
+                                                "key", 
+                                                $field["field_key"] ?? "", 
+                                                [
+                                                    "id" => $modal_id . "-key", 
+                                                    "class" => "w-100", 
+                                                    "required" => true
+                                                ]
+                                            ); ?>
+                                        </td>
                                     </tr>
                                     <tr>
-                                        <th scope="row"><?php echo FormFieldHelper::label($modal_id . "-description", __("Description", "projectpress")); ?></th>
-                                        <td><?php echo FormFieldHelper::textarea("description", $field["field_description"] ?? "", ["id" => $modal_id . "-description", "class" => "w-100", "rows" => 3]); ?></td>
+                                        <th scope="row">
+                                            <?php echo FormFieldHelper::label(
+                                                $modal_id . "-description", 
+                                                __("Description", "projectpress")
+                                            ); ?>
+                                        </th>
+                                        <td>
+                                            <?php echo FormFieldHelper::textarea(
+                                                "description", 
+                                                $field["field_description"] ?? "", 
+                                                [
+                                                    "id" => $modal_id . "-description", 
+                                                    "class" => "w-100", 
+                                                    "rows" => 3
+                                                ]
+                                            ); ?>
+                                        </td>
                                     </tr>
                                     <tr>
-                                        <th scope="row"><?php echo FormFieldHelper::label($modal_id . "-type", __("Field Type", "projectpress")); ?></th>
-                                        <td><?php echo FormFieldHelper::bootstrap_select("type", ["id" => $modal_id . "-type", "data" => $type_options, "selected" => $field["field_type"] ?? "text", "live_search" => true, "width" => "100%"]); ?></td>
+                                        <th scope="row">
+                                            <?php echo FormFieldHelper::label(
+                                                $modal_id . "-type",
+                                                __("Field Type", "projectpress")
+                                            ); ?>
+                                        </th>
+                                        <td>
+                                            <?php echo FormFieldHelper::bootstrap_select(
+                                                "type", 
+                                                [
+                                                    "id" => $modal_id . "-type", 
+                                                    "data" => $type_options, 
+                                                    "selected" => $field["field_type"] ?? "text", 
+                                                    "live_search" => true, 
+                                                    "width" => "100%"
+                                                ]
+                                            ); ?>
+                                        </td>
                                     </tr>
                                     <tr>
                                         <th scope="row"><?php esc_html_e("Options", "projectpress"); ?></th>
                                         <td class="d-flex flex-wrap gap-4">
                                             <?php echo FormFieldHelper::checkbox("required", "1", __("Required", "projectpress"), ["id" => $modal_id . "-required", "checked" => !empty($field["is_required"])]); ?>
                                             <?php echo FormFieldHelper::switch("enabled", "1", __("Enabled", "projectpress"), ["id" => $modal_id . "-enabled", "checked" => $field ? !empty($field["is_enabled"]) : true]); ?>
+                                        </td>
+                                    </tr>
+                                    <tr
+                                        id="<?php echo esc_attr($modal_id); ?>-options-row"
+                                        data-field-options-row
+                                        class="d-none"
+                                    >
+                                        <th scope="row">
+                                            <?php echo FormFieldHelper::label($modal_id . "-options", __("Field Options", "projectpress")); ?>
+                                        </th>
+                                        <td>
+                                            <?php echo FormFieldHelper::textarea(
+                                                "options",
+                                                $options_text,
+                                                [
+                                                    "id" => $modal_id . "-options",
+                                                    "class" => "w-100",
+                                                    "rows" => 6,
+                                                ],
+                                            ); ?>
+                                            <small class="text-secondary"><?php esc_html_e("Enter one option per line as value:Label. If no value is supplied, the label is used as the value.", "projectpress"); ?></small>
                                         </td>
                                     </tr>
                                     <tr>
@@ -203,7 +366,12 @@ final class Fields {
         </div>
         <?php
     }
-
+    /**
+     * Render the modal for deleting a field.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     private function render_delete_modal(): void {
         ?>
         <div class="modal fade" id="projectpress-field-delete-modal" tabindex="-1" aria-hidden="true">
@@ -231,10 +399,39 @@ final class Fields {
         </div>
         <?php
     }
-
+    /**
+     * Handle saving a field.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function handle_save(): void {
         check_admin_referer("projectpress_field_save");
         $field_id = RequestHelper::integer($_POST, "field_id", 0);
+        $configuration = [];
+        $existing = $field_id > 0 ? $this->repository->find($field_id) : null;
+        if ($existing) {
+            $saved_configuration = json_decode((string) ($existing["configuration"] ?? ""), true);
+            $configuration = is_array($saved_configuration) ? $saved_configuration : [];
+        }
+        $option_lines = preg_split('/\R/', SanitizationHelper::textarea(RequestHelper::text($_POST, "options", "")));
+        $configuration["options"] = [];
+        foreach (is_array($option_lines) ? $option_lines : [] as $option_line) {
+            $option_line = trim($option_line);
+            if ("" === $option_line) {
+                continue;
+            }
+            $parts = explode(":", $option_line, 2);
+            $option_value = sanitize_key(trim($parts[0]));
+            $option_label = sanitize_text_field(trim(count($parts) === 2 ? $parts[1] : $parts[0]));
+            if ("" === $option_label) {
+                continue;
+            }
+            if ("" === $option_value) {
+                $option_value = sanitize_key($option_label);
+            }
+            $configuration["options"][$option_value] = $option_label;
+        }
         $input = [
             "name" => RequestHelper::text($_POST, "name", ""),
             "key" => RequestHelper::key($_POST, "key", ""),
@@ -243,7 +440,7 @@ final class Fields {
             "required" => RequestHelper::boolean($_POST, "required", false),
             "enabled" => RequestHelper::boolean($_POST, "enabled", false),
             "sort_order" => RequestHelper::integer($_POST, "sort_order", 0),
-            "configuration" => [],
+            "configuration" => $configuration,
         ];
         $result = $field_id > 0 ? $this->service->update($field_id, $input) : $this->service->create($input);
         $url = admin_url("admin.php?page=projectpress&group=project-manager&tab=fields");
@@ -254,6 +451,12 @@ final class Fields {
         exit;
     }
 
+    /**
+     * Handle deleting a field.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function handle_delete(): void {
         check_admin_referer("projectpress_field_delete");
         $field_id = RequestHelper::integer($_POST, "field_id", 0);
@@ -267,7 +470,13 @@ final class Fields {
         wp_safe_redirect($url);
         exit;
     }
-
+    /**
+     * Humanise the field type for display purposes.
+     *
+     * @param string $type The field type.
+     * @return string The humanised field type.
+     * @since 1.0.0
+     */
     private function humanise_type(string $type): string {
         return ucwords(str_replace("_", " ", $type));
     }

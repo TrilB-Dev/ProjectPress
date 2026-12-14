@@ -86,14 +86,17 @@ final class ProjectFieldService {
         return [
             "text",
             "textarea",
-            "integer",
-            "decimal",
-            "boolean",
+            "number",
+            "color",
             "date",
+            "time",
             "datetime",
+            "switch",
+            "checkbox",
+            "radio",
             "select",
             "multi_select",
-            "user",
+            "user_select",
             "url",
             "email",
         ];
@@ -158,7 +161,10 @@ final class ProjectFieldService {
      */
     public function update(int $id, array $input) {
         if (!$this->can_manage()) {
-            return new WP_Error("projectpress_fields_forbidden", __("You do not have permission to manage global fields.", "projectpress"));
+            return new WP_Error(
+                "projectpress_fields_forbidden",
+                __("You do not have permission to manage global fields.", "projectpress"),
+            );
         }
         $field = $this->repository->find(absint($id));
         if (!$field) {
@@ -168,7 +174,10 @@ final class ProjectFieldService {
         $key = sanitize_key($input["key"] ?? $name);
         $type = sanitize_key($input["type"] ?? "text");
         if ("" === $name || "" === $key) {
-            return new WP_Error("projectpress_field_required", __("A field name and key are required.", "projectpress"));
+            return new WP_Error(
+                "projectpress_field_required",
+                __("A field name and key are required.", "projectpress"),
+            );
         }
         if (!in_array($type, self::types(), true)) {
             return new WP_Error("projectpress_field_type_invalid", __("The field type is invalid.", "projectpress"));
@@ -186,7 +195,10 @@ final class ProjectFieldService {
             "updated_at" => current_time("mysql", true),
         ]);
         if (!$updated) {
-            return new WP_Error("projectpress_field_update_failed", __("The global field could not be updated.", "projectpress"));
+            return new WP_Error(
+                "projectpress_field_update_failed",
+                __("The global field could not be updated.", "projectpress"),
+            );
         }
         do_action("projectpress_project_field_updated", absint($id));
         return $this->repository->find(absint($id));
@@ -201,13 +213,19 @@ final class ProjectFieldService {
      */
     public function delete(int $id) {
         if (!$this->can_manage()) {
-            return new WP_Error("projectpress_fields_forbidden", __("You do not have permission to manage global fields.", "projectpress"));
+            return new WP_Error(
+                "projectpress_fields_forbidden",
+                __("You do not have permission to manage global fields.", "projectpress"),
+            );
         }
         if (!$this->repository->find(absint($id))) {
             return new WP_Error("projectpress_field_not_found", __("The global field was not found.", "projectpress"));
         }
         if (!$this->repository->delete(absint($id))) {
-            return new WP_Error("projectpress_field_delete_failed", __("The global field could not be deleted.", "projectpress"));
+            return new WP_Error(
+                "projectpress_field_delete_failed",
+                __("The global field could not be deleted.", "projectpress"),
+            );
         }
         do_action("projectpress_project_field_deleted", absint($id));
         return true;
@@ -267,10 +285,10 @@ final class ProjectFieldService {
             return "";
         }
         $type = $field["field_type"];
-        if (in_array($type, ["integer", "decimal", "boolean"], true)) {
+        if (in_array($type, ["number", "switch", "checkbox", "user_select"], true)) {
             return (string) ($row["value_number"] ?? "");
         }
-        if (in_array($type, ["date", "datetime"], true)) {
+        if (in_array($type, ["date", "time", "datetime"], true)) {
             return (string) ($row["value_date"] ?? "");
         }
         if (in_array($type, ["textarea", "multi_select"], true)) {
@@ -299,18 +317,18 @@ final class ProjectFieldService {
                 : null;
         }
         switch ($type) {
-            case "integer":
-                return ["value_number" => (int) $raw];
-            case "decimal":
+            case "number":
                 return is_numeric($raw)
                     ? ["value_number" => (float) $raw]
                     : new WP_Error(
                         "projectpress_field_number_invalid",
                         __("A numeric field contains an invalid value.", "projectpress"),
                     );
-            case "boolean":
+            case "switch":
+            case "checkbox":
                 return ["value_number" => empty($raw) ? 0 : 1];
             case "date":
+            case "time":
             case "datetime":
                 $time = strtotime((string) $raw);
                 return false === $time
@@ -318,7 +336,9 @@ final class ProjectFieldService {
                         "projectpress_field_date_invalid",
                         __("A date field contains an invalid value.", "projectpress"),
                     )
-                    : ["value_date" => gmdate("Y-m-d H:i:s", $time)];
+                    : ["value_date" => "time" === $type
+                        ? gmdate("H:i:s", $time)
+                        : ("date" === $type ? gmdate("Y-m-d", $time) : gmdate("Y-m-d H:i:s", $time))];
             case "email":
                 $value = sanitize_email((string) $raw);
                 return is_email($value)
@@ -329,7 +349,7 @@ final class ProjectFieldService {
                     );
             case "url":
                 return ["value_text" => esc_url_raw((string) $raw)];
-            case "user":
+            case "user_select":
                 $id = absint($raw);
                 return $id > 0 && get_user_by("id", $id)
                     ? ["value_number" => $id]
