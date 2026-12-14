@@ -577,7 +577,7 @@ final class Project {
 															"data" => $user_choices,
 															"selected" => $project_owner_id,
 															"live_search" => true,
-															"width" => "100%",
+															"class" => "w-100",
 														],
 													); ?>
 												</td>
@@ -607,38 +607,37 @@ final class Project {
 																"selected" => array_map("strval", $selected_types),
 																"live_search" => true,
 																"actions_box" => true,
-																"width" => "100%",
+																"class" => "w-100",
 															],
 														);
 													?>
 												</td>
 											</tr>
 											<tr>
-												<td>
+												<th scope="row">
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-status",
 														__( "Project Status", "projectpress" ),
 														[
 															'tooltip' => __( "The project status indicates the current state of the project.", "projectpress" ),
+															'description' => __( "Select the status of the project", "projectpress" ),
 														]
 													); ?>
+												</th>
+												<td>
 													<?php echo FormFieldHelper::bootstrap_select(
 														"status",
 														[
 															"id" => "projectpress-project-status",
 															"data" => $status_choices,
 															"selected" => $project_status,
-															"width" => "100%",
+															"class" => "",
 														],
 													); ?>
-													<?php echo FormFieldHelper::form_text(
-														__( "Select the status of the project", "projectpress" )
-													);
-													?>
 												</td>
 											</tr>
 											<tr>
-												<th>
+												<th scope="row">
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-priority",
 														__( "Project Priority", "projectpress" ),
@@ -655,13 +654,13 @@ final class Project {
 															"id" => "projectpress-project-priority",
 															"data" => $priority_choices,
 															"selected" => $project_priority,
-															"width" => "100%",
+															"class" => "w-100",
 														],
 													);?>
 												</td>
 											</tr>
 											<tr>
-												<th>
+												<th scope="row">
 													<?php echo FormFieldHelper::label(
 														"projectpress-new-project-visibility",
 														__( "Project Visibility", "projectpress" ),
@@ -678,18 +677,19 @@ final class Project {
 															"id" => "projectpress-project-visibility",
 															"data" => $visibility_choices,
 															"selected" => $project_visibility,
-															"width" => "100%",
+															"class" => "w-100",
 														],
 													);?>
 												</td>
 											</tr>
 											<tr>
-												<th>
+												<th scope="row">
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-start-date",
 														__( "Project Start Date", "projectpress" ),
 														[
-															'tooltip' => __( "Select the start date of the project", "projectpress" )
+															'tooltip' => __( "Select the start date of the project", "projectpress" ),
+															'description' => __( "Select the start date of the project", "projectpress" )
 														]
 													); ?>
 												</th>
@@ -702,18 +702,16 @@ final class Project {
 															"type" => "date",
 														],
 													); ?>
-													<?php echo FormFieldHelper::form_text(
-														__( "Select the start date of the project", "projectpress" )
-													); ?>
 												</td>
 											</tr>
 											<tr>
-												<th>
+												<th scope="row">
 													<?php echo FormFieldHelper::label(
 														"projectpress-project-target-date",
 														__( "Project Target Date", "projectpress" ),
 														[
-															'tooltip' => __( "The target completion date is used to track the expected end of the project and give an estimate of the project timeline.", "projectpress" )
+															'tooltip' => __( "The target completion date is used to track the expected end of the project and give an estimate of the project timeline.", "projectpress" ),
+															'description' => __( "Select the target completion date of the project", "projectpress" )
 														]
 													); ?>
 												</th>
@@ -726,9 +724,6 @@ final class Project {
 															"type" => "date",
 														],
 													); ?>
-													<?php echo FormFieldHelper::form_text(
-														__( "Select the target completion date of the project", "projectpress" )
-													); ?>
 												</td>
 											</tr>
 											<tr>
@@ -738,6 +733,7 @@ final class Project {
 														__("Categories", "projectpress"),
 														[
 															"tooltip" => __("Categories provide a structured way to group similar projects, such as Plugins, Websites, Mods, or Internal Projects.", "projectpress"),
+															'description' => __("Select one or more categories for the project.", "projectpress")
 														],
 													); ?>
 												</th>
@@ -762,10 +758,6 @@ final class Project {
 															"width" => "100%",
 														],
 													); ?>
-													<?php echo FormFieldHelper::form_text(
-														__("Organise the project into one or more broad categories to help group related projects.", "projectpress"),
-														["id" => "projectpress-project-project_categories-description"],
-													); ?>
 												</td>
 											</tr>
 											<tr>
@@ -775,6 +767,7 @@ final class Project {
 														__("Tags", "projectpress"),
 														[
 															"tooltip" => __("Tags provide flexible, searchable keywords for describing a project. A project can have multiple tags, such as WordPress, PHP, API, or Starfield.", "projectpress"),
+															'description' => __("Add one or more tags to describe the project.", "projectpress")
 														],
 													); ?>
 												</th>
@@ -799,10 +792,6 @@ final class Project {
 															"width" => "100%",
 														],
 													); ?>
-													<?php echo FormFieldHelper::form_text(
-														__("Add keywords that describe the project's topics, technologies, or other characteristics.", "projectpress"),
-														["id" => "projectpress-project-project_tags-description"],
-													); ?>
 												</td>
 											</tr>
 											<tr>
@@ -812,6 +801,7 @@ final class Project {
 														__("Labels", "projectpress"),
 														[
 															"tooltip" => __("Labels provide quick visual identifiers for projects and can be used for attributes such as Development, Maintenance, Client Work, or Research.", "projectpress"),
+															'description' => __("Apply labels to visually identify and organise projects using meaningful attributes.", "projectpress")
 														],
 													); ?>
 												</th>
@@ -835,10 +825,6 @@ final class Project {
 															"actions_box" => true,
 															"width" => "100%",
 														],
-													); ?>
-													<?php echo FormFieldHelper::form_text(
-														__("Apply labels to visually identify and organise projects using meaningful attributes.", "projectpress"),
-														["id" => "projectpress-project-project_labels-description"],
 													); ?>
 												</td>
 											</tr>
