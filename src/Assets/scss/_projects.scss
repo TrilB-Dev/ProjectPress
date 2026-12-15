@@ -26,5 +26,17 @@
                 pointer-events: auto;
             }
         }*/
+        /**
+         * Modal dialog scrollable content max-height styles.
+         */
+        .modal-dialog-scrollable .modal-content {
+            max-height: calc(100vh - 2rem);
+        }
+        /**
+         * Modal dialog scrollable body styles.
+         */
+        .modal-dialog-scrollable .modal-body {
+            overflow-y: auto;
+        }
     }
 }
