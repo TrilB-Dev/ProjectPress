@@ -38,5 +38,11 @@
         .modal-dialog-scrollable .modal-body {
             overflow-y: auto;
         }
+        .form-table {
+            th {
+                width: 30%;
+                min-width: 150px;
+            }
+        }
     }
 }
