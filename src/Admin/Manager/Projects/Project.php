@@ -470,7 +470,6 @@ final class Project {
 									</h2>
 									<div id="projectpress-project-info-collapse" class="accordion-collapse collapse show" data-bs-parent="#projectpress-project-accordion">
 										<div class="accordion-body">
-											<div class="table-responsive">
 												<table class="form-table table align-middle projectpress-settings-table" role="presentation">
 													<tbody>
 														<tr>
@@ -622,8 +621,8 @@ final class Project {
 														</tr>
 														<tr>
 															<td colspan="2">
-																<div class="row">
-																	<div class="col-md-6">
+																<div class="row g-1">
+																	<div class="col-md-6 p-1">
 																		<?php echo FormFieldHelper::label(
 																			"projectpress-project-status",
 																			__( "Project Status", "projectpress" ),
@@ -644,7 +643,7 @@ final class Project {
 																			__( "Select the status of the project", "projectpress" ),
 																		); ?>
 																	</div>
-																	<div class="col-md-6">
+																	<div class="col-md-6 p-1">
 																		<?php echo FormFieldHelper::label(
 																			"projectpress-project-priority",
 																			__( "Project Priority", "projectpress" ),
@@ -666,8 +665,8 @@ final class Project {
 																		); ?>
 																	</div>
 																</div>
-																<div class="row">
-																	<div class="col-md-6">
+																<div class="row g-1">
+																	<div class="col-md-6 p-1">
 																		<?php echo FormFieldHelper::label(
 																			"projectpress-new-project-visibility",
 																			__( "Project Visibility", "projectpress" ),
@@ -688,7 +687,7 @@ final class Project {
 																			__( "Select the visibility of the project", "projectpress" ),
 																		); ?>
 																	</div>
-																	<div class="col-md-6">
+																	<div class="col-md-6 p-1">
 																		<?php echo FormFieldHelper::label(
 																			"projectpress-project-project_categories",
 																			__("Categories", "projectpress"),
@@ -720,8 +719,8 @@ final class Project {
 																		); ?>
 																	</div>
 																</div>
-																<div class="row">
-																	<div class="col-md-6">
+																<div class="row g-1">
+																	<div class="col-md-6 p-1">
 																		<?php echo FormFieldHelper::label(
 																			"projectpress-project-project_tags",
 																			__("Tags", "projectpress"),
@@ -752,7 +751,7 @@ final class Project {
 																			__( "Add one or more tags to describe the project.", "projectpress" ),
 																		); ?>
 																	</div>
-																	<div class="col-md-6">
+																	<div class="col-md-6 p-1">
 																		<?php echo FormFieldHelper::label(
 																			"projectpress-project-project_labels",
 																			__("Labels", "projectpress"),
@@ -784,8 +783,8 @@ final class Project {
 																		); ?>
 																	</div>
 																</div>
-																<div class="row">
-																	<div class="col-md-6">
+																<div class="row g-1">
+																	<div class="col-md-6 p-1">
 																		<?php echo FormFieldHelper::label(
 																			"projectpress-project-start-date",
 																			__( "Project Start Date", "projectpress" ),
@@ -806,7 +805,7 @@ final class Project {
 																			__( "Select the start date of the project", "projectpress" ),
 																		); ?>
 																	</div>
-																	<div class="col-md-6">
+																	<div class="col-md-6 p-1">
 																		<?php echo FormFieldHelper::label(
 																			"projectpress-project-target-date",
 																			__( "Project Target Date", "projectpress" ),
@@ -832,7 +831,6 @@ final class Project {
 														</tr>
 													</tbody>
 												</table>
-											</div>
 										</div>
 									</div>
 								</div>
