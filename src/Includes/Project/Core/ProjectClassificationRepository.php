@@ -10,6 +10,7 @@
 namespace ProjectPress\Includes\Project\Core;
 
 use ProjectPress\Includes\Core\WP\Database;
+use ProjectPress\Includes\Functions\Admin\FunctionsProjects;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -28,7 +29,6 @@ final class ProjectClassificationRepository {
      * @var array<string>
      * @since 1.0.0
      */
-    private const PROJECT_VALUE_TAXONOMIES = ["pp_status", "pp_priority", "pp_project_visibility"];
     /**
      * Get enabled project type choices.
      *
@@ -63,7 +63,7 @@ final class ProjectClassificationRepository {
      * @since 1.0.0
      */
     public static function visibility_choices(): array {
-        return self::term_choices("pp_project_visibility");
+        return FunctionsProjects::project_visibility_labels();
     }
     /**
      * Get enabled module choices for a given taxonomy.

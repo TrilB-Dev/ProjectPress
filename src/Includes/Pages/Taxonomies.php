@@ -84,11 +84,6 @@ final class Taxonomies {
                 "project", 
                 $project_modules
             ),
-            "pp_project_visibility" => self::definition(
-                "Project Visibility", 
-                "project", 
-                $project_modules
-            ),
             "pp_content_category" => self::definition(
                 "Content Categories", 
                 "content", 

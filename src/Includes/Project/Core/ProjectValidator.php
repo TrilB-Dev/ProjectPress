@@ -9,6 +9,7 @@
 namespace ProjectPress\Includes\Project\Core;
 
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
+use ProjectPress\Includes\Functions\Admin\FunctionsProjects;
 use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
@@ -59,13 +60,15 @@ final class ProjectValidator {
 		$allowed = array(
 			'status' => ProjectClassificationRepository::value_slugs('pp_status'),
 			'priority' => ProjectClassificationRepository::value_slugs('pp_priority'),
-			'visibility' => ProjectClassificationRepository::value_slugs('pp_project_visibility'),
+			'visibility' => array_keys(FunctionsProjects::project_visibility_labels()),
 		);
 		$global_defaults = Settings::get_group( Settings::PROJECTS, array() );
 		$fallbacks = array(
 			'status' => ProjectClassificationRepository::value_default('pp_status', $global_defaults['default_status'] ?? '', 'planning'),
 			'priority' => ProjectClassificationRepository::value_default('pp_priority', $global_defaults['default_priority'] ?? '', 'normal'),
-			'visibility' => ProjectClassificationRepository::value_default('pp_project_visibility', $global_defaults['default_visibility'] ?? '', 'private'),
+			'visibility' => in_array($global_defaults['default_visibility'] ?? '', array_keys(FunctionsProjects::project_visibility_labels()), true)
+				? $global_defaults['default_visibility']
+				: 'private',
 		);
 
 		foreach ( $allowed as $field => $values ) {

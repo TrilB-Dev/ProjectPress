@@ -11,6 +11,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Admin\FunctionsProjects;
 use ProjectPress\Includes\Project\Core\ProjectClassificationRepository;
 use ProjectPress\Includes\Project\Core\ProjectFieldRepository;
 use ProjectPress\Includes\Project\Core\ProjectFieldService;
@@ -370,7 +371,7 @@ final class Project {
 
 		$status_choices = $this->taxonomy_choices("pp_status");
 		$priority_choices = $this->taxonomy_choices("pp_priority");
-		$visibility_choices = $this->taxonomy_choices("pp_project_visibility");
+		$visibility_choices = FunctionsProjects::project_visibility_labels();
 
 		$project_name = $project ? $project->get_name() : "";
 		$project_slug = $project ? $project->get_slug() : "";
@@ -385,9 +386,12 @@ final class Project {
 		$project_priority = $project
 			? $project->get_priority()
 			: $this->taxonomy_default("pp_priority", $defaults["default_priority"] ?? "", "normal");
-		$project_visibility = $project
+		$configured_visibility = $project
 			? $project->get_visibility()
-			: $this->taxonomy_default("pp_project_visibility", $defaults["default_visibility"] ?? "", "private");
+			: sanitize_key((string) ($defaults["default_visibility"] ?? "private"));
+		$project_visibility = array_key_exists($configured_visibility, $visibility_choices)
+			? $configured_visibility
+			: "private";
 		$project_start_date = $project && $project->get_start_date()
 			? $project->get_start_date()->format("Y-m-d")
 			: "";

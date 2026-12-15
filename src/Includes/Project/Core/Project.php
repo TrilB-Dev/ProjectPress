@@ -9,6 +9,7 @@
 namespace ProjectPress\Includes\Project\Core;
 
 use DateTimeImmutable;
+use ProjectPress\Includes\Functions\Admin\FunctionsProjects;
 
 if (!defined("ABSPATH")) {
     exit();
@@ -156,7 +157,10 @@ final class Project {
         $this->owner_id = self::nullable_id($data["owner_id"] ?? null);
         $this->status = (string) ($data["status"] ?? ProjectClassificationRepository::value_default("pp_status", "", "planning"));
         $this->priority = (string) ($data["priority"] ?? ProjectClassificationRepository::value_default("pp_priority", "", "normal"));
-        $this->visibility = (string) ($data["visibility"] ?? ProjectClassificationRepository::value_default("pp_project_visibility", "", "private"));
+        $configured_visibility = sanitize_key((string) ($data["visibility"] ?? "private"));
+        $this->visibility = array_key_exists($configured_visibility, FunctionsProjects::project_visibility_labels())
+            ? $configured_visibility
+            : "private";
         $this->start_date = self::date($data["start_date"] ?? null);
         $this->target_end_date = self::date($data["target_end_date"] ?? null);
         $this->actual_end_date = self::date($data["actual_end_date"] ?? null);
