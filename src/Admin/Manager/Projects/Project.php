@@ -370,8 +370,8 @@ final class Project {
 			: "projectpress-new-project-modal";
 		$title_id = $modal_id . "-title";
 
-		$status_choices = $this->taxonomy_choices("pp_status");
-		$priority_choices = $this->taxonomy_choices("pp_priority");
+		$status_choices = ProjectClassificationRepository::value_choices("pp_status", "project");
+		$priority_choices = ProjectClassificationRepository::value_choices("pp_priority", "project");
 		$visibility_choices = FunctionsProjects::project_visibility_labels();
 
 		$project_name = $project ? $project->get_name() : "";
@@ -386,12 +386,18 @@ final class Project {
 					? (string) absint($defaults["project_default_owner_id"])
 					: (string) get_current_user_id()
 			);
-		$project_status = $project
+		$configured_status = $project
 			? $project->get_status()
-			: $this->taxonomy_default("pp_status", $defaults["default_status"] ?? "", "planning");
-		$project_priority = $project
+			: sanitize_key((string) ($defaults["default_status"] ?? "planning"));
+		$project_status = array_key_exists($configured_status, $status_choices)
+			? $configured_status
+			: (array_key_exists("planning", $status_choices) ? "planning" : (array_key_first($status_choices) ?: ""));
+		$configured_priority = $project
 			? $project->get_priority()
-			: $this->taxonomy_default("pp_priority", $defaults["default_priority"] ?? "", "normal");
+			: sanitize_key((string) ($defaults["default_priority"] ?? "normal"));
+		$project_priority = array_key_exists($configured_priority, $priority_choices)
+			? $configured_priority
+			: (array_key_exists("normal", $priority_choices) ? "normal" : (array_key_first($priority_choices) ?: ""));
 		$configured_visibility = $project
 			? $project->get_visibility()
 			: sanitize_key((string) ($defaults["default_visibility"] ?? "private"));
@@ -735,6 +741,7 @@ final class Project {
 																			__( "Select the visibility of the project", "projectpress" ),
 																		); ?>
 																	</div>
+																	<!-- Project Team -->
 																	<div class="col-md-6 p-1">
 																		<?php echo FormFieldHelper::label(
 																			"projectpress-project-project_categories",
