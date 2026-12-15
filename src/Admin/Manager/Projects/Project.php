@@ -17,6 +17,7 @@ use ProjectPress\Includes\Project\Core\ProjectFieldRepository;
 use ProjectPress\Includes\Project\Core\ProjectFieldService;
 use ProjectPress\Includes\Project\Core\Project as DomainProject;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
+use ProjectPress\Includes\Project\Core\ProjectService;
 use ProjectPress\Includes\Project\Core\TeamRepository;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
@@ -376,7 +377,13 @@ final class Project {
 
 		$project_name = $project ? $project->get_name() : "";
 		$project_slug = $project ? $project->get_slug() : "";
-		$project_key = $project ? $project->get_key() : "";
+		$project_key_mode = sanitize_key((string) ($defaults["project_key_generation_mode"] ?? "automatic_with_manual_override"));
+		$project_key_prefix = strtoupper(sanitize_key((string) ($defaults["project_key_prefix"] ?? "")));
+		if ($project) {
+			$project_key = $project->get_key();
+		} else {
+			$project_key = "";
+		}
 		$project_description = $project ? $project->get_description() : "";
 		$project_owner_id = $project && $project->get_owner_id()
 			? (string) $project->get_owner_id()
@@ -500,6 +507,39 @@ final class Project {
 												<table class="form-table table align-middle projectpress-settings-table" role="presentation">
 													<tbody>
 														<tr>
+															<td>
+
+															</td>
+															<td>
+																<?php echo FormFieldHelper::label(
+																	"projectpress-project-key",
+																	__( "Project key", "projectpress" ),
+																	[
+																		'tooltip' => __( "The project key is a unique identifier for the project.", "projectpress" ),
+																	]
+																);?>
+																<?php echo FormFieldHelper::text_input(
+																	"projectpress-project-key",
+																	$project_key,
+																	[
+																		"id" => "projectpress-project-key",
+																		"required" => false,
+																		"class" => "w-100",
+																		"readonly" => !$project && "automatic" === $project_key_mode,
+																		"placeholder" => __( "Enter project key", "projectpress" ),
+																		"attributes" => [
+																			"data-projectpress-key-target" => "true",
+																			"data-projectpress-key-mode" => $project_key_mode,
+																			"data-projectpress-key-prefix" => $project_key_prefix,
+																		],
+																	],
+																); ?>
+																<?php echo FormFieldHelper::form_text(
+																	__( "The project key is a unique identifier for the project.", "projectpress" )
+																); ?>
+															</td>
+														</tr>
+														<tr>
 															<th scope="row">
 																<?php echo FormFieldHelper::label(
 																	"projectpress-project-name",
@@ -517,7 +557,11 @@ final class Project {
 																	[
 																		"id" => "projectpress-project-name",
 																		"required" => true,
-																		"class" => "w-100"
+																		"class" => "w-100",
+																		"attributes" => [
+																			"data-projectpress-slug-source" => "true",
+																			"data-projectpress-key-source" => "true",
+																		],
 																	],
 																); ?>
 															</td>
@@ -563,30 +607,14 @@ final class Project {
 																	[
 																		"id" => "projectpress-project-slug",
 																		"required" => true,
-																		"class" => "w-100"
-																	],
-																); ?>
-															</td>
-														</tr>
-														<tr>
-															<th scope="row">
-																<?php echo FormFieldHelper::label(
-																	"projectpress-project-key",
-																	__( "Project key", "projectpress" ),
-																	[
-																		'description' => __( "Enter the key of the project", "projectpress" ),
-																		'tooltip' => __( "The project key is a unique identifier for the project.", "projectpress" ),
-																	]
-																);?>
-															</th>
-															<td>
-																<?php echo FormFieldHelper::text_input(
-																	"key",
-																	$project_key,
-																	[
-																		"id" => "projectpress-project-key",
-																		"required" => true,
-																		"class" => "w-100"
+																		"class" => "w-100",
+																		"readonly" => $project
+																			? false
+																			: ("from_name" === sanitize_key((string) ($defaults["project_slug_generation"] ?? "from_name_with_manual_override"))),
+																		"attributes" => [
+																			"data-projectpress-slug-target" => "true",
+																			"data-projectpress-slug-mode" => sanitize_key((string) ($defaults["project_slug_generation"] ?? "from_name_with_manual_override")),
+																		],
 																	],
 																); ?>
 															</td>
@@ -766,6 +794,8 @@ final class Project {
 																				"data" => $category_choices,
 																				"selected" => array_map("strval", $selected_categories),
 																				"live_search" => true,
+																				"open_options" => true,
+																				"open_options_text" => __("Add category", "projectpress"),
 																				"actions_box" => true,
 																			],
 																		); ?>
@@ -799,6 +829,8 @@ final class Project {
 																				"data" => $tag_choices,
 																				"selected" => array_map("strval", $selected_tags),
 																				"live_search" => true,
+																				"open_options" => true,
+																				"open_options_text" => __("Add tag", "projectpress"),
 																				"actions_box" => true,
 																			],
 																		); ?>
@@ -830,6 +862,8 @@ final class Project {
 																				"data" => $label_choices,
 																				"selected" => array_map("strval", $selected_labels),
 																				"live_search" => true,
+																				"open_options" => true,
+																				"open_options_text" => __("Add label", "projectpress"),
 																				"actions_box" => true,
 																			],
 																		); ?>
@@ -1360,18 +1394,33 @@ final class Project {
         check_admin_referer("projectpress_project_save");
 
         $id = RequestHelper::integer($_POST, "project_id", 0);
+        $project_name = RequestHelper::text($_POST, "name", "");
+        $project_slug_mode = sanitize_key(
+            (string) (Settings::get_group("projects", [])["project_slug_generation"] ?? "from_name_with_manual_override"),
+        );
         $input = [
-            "name" => RequestHelper::text($_POST, "name", ""),
+            "name" => $project_name,
             "description" => RequestHelper::text($_POST, "description", ""),
         ];
         if (array_key_exists("slug", $_POST)) {
             $slug = RequestHelper::slug($_POST, "slug", "");
+            $generated_slug = sanitize_title($project_name);
+            if ("from_name" === $project_slug_mode || "" === $slug) {
+                $slug = "" !== $generated_slug ? $generated_slug : $slug;
+            }
             if ("" !== $slug) {
                 $input["slug"] = $slug;
             }
         }
-        if (array_key_exists("key", $_POST)) {
-            $key = RequestHelper::key($_POST, "key", "");
+        if (array_key_exists("projectpress-project-key", $_POST) || array_key_exists("key", $_POST)) {
+            $key = array_key_exists("projectpress-project-key", $_POST)
+                ? RequestHelper::key($_POST, "projectpress-project-key", "")
+                : RequestHelper::key($_POST, "key", "");
+            $project_settings = Settings::get_group("projects", []);
+            $key_mode = sanitize_key((string) ($project_settings["project_key_generation_mode"] ?? "automatic_with_manual_override"));
+            if ($id < 1 && ("automatic" === $key_mode || "" === $key)) {
+                $key = ProjectService::generate_key($project_name);
+            }
             if ("" !== $key) {
                 $input["key"] = $key;
             }
@@ -1414,7 +1463,10 @@ final class Project {
                 $this->classifications->assign(
                     $result->get_id(),
                     $definition["taxonomy"],
-                    array_map("absint", $assigned_ids),
+                    $this->resolve_classification_ids(
+                        $definition["taxonomy"],
+                        $assigned_ids,
+                    ),
                 );
             }
 
@@ -1784,6 +1836,61 @@ final class Project {
      */
     private function taxonomy_default(string $taxonomy, string $configured, string $fallback): string {
         return ProjectClassificationRepository::value_default($taxonomy, $configured, $fallback);
+    }
+
+    /**
+     * Resolve submitted classification values, creating project terms for open-options text.
+     *
+     * @param string $taxonomy Taxonomy key.
+     * @param array $values Submitted term IDs or names.
+     * @return array<int> Resolved term IDs.
+     * @since 1.0.0
+     */
+    private function resolve_classification_ids(string $taxonomy, array $values): array {
+        $ids = [];
+        foreach ($values as $value) {
+            $value = trim((string) $value);
+            if ("" === $value) {
+                continue;
+            }
+            if (ctype_digit($value)) {
+                $term_id = absint($value);
+                $term = $term_id > 0 ? get_term($term_id, $taxonomy) : null;
+                if ($term && !is_wp_error($term)) {
+                    $ids[] = $term_id;
+                }
+                continue;
+            }
+
+            $name = sanitize_text_field($value);
+            if ("" === $name) {
+                continue;
+            }
+            $created = $this->classifications->create_term(
+                $taxonomy,
+                $name,
+                [
+                    "enabled" => true,
+                    "available" => ["project" => true],
+                ],
+            );
+            if (!is_wp_error($created) && $created instanceof \WP_Term) {
+                $ids[] = (int) $created->term_id;
+                continue;
+            }
+
+            $existing = get_term_by("name", $name, $taxonomy);
+            if ($existing && !is_wp_error($existing)) {
+                $ids[] = (int) $existing->term_id;
+                update_term_meta((int) $existing->term_id, "_pp_enabled", 1);
+                $available = (array) get_term_meta((int) $existing->term_id, "_pp_available", true);
+                if (!in_array("project", $available, true)) {
+                    $available[] = "project";
+                    update_term_meta((int) $existing->term_id, "_pp_available", array_values($available));
+                }
+            }
+        }
+        return array_values(array_unique($ids));
     }
     /**
      * Generates choices for a select input.

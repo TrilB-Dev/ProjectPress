@@ -69,6 +69,82 @@
 	});
 
 	/**
+	 * Generate project slugs from project names for new projects.
+	 */
+	const slugify = (value) => value
+		.normalize('NFKD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.trim()
+		.replace(/['’]/g, '')
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '');
+
+	document.querySelectorAll('[data-projectpress-slug-source="true"]').forEach((nameInput) => {
+		const modal = nameInput.closest('.modal');
+		const form = nameInput.closest('form');
+		const projectIdInput = form?.querySelector('input[name="project_id"]');
+		if (!modal || !form || projectIdInput?.value !== '0') {
+			return;
+		}
+		const slugInput = modal.querySelector('[data-projectpress-slug-target="true"]');
+		if (!slugInput) {
+			return;
+		}
+		const mode = slugInput.dataset.projectpressSlugMode || 'from_name_with_manual_override';
+		let slugManuallyEdited = false;
+
+		slugInput.addEventListener('input', () => {
+			slugManuallyEdited = true;
+		});
+		nameInput.addEventListener('input', () => {
+			if ('from_name_with_manual_override' === mode && slugManuallyEdited) {
+				return;
+			}
+			slugInput.value = slugify(nameInput.value);
+		});
+	});
+
+	/**
+	 * Generate project keys from project names and the saved key prefix.
+	 */
+	const keyify = (value) => value
+		.normalize('NFKD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toUpperCase()
+		.replace(/[^A-Z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '')
+		.slice(0, 24);
+
+	document.querySelectorAll('[data-projectpress-key-source="true"]').forEach((nameInput) => {
+		const modal = nameInput.closest('.modal');
+		const form = nameInput.closest('form');
+		const projectIdInput = form?.querySelector('input[name="project_id"]');
+		if (!modal || !form || projectIdInput?.value !== '0') {
+			return;
+		}
+		const keyInput = modal.querySelector('[data-projectpress-key-target="true"]');
+		if (!keyInput) {
+			return;
+		}
+		const mode = keyInput.dataset.projectpressKeyMode || 'automatic_with_manual_override';
+		const prefix = (keyInput.dataset.projectpressKeyPrefix || '').replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+		let keyManuallyEdited = false;
+
+		keyInput.addEventListener('input', () => {
+			keyManuallyEdited = true;
+		});
+		nameInput.addEventListener('input', () => {
+			if ('automatic_with_manual_override' === mode && keyManuallyEdited) {
+				return;
+			}
+			const nameKey = keyify(nameInput.value);
+			const generated = [prefix, nameKey || 'PROJECT'].filter(Boolean).join('-');
+			keyInput.value = generated.slice(0, 32);
+		});
+	});
+
+	/**
 	 * Team and classification delete actions.
 	 *
 	 * @param {Event} event The click event.

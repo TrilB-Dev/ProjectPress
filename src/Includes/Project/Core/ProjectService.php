@@ -23,6 +23,21 @@ if (!defined("ABSPATH")) {
  */
 final class ProjectService {
     /**
+     * Generate a project key from saved Project settings.
+     *
+     * @param string $name Project name.
+     * @return string Generated project key.
+     * @since 1.0.0
+     */
+    public static function generate_key(string $name): string {
+        $settings = Settings::get_group("projects", []);
+        $prefix = strtoupper(sanitize_key((string) ($settings["project_key_prefix"] ?? "")));
+        $name_key = strtoupper(sanitize_key($name));
+        $name_key = "" !== $name_key ? substr($name_key, 0, 24) : "PROJECT";
+        $base = "" !== $prefix ? $prefix . "-" . $name_key : $name_key;
+        return substr(trim(str_replace("_", "-", $base), "-"), 0, 32);
+    }
+    /**
      * Project repository.
      *
      * @var ProjectRepository
@@ -81,7 +96,20 @@ final class ProjectService {
             return $data;
         }
         $data["slug"] = $data["slug"] ?? sanitize_title($data["name"]);
-        $data["key"] = $data["key"] ?? strtoupper(substr(sanitize_key($data["name"]), 0, 24) . "-" . wp_unique_id());
+        $key_mode = sanitize_key((string) (Settings::get_group("projects", [])["project_key_generation_mode"] ?? "automatic_with_manual_override"));
+        $requested_key = strtoupper(sanitize_key((string) ($data["key"] ?? "")));
+        if ("automatic" === $key_mode || "" === $requested_key) {
+            $base_key = self::generate_key((string) $data["name"]);
+            $data["key"] = $base_key;
+            $sequence = 2;
+            while ($this->repository->find_by_key($data["key"])) {
+                $suffix = "-" . $sequence;
+                $data["key"] = substr($base_key, 0, max(1, 32 - strlen($suffix))) . $suffix;
+                ++$sequence;
+            }
+        } else {
+            $data["key"] = substr($requested_key, 0, 32);
+        }
         $data["owner_id"] = $data["owner_id"] ?? get_current_user_id();
         $data["created_by"] = get_current_user_id();
         $data["updated_by"] = get_current_user_id();
