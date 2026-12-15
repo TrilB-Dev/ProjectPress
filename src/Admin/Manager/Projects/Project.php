@@ -838,7 +838,7 @@ final class Project {
 											<?php echo esc_html__("Custom Fields", "projectpress"); ?>
 										</button>
 									</h2>
-									<div id="projectpress-project-custom-fields-collapse" class="accordion-collapse collapse show" data-bs-parent="#projectpress-project-accordion">
+									<div id="projectpress-project-custom-fields-collapse" class="accordion-collapse collapse" data-bs-parent="#projectpress-project-accordion">
 										<div class="accordion-body">
 											<div class="table-responsive">
 												<table class="table">
