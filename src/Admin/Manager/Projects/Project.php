@@ -17,6 +17,7 @@ use ProjectPress\Includes\Project\Core\ProjectFieldRepository;
 use ProjectPress\Includes\Project\Core\ProjectFieldService;
 use ProjectPress\Includes\Project\Core\Project as DomainProject;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
+use ProjectPress\Includes\Project\Core\TeamRepository;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 use ProjectPress\Admin\Manager\Projects\Backlog;
@@ -379,7 +380,12 @@ final class Project {
 		$project_description = $project ? $project->get_description() : "";
 		$project_owner_id = $project && $project->get_owner_id()
 			? (string) $project->get_owner_id()
-			: (string) get_current_user_id();
+			: (
+				"selected_user" === sanitize_key((string) ($defaults["project_default_owner_policy"] ?? "creator"))
+				&& absint($defaults["project_default_owner_id"] ?? 0) > 0
+					? (string) absint($defaults["project_default_owner_id"])
+					: (string) get_current_user_id()
+			);
 		$project_status = $project
 			? $project->get_status()
 			: $this->taxonomy_default("pp_status", $defaults["default_status"] ?? "", "planning");
@@ -417,6 +423,17 @@ final class Project {
 				"value" => (string) $term->term_id,
 				"label" => $term->name,
 			];
+		}
+		$team_choices = ["" => __("No default team", "projectpress")] + TeamRepository::choices();
+		$team_repository = new TeamRepository();
+		$selected_team_id = "";
+		if ($project) {
+			foreach ($team_repository->for_project($project->get_id()) as $assignment) {
+				$selected_team_id = (string) absint($assignment["team_id"]);
+				break;
+			}
+		} elseif (absint($defaults["project_default_team_id"] ?? 0) > 0) {
+			$selected_team_id = (string) absint($defaults["project_default_team_id"]);
 		}
 		?>
 		<div
@@ -495,6 +512,29 @@ final class Project {
 																		"id" => "projectpress-project-name",
 																		"required" => true,
 																		"class" => "w-100"
+																	],
+																); ?>
+															</td>
+														</tr>
+														<tr>
+															<th scope="row">
+																<?php echo FormFieldHelper::label(
+																	"projectpress-project-team",
+																	__("Project Team", "projectpress"),
+																	[
+																		"description" => __("The team assigned to the project.", "projectpress"),
+																	],
+																); ?>
+															</th>
+															<td>
+																<?php echo FormFieldHelper::bootstrap_select(
+																	"project_team_id",
+																	[
+																		"id" => "projectpress-project-team",
+																		"data" => $team_choices,
+																		"selected" => $selected_team_id,
+																		"live_search" => true,
+																		"class" => "w-100",
 																	],
 																); ?>
 															</td>
@@ -607,7 +647,11 @@ final class Project {
 																<?php
 																	$selected_types = $project
 																		? $this->classifications->assigned_term_ids($project_id, "pp_project_type")
-																		: [];
+																		: (
+																			absint($defaults["project_default_type_id"] ?? 0) > 0
+																				? [absint($defaults["project_default_type_id"])]
+																				: []
+																		);
 																	?>
 																	<?php echo FormFieldHelper::bootstrap_multiselect(
 																		"project_types",
@@ -1328,6 +1372,9 @@ final class Project {
         if (array_key_exists("owner_id", $_POST)) {
             $input["owner_id"] = RequestHelper::integer($_POST, "owner_id", get_current_user_id());
         }
+        if (array_key_exists("project_team_id", $_POST)) {
+            $input_team_id = RequestHelper::integer($_POST, "project_team_id", 0);
+        }
         if (array_key_exists("start_date", $_POST)) {
             $input["start_date"] = RequestHelper::text($_POST, "start_date", "");
         }
@@ -1351,16 +1398,40 @@ final class Project {
 
         if (!is_wp_error($result) && $result instanceof Project) {
             foreach ($this->classification_map() as $field => $definition) {
+                $assigned_ids = RequestHelper::array($_POST, $field, []);
+                if ("project_types" === $field && $id < 1 && empty($assigned_ids)) {
+                    $project_defaults = Settings::get_group("projects", []);
+                    $default_type_id = absint($project_defaults["project_default_type_id"] ?? 0);
+                    $assigned_ids = $default_type_id > 0 ? [(string) $default_type_id] : [];
+                }
                 $this->classifications->assign(
                     $result->get_id(),
                     $definition["taxonomy"],
-                    array_map("absint", RequestHelper::array($_POST, $field, [])),
+                    array_map("absint", $assigned_ids),
                 );
             }
 
             $field_result = $this->field_service->save_project_values($result->get_id(), $this->project_field_input());
             if (is_wp_error($field_result)) {
                 $result = $field_result;
+            }
+
+            $team_repository = new TeamRepository();
+            foreach ($team_repository->for_project($result->get_id()) as $assignment) {
+                $team_repository->remove_project(
+                    (int) $assignment["team_id"],
+                    $result->get_id(),
+                );
+            }
+            $selected_team_id = isset($input_team_id)
+                ? absint($input_team_id)
+                : (
+                    $id < 1
+                        ? absint(Settings::get_group("projects", [])["project_default_team_id"] ?? 0)
+                        : 0
+                );
+            if ($selected_team_id > 0) {
+                $team_repository->assign_project($selected_team_id, $result->get_id(), "contributor");
             }
         }
 
