@@ -77,18 +77,15 @@
             }
 
             #projectNav {
-                align-items: stretch;
-                flex-direction: column;
+                align-items: center;
+                flex-direction: row;
+                flex-wrap: wrap;
                 width: 100%;
             }
 
             #projectNav .nav-item {
-                border-top: 1px solid rgba(255, 255, 255, 0.08);
-                width: 100%;
-            }
-
-            #projectNav .nav-item:first-child {
                 border-top: 0;
+                width: auto;
             }
 
             #projectNav .nav-link,
@@ -97,7 +94,7 @@
                 display: flex;
                 font-weight: 600;
                 padding: 0.65rem 0.75rem;
-                width: 100%;
+                width: auto;
 
                 &:hover,
                 &:focus,
