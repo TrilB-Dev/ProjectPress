@@ -1391,7 +1391,7 @@ final class Project {
 								</ul>
 							</li>
 							<li class="nav-item" role="presentation">
-								<a class="nav-item dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+								<a class="nav-link dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
 									<?php echo esc_html__("Notes", "projectpress"); ?>
 								</a>
 								<ul class="dropdown-menu">
@@ -1413,7 +1413,7 @@ final class Project {
 								</ul>
 							</li>
 							<li class="nav-item" role="presentation">
-								<a class="nav-item dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+								<a class="nav-link dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
 									<?php echo esc_html__("Files", "projectpress"); ?>
 								</a>
 								<ul class="dropdown-menu">
@@ -1445,7 +1445,7 @@ final class Project {
 								</ul>
 							</li>
 							<li class="nav-item" role="presentation">
-								<a class="nav-item dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+								<a class="nav-link dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
 									<?php echo esc_html__("Team", "projectpress"); ?>
 								</a>
 								<ul class="dropdown-menu">
@@ -1472,7 +1472,7 @@ final class Project {
 								</ul>
 							</li>
 							<li class="nav-item" role="presentation">
-								<a class="nav-item dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+								<a class="nav-link dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
 									<?php echo esc_html__("Issues & Risks", "projectpress"); ?>
 								</a>
 								<ul class="dropdown-menu">
@@ -1489,7 +1489,7 @@ final class Project {
 								</ul>
 							</li>
 							<li class="nav-item" role="presentation">
-								<a class="nav-item dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+								<a class="nav-link dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
 									<?php echo esc_html__("Settings", "projectpress"); ?>
 								</a>
 								<ul class="dropdown-menu">
