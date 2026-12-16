@@ -44,5 +44,96 @@
                 min-width: 150px;
             }
         }
+
+        .project-overview-navbar {
+            background: #152238;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.35rem 1rem rgba(16, 34, 56, 0.14);
+            padding: 0.65rem 0.75rem;
+
+            .navbar-brand,
+            .navbar-nav .nav-link,
+            .navbar-nav .nav-item.dropdown-toggle,
+            .navbar-nav .dropdown-toggle {
+                color: #fff;
+            }
+
+            .navbar-brand {
+                font-weight: 700;
+                margin-left: 0;
+                width: auto;
+            }
+
+            .navbar-toggler {
+                border-color: rgba(255, 255, 255, 0.45);
+            }
+
+            .navbar-toggler-icon {
+                filter: invert(1);
+            }
+
+            .navbar-collapse {
+                align-items: flex-start;
+            }
+
+            #projectNav {
+                align-items: stretch;
+                flex-direction: column;
+                width: 100%;
+            }
+
+            #projectNav .nav-item {
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+                width: 100%;
+            }
+
+            #projectNav .nav-item:first-child {
+                border-top: 0;
+            }
+
+            #projectNav .nav-link,
+            #projectNav .nav-item.dropdown-toggle {
+                border: 0;
+                display: flex;
+                font-weight: 600;
+                padding: 0.65rem 0.75rem;
+                width: 100%;
+
+                &:hover,
+                &:focus,
+                &.active,
+                &[aria-expanded="true"] {
+                    background: rgba(255, 255, 255, 0.1);
+                    color: #fff;
+                }
+            }
+
+            .dropdown-menu {
+                background: #1d2d47;
+                border: 0;
+                border-radius: 0;
+                box-shadow: none;
+                margin: 0;
+                padding: 0.25rem 0.75rem 0.5rem;
+                position: static;
+                width: 100%;
+
+                &[data-bs-popper] {
+                    margin: 0;
+                    transform: none;
+                }
+            }
+
+            .dropdown-item {
+                color: #dbe6f5;
+                padding: 0.55rem 0.75rem;
+
+                &:hover,
+                &:focus {
+                    background: #2a3f60;
+                    color: #fff;
+                }
+            }
+        }
     }
 }

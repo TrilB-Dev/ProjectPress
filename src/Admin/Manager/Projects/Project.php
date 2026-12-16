@@ -1277,7 +1277,7 @@ final class Project {
 		};
 		?>
 		<div class="project-overview">
-			<nav class="navbar navbar-expand-lg bg-body-tertiary">
+			<nav class="navbar navbar-expand-lg project-overview-navbar" aria-label="<?php esc_attr_e("Project navigation", "projectpress"); ?>">
 				<div class="container-fluid">
 					<a class="navbar-brand" href="<?php echo esc_url($workspace_url($project_id, "overview")); ?>">
 						<?php echo esc_html($project->get_name()); ?>
