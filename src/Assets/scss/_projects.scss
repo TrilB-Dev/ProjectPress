@@ -116,7 +116,9 @@
                 width: 100%;
 
                 &[data-bs-popper] {
+                    left: unset;
                     margin: 0;
+                    top: 95%;
                     transform: none;
                 }
             }
@@ -132,5 +134,11 @@
                 }
             }
         }*/
+        .dropdown-menu[data-bs-popper] {
+            left: unset;
+            //margin: 0;
+            top: 95%;
+            //transform: none;
+        }
     }
 }
