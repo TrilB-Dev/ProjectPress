@@ -1291,6 +1291,23 @@ final class Project {
 								<a class="nav-link" href="<?php echo esc_url($workspace_url($project_id, "overview")); ?>">
 									<?php echo esc_html__("Overview", "projectpress"); ?>
 								</a>
+								<ul class="dropdown-menu">
+									<li>
+										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "overview")); ?>">
+											<?php echo esc_html__("Overview", "projectpress"); ?>
+										</a>
+									</li>
+									<li>
+										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "planning", "all")); ?>">
+											<?php echo esc_html__("Timeline", "projectpress"); ?>
+										</a>
+									</li>
+									<li>
+										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "activity", "all")); ?>">
+											<?php echo esc_html__("Activity", "projectpress"); ?>
+										</a>
+									</li>
+								</ul>
 							</li>
 							<li class="nav-item" role="presentation">
 								<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -1330,20 +1347,21 @@ final class Project {
 								</a>
 								<ul class="dropdown-menu">
 									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "milestones", "all")); ?>">All Milestones</a>
+										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "milestones", "all")); ?>">
+											<?php echo esc_html__("All Milestones", "projectpress"); ?>
+										</a>
 									</li>
 									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "milestones", "upcoming")); ?>">Upcoming Milestones</a>
+										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "milestones", "upcoming")); ?>">
+											<?php echo esc_html__("Upcoming Milestones", "projectpress"); ?>
+										</a>
 									</li>
 									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "milestones", "completed")); ?>">Completed Milestones</a>
+										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "milestones", "completed")); ?>">
+											<?php echo esc_html__("Completed Milestones", "projectpress"); ?>
+										</a>
 									</li>
 								</ul>
-							</li>
-							<li class="nav-item" role="presentation">
-								<a class="nav-link" href="<?php echo esc_url($workspace_url($project_id, "planning", "all")); ?>">
-									<?php echo esc_html__("Timeline", "projectpress"); ?>
-								</a>
 							</li>
 							<li class="nav-item" role="presentation">
 								<a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
@@ -1452,11 +1470,6 @@ final class Project {
 										</a>
 									</li>
 								</ul>
-							</li>
-							<li class="nav-item" role="presentation">
-								<a class="nav-link" href="<?php echo esc_url($workspace_url($project_id, "activity", "all")); ?>">
-									<?php echo esc_html__("Activity", "projectpress"); ?>
-								</a>
 							</li>
 							<li class="nav-item" role="presentation">
 								<a class="nav-item dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
