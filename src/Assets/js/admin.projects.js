@@ -145,6 +145,24 @@
 	});
 
 	/**
+	 * Toggle project calendar custom-format rows.
+	 */
+	document.querySelectorAll('.modal select[name="project_date_format"], .modal select[name="project_time_format"]').forEach((select) => {
+		const modal = select.closest('.modal');
+		const update = () => {
+			const kind = select.name === 'project_date_format' ? 'date' : 'time';
+			const row = modal?.querySelector(`#projectpress-project-calendar-${kind}-custom-row`);
+			const custom = select.value === 'custom';
+			row?.classList.toggle('d-none', !custom);
+			row?.querySelectorAll('input, select, textarea').forEach((field) => {
+				field.disabled = !custom || select.disabled;
+			});
+		};
+		select.addEventListener('change', update);
+		update();
+	});
+
+	/**
 	 * Team and classification delete actions.
 	 *
 	 * @param {Event} event The click event.

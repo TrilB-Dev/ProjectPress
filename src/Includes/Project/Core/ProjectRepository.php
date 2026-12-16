@@ -173,6 +173,10 @@ final class ProjectRepository {
                 $where_values[] = $args[$field];
             }
         }
+        if (empty($args["include_archived"])) {
+            $where[] = "(p.status IS NULL OR p.status <> %s)";
+            $where_values[] = "archived";
+        }
         foreach (["owner_id", "parent_id"] as $field) {
             if ($args[$field] > 0) {
                 $where[] = "p.{$field} = %d";

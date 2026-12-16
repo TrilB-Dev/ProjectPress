@@ -209,7 +209,14 @@ final class Admin {
      * @since 1.0.0
      */
     public function render_dashboard(): void {
-        $this->route_manager(RequestHelper::get_key("group", ""), RequestHelper::get_key("tab", ""));
+        $group = RequestHelper::get_key("group", "");
+        if ("" === $group) {
+            $project_settings = Settings::get_group("projects", []);
+            $group = "dashboard" === ($project_settings["backend_landing_destination"] ?? "projects")
+                ? ""
+                : "project-manager";
+        }
+        $this->route_manager($group, RequestHelper::get_key("tab", ""));
     }
     /**
      * Route the request to the appropriate manager based on the group, tab, and form.

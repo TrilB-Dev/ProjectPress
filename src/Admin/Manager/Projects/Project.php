@@ -18,6 +18,7 @@ use ProjectPress\Includes\Project\Core\ProjectFieldService;
 use ProjectPress\Includes\Project\Core\Project as DomainProject;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectService;
+use ProjectPress\Includes\Project\Core\ProjectSettingsRepository;
 use ProjectPress\Includes\Project\Core\TeamRepository;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
@@ -81,6 +82,8 @@ final class Project {
 	 */
 	private ProjectFieldService $field_service;
 
+	private ProjectSettingsRepository $project_settings;
+
 	/**
 	 * Constructor.
 	 *
@@ -92,6 +95,7 @@ final class Project {
 		$this->permissions = $permissions ?? new ProjectPermissions();
 		$this->classifications = new ProjectClassificationRepository();
 		$this->fields = new ProjectFieldRepository();
+		$this->project_settings = new ProjectSettingsRepository();
 		$this->field_service = new ProjectFieldService(
 			$this->fields,
 			$this->projects->repository(),
@@ -107,14 +111,26 @@ final class Project {
      * @since 1.0.0
      */
     public function render_project_list(): void {
+        $project_settings = Settings::get_group("projects", []);
+        $per_page = absint($project_settings["backend_projects_per_page"] ?? 20);
+        $per_page = $per_page > 0 ? min(100, $per_page) : 20;
         $args = [
             "page" => 1,
-            "per_page" => 100,
+            "per_page" => $per_page,
+            "order_by" => sanitize_key((string) ($project_settings["project_list_order_by"] ?? "updated_at")),
+            "order" => "ASC" === strtoupper((string) ($project_settings["project_list_order"] ?? "DESC"))
+                ? "ASC"
+                : "DESC",
+            "include_archived" => in_array(
+                $project_settings["project_list_include_archived"] ?? false,
+                [true, 1, "1"],
+                true,
+            ),
         ];
 
         $projects = [];
-        $total = $this->projects->count([]);
-        $pages = max(1, (int) ceil($total / 100));
+        $total = $this->projects->count($args);
+        $pages = max(1, (int) ceil($total / $per_page));
 
         for ($page = 1; $page <= $pages; $page++) {
             $args["page"] = $page;
@@ -366,6 +382,30 @@ final class Project {
 	public function render_project_modal(?DomainProject $project = null, bool $auto_open = false): void {
 		$defaults = Settings::get_group("projects", []);
 		$project_id = $project ? $project->get_id() : 0;
+		$project_calendar_settings = $project
+			? $this->project_settings_map($project_id)
+			: [];
+		$allow_calendar_overrides = !empty($defaults["project_allow_calendar_overrides"]);
+		$project_date_format = $project_calendar_settings["project_date_format"]
+			?? (string) ($defaults["project_date_format"] ?? "inherit");
+		$project_date_format_custom = $project_calendar_settings["project_date_format_custom"]
+			?? (string) ($defaults["project_date_format_custom"] ?? "");
+		$project_time_format = $project_calendar_settings["project_time_format"]
+			?? (string) ($defaults["project_time_format"] ?? "inherit");
+		$project_time_format_custom = $project_calendar_settings["project_time_format_custom"]
+			?? (string) ($defaults["project_time_format_custom"] ?? "");
+		$project_week_start = $project_calendar_settings["project_week_start"]
+			?? (string) ($defaults["project_week_start"] ?? "inherit");
+		$project_working_days = $this->project_setting_working_days(
+			$project_calendar_settings["project_working_days"] ?? null,
+			is_array($defaults["project_working_days"] ?? null)
+				? $defaults["project_working_days"]
+				: [1, 2, 3, 4, 5],
+		);
+		$project_working_hours_per_day = absint(
+			$project_calendar_settings["project_working_hours_per_day"]
+				?? ($defaults["project_working_hours_per_day"] ?? 8),
+		);
 		$modal_id = $project
 			? "projectpress-project-modal-" . $project_id
 			: "projectpress-new-project-modal";
@@ -920,6 +960,183 @@ final class Project {
 														</tr>
 													</tbody>
 												</table>
+										</div>
+									</div>
+								</div>
+								<div class="accordion-item">
+									<h2 class="accordion-header">
+										<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#projectpress-project-calendar-collapse" aria-expanded="false" aria-controls="projectpress-project-calendar-collapse">
+											<?php echo esc_html__("Project Calendar", "projectpress"); ?>
+										</button>
+									</h2>
+									<div id="projectpress-project-calendar-collapse" class="accordion-collapse collapse" data-bs-parent="#projectpress-project-accordion">
+										<div class="accordion-body">
+											<?php if (!$allow_calendar_overrides): ?>
+												<p class="alert alert-info">
+													<?php esc_html_e("Project calendar overrides are disabled. This project uses the global Project Calendar settings.", "projectpress"); ?>
+												</p>
+											<?php endif; ?>
+											<table class="form-table table align-middle projectpress-settings-table" role="presentation">
+												<tbody>
+													<tr>
+														<th scope="row">
+															<?php echo FormFieldHelper::label("projectpress-project-calendar-date-format", __("Date Format", "projectpress")); ?>
+														</th>
+														<td>
+															<?php
+															$date_format_options = [
+																"inherit" => __("Inherit WordPress setting", "projectpress"),
+																"F j, Y" => date_i18n("F j, Y"),
+																"Y-m-d" => date_i18n("Y-m-d"),
+																"m/d/Y" => date_i18n("m/d/Y"),
+																"d/m/Y" => date_i18n("d/m/Y"),
+																"d.m.Y" => date_i18n("d.m.Y"),
+																"custom" => __("Custom", "projectpress"),
+															];
+															echo FormFieldHelper::bootstrap_select(
+																"project_date_format",
+																[
+																	"id" => "projectpress-project-calendar-date-format",
+																	"data" => $date_format_options,
+																	"selected" => $project_date_format,
+																	"disabled" => !$allow_calendar_overrides,
+																	"width" => "100%",
+																],
+															);
+															?>
+														</td>
+													</tr>
+													<tr class="<?php echo "custom" === $project_date_format ? "" : "d-none"; ?>" id="projectpress-project-calendar-date-custom-row">
+														<th scope="row">
+															<?php echo FormFieldHelper::label("projectpress-project-calendar-date-custom", __("Custom Date Format", "projectpress")); ?>
+														</th>
+														<td>
+															<?php echo FormFieldHelper::text_input(
+																"project_date_format_custom",
+																$project_date_format_custom,
+																[
+																	"id" => "projectpress-project-calendar-date-custom",
+																	"class" => "w-100",
+																	"disabled" => !$allow_calendar_overrides,
+																],
+															); ?>
+														</td>
+													</tr>
+													<tr>
+														<th scope="row">
+															<?php echo FormFieldHelper::label("projectpress-project-calendar-time-format", __("Time Format", "projectpress")); ?>
+														</th>
+														<td>
+															<?php
+															$time_format_options = [
+																"inherit" => __("Inherit WordPress setting", "projectpress"),
+																"g:i a" => date_i18n("g:i a"),
+																"H:i" => date_i18n("H:i"),
+																"custom" => __("Custom", "projectpress"),
+															];
+															echo FormFieldHelper::bootstrap_select(
+																"project_time_format",
+																[
+																	"id" => "projectpress-project-calendar-time-format",
+																	"data" => $time_format_options,
+																	"selected" => $project_time_format,
+																	"disabled" => !$allow_calendar_overrides,
+																	"width" => "100%",
+																],
+															);
+															?>
+														</td>
+													</tr>
+													<tr class="<?php echo "custom" === $project_time_format ? "" : "d-none"; ?>" id="projectpress-project-calendar-time-custom-row">
+														<th scope="row">
+															<?php echo FormFieldHelper::label("projectpress-project-calendar-time-custom", __("Custom Time Format", "projectpress")); ?>
+														</th>
+														<td>
+															<?php echo FormFieldHelper::text_input(
+																"project_time_format_custom",
+																$project_time_format_custom,
+																[
+																	"id" => "projectpress-project-calendar-time-custom",
+																	"class" => "w-100",
+																	"disabled" => !$allow_calendar_overrides,
+																],
+															); ?>
+														</td>
+													</tr>
+													<tr>
+														<th scope="row">
+															<?php echo FormFieldHelper::label("projectpress-project-calendar-week-start", __("Week Starts On", "projectpress")); ?>
+														</th>
+														<td>
+															<?php echo FormFieldHelper::bootstrap_select(
+																"project_week_start",
+																[
+																	"id" => "projectpress-project-calendar-week-start",
+																	"data" => [
+																		"inherit" => __("Inherit WordPress setting", "projectpress"),
+																		"0" => __("Sunday", "projectpress"),
+																		"1" => __("Monday", "projectpress"),
+																		"2" => __("Tuesday", "projectpress"),
+																		"3" => __("Wednesday", "projectpress"),
+																		"4" => __("Thursday", "projectpress"),
+																		"5" => __("Friday", "projectpress"),
+																		"6" => __("Saturday", "projectpress"),
+																	],
+																	"selected" => $project_week_start,
+																	"disabled" => !$allow_calendar_overrides,
+																	"width" => "100%",
+																],
+															); ?>
+														</td>
+													</tr>
+													<tr>
+														<th scope="row">
+															<?php echo FormFieldHelper::label("projectpress-project-calendar-working-days", __("Working Days", "projectpress")); ?>
+														</th>
+														<td>
+															<?php echo FormFieldHelper::bootstrap_multiselect(
+																"project_working_days[]",
+																[
+																	"id" => "projectpress-project-calendar-working-days",
+																	"data" => [
+																		["value" => "0", "label" => __("Sunday", "projectpress")],
+																		["value" => "1", "label" => __("Monday", "projectpress")],
+																		["value" => "2", "label" => __("Tuesday", "projectpress")],
+																		["value" => "3", "label" => __("Wednesday", "projectpress")],
+																		["value" => "4", "label" => __("Thursday", "projectpress")],
+																		["value" => "5", "label" => __("Friday", "projectpress")],
+																		["value" => "6", "label" => __("Saturday", "projectpress")],
+																	],
+																	"selected" => array_map("strval", $project_working_days),
+																	"actions_box" => true,
+																	"disabled" => !$allow_calendar_overrides,
+																	"width" => "100%",
+																],
+															); ?>
+														</td>
+													</tr>
+													<tr>
+														<th scope="row">
+															<?php echo FormFieldHelper::label("projectpress-project-calendar-working-hours", __("Standard Working Hours Per Day", "projectpress")); ?>
+														</th>
+														<td>
+															<?php echo FormFieldHelper::input(
+																"project_working_hours_per_day",
+																(string) $project_working_hours_per_day,
+																[
+																	"id" => "projectpress-project-calendar-working-hours",
+																	"type" => "number",
+																	"min" => 1,
+																	"max" => 24,
+																	"step" => 1,
+																	"class" => "w-100",
+																	"disabled" => !$allow_calendar_overrides,
+																],
+															); ?>
+														</td>
+													</tr>
+												</tbody>
+											</table>
 										</div>
 									</div>
 								</div>
@@ -1492,6 +1709,31 @@ final class Project {
             if ($selected_team_id > 0) {
                 $team_repository->assign_project($selected_team_id, $result->get_id(), "contributor");
             }
+
+            $project_defaults = Settings::get_group("projects", []);
+            if (!empty($project_defaults["project_allow_calendar_overrides"])) {
+                $calendar_values = [
+                    "project_date_format" => RequestHelper::key($_POST, "project_date_format", "inherit"),
+                    "project_date_format_custom" => RequestHelper::text($_POST, "project_date_format_custom", ""),
+                    "project_time_format" => RequestHelper::key($_POST, "project_time_format", "inherit"),
+                    "project_time_format_custom" => RequestHelper::text($_POST, "project_time_format_custom", ""),
+                    "project_week_start" => RequestHelper::key($_POST, "project_week_start", "inherit"),
+                    "project_working_days" => wp_json_encode(
+                        array_values(array_map(
+                            "intval",
+                            RequestHelper::array($_POST, "project_working_days", []),
+                        )),
+                    ),
+                    "project_working_hours_per_day" => (string) RequestHelper::integer(
+                        $_POST,
+                        "project_working_hours_per_day",
+                        absint($project_defaults["project_working_hours_per_day"] ?? 8),
+                    ),
+                ];
+                foreach ($calendar_values as $setting_key => $setting_value) {
+                    $this->project_settings->save($result->get_id(), $setting_key, (string) $setting_value);
+                }
+            }
         }
 
         $this->redirect_result($result);
@@ -1836,6 +2078,43 @@ final class Project {
      */
     private function taxonomy_default(string $taxonomy, string $configured, string $fallback): string {
         return ProjectClassificationRepository::value_default($taxonomy, $configured, $fallback);
+    }
+
+    /**
+     * Get project-specific settings keyed by setting name.
+     *
+     * @param int $project_id Project ID.
+     * @return array<string,string>
+     * @since 1.0.0
+     */
+    private function project_settings_map(int $project_id): array {
+        $settings = [];
+        foreach ($this->project_settings->for_project($project_id) as $record) {
+            $settings[sanitize_key((string) ($record["setting_key"] ?? ""))]
+                = (string) ($record["setting_value"] ?? "");
+        }
+        return $settings;
+    }
+
+    /**
+     * Decode project working days with a global fallback.
+     *
+     * @param mixed $configured Project setting value.
+     * @param array $fallback Global fallback days.
+     * @return array<int>
+     * @since 1.0.0
+     */
+    private function project_setting_working_days($configured, array $fallback): array {
+        if (!is_string($configured) || "" === trim($configured)) {
+            return array_values(array_map("intval", $fallback));
+        }
+        $decoded = json_decode($configured, true);
+        if (!is_array($decoded)) {
+            $decoded = array_values(array_filter(
+                array_map("trim", explode(",", $configured)),
+            ));
+        }
+        return array_values(array_unique(array_map("intval", $decoded)));
     }
 
     /**

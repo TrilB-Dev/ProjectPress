@@ -37,7 +37,11 @@ final class ProjectQuery {
 	 */
 	public function __construct( array $arguments = array() ) {
 		$general_settings = Settings::get_group( Settings::GENERAL, array() );
-		$default_page_size = $arguments['per_page'] ?? $general_settings['backend_projects_per_page'] ?? 20;
+		$project_settings = Settings::get_group( 'projects', array() );
+		$default_page_size = $arguments['per_page']
+			?? $general_settings['backend_projects_per_page']
+			?? $project_settings['backend_projects_per_page']
+			?? 20;
 		$this->arguments = array(
 			'status' => SanitizationHelper::key( $arguments['status'] ?? '' ),
 			'priority' => SanitizationHelper::key( $arguments['priority'] ?? '' ),
@@ -54,6 +58,11 @@ final class ProjectQuery {
 			'per_page' => SanitizationHelper::integer_range( $arguments['per_page'] ?? $default_page_size, 1, 100, 20 ),
 			'page' => SanitizationHelper::integer_range( $arguments['page'] ?? 1, 1, PHP_INT_MAX, 1 ),
 			'access_user_id' => isset( $arguments['access_user_id'] ) ? max( 0, (int) $arguments['access_user_id'] ) : null,
+			'include_archived' => in_array(
+				$arguments['include_archived'] ?? $project_settings['project_list_include_archived'] ?? false,
+				array( true, 1, '1' ),
+				true,
+			),
 		);
 	}
 

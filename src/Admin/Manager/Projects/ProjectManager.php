@@ -14,6 +14,7 @@ use ProjectPress\Admin\Manager\Manager;
 use ProjectPress\Assets\Assets;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Project\Core\Project as DomainProject;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\TeamRepository;
@@ -616,7 +617,15 @@ final class ProjectManager extends Manager {
 		$tabs = $this->workspace_tabs();
 		$aliases = array_combine(array_keys($tabs), array_keys($tabs));
 		$tab = $this->normalize_route(
-			"" !== $tab ? $tab : RequestHelper::get_key("tab", "overview"),
+			"" !== $tab
+				? $tab
+				: RequestHelper::get_key(
+					"tab",
+					SanitizationHelper::key(
+						(string) (Settings::get_group("projects", [])["project_default_workspace_tab"] ?? "overview"),
+						"overview",
+					),
+				),
 			$aliases,
 			"overview",
 		);
