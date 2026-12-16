@@ -937,7 +937,7 @@ final class Project {
 																	<div class="col-md-6 p-1">
 																		<?php echo FormFieldHelper::label(
 																			"projectpress-project-target-date",
-																			__( "Project Target Date", "projectpress" ),
+																			__( "Project Target Date (Optional)", "projectpress" ),
 																			[
 																				'tooltip' => __( "The target completion date is used to track the expected end of the project and give an estimate of the project timeline.", "projectpress" ),
 																			]
