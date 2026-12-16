@@ -1288,7 +1288,7 @@ final class Project {
 					<div class="collapse navbar-collapse" id="projectNavbarContent">
 						<ul class="nav nav-tabs" id="projectNav" role="tablist">
 							<li class="nav-item" role="presentation">
-								<a class="nav-link" href="<?php echo esc_url($workspace_url($project_id, "overview")); ?>">
+								<a class="nav-link dropdown-toggle-split" href="<?php echo esc_url($workspace_url($project_id, "overview")); ?>">
 									<?php echo esc_html__("Overview", "projectpress"); ?>
 								</a>
 								<ul class="dropdown-menu">
