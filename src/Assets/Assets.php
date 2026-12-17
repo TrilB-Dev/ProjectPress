@@ -239,7 +239,19 @@ class Assets {
         $base = apply_filters("projectpress_base_assets", [], "admin");
         $this->enqueue_registered("admin", [
             "styles" => array_merge($base["styles"] ?? [], $registered["styles"] ?? []),
-            "scripts" => array_merge($base["scripts"] ?? [], $registered["scripts"] ?? []),
+            "scripts" => array_merge(
+                $base["scripts"] ?? [],
+                [
+                    [
+                        "handle" => "projectpress-admin-ajax",
+                        "src" => PROJECTPRESS_ASSETS_URL . "/dist/js/admin.ajax.js",
+                        "version" => PROJECTPRESS_VERSION,
+                        "deps" => ["projectpress-bootstrap"],
+                        "in_footer" => true,
+                    ],
+                ],
+                $registered["scripts"] ?? [],
+            ),
         ]);
     }
     /**
@@ -345,13 +357,22 @@ class Assets {
             $settings_config = [
                 "ajaxUrl" => admin_url("admin-ajax.php"),
                 "nonce" => wp_create_nonce("projectpress_settings_tabs"),
-                "pluginNonce" => wp_create_nonce("projectpress_plugin_toggle"),
-                "pluginSettingsNonce" => wp_create_nonce("projectpress_save_plugin_settings"),
+                "pluginNonce" => wp_create_nonce("wp_rest"),
+                "pluginSettingsNonce" => wp_create_nonce("wp_rest"),
+                "restUrl" => rest_url("projectpress/v1/"),
+                "restNonce" => wp_create_nonce("wp_rest"),
             ];
             foreach (["projectpress-admin-settings", "projectpress-admin-plugins"] as $handle) {
                 if (wp_script_is($handle, "enqueued")) {
                     LoaderHelper::localize_script($handle, "projectpressSettingsTabs", $settings_config);
                 }
+            }
+            if (wp_script_is("projectpress-admin-ajax", "enqueued")) {
+                LoaderHelper::localize_script("projectpress-admin-ajax", "projectpressManager", [
+                    "restUrl" => rest_url("projectpress/v1/"),
+                    "restNonce" => wp_create_nonce("wp_rest"),
+                    "nonce" => wp_create_nonce("wp_rest"),
+                ]);
             }
         }
         if (
