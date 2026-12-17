@@ -653,11 +653,14 @@ final class GitHub implements
      */
     public function rest_test(WP_REST_Request $request): WP_REST_Response {
         unset($request);
-        $result = new GitHubAPI()->test_connection();
+        $api = new GitHubAPI();
+        $result = $api->test_connection();
         if (is_wp_error($result)) {
             LoggerHelper::write_log("GitHub connection test failed: " . $result->get_error_message());
+            $payload = $this->rest_error_payload($result);
+            $payload["diagnostics"] = $api->connection_diagnostics();
             return new WP_REST_Response(
-                $this->rest_error_payload($result),
+                $payload,
                 $this->rest_error_status($result),
             );
         }

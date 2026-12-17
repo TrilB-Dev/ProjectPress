@@ -9,6 +9,7 @@ namespace ProjectPress\Includes\Plugins\GitHub\Includes\Settings;
 use ProjectPress\Includes\Settings\Settings as BaseSettings;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Functions\Helpers\EncryptionHelper;
+use ProjectPress\Includes\Functions\Helpers\LoggerHelper;
 
 final class Settings {
     /**
@@ -45,8 +46,19 @@ final class Settings {
         if ("" === $stored) {
             return "";
         }
+        if (str_starts_with($stored, "ghp_") || str_starts_with($stored, "github_pat_")) {
+            LoggerHelper::write_log("GitHub access token is stored in legacy plaintext format.");
+            return $stored;
+        }
         $decrypted = EncryptionHelper::decrypt($stored);
-        return null === $decrypted ? "" : $decrypted;
+        if (null === $decrypted) {
+            LoggerHelper::write_log("GitHub access token could not be decrypted.");
+            return "";
+        }
+        LoggerHelper::write_log("GitHub access token decrypted successfully.", [
+            "token_length" => strlen($decrypted),
+        ]);
+        return $decrypted;
     }
 
     /**
@@ -206,6 +218,13 @@ final class Settings {
             } else {
                 $encrypted = EncryptionHelper::encrypt($token);
                 $input["github_access_token"] = null === $encrypted ? "" : $encrypted;
+                if (null === $encrypted) {
+                    LoggerHelper::write_log("GitHub access token encryption failed.");
+                } else {
+                    LoggerHelper::write_log("GitHub access token encrypted successfully.", [
+                        "token_length" => strlen($token),
+                    ]);
+                }
             }
         } else {
             $input["github_access_token"] = (string) ($existing["github_access_token"] ?? "");

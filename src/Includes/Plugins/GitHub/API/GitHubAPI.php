@@ -10,6 +10,7 @@ namespace ProjectPress\Includes\Plugins\GitHub\API;
 
 use ProjectPress\Includes\Plugins\GitHub\Includes\Settings\Settings;
 use ProjectPress\Includes\Functions\Helpers\LoggerHelper;
+use ProjectPress\Includes\Settings\Settings as CoreSettings;
 use Github\Client;
 use WP_Error;
 
@@ -96,6 +97,25 @@ final class GitHubAPI {
     }
 
     /**
+     * Return diagnostics about token and client readiness without exposing the token.
+     *
+     * @return array<string,mixed>
+     * @since 1.0.0
+     */
+    public function connection_diagnostics(): array {
+        $group = CoreSettings::get_group("github", []) ?? [];
+        $stored = (string) ($group["github_access_token"] ?? "");
+        $decrypted = "" !== $stored ? Settings::get_token() : "";
+        return [
+            "stored" => "" !== $stored,
+            "stored_length" => strlen($stored),
+            "decrypted" => "" !== $decrypted,
+            "decrypted_length" => strlen($decrypted),
+            "runtime_key_configured" => \ProjectPress\Includes\Functions\Helpers\EncryptionHelper::has_runtime_key(),
+        ];
+    }
+
+    /**
      * Retrieves the list of GitHub repositories for the configured owner or the authenticated user.
      *
      * @return array|WP_Error The list of repositories or a WP_Error on failure.
@@ -110,7 +130,7 @@ final class GitHubAPI {
             );
         }
         try {
-            $owner = Settings::get_group("github", [])["github_default_owner"] ?? "";
+            $owner = CoreSettings::get_group("github", [])["github_default_owner"] ?? "";
             $owner = trim((string) $owner);
             if ("" !== $owner) {
                 try {
