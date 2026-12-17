@@ -29,6 +29,7 @@ use ProjectPress\Includes\Plugins\GitHub\Includes\Settings\Settings;
 use ProjectPress\Includes\Plugins\GitHub\Service\ConnectionService;
 use ProjectPress\Includes\Settings\Settings as CoreSettings;
 use ProjectPress\Includes\Functions\Helpers\DBHelper;
+use ProjectPress\Includes\Functions\Helpers\LoggerHelper;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -523,6 +524,54 @@ final class GitHub implements
         }
         echo "</div></div></div>";
     }
+
+    /**
+     * Build an API-safe error payload.
+     *
+     * @param \WP_Error $error Error object.
+     * @return array<string,mixed>
+     * @since 1.0.0
+     */
+    private function rest_error_payload(\WP_Error $error): array {
+        $data = $error->get_error_data() ?? [];
+        return [
+            "success" => false,
+            "code" => $error->get_error_code(),
+            "message" => $error->get_error_message(),
+            "details" => is_array($data) ? $data : [],
+        ];
+    }
+
+    /**
+     * Resolve an HTTP status for a GitHub error.
+     *
+     * @param \WP_Error $error Error object.
+     * @return int
+     * @since 1.0.0
+     */
+    private function rest_error_status(\WP_Error $error): int {
+        $data = $error->get_error_data();
+        if (is_array($data) && isset($data["http_status"])) {
+            return max(400, min(599, absint($data["http_status"])));
+        }
+        return [
+            "github_project_missing" => 404,
+            "github_project_forbidden" => 403,
+            "github_connection_invalid" => 422,
+            "github_connection_duplicate" => 409,
+            "github_connection_missing" => 404,
+            "github_connection_delete_failed" => 500,
+            "github_connection_save_failed" => 500,
+            "github_integration_disabled" => 409,
+            "github_not_configured" => 400,
+            "github_connection_setup_failed" => 500,
+            "github_authentication_failed" => 401,
+            "github_authorization_failed" => 403,
+            "github_resource_not_found" => 404,
+            "github_rate_limited" => 429,
+        ][$error->get_error_code()] ?? 400;
+    }
+
     /**
      * Register the GitHub plugin REST API routes.
      *
@@ -605,9 +654,14 @@ final class GitHub implements
     public function rest_test(WP_REST_Request $request): WP_REST_Response {
         unset($request);
         $result = new GitHubAPI()->test_connection();
-        return is_wp_error($result)
-            ? new WP_REST_Response(["message" => $result->get_error_message()], 400)
-            : rest_ensure_response(["connected" => true, "account" => $result]);
+        if (is_wp_error($result)) {
+            LoggerHelper::write_log("GitHub connection test failed: " . $result->get_error_message());
+            return new WP_REST_Response(
+                $this->rest_error_payload($result),
+                $this->rest_error_status($result),
+            );
+        }
+        return rest_ensure_response(["connected" => true, "account" => $result]);
     }
     /**
      * Get the list of GitHub repositories.
@@ -619,9 +673,14 @@ final class GitHub implements
     public function rest_repositories(WP_REST_Request $request): WP_REST_Response {
         unset($request);
         $result = new GitHubAPI()->repositories();
-        return is_wp_error($result)
-            ? new WP_REST_Response(["message" => $result->get_error_message()], 400)
-            : rest_ensure_response(["repositories" => $result]);
+        if (is_wp_error($result)) {
+            LoggerHelper::write_log("GitHub repository listing failed: " . $result->get_error_message());
+            return new WP_REST_Response(
+                $this->rest_error_payload($result),
+                $this->rest_error_status($result),
+            );
+        }
+        return rest_ensure_response(["repositories" => $result]);
     }
 
     /**
@@ -652,9 +711,14 @@ final class GitHub implements
             $input = [];
         }
         $result = new ConnectionService()->create($project_id, $input);
-        return is_wp_error($result)
-            ? new WP_REST_Response(["message" => $result->get_error_message()], 400)
-            : rest_ensure_response(["connection" => $result]);
+        if (is_wp_error($result)) {
+            LoggerHelper::write_log("GitHub connection creation failed: " . $result->get_error_message());
+            return new WP_REST_Response(
+                $this->rest_error_payload($result),
+                $this->rest_error_status($result),
+            );
+        }
+        return rest_ensure_response(["connection" => $result]);
     }
 
     /**
@@ -670,7 +734,11 @@ final class GitHub implements
             absint($request->get_param("id")),
         );
         if (is_wp_error($result)) {
-            return new WP_REST_Response(["message" => $result->get_error_message()], 400);
+            LoggerHelper::write_log("GitHub connection deletion failed: " . $result->get_error_message());
+            return new WP_REST_Response(
+                $this->rest_error_payload($result),
+                $this->rest_error_status($result),
+            );
         }
         return rest_ensure_response(["deleted" => true]);
     }

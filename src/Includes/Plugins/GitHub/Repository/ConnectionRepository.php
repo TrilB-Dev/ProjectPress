@@ -51,6 +51,24 @@ final class ConnectionRepository {
     }
 
     /**
+     * Find an existing connection for a project and repository.
+     *
+     * @param int $project_id Project ID.
+     * @param string $owner Repository owner.
+     * @param string $repository Repository name.
+     * @return array|null
+     * @since 1.0.0
+     */
+    public function find_by_project_owner_repository(int $project_id, string $owner, string $repository): ?array {
+        $row = DBHelper::get_row("github_connections", [
+            "project_id" => absint($project_id),
+            "owner" => trim(sanitize_text_field($owner), " /"),
+            "repository" => trim(sanitize_text_field($repository), " /"),
+        ]);
+        return is_array($row) ? $row : null;
+    }
+
+    /**
      * Create a new GitHub connection.
      *
      * @param array $data The connection data.
@@ -86,6 +104,11 @@ final class ConnectionRepository {
      * @since 1.0.0
      */
     public function delete(int $id, int $project_id): bool {
-        return DBHelper::delete("github_connections", ["id" => absint($id), "project_id" => absint($project_id)]);
+        $id = absint($id);
+        $project_id = absint($project_id);
+        DBHelper::delete("github_mappings", ["connection_id" => $id]);
+        DBHelper::delete("github_sync_state", ["connection_id" => $id]);
+        DBHelper::delete("github_events", ["connection_id" => $id]);
+        return DBHelper::delete("github_connections", ["id" => $id, "project_id" => $project_id]);
     }
 }

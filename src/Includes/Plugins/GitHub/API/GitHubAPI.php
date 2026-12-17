@@ -9,6 +9,7 @@
 namespace ProjectPress\Includes\Plugins\GitHub\API;
 
 use ProjectPress\Includes\Plugins\GitHub\Includes\Settings\Settings;
+use ProjectPress\Includes\Functions\Helpers\LoggerHelper;
 use Github\Client;
 use WP_Error;
 
@@ -19,6 +20,13 @@ final class GitHubAPI {
      * @since 1.0.0
      */
     private ?Client $client = null;
+    /**
+     * GitHub client setup error.
+     *
+     * @var string
+     * @since 1.0.0
+     */
+    private string $client_setup_error = "";
     /**
      * Retrieves the GitHub client instance.
      *
@@ -31,10 +39,28 @@ final class GitHubAPI {
             return null;
         }
         if (null === $this->client) {
-            $this->client = new Client();
-            $this->client->authenticate($token, null, Client::AUTH_ACCESS_TOKEN);
+            try {
+                $this->client = new Client();
+                $this->client->authenticate($token, null, Client::AUTH_ACCESS_TOKEN);
+            } catch (\Throwable $exception) {
+                $this->client_setup_error = $exception->getMessage();
+                LoggerHelper::write_log(
+                    "GitHub client authentication setup failed: " . $exception->getMessage(),
+                );
+                $this->client = null;
+            }
         }
         return $this->client;
+    }
+
+    /**
+     * Get a GitHub client setup error, if present.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public function setup_error(): string {
+        return $this->client_setup_error;
     }
     /**
      * Tests the GitHub connection.
@@ -45,6 +71,13 @@ final class GitHubAPI {
     public function test_connection(): array|WP_Error {
         $client = $this->client();
         if (null === $client) {
+            if ("" !== $this->setup_error()) {
+                return new WP_Error(
+                    "github_connection_setup_failed",
+                    __("The GitHub API client could not be initialized.", "projectpress"),
+                    ["reason" => $this->setup_error()],
+                );
+            }
             return new WP_Error(
                 "github_not_configured",
                 __("A GitHub access token is not configured.", "projectpress"),
@@ -58,14 +91,7 @@ final class GitHubAPI {
                 "html_url" => (string) ($user["html_url"] ?? ""),
             ];
         } catch (\Throwable $exception) {
-            return new WP_Error(
-                "github_connection_failed",
-                __("GitHub rejected the connection attempt.", "projectpress"),
-                [
-                    "reason" => $exception->getMessage(),
-                    "token_configured" => "" !== Settings::get_token(),
-                ],
-            );
+            return $this->connection_error("github_connection_failed", $exception);
         }
     }
 
@@ -85,10 +111,40 @@ final class GitHubAPI {
         }
         try {
             $owner = Settings::get_group("github", [])["github_default_owner"] ?? "";
-            $repositories =
-                "" !== (string) $owner
-                    ? $client->api("repo")->org((string) $owner, ["per_page" => 100])
-                    : $client->currentUser()->repositories("owner", "full_name", "asc", "all", "owner");
+            $owner = trim((string) $owner);
+            if ("" !== $owner) {
+                try {
+                    $repositories = $client->api("repo")->org($owner, ["per_page" => 100]);
+                } catch (\Throwable $organisation_exception) {
+                    $repositories = $client->currentUser()->repositories(
+                        "owner",
+                        "full_name",
+                        "asc",
+                        "all",
+                        "owner",
+                    );
+                    $repositories = array_values(array_filter(
+                        $repositories,
+                        static fn(array $repository): bool =>
+                            strcasecmp(
+                                (string) (
+                                    is_array($repository["owner"] ?? null)
+                                        ? ($repository["owner"]["login"] ?? "")
+                                        : ""
+                                ),
+                                $owner,
+                            ) === 0,
+                    ));
+                }
+            } else {
+                $repositories = $client->currentUser()->repositories(
+                    "owner",
+                    "full_name",
+                    "asc",
+                    "all",
+                    "owner",
+                );
+            }
             return array_map(
                 static fn(array $repository): array => [
                     "id" => (int) ($repository["id"] ?? 0),
@@ -101,11 +157,62 @@ final class GitHubAPI {
                 $repositories,
             );
         } catch (\Throwable $exception) {
+            return $this->connection_error("github_repositories_failed", $exception);
+        }
+    }
+
+    /**
+     * Retrieve and validate a repository for a GitHub connection.
+     *
+     * @param string $owner Repository owner.
+     * @param string $repository Repository name.
+     * @return array|WP_Error Repository data or a structured error.
+     * @since 1.0.0
+     */
+    public function repository(string $owner, string $repository): array|WP_Error {
+        $client = $this->client();
+        if (null === $client) {
+            if ("" !== $this->setup_error()) {
+                return new WP_Error(
+                    "github_connection_setup_failed",
+                    __("The GitHub API client could not be initialized.", "projectpress"),
+                    ["reason" => $this->setup_error()],
+                );
+            }
             return new WP_Error(
-                "github_repositories_failed",
-                __("GitHub repositories could not be retrieved.", "projectpress"),
-                ["reason" => $exception->getMessage()],
+                "github_not_configured",
+                __("A GitHub access token is not configured.", "projectpress"),
             );
+        }
+
+        $owner = trim(sanitize_text_field($owner), " /");
+        $repository = trim(sanitize_text_field($repository), " /");
+        if ("" === $owner || "" === $repository) {
+            return new WP_Error(
+                "github_connection_invalid",
+                __("Both the repository owner and name are required.", "projectpress"),
+            );
+        }
+
+        try {
+            $repo = $client->api("repo")->show($owner, $repository);
+            if (!is_array($repo) || "" === (string) ($repo["full_name"] ?? "")) {
+                return new WP_Error(
+                    "github_repository_invalid",
+                    __("GitHub did not return a valid repository.", "projectpress"),
+                );
+            }
+            return [
+                "id" => (int) ($repo["id"] ?? 0),
+                "name" => (string) ($repo["name"] ?? ""),
+                "full_name" => (string) ($repo["full_name"] ?? ""),
+                "html_url" => (string) ($repo["html_url"] ?? ""),
+                "private" => !empty($repo["private"]),
+                "default_branch" => (string) ($repo["default_branch"] ?? ""),
+                "permissions" => is_array($repo["permissions"] ?? null) ? $repo["permissions"] : [],
+            ];
+        } catch (\Throwable $exception) {
+            return $this->connection_error("github_repository_failed", $exception);
         }
     }
 
@@ -138,9 +245,7 @@ final class GitHubAPI {
                 $items,
             );
         } catch (\Throwable $exception) {
-            return new WP_Error("github_issues_failed", __("GitHub issues could not be retrieved.", "projectpress"), [
-                "reason" => $exception->getMessage(),
-            ]);
+            return $this->connection_error("github_issues_failed", $exception);
         }
     }
 
@@ -173,11 +278,7 @@ final class GitHubAPI {
                 $items,
             );
         } catch (\Throwable $exception) {
-            return new WP_Error(
-                "github_pull_requests_failed",
-                __("GitHub pull requests could not be retrieved.", "projectpress"),
-                ["reason" => $exception->getMessage()],
-            );
+            return $this->connection_error("github_pull_requests_failed", $exception);
         }
     }
 
@@ -213,11 +314,7 @@ final class GitHubAPI {
                 $items,
             );
         } catch (\Throwable $exception) {
-            return new WP_Error(
-                "github_milestones_failed",
-                __("GitHub milestones could not be retrieved.", "projectpress"),
-                ["reason" => $exception->getMessage()],
-            );
+            return $this->connection_error("github_milestones_failed", $exception);
         }
     }
 
@@ -254,11 +351,7 @@ final class GitHubAPI {
                 $items,
             );
         } catch (\Throwable $exception) {
-            return new WP_Error(
-                "github_releases_failed",
-                __("GitHub releases could not be retrieved.", "projectpress"),
-                ["reason" => $exception->getMessage()],
-            );
+            return $this->connection_error("github_releases_failed", $exception);
         }
     }
     /**
@@ -294,11 +387,66 @@ final class GitHubAPI {
                 $runs,
             );
         } catch (\Throwable $exception) {
-            return new WP_Error(
-                "github_actions_failed",
-                __("GitHub Actions runs could not be retrieved.", "projectpress"),
-                ["reason" => $exception->getMessage()],
-            );
+            return $this->connection_error("github_actions_failed", $exception);
         }
+    }
+
+    /**
+     * Convert KnpLabs/GitHub and HTTP exceptions into structured ProjectPress errors.
+     *
+     * @param string $fallback_code Fallback error code.
+     * @param \Throwable $exception Caught exception.
+     * @return WP_Error
+     * @since 1.0.0
+     */
+    private function connection_error(string $fallback_code, \Throwable $exception): WP_Error {
+        $status = (int) $exception->getCode();
+        $reason = trim($exception->getMessage());
+        $code = $fallback_code;
+        $message = __("GitHub could not complete the connection request.", "projectpress");
+        $http_status = 502;
+
+        if (401 === $status) {
+            $code = "github_authentication_failed";
+            $message = __("GitHub authentication failed. The token is invalid, expired or revoked.", "projectpress");
+            $http_status = 401;
+        } elseif (403 === $status) {
+            $code = "github_authorization_failed";
+            $message = __("GitHub authorization failed. Check token permissions, repository access and organisation approval.", "projectpress");
+            $http_status = 403;
+        } elseif (404 === $status) {
+            $code = "github_resource_not_found";
+            $message = __("The GitHub repository or resource was not found, or the token cannot access it.", "projectpress");
+            $http_status = 404;
+        } elseif (422 === $status) {
+            $code = "github_validation_failed";
+            $message = __("GitHub rejected the connection request as invalid.", "projectpress");
+            $http_status = 422;
+        } elseif (429 === $status) {
+            $code = "github_rate_limited";
+            $message = __("GitHub API rate limits were exceeded. Wait before retrying.", "projectpress");
+            $http_status = 429;
+        } elseif ($status >= 500 && $status < 600) {
+            $code = "github_service_unavailable";
+            $message = __("GitHub is temporarily unavailable. Try again later.", "projectpress");
+            $http_status = $status;
+        } elseif ($status < 400) {
+            $code = "github_request_failed";
+            $message = __("The GitHub API request could not be completed.", "projectpress");
+        }
+
+        LoggerHelper::write_log("GitHub API error: " . $reason, [
+            "code" => $code,
+            "http_status" => $status,
+        ]);
+
+        return new WP_Error(
+            $code,
+            $message,
+            [
+                "reason" => $reason,
+                "http_status" => $http_status,
+            ],
+        );
     }
 }
