@@ -61,7 +61,10 @@ final class GitHubAPI {
             return new WP_Error(
                 "github_connection_failed",
                 __("GitHub rejected the connection attempt.", "projectpress"),
-                ["reason" => $exception->getMessage()],
+                [
+                    "reason" => $exception->getMessage(),
+                    "token_configured" => "" !== Settings::get_token(),
+                ],
             );
         }
     }

@@ -40,7 +40,8 @@ final class Settings {
      * @return string The GitHub access token.
      */
     public static function get_token(): string {
-        $stored = (string) BaseSettings::get_key("github_access_token", "");
+        $group = BaseSettings::get_group("github", []) ?? [];
+        $stored = (string) ($group["github_access_token"] ?? "");
         if ("" === $stored) {
             return "";
         }
@@ -54,7 +55,8 @@ final class Settings {
      * @return string The GitHub webhook secret.
      */
     public static function get_webhook_secret(): string {
-        $stored = (string) BaseSettings::get_key("github_webhook_secret", "");
+        $group = BaseSettings::get_group("github", []) ?? [];
+        $stored = (string) ($group["github_webhook_secret"] ?? "");
         if ("" === $stored) {
             return "";
         }
