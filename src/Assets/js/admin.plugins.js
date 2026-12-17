@@ -171,10 +171,17 @@ const initializePluginSettings = () => {
         }
         settings[fieldName].push(value);
       } else if (Object.prototype.hasOwnProperty.call(settings, fieldName)) {
-        if (!Array.isArray(settings[fieldName])) {
-          settings[fieldName] = [settings[fieldName]];
+        const existing = settings[fieldName];
+        const isBooleanDuplicate =
+          (existing === '0' || existing === '1' || existing === true || existing === false)
+          && (value === '0' || value === '1');
+        if (isBooleanDuplicate) {
+          settings[fieldName] = existing === '1' || existing === true || value === '1' ? '1' : '0';
+        } else if (!Array.isArray(existing)) {
+          settings[fieldName] = [existing, value];
+        } else {
+          existing.push(value);
         }
-        settings[fieldName].push(value);
       } else {
         settings[fieldName] = value;
       }

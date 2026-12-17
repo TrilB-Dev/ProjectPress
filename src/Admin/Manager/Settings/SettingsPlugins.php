@@ -94,7 +94,7 @@ final class SettingsPlugins {
                                     'checked' => ! empty( $value ),
                                 ]
                             ); ?>
-                        <?php else :?>
+                        <?php elseif ( 'checkbox' === $type ) :?>
                             <?php echo FormFieldHelper::checkbox(
                                 $name,
                                 true,

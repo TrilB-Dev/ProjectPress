@@ -11,6 +11,7 @@ namespace ProjectPress\Includes\Functions\Admin;
 use ProjectPress\Includes\Functions\Helpers\AjaxHelper;
 use ProjectPress\Includes\Functions\Helpers\AlertHelper;
 use ProjectPress\Includes\Functions\Helpers\LoggerHelper;
+use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Plugins\PluginInterface;
 use ProjectPress\Includes\Plugins\Plugins;
 use ProjectPress\Includes\Plugins\SettingsPageProviderInterface;
@@ -166,6 +167,10 @@ final class FunctionsPlugins {
                 );
             }
 
+            $input = $this->normalize_plugin_boolean_fields(
+                $plugin->get_settings_page(),
+                $input,
+            );
             $settings = $plugin->sanitize_settings($input);
             LoggerHelper::write_log(sprintf("ProjectPress plugin settings sanitized for %s.", $slug), $settings);
 
@@ -236,6 +241,17 @@ final class FunctionsPlugins {
                 ],
                 500,
             );
+            LoggerHelper::write_log(
+                sprintf("ProjectPress plugin settings save exception: %s", $exception->getMessage()),
+            );
+            AjaxHelper::error(
+                [
+                    "message" => $message,
+                    "alert" => AlertHelper::get_admin_notice($message, "error"),
+                    "details" => $exception->getMessage(),
+                ],
+                500,
+            );
         }
     }
 
@@ -274,6 +290,10 @@ final class FunctionsPlugins {
                 $input = [];
             }
 
+            $input = $this->normalize_plugin_boolean_fields(
+                $plugin->get_settings_page(),
+                $input,
+            );
             $settings = $plugin->sanitize_settings($this->normalize_plugin_settings_input($input));
             $page = $plugin->get_settings_page();
             $group = sanitize_key($page["slug"] ?? $slug);
@@ -361,6 +381,38 @@ final class FunctionsPlugins {
         }
 
         return $this->normalize_plugin_settings_input($parsed);
+    }
+
+    /**
+     * Normalize switch and checkbox fields into scalar boolean values.
+     *
+     * @param array $page Plugin settings page.
+     * @param array $input Submitted settings.
+     * @return array<string, mixed>
+     * @since 1.0.0
+     */
+    private function normalize_plugin_boolean_fields(array $page, array $input): array {
+        foreach ((array) ($page["fields"] ?? []) as $field) {
+            $key = SanitizationHelper::key((string) ($field["key"] ?? ""));
+            $type = SanitizationHelper::key((string) ($field["type"] ?? "checkbox"), "checkbox");
+            if ("" === $key || !in_array($type, ["switch", "checkbox"], true)) {
+                continue;
+            }
+            if (!array_key_exists($key, $input)) {
+                continue;
+            }
+
+            $value = $input[$key];
+            if (is_array($value)) {
+                $enabled = in_array("1", $value, true)
+                    || in_array(true, $value, true)
+                    || in_array(1, $value, false);
+                $input[$key] = $enabled;
+            } else {
+                $input[$key] = in_array($value, [true, 1, "1", "true", "on"], true);
+            }
+        }
+        return $input;
     }
 
     /**
