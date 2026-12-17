@@ -135,7 +135,7 @@ abstract class Manager {
                 ],
             ],
         ];
-    }}
+    }
 
     /**
      * Map the logical bundle name to the compiled asset file name.
