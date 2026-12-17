@@ -70,6 +70,12 @@ const tinyMCEEntries = {
     './src/Includes/Plugins/TinyMCE/Assets/scss/tinymce.scss',
   ],
 };
+const gitHubEntries = {
+  'admin.plugins.github': [
+    './src/Includes/Plugins/GitHub/Assets/js/admin.plugins.github.js',
+    './src/Includes/Plugins/GitHub/Assets/scss/admin.plugins.github.scss',
+  ],
+};
 
 const jsDirectory = path.resolve(__dirname, 'src/Assets/js');
 fs.readdirSync(jsDirectory)
@@ -176,6 +182,18 @@ module.exports = [
     entry: tinyMCEEntries,
     output: {
       path: path.resolve(__dirname, 'src/Includes/Plugins/TinyMCE/Assets/dist'),
+      filename: 'js/[name].js',
+      clean: true,
+    },
+    plugins: [
+      new MiniCssExtractPlugin({ filename: 'css/[name].css' }),
+    ],
+  },
+  {
+    ...shared,
+    entry: gitHubEntries,
+    output: {
+      path: path.resolve(__dirname, 'src/Includes/Plugins/GitHub/Assets/dist'),
       filename: 'js/[name].js',
       clean: true,
     },

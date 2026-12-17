@@ -27,6 +27,7 @@ use ProjectPress\Includes\Core\WP\Database;
 use ProjectPress\Includes\Plugins\GitHub\API\GitHubAPI;
 use ProjectPress\Includes\Plugins\GitHub\Includes\Settings\Settings;
 use ProjectPress\Includes\Plugins\GitHub\Service\ConnectionService;
+use ProjectPress\Includes\Plugins\GitHub\Admin\GitHubManager;
 use ProjectPress\Includes\Settings\Settings as CoreSettings;
 use ProjectPress\Includes\Functions\Helpers\DBHelper;
 use ProjectPress\Includes\Functions\Helpers\LoggerHelper;
@@ -387,142 +388,7 @@ final class GitHub implements
      * @since 1.0.0
      */
     public function render_admin_page(): void {
-        if (!current_user_can("projectpress_admin_view") && !current_user_can("manage_options")) {
-            wp_die(esc_html__("You do not have permission to view GitHub integration.", "projectpress"));
-        }
-        $tab = sanitize_key(wp_unslash($_GET["tab"] ?? "overview"));
-        echo '<div class="wrap"><h1>' . esc_html__("GitHub Integration", "projectpress") . "</h1>";
-        echo '<div class="card"><div class="card-body p-4">';
-        $api = new GitHubAPI();
-        if (in_array($tab, ["repositories", "issues", "pull-requests", "milestones", "actions", "releases"], true)) {
-            $connection_owner = sanitize_text_field(wp_unslash($_GET["owner"] ?? ""));
-            $connection_repository = sanitize_text_field(wp_unslash($_GET["repository"] ?? ""));
-            if ("" === $connection_owner || "" === $connection_repository) {
-                echo "<h2>" . esc_html__("Repository Selection", "projectpress") . "</h2>";
-                echo "<p>" .
-                    esc_html__(
-                        "Select a connected repository using the owner and repository query parameters, or connect a repository to a ProjectPress project through the REST service.",
-                        "projectpress",
-                    ) .
-                    "</p>";
-            }
-        }
-        if ("repositories" === $tab) {
-            $result = $api->repositories();
-            if (is_wp_error($result)) {
-                echo '<div class="notice notice-error"><p>' . esc_html($result->get_error_message()) . "</p></div>";
-            } else {
-                echo "<h2>" . esc_html__("Repositories", "projectpress") . "</h2><ul>";
-                foreach ($result as $repository) {
-                    echo '<li><a href="' .
-                        esc_url($repository["html_url"]) .
-                        '" target="_blank" rel="noopener noreferrer">' .
-                        esc_html($repository["full_name"]) .
-                        "</a></li>";
-                }
-                echo "</ul>";
-            }
-        } elseif ("issues" === $tab && "" !== $connection_owner && "" !== $connection_repository) {
-            $result = $api->issues($connection_owner, $connection_repository);
-            if (is_wp_error($result)) {
-                echo '<div class="notice notice-error"><p>' . esc_html($result->get_error_message()) . "</p></div>";
-            } else {
-                echo "<h2>" . esc_html__("Issues", "projectpress") . "</h2><ul>";
-                foreach ($result as $item) {
-                    echo '<li><a href="' .
-                        esc_url($item["html_url"]) .
-                        '" target="_blank" rel="noopener noreferrer">#' .
-                        absint($item["number"]) .
-                        " " .
-                        esc_html($item["title"]) .
-                        "</a></li>";
-                }
-                echo "</ul>";
-            }
-        } elseif ("pull-requests" === $tab && "" !== $connection_owner && "" !== $connection_repository) {
-            $result = $api->pull_requests($connection_owner, $connection_repository);
-            if (is_wp_error($result)) {
-                echo '<div class="notice notice-error"><p>' . esc_html($result->get_error_message()) . "</p></div>";
-            } else {
-                echo "<h2>" . esc_html__("Pull Requests", "projectpress") . "</h2><ul>";
-                foreach ($result as $item) {
-                    echo '<li><a href="' .
-                        esc_url($item["html_url"]) .
-                        '" target="_blank" rel="noopener noreferrer">#' .
-                        absint($item["number"]) .
-                        " " .
-                        esc_html($item["title"]) .
-                        "</a></li>";
-                }
-                echo "</ul>";
-            }
-        } elseif ("milestones" === $tab && "" !== $connection_owner && "" !== $connection_repository) {
-            $result = $api->milestones($connection_owner, $connection_repository);
-            if (is_wp_error($result)) {
-                echo '<div class="notice notice-error"><p>' . esc_html($result->get_error_message()) . "</p></div>";
-            } else {
-                echo "<h2>" . esc_html__("Milestones", "projectpress") . "</h2><ul>";
-                foreach ($result as $item) {
-                    echo '<li><a href="' .
-                        esc_url($item["html_url"]) .
-                        '" target="_blank" rel="noopener noreferrer">' .
-                        esc_html($item["title"]) .
-                        "</a></li>";
-                }
-                echo "</ul>";
-            }
-        } elseif ("actions" === $tab && "" !== $connection_owner && "" !== $connection_repository) {
-            $result = $api->workflow_runs($connection_owner, $connection_repository);
-            if (is_wp_error($result)) {
-                echo '<div class="notice notice-error"><p>' . esc_html($result->get_error_message()) . "</p></div>";
-            } else {
-                echo "<h2>" . esc_html__("GitHub Actions", "projectpress") . "</h2><ul>";
-                foreach ($result as $item) {
-                    echo '<li><a href="' .
-                        esc_url($item["html_url"]) .
-                        '" target="_blank" rel="noopener noreferrer">' .
-                        esc_html($item["name"]) .
-                        "</a> — " .
-                        esc_html($item["status"] . " " . $item["conclusion"]) .
-                        "</li>";
-                }
-                echo "</ul>";
-            }
-        } elseif ("releases" === $tab && "" !== $connection_owner && "" !== $connection_repository) {
-            $result = $api->releases($connection_owner, $connection_repository);
-            if (is_wp_error($result)) {
-                echo '<div class="notice notice-error"><p>' . esc_html($result->get_error_message()) . "</p></div>";
-            } else {
-                echo "<h2>" . esc_html__("Releases", "projectpress") . "</h2><ul>";
-                foreach ($result as $item) {
-                    echo '<li><a href="' .
-                        esc_url($item["html_url"]) .
-                        '" target="_blank" rel="noopener noreferrer">' .
-                        esc_html($item["name"]) .
-                        "</a></li>";
-                }
-                echo "</ul>";
-            }
-        } else {
-            $result = $api->test_connection();
-            if (is_wp_error($result)) {
-                echo '<div class="notice notice-error"><p>' . esc_html($result->get_error_message()) . "</p></div>";
-            } else {
-                echo "<h2>" . esc_html__("Connection Overview", "projectpress") . "</h2>";
-                echo "<p>" .
-                    esc_html__("Authenticated GitHub account:", "projectpress") .
-                    " <strong>" .
-                    esc_html($result["login"]) .
-                    "</strong></p>";
-            }
-            echo '<p class="text-secondary">' .
-                esc_html__(
-                    "Additional GitHub views are available as project and provider integration features are enabled.",
-                    "projectpress",
-                ) .
-                "</p>";
-        }
-        echo "</div></div></div>";
+        (new GitHubManager())->render();
     }
 
     /**

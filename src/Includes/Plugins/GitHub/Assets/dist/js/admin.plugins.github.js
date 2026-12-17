@@ -1,0 +1,1 @@
+(()=>{const e=document.querySelector(".projectpress-github-panel");e&&e.querySelectorAll(".nav-tabs .nav-link").forEach(t=>{t.addEventListener("click",()=>{e.setAttribute("aria-busy","true")})})})();
