@@ -367,859 +367,7 @@ final class Project {
 			"</div>";
 		return $row;
 	}
-	/**
-	 * Render the reusable project create/edit modal.
-	 *
-	 * @param DomainProject|null $project Project record for edit mode.
-	 * @param bool $auto_open Whether to open the modal immediately.
-	 * @return void
-	 * @since 1.0.0
-	 */
-	public function render_project_modal(?DomainProject $project = null, bool $auto_open = false): void {
-		$defaults = Settings::get_group("projects", []);
-		$project_id = $project ? $project->get_id() : 0;
-		$project_calendar_settings = $project
-			? $this->project_settings_map($project_id)
-			: [];
-		$allow_calendar_overrides = !empty($defaults["project_allow_calendar_overrides"]);
-		$project_date_format = $project_calendar_settings["project_date_format"]
-			?? (string) ($defaults["project_date_format"] ?? "inherit");
-		$project_date_format_custom = $project_calendar_settings["project_date_format_custom"]
-			?? (string) ($defaults["project_date_format_custom"] ?? "");
-		$project_time_format = $project_calendar_settings["project_time_format"]
-			?? (string) ($defaults["project_time_format"] ?? "inherit");
-		$project_time_format_custom = $project_calendar_settings["project_time_format_custom"]
-			?? (string) ($defaults["project_time_format_custom"] ?? "");
-		$project_week_start = $project_calendar_settings["project_week_start"]
-			?? (string) ($defaults["project_week_start"] ?? "inherit");
-		$project_working_days = $this->project_setting_working_days(
-			$project_calendar_settings["project_working_days"] ?? null,
-			is_array($defaults["project_working_days"] ?? null)
-				? $defaults["project_working_days"]
-				: [1, 2, 3, 4, 5],
-		);
-		$project_working_hours_per_day = absint(
-			$project_calendar_settings["project_working_hours_per_day"]
-				?? ($defaults["project_working_hours_per_day"] ?? 8),
-		);
-		$modal_id = $project
-			? "projectpress-project-modal-" . $project_id
-			: "projectpress-new-project-modal";
-		$title_id = $modal_id . "-title";
-		$status_choices = ProjectClassificationRepository::value_choices("pp_status", "project");
-		$priority_choices = ProjectClassificationRepository::value_choices("pp_priority", "project");
-		$visibility_choices = FunctionsProjects::project_visibility_labels();
-		$project_name = $project ? $project->get_name() : "";
-		$project_slug = $project ? $project->get_slug() : "";
-		$project_key_mode = sanitize_key((string) ($defaults["project_key_generation_mode"] ?? "automatic_with_manual_override"));
-		$project_key_prefix = strtoupper(sanitize_key((string) ($defaults["project_key_prefix"] ?? "")));
-		if ($project) {
-			$project_key = $project->get_key();
-		} else {
-			$project_key = "";
-		}
-		$project_description = $project ? $project->get_description() : "";
-		$project_owner_id = $project && $project->get_owner_id()
-			? (string) $project->get_owner_id()
-			: (
-				"selected_user" === sanitize_key((string) ($defaults["project_default_owner_policy"] ?? "creator"))
-				&& absint($defaults["project_default_owner_id"] ?? 0) > 0
-					? (string) absint($defaults["project_default_owner_id"])
-					: (string) get_current_user_id()
-			);
-		$configured_status = $project
-			? $project->get_status()
-			: sanitize_key((string) ($defaults["default_status"] ?? "planning"));
-		$project_status = array_key_exists($configured_status, $status_choices)
-			? $configured_status
-			: (array_key_exists("planning", $status_choices) ? "planning" : (array_key_first($status_choices) ?: ""));
-		$configured_priority = $project
-			? $project->get_priority()
-			: sanitize_key((string) ($defaults["default_priority"] ?? "normal"));
-		$project_priority = array_key_exists($configured_priority, $priority_choices)
-			? $configured_priority
-			: (array_key_exists("normal", $priority_choices) ? "normal" : (array_key_first($priority_choices) ?: ""));
-		$configured_visibility = $project
-			? $project->get_visibility()
-			: sanitize_key((string) ($defaults["default_visibility"] ?? "private"));
-		$project_visibility = array_key_exists($configured_visibility, $visibility_choices)
-			? $configured_visibility
-			: "private";
-		$project_start_date = $project && $project->get_start_date()
-			? $project->get_start_date()->format("Y-m-d")
-			: "";
-		$project_target_date = $project && $project->get_target_end_date()
-			? $project->get_target_end_date()->format("Y-m-d")
-			: "";
-		$user_choices = [
-			"" => __( "Select an owner", "projectpress" ),
-		];
-		foreach (get_users([
-			"fields" => ["ID", "display_name"],
-			"orderby" => "display_name",
-			"order" => "ASC",
-			"number" => -1,
-		]) as $user) {
-			$user_choices[(string) $user->ID] = $user->display_name;
-		}
-		$type_choices = [];
-		foreach ($this->classifications->terms("pp_project_type") as $term) {
-			$type_choices[] = [
-				"value" => (string) $term->term_id,
-				"label" => $term->name,
-			];
-		}
-		$team_choices = ["" => __("No default team", "projectpress")] + TeamRepository::choices();
-		$team_repository = new TeamRepository();
-		$selected_team_id = "";
-		if ($project) {
-			foreach ($team_repository->for_project($project->get_id()) as $assignment) {
-				$selected_team_id = (string) absint($assignment["team_id"]);
-				break;
-			}
-		} elseif (absint($defaults["project_default_team_id"] ?? 0) > 0) {
-			$selected_team_id = (string) absint($defaults["project_default_team_id"]);
-		}
-		?>
-		<div
-			class="modal fade"
-			id="<?php echo esc_attr($modal_id); ?>"
-			tabindex="-1"
-			aria-labelledby="<?php echo esc_attr($title_id); ?>"
-			aria-hidden="true"
-		>
-			<div class="modal-dialog modal-dialog-centered modal-xl">
-				<div class="modal-content">
-					<form
-						method="post"
-						action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
-					>
-						<div class="modal-header">
-							<h2 class="modal-title fs-5" id="<?php echo esc_attr($title_id); ?>">
-								<?php echo $project
-									? esc_html__("Edit Project", "projectpress")
-									: esc_html__("New Project", "projectpress"); ?>
-							</h2>
-							<?php echo FormFieldHelper::button(
-								"",
-								[
-									"type" => "button",
-									"class" => "btn-close",
-									"data-bs-dismiss" => "modal",
-									"aria-label" => __( "Close", "projectpress" ),
-								],
-							); ?>
-						</div>
-						<div class="modal-body">
-							<?php echo FormFieldHelper::input(
-								"action",
-								"projectpress_project_save",
-								[
-									"type" => "hidden",
-								],
-							); ?>
-							<?php echo FormFieldHelper::input(
-								"project_id",
-								(string) $project_id,
-								[
-									"type" => "hidden",
-								],
-							); ?>
-							<?php wp_nonce_field("projectpress_project_save"); ?>
-							<div class="accordion" id="projectpress-project-accordion">
-								<div class="accordion-item">
-									<h2 class="accordion-header">
-										<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#projectpress-project-info-collapse" aria-expanded="true" aria-controls="projectpress-project-info-collapse">
-											<?php echo esc_html__("Project Information", "projectpress"); ?>
-										</button>
-									</h2>
-									<div id="projectpress-project-info-collapse" class="accordion-collapse collapse show" data-bs-parent="#projectpress-project-accordion">
-										<div class="accordion-body">
-												<table class="form-table table align-middle projectpress-settings-table" role="presentation">
-													<tbody>
-														<tr>
-															<td>
-															</td>
-															<td>
-																<?php echo FormFieldHelper::label(
-																	"projectpress-project-key",
-																	__( "Project key", "projectpress" ),
-																	[
-																		'tooltip' => __( "The project key is a unique identifier for the project.", "projectpress" ),
-																	]
-																);?>
-																<?php echo FormFieldHelper::text_input(
-																	"projectpress-project-key",
-																	$project_key,
-																	[
-																		"id" => "projectpress-project-key",
-																		"required" => false,
-																		"class" => "w-100",
-																		"readonly" => !$project && "automatic" === $project_key_mode,
-																		"placeholder" => __( "Enter project key", "projectpress" ),
-																		"attributes" => [
-																			"data-projectpress-key-target" => "true",
-																			"data-projectpress-key-mode" => $project_key_mode,
-																			"data-projectpress-key-prefix" => $project_key_prefix,
-																		],
-																	],
-																); ?>
-																<?php echo FormFieldHelper::form_text(
-																	__( "The project key is a unique identifier for the project.", "projectpress" )
-																); ?>
-															</td>
-														</tr>
-														<tr>
-															<th scope="row">
-																<?php echo FormFieldHelper::label(
-																	"projectpress-project-name",
-																	__( "Project Name", "projectpress" ),
-																	[
-																		'description' => __( "Enter the name of the project", "projectpress" ),
-																		'tooltip' => __( "The project name is used to identify the project via the UI.", "projectpress" ),
-																	]
-																); ?>
-															</th>
-															<td>
-																<?php echo FormFieldHelper::text_input(
-																	"name",
-																	$project_name,
-																	[
-																		"id" => "projectpress-project-name",
-																		"required" => true,
-																		"class" => "w-100",
-																		"attributes" => [
-																			"data-projectpress-slug-source" => "true",
-																			"data-projectpress-key-source" => "true",
-																		],
-																	],
-																); ?>
-															</td>
-														</tr>
-														<tr>
-															<th scope="row">
-																<?php echo FormFieldHelper::label(
-																	"projectpress-project-team",
-																	__("Project Team", "projectpress"),
-																	[
-																		"description" => __("The team assigned to the project.", "projectpress"),
-																	],
-																); ?>
-															</th>
-															<td>
-																<?php echo FormFieldHelper::bootstrap_select(
-																	"project_team_id",
-																	[
-																		"id" => "projectpress-project-team",
-																		"data" => $team_choices,
-																		"selected" => $selected_team_id,
-																		"live_search" => true,
-																		"class" => "w-100",
-																	],
-																); ?>
-															</td>
-														</tr>
-														<tr>
-															<th scope="row">
-																<?php echo FormFieldHelper::label(
-																	"projectpress-project-slug",
-																	__( "Project Slug", "projectpress" ),
-																	[
-																		'description' => __( "Enter the slug of the project", "projectpress" ),
-																		'tooltip' => __( "The project slug is used in URLs and should be unique.", "projectpress" ),
-																	]
-																); ?>
-															</th>
-															<td>
-																<?php echo FormFieldHelper::text_input(
-																	"slug",
-																	$project_slug,
-																	[
-																		"id" => "projectpress-project-slug",
-																		"required" => true,
-																		"class" => "w-100",
-																		"readonly" => $project
-																			? false
-																			: ("from_name" === sanitize_key((string) ($defaults["project_slug_generation"] ?? "from_name_with_manual_override"))),
-																		"attributes" => [
-																			"data-projectpress-slug-target" => "true",
-																			"data-projectpress-slug-mode" => sanitize_key((string) ($defaults["project_slug_generation"] ?? "from_name_with_manual_override")),
-																		],
-																	],
-																); ?>
-															</td>
-														</tr>
-														<tr>
-															<th scope="row">
-																<?php echo FormFieldHelper::label(
-																	"projectpress-project-description",
-																	__( "Project Description", "projectpress" ),
-																	[
-																		'description' => __( "Enter the description of the project", "projectpress" ),
-																		'tooltip' => __( "The project description provides details about the project.", "projectpress" ),
-																	]
-																); ?>
-															</th>
-															<td>
-																<?php echo FormFieldHelper::textarea(
-																	"description",
-																	$project_description,
-																	[
-																		"id" => "projectpress-project-description",
-																		"rows" => 4,
-																		"class" => "w-100"
-																	],
-																); ?>
-															</td>
-														</tr>
-														<tr>
-															<th scope="row">
-																<?php echo FormFieldHelper::label(
-																	"projectpress-project-owner",
-																	__( "Project Owner", "projectpress" ),
-																	[
-																		'description' => __( "Enter the owner of the project", "projectpress" ),
-																		'tooltip' => __( "The project owner is responsible for the project.", "projectpress" ),
-																	]
-																); ?>
-															</th>
-															<td>
-																<?php echo FormFieldHelper::bootstrap_select(
-																	"owner_id",
-																	[
-																		"id" => "projectpress-project-owner",
-																		"data" => $user_choices,
-																		"selected" => $project_owner_id,
-																		"live_search" => true,
-																		"class" => "w-100",
-																	],
-																); ?>
-															</td>
-														</tr>
-														<tr>
-															<th scope="row">
-																<?php echo FormFieldHelper::label(
-																	"projectpress-project-type",
-																	__( "Project Type", "projectpress" ),
-																	[
-																		'description' => __( "Select the type of the project", "projectpress" ),
-																		'tooltip' => __( "The project type categorizes the project.", "projectpress" ),
-																	]
-																); ?>
-															</th>
-															<td>
-																<?php
-																	$selected_types = $project
-																		? $this->classifications->assigned_term_ids($project_id, "pp_project_type")
-																		: (
-																			absint($defaults["project_default_type_id"] ?? 0) > 0
-																				? [absint($defaults["project_default_type_id"])]
-																				: []
-																		);
-																	?>
-																	<?php echo FormFieldHelper::bootstrap_multiselect(
-																		"project_types",
-																		[
-																			"id" => "projectpress-project-type",
-																			"data" => $type_choices,
-																			"selected" => array_map("strval", $selected_types),
-																			"live_search" => true,
-																			"actions_box" => true,
-																			"class" => "w-100",
-																		],
-																	);
-																?>
-															</td>
-														</tr>
-														<tr>
-															<td colspan="2">
-																<div class="row g-1">
-																	<div class="col-md-6 p-1">
-																		<?php echo FormFieldHelper::label(
-																			"projectpress-project-status",
-																			__( "Project Status", "projectpress" ),
-																			[
-																				'tooltip' => __( "The project status indicates the current state of the project.", "projectpress" ),
-																			]
-																		); ?>
-																		<?php echo FormFieldHelper::bootstrap_select(
-																			"status",
-																			[
-																				"id" => "projectpress-project-status",
-																				"data" => $status_choices,
-																				"selected" => $project_status,
-																				"class" => "",
-																			],
-																		); ?>
-																		<?php echo FormFieldHelper::form_text(
-																			__( "Select the status of the project", "projectpress" ),
-																		); ?>
-																	</div>
-																	<div class="col-md-6 p-1">
-																		<?php echo FormFieldHelper::label(
-																			"projectpress-project-priority",
-																			__( "Project Priority", "projectpress" ),
-																			[
-																				'tooltip' => __( "The project priority indicates the importance of the project.", "projectpress" ),
-																			]
-																		);?>
-																		<?php echo FormFieldHelper::bootstrap_select(
-																			"priority",
-																			[
-																				"id" => "projectpress-project-priority",
-																				"data" => $priority_choices,
-																				"selected" => $project_priority,
-																				"class" => "w-100",
-																			],
-																		);?>
-																		<?php echo FormFieldHelper::form_text(
-																			__( "Select the priority of the project", "projectpress" ),
-																		); ?>
-																	</div>
-																</div>
-																<div class="row g-1">
-																	<div class="col-md-6 p-1">
-																		<?php echo FormFieldHelper::label(
-																			"projectpress-new-project-visibility",
-																			__( "Project Visibility", "projectpress" ),
-																			[
-																				'tooltip' => __( "The project visibility determines who can see the project.", "projectpress" ),
-																			]
-																		);?>
-																		<?php echo FormFieldHelper::bootstrap_select(
-																			"visibility",
-																			[
-																				"id" => "projectpress-project-visibility",
-																				"data" => $visibility_choices,
-																				"selected" => $project_visibility,
-																				"class" => "w-100",
-																			],
-																		);?>
-																		<?php echo FormFieldHelper::form_text(
-																			__( "Select the visibility of the project", "projectpress" ),
-																		); ?>
-																	</div>
-																	<!-- Project Team -->
-																	<div class="col-md-6 p-1">
-																		<?php echo FormFieldHelper::label(
-																			"projectpress-project-project_categories",
-																			__("Categories", "projectpress"),
-																			[
-																				"tooltip" => __("Categories provide a structured way to group similar projects, such as Plugins, Websites, Mods, or Internal Projects.", "projectpress"),
-																			],
-																		); ?>
-																		<?php
-																		$category_choices = [];
-																		foreach ($this->classifications->terms("pp_project_category") as $term) {
-																			$category_choices[] = ["value" => (string) $term->term_id, "label" => $term->name];
-																		}
-																		$selected_categories = $project
-																			? $this->classifications->assigned_term_ids($project_id, "pp_project_category")
-																			: [];
-																		?>
-																		<?php echo FormFieldHelper::bootstrap_multiselect(
-																			"project_categories",
-																			[
-																				"id" => "projectpress-project-project_categories",
-																				"data" => $category_choices,
-																				"selected" => array_map("strval", $selected_categories),
-																				"live_search" => true,
-																				"open_options" => true,
-																				"open_options_text" => __("Add category", "projectpress"),
-																				"actions_box" => true,
-																			],
-																		); ?>
-																		<?php echo FormFieldHelper::form_text(
-																			__( "Select one or more categories for the project.", "projectpress" ),
-																		); ?>
-																	</div>
-																</div>
-																<div class="row g-1">
-																	<div class="col-md-6 p-1">
-																		<?php echo FormFieldHelper::label(
-																			"projectpress-project-project_tags",
-																			__("Tags", "projectpress"),
-																			[
-																				"tooltip" => __("Tags provide flexible, searchable keywords for describing a project. A project can have multiple tags, such as WordPress, PHP, API, or Starfield.", "projectpress"),
-																			],
-																		); ?>
-																		<?php
-																		$tag_choices = [];
-																		foreach ($this->classifications->terms("pp_project_tag") as $term) {
-																			$tag_choices[] = ["value" => (string) $term->term_id, "label" => $term->name];
-																		}
-																		$selected_tags = $project
-																			? $this->classifications->assigned_term_ids($project_id, "pp_project_tag")
-																			: [];
-																		?>
-																		<?php echo FormFieldHelper::bootstrap_multiselect(
-																			"project_tags",
-																			[
-																				"id" => "projectpress-project-project_tags",
-																				"data" => $tag_choices,
-																				"selected" => array_map("strval", $selected_tags),
-																				"live_search" => true,
-																				"open_options" => true,
-																				"open_options_text" => __("Add tag", "projectpress"),
-																				"actions_box" => true,
-																			],
-																		); ?>
-																		<?php echo FormFieldHelper::form_text(
-																			__( "Add one or more tags to describe the project.", "projectpress" ),
-																		); ?>
-																	</div>
-																	<div class="col-md-6 p-1">
-																		<?php echo FormFieldHelper::label(
-																			"projectpress-project-project_labels",
-																			__("Labels", "projectpress"),
-																			[
-																				"tooltip" => __("Labels provide quick visual identifiers for projects and can be used for attributes such as Development, Maintenance, Client Work, or Research.", "projectpress"),
-																			],
-																		); ?>
-																		<?php
-																		$label_choices = [];
-																		foreach ($this->classifications->terms("pp_project_label") as $term) {
-																			$label_choices[] = ["value" => (string) $term->term_id, "label" => $term->name];
-																		}
-																		$selected_labels = $project
-																			? $this->classifications->assigned_term_ids($project_id, "pp_project_label")
-																			: [];
-																		?>
-																		<?php echo FormFieldHelper::bootstrap_multiselect(
-																			"project_labels",
-																			[
-																				"id" => "projectpress-project-project_labels",
-																				"data" => $label_choices,
-																				"selected" => array_map("strval", $selected_labels),
-																				"live_search" => true,
-																				"open_options" => true,
-																				"open_options_text" => __("Add label", "projectpress"),
-																				"actions_box" => true,
-																			],
-																		); ?>
-																		<?php echo FormFieldHelper::form_text(
-																			__( "Apply labels to visually identify and organise projects using meaningful attributes.", "projectpress" ),
-																		); ?>
-																	</div>
-																</div>
-																<div class="row g-1">
-																	<div class="col-md-6 p-1">
-																		<?php echo FormFieldHelper::label(
-																			"projectpress-project-start-date",
-																			__( "Project Start Date", "projectpress" ),
-																			[
-																				'tooltip' => __( "Select the start date of the project", "projectpress" ),
-																			]
-																		); ?>
-																		<?php echo FormFieldHelper::input(
-																			"start_date",
-																			$project_start_date,
-																			[
-																				"id" => "projectpress-project-start-date",
-																				"type" => "date",
-																				"class" => "w-100"
-																			],
-																		); ?>
-																		<?php echo FormFieldHelper::form_text(
-																			__( "Select the start date of the project", "projectpress" ),
-																		); ?>
-																	</div>
-																	<div class="col-md-6 p-1">
-																		<?php echo FormFieldHelper::label(
-																			"projectpress-project-target-date",
-																			__( "Project Target Date (Optional)", "projectpress" ),
-																			[
-																				'tooltip' => __( "The target completion date is used to track the expected end of the project and give an estimate of the project timeline.", "projectpress" ),
-																			]
-																		); ?>
-																		<?php echo FormFieldHelper::input(
-																			"target_end_date",
-																			$project_target_date,
-																			[
-																				"id" => "projectpress-project-target-date",
-																				"type" => "date",
-																				"class" => "w-100"
-																			],
-																		); ?>
-																		<?php echo FormFieldHelper::form_text(
-																			__( "Select the target completion date of the project", "projectpress" ),
-																		); ?>
-																	</div>
-																</div>
-															</td>
-														</tr>
-													</tbody>
-												</table>
-										</div>
-									</div>
-								</div>
-								<div class="accordion-item">
-									<h2 class="accordion-header">
-										<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#projectpress-project-calendar-collapse" aria-expanded="false" aria-controls="projectpress-project-calendar-collapse">
-											<?php echo esc_html__("Project Calendar", "projectpress"); ?>
-										</button>
-									</h2>
-									<div id="projectpress-project-calendar-collapse" class="accordion-collapse collapse" data-bs-parent="#projectpress-project-accordion">
-										<div class="accordion-body">
-											<?php if (!$allow_calendar_overrides): ?>
-												<p class="alert alert-info">
-													<?php esc_html_e("Project calendar overrides are disabled. This project uses the global Project Calendar settings.", "projectpress"); ?>
-												</p>
-											<?php endif; ?>
-											<table class="form-table table align-middle projectpress-settings-table" role="presentation">
-												<tbody>
-													<tr>
-														<th scope="row">
-															<?php echo FormFieldHelper::label("projectpress-project-calendar-date-format", __("Date Format", "projectpress")); ?>
-														</th>
-														<td>
-															<?php
-															$date_format_options = [
-																"inherit" => __("Inherit WordPress setting", "projectpress"),
-																"F j, Y" => date_i18n("F j, Y"),
-																"Y-m-d" => date_i18n("Y-m-d"),
-																"m/d/Y" => date_i18n("m/d/Y"),
-																"d/m/Y" => date_i18n("d/m/Y"),
-																"d.m.Y" => date_i18n("d.m.Y"),
-																"custom" => __("Custom", "projectpress"),
-															];
-															echo FormFieldHelper::bootstrap_select(
-																"project_date_format",
-																[
-																	"id" => "projectpress-project-calendar-date-format",
-																	"data" => $date_format_options,
-																	"selected" => $project_date_format,
-																	"disabled" => !$allow_calendar_overrides,
-																	"width" => "100%",
-																],
-															);
-															?>
-														</td>
-													</tr>
-													<tr class="<?php echo "custom" === $project_date_format ? "" : "d-none"; ?>" id="projectpress-project-calendar-date-custom-row">
-														<th scope="row">
-															<?php echo FormFieldHelper::label("projectpress-project-calendar-date-custom", __("Custom Date Format", "projectpress")); ?>
-														</th>
-														<td>
-															<?php echo FormFieldHelper::text_input(
-																"project_date_format_custom",
-																$project_date_format_custom,
-																[
-																	"id" => "projectpress-project-calendar-date-custom",
-																	"class" => "w-100",
-																	"disabled" => !$allow_calendar_overrides,
-																],
-															); ?>
-														</td>
-													</tr>
-													<tr>
-														<th scope="row">
-															<?php echo FormFieldHelper::label("projectpress-project-calendar-time-format", __("Time Format", "projectpress")); ?>
-														</th>
-														<td>
-															<?php
-															$time_format_options = [
-																"inherit" => __("Inherit WordPress setting", "projectpress"),
-																"g:i a" => date_i18n("g:i a"),
-																"H:i" => date_i18n("H:i"),
-																"custom" => __("Custom", "projectpress"),
-															];
-															echo FormFieldHelper::bootstrap_select(
-																"project_time_format",
-																[
-																	"id" => "projectpress-project-calendar-time-format",
-																	"data" => $time_format_options,
-																	"selected" => $project_time_format,
-																	"disabled" => !$allow_calendar_overrides,
-																	"width" => "100%",
-																],
-															);
-															?>
-														</td>
-													</tr>
-													<tr class="<?php echo "custom" === $project_time_format ? "" : "d-none"; ?>" id="projectpress-project-calendar-time-custom-row">
-														<th scope="row">
-															<?php echo FormFieldHelper::label("projectpress-project-calendar-time-custom", __("Custom Time Format", "projectpress")); ?>
-														</th>
-														<td>
-															<?php echo FormFieldHelper::text_input(
-																"project_time_format_custom",
-																$project_time_format_custom,
-																[
-																	"id" => "projectpress-project-calendar-time-custom",
-																	"class" => "w-100",
-																	"disabled" => !$allow_calendar_overrides,
-																],
-															); ?>
-														</td>
-													</tr>
-													<tr>
-														<th scope="row">
-															<?php echo FormFieldHelper::label("projectpress-project-calendar-week-start", __("Week Starts On", "projectpress")); ?>
-														</th>
-														<td>
-															<?php echo FormFieldHelper::bootstrap_select(
-																"project_week_start",
-																[
-																	"id" => "projectpress-project-calendar-week-start",
-																	"data" => [
-																		"inherit" => __("Inherit WordPress setting", "projectpress"),
-																		"0" => __("Sunday", "projectpress"),
-																		"1" => __("Monday", "projectpress"),
-																		"2" => __("Tuesday", "projectpress"),
-																		"3" => __("Wednesday", "projectpress"),
-																		"4" => __("Thursday", "projectpress"),
-																		"5" => __("Friday", "projectpress"),
-																		"6" => __("Saturday", "projectpress"),
-																	],
-																	"selected" => $project_week_start,
-																	"disabled" => !$allow_calendar_overrides,
-																	"width" => "100%",
-																],
-															); ?>
-														</td>
-													</tr>
-													<tr>
-														<th scope="row">
-															<?php echo FormFieldHelper::label("projectpress-project-calendar-working-days", __("Working Days", "projectpress")); ?>
-														</th>
-														<td>
-															<?php echo FormFieldHelper::bootstrap_multiselect(
-																"project_working_days[]",
-																[
-																	"id" => "projectpress-project-calendar-working-days",
-																	"data" => [
-																		["value" => "0", "label" => __("Sunday", "projectpress")],
-																		["value" => "1", "label" => __("Monday", "projectpress")],
-																		["value" => "2", "label" => __("Tuesday", "projectpress")],
-																		["value" => "3", "label" => __("Wednesday", "projectpress")],
-																		["value" => "4", "label" => __("Thursday", "projectpress")],
-																		["value" => "5", "label" => __("Friday", "projectpress")],
-																		["value" => "6", "label" => __("Saturday", "projectpress")],
-																	],
-																	"selected" => array_map("strval", $project_working_days),
-																	"actions_box" => true,
-																	"disabled" => !$allow_calendar_overrides,
-																	"width" => "100%",
-																],
-															); ?>
-														</td>
-													</tr>
-													<tr>
-														<th scope="row">
-															<?php echo FormFieldHelper::label("projectpress-project-calendar-working-hours", __("Standard Working Hours Per Day", "projectpress")); ?>
-														</th>
-														<td>
-															<?php echo FormFieldHelper::input(
-																"project_working_hours_per_day",
-																(string) $project_working_hours_per_day,
-																[
-																	"id" => "projectpress-project-calendar-working-hours",
-																	"type" => "number",
-																	"min" => 1,
-																	"max" => 24,
-																	"step" => 1,
-																	"class" => "w-100",
-																	"disabled" => !$allow_calendar_overrides,
-																],
-															); ?>
-														</td>
-													</tr>
-												</tbody>
-											</table>
-										</div>
-									</div>
-								</div>
-								<div class="accordion-item">
-									<h2 class="accordion-header">
-										<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#projectpress-project-custom-fields-collapse" aria-expanded="false" aria-controls="projectpress-project-custom-fields-collapse">
-											<?php echo esc_html__("Custom Fields", "projectpress"); ?>
-										</button>
-									</h2>
-									<div id="projectpress-project-custom-fields-collapse" class="accordion-collapse collapse" data-bs-parent="#projectpress-project-accordion">
-										<div class="accordion-body">
-											<div class="table-responsive">
-												<table class="table">
-													<tbody>
-														<?php
-															$field_values = $project ? $this->fields->values($project_id) : [];
-															$global_fields = $this->fields->all(true);
-														?>
-														<?php if ($global_fields): ?>
-															<?php foreach ($global_fields as $field): ?>
-																<tr>
-																	<?php
-																	$field_id = (int) $field["id"];
-																	$html_id = "project-field-" . $field_id;
-																	$field_configuration = json_decode((string) ($field["configuration"] ?? ""), true);
-																	if (!is_array($field_configuration)) {
-																		$field_configuration = [];
-																	}
-																	?>
-																	<th scope="row">
-																		<?php echo FormFieldHelper::label(
-																			$html_id,
-																			(string) $field["field_name"] . (!empty($field["is_required"]) ? " *" : ""),
-																			[
-																				"description" => (string) ($field["field_description"] ?? ""),
-																				"tooltip" => (string) ($field_configuration["tooltip"] ?? $field_configuration["help"] ?? ""),
-																				"tooltip_type" => (string) ($field_configuration["tooltip_type"] ?? "question"),
-																			],
-																		); ?>
-																	</th>
-																	<td>
-																		<?php $this->render_global_field(
-																			$field,
-																			$field_values[$field_id] ?? null,
-																		); ?>
-																	</td>
-																</tr>
-															<?php endforeach;?>
-														<?php endif;?>
-													</tbody>
-												</table>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="modal-footer">
-							<?php echo FormFieldHelper::button(
-								__( "Cancel", "projectpress" ),
-								[
-									"type" => "button",
-									"class" => "btn-secondary",
-									"data-bs-dismiss" => "modal",
-								],
-							); ?>
-							<?php echo FormFieldHelper::button(
-								$project
-									? __( "Update Project", "projectpress" )
-									: __( "Create Project", "projectpress" ),
-								[
-									"type" => "submit",
-									"class" => "btn-primary",
-								],
-							); ?>
-						</div>
-					</form>
-				</div>
-			</div>
-		</div>
-		<?php if ($auto_open): ?>
-			<script>
-				document.addEventListener("DOMContentLoaded", function () {
-					if (window.bootstrap && document.getElementById(<?php echo wp_json_encode($modal_id); ?>)) {
-						window.bootstrap.Modal.getOrCreateInstance(
-							document.getElementById(<?php echo wp_json_encode($modal_id); ?>)
-						).show();
-					}
-				});
-			</script>
-		<?php endif; ?>
-		<?php
-	}
+
 	/**
 	 * Render the Project Wizard.
 	 * Supports creating a new project and continuing an existing wizard.
@@ -1475,6 +623,17 @@ final class Project {
 				"project"
 			);
 
+		$status_select_choices = $this->term_select_choices(
+			"pp_status",
+			false,
+			true
+		);
+		$priority_select_choices = $this->term_select_choices(
+			"pp_priority",
+			false,
+			true
+		);
+
 		$visibility_choices =
 			FunctionsProjects::project_visibility_labels();
 
@@ -1595,9 +754,24 @@ final class Project {
 			foreach (
 				$this->classifications->terms($taxonomy) as $term
 			) {
+				$icon = sanitize_key((string) get_term_meta($term->term_id, "_pp_icon", true));
+				$colour = sanitize_hex_color((string) get_term_meta($term->term_id, "_pp_colour", true));
+				$content = "";
+				if ("" !== $colour) {
+					$content .= '<span class="d-inline-block rounded-circle me-2" style="width:.75rem;height:.75rem;background:' . esc_attr($colour) . ';vertical-align:-.1rem;"></span>';
+				}
+				if ("" !== $icon) {
+					$content .= FAHelper::icon($icon, [
+						"class" => "me-2",
+						"aria-hidden" => "true",
+					]);
+				}
+				$content .= esc_html($term->name);
+
 				$classification_choices[$field][] = [
 					"value" => (string) $term->term_id,
 					"label" => $term->name,
+					"content" => $content,
 				];
 			}
 
@@ -1764,7 +938,7 @@ final class Project {
 			<!-- Page Header -->
 			<div class="d-flex align-items-start gap-3 mb-4">
 				<div class="text-primary fs-1">
-					<i class="fa-solid fa-folder-plus"></i>
+					<?php echo FAHelper::icon("folder-plus"); ?>
 				</div>
 				<div class="flex-grow-1">
 					<h1 class="h2 mb-1">
@@ -1903,7 +1077,7 @@ final class Project {
 													style="width:38px;height:38px;"
 												>
 													<?php if ($is_completed && !$is_active): ?>
-														<i class="fa-solid fa-check"></i>
+														<?php echo FAHelper::icon("check"); ?>
 													<?php else: ?>
 														<?php echo esc_html($number); ?>
 													<?php endif; ?>
@@ -1935,11 +1109,10 @@ final class Project {
 							<div class="card-body p-4">
 								<div class="d-flex align-items-start gap-3 mb-4">
 									<div class="text-primary fs-2">
-										<i class="fa-solid <?php
-											echo esc_attr(
-												$current_stage["icon"]
-											);
-										?>"></i>
+										<?php echo FAHelper::icon(
+											$current_stage["icon"],
+											["aria-hidden" => "true"]
+										); ?>
 									</div>
 									<div>
 										<h2 class="h4 mb-1">
@@ -2065,7 +1238,7 @@ final class Project {
 												"status",
 												[
 													"id" => "projectpress-wizard-status",
-													"data" => $status_choices,
+													"data" => $status_select_choices,
 													"selected" => $project_status,
 													"class" => "w-100",
 												]
@@ -2084,7 +1257,7 @@ final class Project {
 												"priority",
 												[
 													"id" => "projectpress-wizard-priority",
-													"data" => $priority_choices,
+													"data" => $priority_select_choices,
 													"selected" => $project_priority,
 													"class" => "w-100",
 												]
@@ -2104,7 +1277,7 @@ final class Project {
 															aria-expanded="false"
 															aria-controls="wizard-advanced-options"
 														>
-															<i class="fa-solid fa-gear me-2"></i>
+															<?php echo FAHelper::icon("gear", ["class" => "me-2", "aria-hidden" => "true"]); ?>
 															<?php
 															esc_html_e(
 																"Advanced Options",
@@ -2459,7 +1632,7 @@ final class Project {
 									<div class="row g-4">
 										<div class="col-12">
 											<div class="alert alert-info">
-												<i class="fa-solid fa-circle-info me-2"></i>
+												<?php echo FAHelper::icon("circle-info", ["class" => "me-2", "aria-hidden" => "true"]); ?>
 												<?php
 												esc_html_e(
 													"Milestones represent important project goals. You can add them now or later.",
@@ -2482,7 +1655,7 @@ final class Project {
 												<div class="list-group">
 													<?php foreach ($milestones as $milestone): ?>
 														<div class="list-group-item">
-															<i class="fa-solid fa-flag text-primary me-2"></i>
+															<?php echo FAHelper::icon("flag", ["class" => "text-primary me-2", "aria-hidden" => "true"]); ?>
 															<?php
 															echo esc_html(
 																$milestone->get_title()
@@ -2573,7 +1746,7 @@ final class Project {
 									<div class="row g-4">
 										<div class="col-12">
 											<div class="alert alert-info">
-												<i class="fa-solid fa-circle-info me-2"></i>
+												<?php echo FAHelper::icon("circle-info", ["class" => "me-2", "aria-hidden" => "true"]); ?>
 												<?php
 												esc_html_e(
 													"Create the initial tasks needed to complete your project. Additional tasks can be added later.",
@@ -2596,7 +1769,7 @@ final class Project {
 												<div class="list-group">
 													<?php foreach ($tasks as $task): ?>
 														<div class="list-group-item d-flex align-items-center gap-3">
-															<i class="fa-regular fa-square-check text-primary"></i>
+															<?php echo FAHelper::icon("square-check", ["style" => "regular", "class" => "text-primary", "aria-hidden" => "true"]); ?>
 															<div class="flex-grow-1">
 																<strong>
 																	<?php
@@ -3043,7 +2216,7 @@ final class Project {
 										<div class="col-md-6">
 											<div class="card bg-light h-100">
 												<div class="card-body text-center">
-													<i class="fa-solid fa-flag fs-2 text-primary mb-3"></i>
+													<?php echo FAHelper::icon("flag", ["size" => "2x", "class" => "text-primary mb-3", "aria-hidden" => "true"]); ?>
 													<h4 class="h6">
 														<?php
 														esc_html_e(
@@ -3061,7 +2234,7 @@ final class Project {
 										<div class="col-md-6">
 											<div class="card bg-light h-100">
 												<div class="card-body text-center">
-													<i class="fa-solid fa-list-check fs-2 text-primary mb-3"></i>
+													<?php echo FAHelper::icon("list-check", ["size" => "2x", "class" => "text-primary mb-3", "aria-hidden" => "true"]); ?>
 													<h4 class="h6">
 														<?php
 														esc_html_e(
@@ -3079,7 +2252,7 @@ final class Project {
 										<!-- Confirmation -->
 										<div class="col-12">
 											<div class="alert alert-success">
-												<i class="fa-solid fa-circle-check me-2"></i>
+												<?php echo FAHelper::icon("circle-check", ["class" => "me-2", "aria-hidden" => "true"]); ?>
 												<?php
 												esc_html_e(
 													"Your project is ready to be created or finalised. You can continue managing its details after completing the wizard.",
@@ -3150,7 +2323,7 @@ final class Project {
 						<div class="card shadow-sm mb-3">
 							<div class="card-body">
 								<h3 class="h5 mb-3">
-									<i class="fa-solid fa-rocket text-primary me-2"></i>
+									<?php echo FAHelper::icon("rocket", ["class" => "text-primary me-2", "aria-hidden" => "true"]); ?>
 									<?php
 									esc_html_e(
 										"Getting Started",
@@ -3168,9 +2341,9 @@ final class Project {
 										?>
 										<div class="d-flex align-items-center gap-2">
 											<?php if ($completed): ?>
-												<i class="fa-solid fa-circle-check text-success"></i>
+												<?php echo FAHelper::icon("circle-check", ["class" => "text-success", "aria-hidden" => "true"]); ?>
 											<?php else: ?>
-												<i class="fa-regular fa-circle text-secondary"></i>
+												<?php echo FAHelper::icon("circle", ["style" => "regular", "class" => "text-secondary", "aria-hidden" => "true"]); ?>
 											<?php endif; ?>
 											<span>
 												<?php
@@ -3188,7 +2361,7 @@ final class Project {
 						<div class="card shadow-sm">
 							<div class="card-body">
 								<h3 class="h5">
-									<i class="fa-regular fa-lightbulb text-primary me-2"></i>
+									<?php echo FAHelper::icon("lightbulb", ["style" => "regular", "class" => "text-primary me-2", "aria-hidden" => "true"]); ?>
 									<?php
 									esc_html_e(
 										"Tip",
@@ -3226,7 +2399,7 @@ final class Project {
 							); ?>"
 							class="btn btn-outline-secondary"
 						>
-							<i class="fa-solid fa-arrow-left me-2"></i>
+							<?php echo FAHelper::icon("arrow-left", ["class" => "me-2", "aria-hidden" => "true"]); ?>
 							<?php esc_html_e("Previous", "projectpress"); ?>
 						</a>
 					<?php endif; ?>
@@ -3247,7 +2420,7 @@ final class Project {
 							sprintf(
 								__("Next: %s", "projectpress"),
 								$stages[$stage + 1]["heading"]
-							) . ' <i class="fa-solid fa-arrow-right ms-2"></i>',
+							) . ' ' . FAHelper::icon("arrow-right", ["class" => "ms-2", "aria-hidden" => "true"]),
 							[
 								"type" => "submit",
 								"class" => "btn-primary",
@@ -4348,6 +3521,61 @@ final class Project {
             }
         }
         return $values;
+    }
+    /**
+     * Build Bootstrap Select choices with term icon and colour metadata.
+     *
+     * @param string $taxonomy Taxonomy name.
+     * @param bool   $show_icon Whether to include the term icon.
+     * @param bool   $show_colour Whether to include the term colour.
+     * @return array
+     * @since 1.0.0
+     */
+    private function term_select_choices(
+        string $taxonomy,
+        bool $show_icon,
+        bool $show_colour
+    ): array {
+        $choices = ProjectClassificationRepository::value_choices($taxonomy, "project");
+        $options = [];
+        $terms = get_terms([
+            "taxonomy" => $taxonomy,
+            "hide_empty" => false,
+            "orderby" => "name",
+            "order" => "ASC",
+        ]);
+        if (is_wp_error($terms)) {
+            return $options;
+        }
+
+        foreach ($terms as $term) {
+            if (!array_key_exists($term->slug, $choices)) {
+                continue;
+            }
+
+            $icon = sanitize_key((string) get_term_meta($term->term_id, "_pp_icon", true));
+            $colour = sanitize_hex_color((string) get_term_meta($term->term_id, "_pp_colour", true));
+            $content = "";
+
+            if ($show_colour && "" !== $colour) {
+                $content .= '<span class="d-inline-block rounded-circle me-2" style="width:.75rem;height:.75rem;background:' . esc_attr($colour) . ';vertical-align:-.1rem;"></span>';
+            }
+            if ($show_icon && "" !== $icon) {
+                $content .= FAHelper::icon($icon, [
+                    "class" => "me-2",
+                    "aria-hidden" => "true",
+                ]);
+            }
+            $content .= esc_html($choices[$term->slug]);
+
+            $options[$term->slug] = [
+                "value" => $term->slug,
+                "label" => $choices[$term->slug],
+                "content" => $content,
+            ];
+        }
+
+        return $options;
     }
     /**
      * Returns the mapping of project classification taxonomies.
