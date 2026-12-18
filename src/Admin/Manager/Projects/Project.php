@@ -274,16 +274,6 @@ final class Project {
 			</div>
 		</form>
 		<?php
-		if (current_user_can("manage_options") || current_user_can("projectpress_projects_create")) {
-			$this->render_project_modal();
-			foreach ($projects as $project) {
-				if ($this->permissions->can_edit($project)) {
-					$this->render_project_modal($project);
-				}
-			}
-		}
-		?>
-		<?php
     }
 	/**
 	 * Format a wiki DataTables row.
@@ -2811,7 +2801,6 @@ final class Project {
 			</div>
 		</div>
 		<?php
-		$this->render_project_modal($project, false);
 	}
     /**
      * Renders the project form.
@@ -2829,8 +2818,6 @@ final class Project {
                 "</p></div>";
             return;
         }
-
-        $this->render_project_modal($project, true);
     }
     /**
      * Handles saving a project.
