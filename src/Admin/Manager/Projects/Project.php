@@ -160,7 +160,6 @@ final class Project {
 			<p class="text-secondary mb-0">
 				<?php printf( esc_html( _n("%d project found.", "%d projects found.", $total, "projectpress") ), $total ); ?>
 			</p>
-
 			<?php if (current_user_can("manage_options") || current_user_can("projectpress_projects_create")): ?>
 				<?php echo FormFieldHelper::button(
 					FAHelper::icon("wand-magic-sparkles") .' '. __( "New Project Wizard", "projectpress" ),
@@ -172,11 +171,9 @@ final class Project {
 				); ?>
 			<?php endif; ?>
 		</div>
-
 		<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
 			<?php echo FormFieldHelper::input( "action", "projectpress_projects_bulk", [ "type" => "hidden" ] ); ?>
 			<?php wp_nonce_field("projectpress_projects_bulk"); ?>
-
 			<div class="d-flex gap-2 mb-2">
 				<?php echo FormFieldHelper::select(
 					"bulk_action",
@@ -196,7 +193,6 @@ final class Project {
 					],
 				); ?>
 			</div>
-
 			<div class="table-responsive">
 				<?php
 
@@ -277,7 +273,6 @@ final class Project {
 				?>
 			</div>
 		</form>
-
 		<?php
 		if (current_user_can("manage_options") || current_user_can("projectpress_projects_create")) {
 			$this->render_project_modal();
@@ -309,14 +304,12 @@ final class Project {
 				],
 			);
 		$row["key"] = (string) $projects->get_key();
-
 		$overview_url = admin_url(
 			"admin.php?page=projectpress&group=project-manager&tab=overview&project_id=" .
 			absint($projects->get_id()),
 		);
 		$row["name"] = '<a class="fw-semibold" href="' . esc_url($overview_url) . '">' .
 			esc_html($projects->get_name()) . '</a>';
-
 		$owner = $projects->get_owner_id() ? get_user_by("id", $projects->get_owner_id()) : false;
 		$type_ids = $this->classifications->assigned_term_ids(
 			$projects->get_id(),
@@ -374,7 +367,6 @@ final class Project {
 			"</div>";
 		return $row;
 	}
-
 	/**
 	 * Render the reusable project create/edit modal.
 	 *
@@ -414,11 +406,9 @@ final class Project {
 			? "projectpress-project-modal-" . $project_id
 			: "projectpress-new-project-modal";
 		$title_id = $modal_id . "-title";
-
 		$status_choices = ProjectClassificationRepository::value_choices("pp_status", "project");
 		$priority_choices = ProjectClassificationRepository::value_choices("pp_priority", "project");
 		$visibility_choices = FunctionsProjects::project_visibility_labels();
-
 		$project_name = $project ? $project->get_name() : "";
 		$project_slug = $project ? $project->get_slug() : "";
 		$project_key_mode = sanitize_key((string) ($defaults["project_key_generation_mode"] ?? "automatic_with_manual_override"));
@@ -461,7 +451,6 @@ final class Project {
 		$project_target_date = $project && $project->get_target_end_date()
 			? $project->get_target_end_date()->format("Y-m-d")
 			: "";
-
 		$user_choices = [
 			"" => __( "Select an owner", "projectpress" ),
 		];
@@ -473,7 +462,6 @@ final class Project {
 		]) as $user) {
 			$user_choices[(string) $user->ID] = $user->display_name;
 		}
-
 		$type_choices = [];
 		foreach ($this->classifications->terms("pp_project_type") as $term) {
 			$type_choices[] = [
@@ -538,7 +526,6 @@ final class Project {
 								],
 							); ?>
 							<?php wp_nonce_field("projectpress_project_save"); ?>
-
 							<div class="accordion" id="projectpress-project-accordion">
 								<div class="accordion-item">
 									<h2 class="accordion-header">
@@ -552,7 +539,6 @@ final class Project {
 													<tbody>
 														<tr>
 															<td>
-
 															</td>
 															<td>
 																<?php echo FormFieldHelper::label(
@@ -1771,22 +1757,16 @@ final class Project {
 		$current_stage = $stages[$stage];
 
 		?>
-
 		<div
 			class="projectpress-project-wizard"
 			id="projectpress-project-wizard"
 		>
-
 			<!-- Page Header -->
-
 			<div class="d-flex align-items-start gap-3 mb-4">
-
 				<div class="text-primary fs-1">
 					<i class="fa-solid fa-folder-plus"></i>
 				</div>
-
 				<div class="flex-grow-1">
-
 					<h1 class="h2 mb-1">
 						<?php
 						echo esc_html(
@@ -1796,7 +1776,6 @@ final class Project {
 						);
 						?>
 					</h1>
-
 					<p class="text-secondary mb-0">
 						<?php
 						esc_html_e(
@@ -1805,23 +1784,16 @@ final class Project {
 						);
 						?>
 					</p>
-
 				</div>
-
 			</div>
-
 			<!-- Breadcrumb -->
-
 			<nav aria-label="breadcrumb" class="mb-4">
-
 				<ol class="breadcrumb">
-
 					<li class="breadcrumb-item">
 						<a href="<?php echo esc_url($projects_url); ?>">
 							<?php esc_html_e("Projects", "projectpress"); ?>
 						</a>
 					</li>
-
 					<li class="breadcrumb-item active">
 						<?php
 						echo esc_html(
@@ -1831,19 +1803,14 @@ final class Project {
 						);
 						?>
 					</li>
-
 				</ol>
-
 			</nav>
-
 			<!-- Wizard Form -->
-
 			<form
 				method="post"
 				action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 				id="projectpress-wizard-form"
 			>
-
 				<?php
 				echo FormFieldHelper::input(
 					"action",
@@ -1865,23 +1832,14 @@ final class Project {
 
 				wp_nonce_field("projectpress_project_wizard_save");
 				?>
-
 				<div class="row g-3">
-
 					<!-- Main Wizard Column -->
-
 					<div class="col-12 col-xl-9">
-
 						<div class="card shadow-sm">
-
 							<!-- Wizard Navigation -->
-
 							<div class="card-header bg-white p-3">
-
 								<div class="row g-2">
-
 									<?php foreach ($stages as $number => $definition): ?>
-
 										<?php
 										$is_active = $stage === $number;
 
@@ -1910,11 +1868,8 @@ final class Project {
 											$step_classes[] = "bg-primary-subtle";
 										}
 										?>
-
 										<div class="col-6 col-md-4 col-lg-2">
-
 											<?php if ($is_available): ?>
-
 												<a
 													href="<?php echo esc_url(
 														$wizard_url(
@@ -1927,19 +1882,14 @@ final class Project {
 													); ?> d-block text-decoration-none"
 													<?php echo $is_active
 														? 'aria-current="step"'
-														: ''; ?>
-												>
-
+														: ''; ?>												>
 											<?php else: ?>
-
 												<div
 													class="<?php echo esc_attr(
 														implode(" ", $step_classes)
 													); ?>"
 												>
-
 											<?php endif; ?>
-
 												<div
 													class="rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center <?php
 													echo $is_active
@@ -1952,19 +1902,12 @@ final class Project {
 													?>"
 													style="width:38px;height:38px;"
 												>
-
 													<?php if ($is_completed && !$is_active): ?>
-
 														<i class="fa-solid fa-check"></i>
-
 													<?php else: ?>
-
 														<?php echo esc_html($number); ?>
-
 													<?php endif; ?>
-
 												</div>
-
 												<strong class="d-block small">
 													<?php
 													echo esc_html(
@@ -1972,7 +1915,6 @@ final class Project {
 													);
 													?>
 												</strong>
-
 												<small class="d-block text-secondary">
 													<?php
 													echo esc_html(
@@ -1980,39 +1922,26 @@ final class Project {
 													);
 													?>
 												</small>
-
 											<?php if ($is_available): ?>
 												</a>
 											<?php else: ?>
 												</div>
 											<?php endif; ?>
-
 										</div>
-
 									<?php endforeach; ?>
-
 								</div>
-
 							</div>
-
 							<!-- Wizard Stage Content -->
-
 							<div class="card-body p-4">
-
 								<div class="d-flex align-items-start gap-3 mb-4">
-
 									<div class="text-primary fs-2">
-
 										<i class="fa-solid <?php
 											echo esc_attr(
 												$current_stage["icon"]
 											);
 										?>"></i>
-
 									</div>
-
 									<div>
-
 										<h2 class="h4 mb-1">
 											<?php
 											echo esc_html(
@@ -2020,7 +1949,6 @@ final class Project {
 											);
 											?>
 										</h2>
-
 										<p class="text-secondary mb-0">
 											<?php
 											echo esc_html(
@@ -2028,11 +1956,8 @@ final class Project {
 											);
 											?>
 										</p>
-
 									</div>
-
 								</div>
-
 								<?php
 
 								/*
@@ -2043,13 +1968,9 @@ final class Project {
 
 								if ($stage === 1):
 								?>
-
 									<div class="row g-3">
-
 										<!-- Project Name -->
-
 										<div class="col-md-6">
-
 											<?php
 											echo FormFieldHelper::label(
 												"projectpress-wizard-name",
@@ -2070,13 +1991,9 @@ final class Project {
 												]
 											);
 											?>
-
 										</div>
-
 										<!-- Project Owner -->
-
 										<div class="col-md-6">
-
 											<?php
 											echo FormFieldHelper::label(
 												"projectpress-wizard-owner",
@@ -2095,13 +2012,9 @@ final class Project {
 												]
 											);
 											?>
-
 										</div>
-
 										<!-- Description -->
-
 										<div class="col-12">
-
 											<?php
 											echo FormFieldHelper::label(
 												"projectpress-wizard-description",
@@ -2118,13 +2031,9 @@ final class Project {
 												]
 											);
 											?>
-
 										</div>
-
 										<!-- Project Type -->
-
 										<div class="col-md-6">
-
 											<?php
 											echo FormFieldHelper::label(
 												"projectpress-wizard-type",
@@ -2143,13 +2052,9 @@ final class Project {
 												]
 											);
 											?>
-
 										</div>
-
 										<!-- Status -->
-
 										<div class="col-md-3">
-
 											<?php
 											echo FormFieldHelper::label(
 												"projectpress-wizard-status",
@@ -2166,13 +2071,9 @@ final class Project {
 												]
 											);
 											?>
-
 										</div>
-
 										<!-- Priority -->
-
 										<div class="col-md-3">
-
 											<?php
 											echo FormFieldHelper::label(
 												"projectpress-wizard-priority",
@@ -2189,19 +2090,12 @@ final class Project {
 												]
 											);
 											?>
-
 										</div>
-
 										<!-- Advanced Options -->
-
 										<div class="col-12 mt-4">
-
 											<div class="accordion" id="wizard-advanced-accordion">
-
 												<div class="accordion-item border rounded">
-
 													<h3 class="accordion-header">
-
 														<button
 															class="accordion-button collapsed"
 															type="button"
@@ -2210,33 +2104,23 @@ final class Project {
 															aria-expanded="false"
 															aria-controls="wizard-advanced-options"
 														>
-
 															<i class="fa-solid fa-gear me-2"></i>
-
 															<?php
 															esc_html_e(
 																"Advanced Options",
 																"projectpress"
 															);
 															?>
-
 														</button>
-
 													</h3>
-
 													<div
 														id="wizard-advanced-options"
 														class="accordion-collapse collapse"
 													>
-
 														<div class="accordion-body p-3">
-
 															<div class="row g-3">
-
 																<!-- Project Key -->
-
 																<div class="col-md-6">
-
 																	<?php
 																	echo FormFieldHelper::label(
 																		"projectpress-wizard-key",
@@ -2276,13 +2160,9 @@ final class Project {
 																		]
 																	);
 																	?>
-
 																</div>
-
 																<!-- Slug -->
-
 																<div class="col-md-6">
-
 																	<?php
 																	echo FormFieldHelper::label(
 																		"projectpress-wizard-slug",
@@ -2307,13 +2187,9 @@ final class Project {
 																		]
 																	);
 																	?>
-
 																</div>
-
 																<!-- Visibility -->
-
 																<div class="col-md-6">
-
 																	<?php
 																	echo FormFieldHelper::label(
 																		"projectpress-wizard-visibility",
@@ -2330,13 +2206,9 @@ final class Project {
 																		]
 																	);
 																	?>
-
 																</div>
-
 																<!-- Categories -->
-
 																<div class="col-md-6">
-
 																	<?php
 																	echo FormFieldHelper::label(
 																		"projectpress-wizard-categories",
@@ -2356,13 +2228,9 @@ final class Project {
 																		]
 																	);
 																	?>
-
 																</div>
-
 																<!-- Tags -->
-
 																<div class="col-md-6">
-
 																	<?php
 																	echo FormFieldHelper::label(
 																		"projectpress-wizard-tags",
@@ -2382,13 +2250,9 @@ final class Project {
 																		]
 																	);
 																	?>
-
 																</div>
-
 																<!-- Labels -->
-
 																<div class="col-md-6">
-
 																	<?php
 																	echo FormFieldHelper::label(
 																		"projectpress-wizard-labels",
@@ -2408,15 +2272,10 @@ final class Project {
 																		]
 																	);
 																	?>
-
 																</div>
-
 																<!-- Custom Fields -->
-
 																<div class="col-12">
-
 																	<hr>
-
 																	<h4 class="h6 mb-3">
 																		<?php
 																		esc_html_e(
@@ -2425,7 +2284,6 @@ final class Project {
 																		);
 																		?>
 																	</h4>
-
 																	<?php
 																	$field_values = $project
 																		? $this->fields->values($project_id)
@@ -2433,20 +2291,14 @@ final class Project {
 
 																	$global_fields = $this->fields->all(true);
 																	?>
-
 																	<?php if ($global_fields): ?>
-
 																		<div class="row g-3">
-
 																			<?php foreach ($global_fields as $field): ?>
-
 																				<?php
 																				$field_id = (int) $field["id"];
 																				$field_html_id = "project-field-" . $field_id;
 																				?>
-
 																				<div class="col-md-6">
-
 																					<?php
 																					echo FormFieldHelper::label(
 																						$field_html_id,
@@ -2458,15 +2310,10 @@ final class Project {
 																						$field_values[$field_id] ?? null
 																					);
 																					?>
-
 																				</div>
-
 																			<?php endforeach; ?>
-
 																		</div>
-
 																	<?php else: ?>
-
 																		<p class="text-secondary small mb-0">
 																			<?php
 																			esc_html_e(
@@ -2475,25 +2322,15 @@ final class Project {
 																			);
 																			?>
 																		</p>
-
 																	<?php endif; ?>
-
 																</div>
-
 															</div>
-
 														</div>
-
 													</div>
-
 												</div>
-
 											</div>
-
 										</div>
-
 									</div>
-
 								<?php
 
 								/*
@@ -2503,32 +2340,26 @@ final class Project {
 								*/
 
 								elseif ($stage === 2):
-								?>
-
-									<div class="row g-4">
-
+								?>									
+								<div class="row g-4">
 										<!-- Project Team -->
-
 										<div class="col-12">
-
 											<h3 class="h5">
 												<?php
 												esc_html_e(
 													"Project Team",
 													"projectpress"
 												);
-												?>
+												?>											
 											</h3>
-
 											<p class="text-secondary">
 												<?php
 												esc_html_e(
 													"Select the team responsible for this project.",
 													"projectpress"
 												);
-												?>
+												?>											
 											</p>
-
 											<?php
 											echo FormFieldHelper::bootstrap_select(
 												"project_team_id",
@@ -2541,15 +2372,10 @@ final class Project {
 												]
 											);
 											?>
-
 										</div>
-
 										<!-- Project Members -->
-
 										<div class="col-12">
-
 											<hr>
-
 											<h3 class="h5">
 												<?php
 												esc_html_e(
@@ -2558,7 +2384,6 @@ final class Project {
 												);
 												?>
 											</h3>
-
 											<p class="text-secondary">
 												<?php
 												esc_html_e(
@@ -2567,9 +2392,7 @@ final class Project {
 												);
 												?>
 											</p>
-
 											<div class="row g-2">
-
 												<?php
 												foreach (
 													get_users([
@@ -2582,11 +2405,8 @@ final class Project {
 													]) as $user
 												):
 												?>
-
 													<div class="col-md-6">
-
 														<div class="border rounded p-3">
-
 															<?php
 															echo FormFieldHelper::checkbox(
 																"project_member_ids[]",
@@ -2597,23 +2417,14 @@ final class Project {
 																]
 															);
 															?>
-
 														</div>
-
 													</div>
-
 												<?php endforeach; ?>
-
 											</div>
-
 										</div>
-
 										<!-- Access -->
-
 										<div class="col-12">
-
 											<hr>
-
 											<h3 class="h5">
 												<?php
 												esc_html_e(
@@ -2622,7 +2433,6 @@ final class Project {
 												);
 												?>
 											</h3>
-
 											<?php
 											echo FormFieldHelper::bootstrap_select(
 												"visibility",
@@ -2634,11 +2444,8 @@ final class Project {
 												]
 											);
 											?>
-
 										</div>
-
 									</div>
-
 								<?php
 
 								/*
@@ -2649,32 +2456,21 @@ final class Project {
 
 								elseif ($stage === 3):
 								?>
-
 									<div class="row g-4">
-
 										<div class="col-12">
-
 											<div class="alert alert-info">
-
 												<i class="fa-solid fa-circle-info me-2"></i>
-
 												<?php
 												esc_html_e(
 													"Milestones represent important project goals. You can add them now or later.",
 													"projectpress"
 												);
 												?>
-
 											</div>
-
 										</div>
-
 										<!-- Existing Milestones -->
-
 										<?php if (!empty($milestones)): ?>
-
 											<div class="col-12">
-
 												<h3 class="h5 mb-3">
 													<?php
 													esc_html_e(
@@ -2683,35 +2479,22 @@ final class Project {
 													);
 													?>
 												</h3>
-
 												<div class="list-group">
-
 													<?php foreach ($milestones as $milestone): ?>
-
 														<div class="list-group-item">
-
 															<i class="fa-solid fa-flag text-primary me-2"></i>
-
 															<?php
 															echo esc_html(
 																$milestone->get_title()
 															);
 															?>
-
 														</div>
-
 													<?php endforeach; ?>
-
 												</div>
-
 											</div>
-
 										<?php endif; ?>
-
 										<!-- New Milestone -->
-
 										<div class="col-12">
-
 											<h3 class="h5 mb-3">
 												<?php
 												esc_html_e(
@@ -2720,11 +2503,8 @@ final class Project {
 												);
 												?>
 											</h3>
-
 											<div class="row g-3">
-
 												<div class="col-md-8">
-
 													<?php
 													echo FormFieldHelper::label(
 														"wizard-milestone-title",
@@ -2740,11 +2520,8 @@ final class Project {
 														]
 													);
 													?>
-
 												</div>
-
 												<div class="col-md-4">
-
 													<?php
 													echo FormFieldHelper::label(
 														"wizard-milestone-date",
@@ -2761,11 +2538,8 @@ final class Project {
 														]
 													);
 													?>
-
 												</div>
-
 												<div class="col-12">
-
 													<?php
 													echo FormFieldHelper::label(
 														"wizard-milestone-description",
@@ -2782,15 +2556,10 @@ final class Project {
 														]
 													);
 													?>
-
 												</div>
-
 											</div>
-
 										</div>
-
 									</div>
-
 								<?php
 
 								/*
@@ -2801,32 +2570,21 @@ final class Project {
 
 								elseif ($stage === 4):
 								?>
-
 									<div class="row g-4">
-
 										<div class="col-12">
-
 											<div class="alert alert-info">
-
 												<i class="fa-solid fa-circle-info me-2"></i>
-
 												<?php
 												esc_html_e(
 													"Create the initial tasks needed to complete your project. Additional tasks can be added later.",
 													"projectpress"
 												);
 												?>
-
 											</div>
-
 										</div>
-
 										<!-- Existing Tasks -->
-
 										<?php if (!empty($tasks)): ?>
-
 											<div class="col-12">
-
 												<h3 class="h5 mb-3">
 													<?php
 													esc_html_e(
@@ -2835,17 +2593,11 @@ final class Project {
 													);
 													?>
 												</h3>
-
 												<div class="list-group">
-
 													<?php foreach ($tasks as $task): ?>
-
 														<div class="list-group-item d-flex align-items-center gap-3">
-
 															<i class="fa-regular fa-square-check text-primary"></i>
-
 															<div class="flex-grow-1">
-
 																<strong>
 																	<?php
 																	echo esc_html(
@@ -2853,7 +2605,6 @@ final class Project {
 																	);
 																	?>
 																</strong>
-
 																<div class="small text-secondary">
 																	<?php
 																	echo esc_html(
@@ -2861,23 +2612,14 @@ final class Project {
 																	);
 																	?>
 																</div>
-
 															</div>
-
 														</div>
-
 													<?php endforeach; ?>
-
 												</div>
-
 											</div>
-
 										<?php endif; ?>
-
 										<!-- New Task -->
-
 										<div class="col-12">
-
 											<h3 class="h5 mb-3">
 												<?php
 												esc_html_e(
@@ -2886,11 +2628,8 @@ final class Project {
 												);
 												?>
 											</h3>
-
 											<div class="row g-3">
-
 												<div class="col-12">
-
 													<?php
 													echo FormFieldHelper::label(
 														"wizard-task-title",
@@ -2906,11 +2645,8 @@ final class Project {
 														]
 													);
 													?>
-
 												</div>
-
 												<div class="col-12">
-
 													<?php
 													echo FormFieldHelper::label(
 														"wizard-task-description",
@@ -2927,11 +2663,8 @@ final class Project {
 														]
 													);
 													?>
-
 												</div>
-
 												<div class="col-md-6">
-
 													<?php
 													echo FormFieldHelper::label(
 														"wizard-task-assignee",
@@ -2949,11 +2682,8 @@ final class Project {
 														]
 													);
 													?>
-
 												</div>
-
 												<div class="col-md-6">
-
 													<?php
 													echo FormFieldHelper::label(
 														"wizard-task-due-date",
@@ -2970,15 +2700,10 @@ final class Project {
 														]
 													);
 													?>
-
 												</div>
-
 											</div>
-
 										</div>
-
 									</div>
-
 								<?php
 
 								/*
@@ -2989,13 +2714,9 @@ final class Project {
 
 								elseif ($stage === 5):
 								?>
-
 									<div class="row g-4">
-
 										<!-- Project Dates -->
-
 										<div class="col-md-6">
-
 											<?php
 											echo FormFieldHelper::label(
 												"wizard-start-date",
@@ -3012,11 +2733,8 @@ final class Project {
 												]
 											);
 											?>
-
 										</div>
-
 										<div class="col-md-6">
-
 											<?php
 											echo FormFieldHelper::label(
 												"wizard-target-date",
@@ -3033,13 +2751,9 @@ final class Project {
 												]
 											);
 											?>
-
 										</div>
-
 										<div class="col-12">
-
 											<hr>
-
 											<h3 class="h5">
 												<?php
 												esc_html_e(
@@ -3048,32 +2762,21 @@ final class Project {
 												);
 												?>
 											</h3>
-
 										</div>
-
 										<?php if (!$allow_calendar_overrides): ?>
-
 											<div class="col-12">
-
 												<div class="alert alert-info">
-
 													<?php
 													esc_html_e(
 														"Project calendar overrides are disabled. Global calendar settings will be used.",
 														"projectpress"
 													);
 													?>
-
 												</div>
-
 											</div>
-
 										<?php else: ?>
-
 											<!-- Date Format -->
-
 											<div class="col-md-6">
-
 												<?php
 												echo FormFieldHelper::label(
 													"wizard-date-format",
@@ -3098,13 +2801,9 @@ final class Project {
 													]
 												);
 												?>
-
 											</div>
-
 											<!-- Time Format -->
-
 											<div class="col-md-6">
-
 												<?php
 												echo FormFieldHelper::label(
 													"wizard-time-format",
@@ -3126,13 +2825,9 @@ final class Project {
 													]
 												);
 												?>
-
 											</div>
-
 											<!-- Custom Date Format -->
-
 											<div class="col-md-6">
-
 												<?php
 												echo FormFieldHelper::label(
 													"wizard-custom-date-format",
@@ -3148,13 +2843,9 @@ final class Project {
 													]
 												);
 												?>
-
 											</div>
-
 											<!-- Custom Time Format -->
-
 											<div class="col-md-6">
-
 												<?php
 												echo FormFieldHelper::label(
 													"wizard-custom-time-format",
@@ -3170,13 +2861,9 @@ final class Project {
 													]
 												);
 												?>
-
 											</div>
-
 											<!-- Week Start -->
-
 											<div class="col-md-6">
-
 												<?php
 												echo FormFieldHelper::label(
 													"wizard-week-start",
@@ -3202,13 +2889,9 @@ final class Project {
 													]
 												);
 												?>
-
 											</div>
-
 											<!-- Working Hours -->
-
 											<div class="col-md-6">
-
 												<?php
 												echo FormFieldHelper::label(
 													"wizard-working-hours",
@@ -3228,13 +2911,9 @@ final class Project {
 													]
 												);
 												?>
-
 											</div>
-
 											<!-- Working Days -->
-
 											<div class="col-12">
-
 												<?php
 												echo FormFieldHelper::label(
 													"wizard-working-days",
@@ -3263,13 +2942,9 @@ final class Project {
 													]
 												);
 												?>
-
 											</div>
-
 										<?php endif; ?>
-
 									</div>
-
 								<?php
 
 								/*
@@ -3280,13 +2955,9 @@ final class Project {
 
 								elseif ($stage === 6):
 								?>
-
 									<div class="row g-4">
-
 										<!-- Project Information -->
-
 										<div class="col-12">
-
 											<h3 class="h5">
 												<?php
 												esc_html_e(
@@ -3295,13 +2966,9 @@ final class Project {
 												);
 												?>
 											</h3>
-
 											<div class="table-responsive">
-
 												<table class="table table-bordered align-middle">
-
 													<tbody>
-
 														<tr>
 															<th scope="row" style="width:35%;">
 																<?php esc_html_e("Project Name", "projectpress"); ?>
@@ -3310,7 +2977,6 @@ final class Project {
 																<?php echo esc_html($project_name); ?>
 															</td>
 														</tr>
-
 														<tr>
 															<th scope="row">
 																<?php esc_html_e("Project Key", "projectpress"); ?>
@@ -3319,7 +2985,6 @@ final class Project {
 																<?php echo esc_html($project_key); ?>
 															</td>
 														</tr>
-
 														<tr>
 															<th scope="row">
 																<?php esc_html_e("Description", "projectpress"); ?>
@@ -3328,7 +2993,6 @@ final class Project {
 																<?php echo esc_html($project_description); ?>
 															</td>
 														</tr>
-
 														<tr>
 															<th scope="row">
 																<?php esc_html_e("Status", "projectpress"); ?>
@@ -3342,7 +3006,6 @@ final class Project {
 																?>
 															</td>
 														</tr>
-
 														<tr>
 															<th scope="row">
 																<?php esc_html_e("Priority", "projectpress"); ?>
@@ -3356,7 +3019,6 @@ final class Project {
 																?>
 															</td>
 														</tr>
-
 														<tr>
 															<th scope="row">
 																<?php esc_html_e("Start Date", "projectpress"); ?>
@@ -3365,7 +3027,6 @@ final class Project {
 																<?php echo esc_html($project_start_date ?: "—"); ?>
 															</td>
 														</tr>
-
 														<tr>
 															<th scope="row">
 																<?php esc_html_e("Target Date", "projectpress"); ?>
@@ -3374,25 +3035,15 @@ final class Project {
 																<?php echo esc_html($project_target_date ?: "—"); ?>
 															</td>
 														</tr>
-
 													</tbody>
-
 												</table>
-
 											</div>
-
 										</div>
-
 										<!-- Summary -->
-
 										<div class="col-md-6">
-
 											<div class="card bg-light h-100">
-
 												<div class="card-body text-center">
-
 													<i class="fa-solid fa-flag fs-2 text-primary mb-3"></i>
-
 													<h4 class="h6">
 														<?php
 														esc_html_e(
@@ -3401,25 +3052,16 @@ final class Project {
 														);
 														?>
 													</h4>
-
 													<div class="display-6">
 														<?php echo esc_html(count($milestones)); ?>
 													</div>
-
 												</div>
-
 											</div>
-
 										</div>
-
 										<div class="col-md-6">
-
 											<div class="card bg-light h-100">
-
 												<div class="card-body text-center">
-
 													<i class="fa-solid fa-list-check fs-2 text-primary mb-3"></i>
-
 													<h4 class="h6">
 														<?php
 														esc_html_e(
@@ -3428,56 +3070,34 @@ final class Project {
 														);
 														?>
 													</h4>
-
 													<div class="display-6">
 														<?php echo esc_html(count($tasks)); ?>
 													</div>
-
 												</div>
-
 											</div>
-
 										</div>
-
 										<!-- Confirmation -->
-
 										<div class="col-12">
-
 											<div class="alert alert-success">
-
 												<i class="fa-solid fa-circle-check me-2"></i>
-
 												<?php
 												esc_html_e(
 													"Your project is ready to be created or finalised. You can continue managing its details after completing the wizard.",
 													"projectpress"
 												);
 												?>
-
 											</div>
-
 										</div>
-
 									</div>
-
 								<?php endif; ?>
-
 							</div>
-
 						</div>
-
 					</div>
-
 					<!-- Wizard Sidebar -->
-
 					<div class="col-12 col-xl-3">
-
 						<!-- Progress -->
-
 						<div class="card shadow-sm mb-3">
-
 							<div class="card-body">
-
 								<h3 class="h5 mb-3">
 									<?php
 									esc_html_e(
@@ -3486,9 +3106,7 @@ final class Project {
 									);
 									?>
 								</h3>
-
 								<p class="mb-2">
-
 									<?php
 									if ($wizard_status === 9) {
 										esc_html_e(
@@ -3496,21 +3114,16 @@ final class Project {
 											"projectpress"
 										);
 									} else {
-										printf(
-											esc_html__(
-												"Step %1$d of %2$d",
-												"projectpress"
-											),
-											$progress_stage,
-											6
-										);
+										echo esc_html__("Step", "projectpress");
+										echo " ";
+										echo absint($progress_stage);
+										echo " ";
+										echo esc_html__("of", "projectpress");
+										echo " 6";
 									}
 									?>
-
 								</p>
-
 								<div class="d-flex align-items-center gap-3">
-
 									<div
 										class="progress flex-grow-1"
 										role="progressbar"
@@ -3522,66 +3135,43 @@ final class Project {
 										aria-valuemin="0"
 										aria-valuemax="100"
 									>
-
 										<div
 											class="progress-bar"
 											style="width:<?php echo esc_attr($progress); ?>%;"
 										></div>
-
 									</div>
-
 									<span>
 										<?php echo esc_html($progress); ?>%
 									</span>
-
 								</div>
-
 							</div>
-
 						</div>
-
 						<!-- Checklist -->
-
 						<div class="card shadow-sm mb-3">
-
 							<div class="card-body">
-
 								<h3 class="h5 mb-3">
-
 									<i class="fa-solid fa-rocket text-primary me-2"></i>
-
 									<?php
 									esc_html_e(
 										"Getting Started",
 										"projectpress"
 									);
 									?>
-
 								</h3>
-
 								<div class="d-flex flex-column gap-3">
-
 									<?php foreach ($stages as $number => $definition): ?>
-
 										<?php
 										$completed = (
 											$wizard_status === 9 ||
 											$number <= $wizard_status
 										);
 										?>
-
 										<div class="d-flex align-items-center gap-2">
-
 											<?php if ($completed): ?>
-
 												<i class="fa-solid fa-circle-check text-success"></i>
-
 											<?php else: ?>
-
 												<i class="fa-regular fa-circle text-secondary"></i>
-
 											<?php endif; ?>
-
 											<span>
 												<?php
 												echo esc_html(
@@ -3589,68 +3179,44 @@ final class Project {
 												);
 												?>
 											</span>
-
 										</div>
-
 									<?php endforeach; ?>
-
 								</div>
-
 							</div>
-
 						</div>
-
 						<!-- Help -->
-
 						<div class="card shadow-sm">
-
 							<div class="card-body">
-
 								<h3 class="h5">
-
 									<i class="fa-regular fa-lightbulb text-primary me-2"></i>
-
 									<?php
 									esc_html_e(
 										"Tip",
 										"projectpress"
 									);
 									?>
-
 								</h3>
-
 								<p class="text-secondary mb-0">
-
 									<?php
 									esc_html_e(
 										"You can save your progress and return to the wizard later. Optional stages can be completed after the project has been created.",
 										"projectpress"
 									);
 									?>
-
 								</p>
-
 							</div>
-
 						</div>
-
 					</div>
-
 				</div>
-
 				<!-- Wizard Footer -->
-
 				<div class="d-flex flex-wrap justify-content-end align-items-center gap-3 mt-4">
-
 					<a
 						href="<?php echo esc_url($projects_url); ?>"
 						class="btn btn-outline-secondary"
 					>
 						<?php esc_html_e("Cancel", "projectpress"); ?>
 					</a>
-
 					<?php if (!$is_new && $stage > 1): ?>
-
 						<a
 							href="<?php echo esc_url(
 								$wizard_url(
@@ -3660,15 +3226,10 @@ final class Project {
 							); ?>"
 							class="btn btn-outline-secondary"
 						>
-
 							<i class="fa-solid fa-arrow-left me-2"></i>
-
 							<?php esc_html_e("Previous", "projectpress"); ?>
-
 						</a>
-
 					<?php endif; ?>
-
 					<?php
 					echo FormFieldHelper::button(
 						__("Save & Exit", "projectpress"),
@@ -3680,9 +3241,7 @@ final class Project {
 						]
 					);
 					?>
-
 					<?php if ($stage < 6): ?>
-
 						<?php
 						echo FormFieldHelper::button(
 							sprintf(
@@ -3698,9 +3257,7 @@ final class Project {
 							]
 						);
 						?>
-
 					<?php else: ?>
-
 						<?php
 						echo FormFieldHelper::button(
 							__("Complete Project Wizard", "projectpress"),
@@ -3712,15 +3269,10 @@ final class Project {
 							]
 						);
 						?>
-
 					<?php endif; ?>
-
 				</div>
-
 			</form>
-
 		</div>
-
 		<?php
 	}
 	/**
@@ -4423,7 +3975,6 @@ final class Project {
 					<?php wp_nonce_field("projectpress_project_restore"); ?>
 					<?php echo FormFieldHelper::button( __( "Restore", "projectpress" ), [ "type" => "submit", "class" => "btn-sm btn-outline-primary" ] ); ?>
 				</form>
-
 				<?php if (current_user_can("projectpress_projects_delete") || current_user_can("manage_options")): ?>
 					<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
 						<?php echo FormFieldHelper::input( "action", "projectpress_project_delete", [ "type" => "hidden" ] ); ?>
@@ -4634,7 +4185,6 @@ final class Project {
     private function taxonomy_default(string $taxonomy, string $configured, string $fallback): string {
         return ProjectClassificationRepository::value_default($taxonomy, $configured, $fallback);
     }
-
     /**
      * Get project-specific settings keyed by setting name.
      *
@@ -4650,7 +4200,6 @@ final class Project {
         }
         return $settings;
     }
-
     /**
      * Decode project working days with a global fallback.
      *
@@ -4671,7 +4220,6 @@ final class Project {
         }
         return array_values(array_unique(array_map("intval", $decoded)));
     }
-
     /**
      * Resolve submitted classification values, creating project terms for open-options text.
      *
@@ -4695,7 +4243,6 @@ final class Project {
                 }
                 continue;
             }
-
             $name = sanitize_text_field($value);
             if ("" === $name) {
                 continue;
@@ -4712,7 +4259,6 @@ final class Project {
                 $ids[] = (int) $created->term_id;
                 continue;
             }
-
             $existing = get_term_by("name", $name, $taxonomy);
             if ($existing && !is_wp_error($existing)) {
                 $ids[] = (int) $existing->term_id;
@@ -4793,7 +4339,6 @@ final class Project {
     private function project_field_input(): array {
         $raw = RequestHelper::array($_POST, "project_fields", []);
         $values = [];
-
         foreach ($raw as $id => $value) {
             $id = absint($id);
             if ($id > 0) {
@@ -4802,7 +4347,6 @@ final class Project {
                     : sanitize_text_field((string) $value);
             }
         }
-
         return $values;
     }
     /**
@@ -4841,17 +4385,14 @@ final class Project {
      */
     private function redirect_result($result, array $args = []): void {
         $url = admin_url("admin.php?page=projectpress&group=project-manager&tab=projects");
-
         if (is_wp_error($result)) {
             $url = add_query_arg("project_error", rawurlencode($result->get_error_message()), $url);
         } else {
             $url = add_query_arg(array_merge(["project_saved" => "1"], $args), $url);
         }
-
         wp_safe_redirect($url);
         exit();
     }
-
 	/**
      * Render the actions modal for a wiki or wiki page.
      *
@@ -4863,7 +4404,6 @@ final class Project {
      */
     private function render_actions_modal(): void {
         ?>
-
 		<div class="modal fade" id="projectpress-actions-modal" tabindex="-1" aria-hidden="true">
 			<div class="modal-dialog modal-dialog-centered">
 				<div class="modal-content">
