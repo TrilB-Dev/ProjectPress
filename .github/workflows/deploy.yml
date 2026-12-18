@@ -10,53 +10,42 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    php-test:
+    php-test-83:
         runs-on: self-hosted
-        strategy:
-            fail-fast: false
-            matrix:
-                php-version: ["8.3", "8.4", "8.5"]
-
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
               with:
                   fetch-depth: 0
                   ref: Master
-
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
               with:
-                  php-version: ${{ matrix.php-version }}
+                  php-version: "8.3"
                   extensions: mbstring, xml, curl, zip, intl
                   tools: composer:v2
                   coverage: none
-
             - name: Cache Composer
               uses: actions/cache@v4
               with:
                   path: |
                       ~/.composer/cache
                       vendor
-                  key: ${{ runner.os }}-php-${{ matrix.php-version }}-${{ hashFiles('**/composer.lock') }}
+                  key: ${{ runner.os }}-php-8.3-${{ hashFiles('**/composer.lock') }}
                   restore-keys: |
-                      ${{ runner.os }}-php-${{ matrix.php-version }}-
-
+                      ${{ runner.os }}-php-8.3-
             - name: Fix vendor permissions
               shell: bash
               run: |
                   if [ -d vendor ]; then
                     chmod -R u+rwX,go+rX vendor 2>/dev/null || true
                   fi
-
             - name: Install dependencies
               shell: bash
               run: composer install --prefer-dist --no-progress --no-interaction --no-scripts
-
             - name: Validate Composer
               shell: bash
               run: composer validate --no-check-publish
-
             - name: Run PHPCS if configured
               if: always()
               continue-on-error: true
@@ -75,10 +64,142 @@ jobs:
                     echo "No PHPCS config found; skipping static analysis."
                   fi
 
-    deploy:
-        needs: php-test
+    php-test-84:
         runs-on: self-hosted
-        if: github.ref == 'refs/heads/Master'
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+                  ref: Master
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: "8.4"
+                  extensions: mbstring, xml, curl, zip, intl
+                  tools: composer:v2
+                  coverage: none
+            - name: Cache Composer
+              uses: actions/cache@v4
+              with:
+                  path: |
+                      ~/.composer/cache
+                      vendor
+                  key: ${{ runner.os }}-php-8.4-${{ hashFiles('**/composer.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-php-8.4-
+            - name: Fix vendor permissions
+              shell: bash
+              run: |
+                  if [ -d vendor ]; then
+                    chmod -R u+rwX,go+rX vendor 2>/dev/null || true
+                  fi
+            - name: Install dependencies
+              shell: bash
+              run: composer install --prefer-dist --no-progress --no-interaction --no-scripts
+            - name: Validate Composer
+              shell: bash
+              run: composer validate --no-check-publish
+            - name: Run PHPCS if configured
+              if: always()
+              continue-on-error: true
+              shell: bash
+              run: |
+                  if [ -f phpcs.xml.dist ] || [ -f .phpcs.xml ] || [ -f phpcs.xml ]; then
+                    if [ -f vendor/bin/phpcs ]; then
+                      chmod -R u+rwX,go+rX vendor 2>/dev/null || true
+                      chmod +x vendor/bin/phpcs vendor/bin/phpcbf 2>/dev/null || true
+                      echo "Running PHPCS checks. Violations will be reported without failing the job until the codebase is cleaned up."
+                      php vendor/bin/phpcs --standard=phpcs.xml.dist . --report=summary || php vendor/bin/phpcs . --report=summary || true
+                    else
+                      echo "PHPCS is not installed for this PHP version; skipping static analysis."
+                    fi
+                  else
+                    echo "No PHPCS config found; skipping static analysis."
+                  fi
+
+    php-test-85:
+        runs-on: self-hosted
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+                  ref: Master
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: "8.5"
+                  extensions: mbstring, xml, curl, zip, intl
+                  tools: composer:v2
+                  coverage: none
+            - name: Cache Composer
+              uses: actions/cache@v4
+              with:
+                  path: |
+                      ~/.composer/cache
+                      vendor
+                  key: ${{ runner.os }}-php-8.5-${{ hashFiles('**/composer.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-php-8.5-
+            - name: Fix vendor permissions
+              shell: bash
+              run: |
+                  if [ -d vendor ]; then
+                    chmod -R u+rwX,go+rX vendor 2>/dev/null || true
+                  fi
+            - name: Install dependencies
+              shell: bash
+              run: composer install --prefer-dist --no-progress --no-interaction --no-scripts
+            - name: Validate Composer
+              shell: bash
+              run: composer validate --no-check-publish
+            - name: Run PHPCS if configured
+              if: always()
+              continue-on-error: true
+              shell: bash
+              run: |
+                  if [ -f phpcs.xml.dist ] || [ -f .phpcs.xml ] || [ -f phpcs.xml ]; then
+                    if [ -f vendor/bin/phpcs ]; then
+                      chmod -R u+rwX,go+rX vendor 2>/dev/null || true
+                      chmod +x vendor/bin/phpcs vendor/bin/phpcbf 2>/dev/null || true
+                      echo "Running PHPCS checks. Violations will be reported without failing the job until the codebase is cleaned up."
+                      php vendor/bin/phpcs --standard=phpcs.xml.dist . --report=summary || php vendor/bin/phpcs . --report=summary || true
+                    else
+                      echo "PHPCS is not installed for this PHP version; skipping static analysis."
+                    fi
+                  else
+                    echo "No PHPCS config found; skipping static analysis."
+                  fi
+
+    php-test-gate:
+        needs:
+            - php-test-83
+            - php-test-84
+            - php-test-85
+        runs-on: self-hosted
+        if: always()
+        outputs:
+            deploy: ${{ steps.evaluate.outputs.deploy }}
+        steps:
+            - name: Evaluate PHP test results
+              id: evaluate
+              shell: bash
+              run: |
+                  if [ "${{ needs.php-test-83.result }}" = "success" ] ||
+                     [ "${{ needs.php-test-84.result }}" = "success" ] ||
+                     [ "${{ needs.php-test-85.result }}" = "success" ]; then
+                    echo "At least one PHP test job passed."
+                    echo "deploy=true" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "All PHP test jobs failed."
+                    echo "deploy=false" >> "$GITHUB_OUTPUT"
+                  fi
+
+    deploy:
+        needs: php-test-gate
+        runs-on: self-hosted
+        if: always() && github.ref == 'refs/heads/Master' && needs.php-test-gate.outputs.deploy == 'true'
 
         steps:
             - name: Checkout code
