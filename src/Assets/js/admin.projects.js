@@ -81,13 +81,13 @@
 		.replace(/^-+|-+$/g, '');
 
 	document.querySelectorAll('[data-projectpress-slug-source="true"]').forEach((nameInput) => {
-		const modal = nameInput.closest('.modal');
 		const form = nameInput.closest('form');
 		const projectIdInput = form?.querySelector('input[name="project_id"]');
-		if (!modal || !form || projectIdInput?.value !== '0') {
+		if (!form || projectIdInput?.value !== '0') {
 			return;
 		}
-		const slugInput = modal.querySelector('[data-projectpress-slug-target="true"]');
+		const scope = nameInput.closest('.modal') || form;
+		const slugInput = scope.querySelector('[data-projectpress-slug-target="true"]');
 		if (!slugInput) {
 			return;
 		}
@@ -117,13 +117,13 @@
 		.slice(0, 24);
 
 	document.querySelectorAll('[data-projectpress-key-source="true"]').forEach((nameInput) => {
-		const modal = nameInput.closest('.modal');
 		const form = nameInput.closest('form');
 		const projectIdInput = form?.querySelector('input[name="project_id"]');
-		if (!modal || !form || projectIdInput?.value !== '0') {
+		if (!form || projectIdInput?.value !== '0') {
 			return;
 		}
-		const keyInput = modal.querySelector('[data-projectpress-key-target="true"]');
+		const scope = nameInput.closest('.modal') || form;
+		const keyInput = scope.querySelector('[data-projectpress-key-target="true"]');
 		if (!keyInput) {
 			return;
 		}
@@ -147,8 +147,8 @@
 	/**
 	 * Toggle project calendar custom-format rows.
 	 */
-	document.querySelectorAll('.modal select[name="project_date_format"], .modal select[name="project_time_format"]').forEach((select) => {
-		const modal = select.closest('.modal');
+	document.querySelectorAll('.modal select[name="project_date_format"], .modal select[name="project_time_format"], #projectpress-wizard-form select[name="project_date_format"], #projectpress-wizard-form select[name="project_time_format"]').forEach((select) => {
+		const modal = select.closest('.modal') || select.closest('form');
 		const update = () => {
 			const kind = select.name === 'project_date_format' ? 'date' : 'time';
 			const row = modal?.querySelector(`#projectpress-project-calendar-${kind}-custom-row`);

@@ -2851,10 +2851,19 @@ final class Project {
         $project_slug_mode = sanitize_key(
             (string) (Settings::get_group("projects", [])["project_slug_generation"] ?? "from_name_with_manual_override"),
         );
-        $input = [
-            "name" => $project_name,
-            "description" => RequestHelper::text($_POST, "description", ""),
-        ];
+        $input = [];
+        if (array_key_exists("name", $_POST)) {
+            $input["name"] = $project_name;
+        }
+        if (array_key_exists("description", $_POST)) {
+            $input["description"] = RequestHelper::text($_POST, "description", "");
+        }
+        if (!$is_wizard_save && !array_key_exists("name", $input)) {
+            $input["name"] = $project_name;
+        }
+        if (!$is_wizard_save && !array_key_exists("description", $input)) {
+            $input["description"] = RequestHelper::text($_POST, "description", "");
+        }
         if (array_key_exists("slug", $_POST)) {
             $slug = RequestHelper::slug($_POST, "slug", "");
             $generated_slug = sanitize_title($project_name);
@@ -2907,6 +2916,9 @@ final class Project {
 
         if (!is_wp_error($result) && $result instanceof Project) {
             foreach ($this->classification_map() as $field => $definition) {
+                if ($is_wizard_save && !array_key_exists($field, $_POST)) {
+                    continue;
+                }
                 $assigned_ids = RequestHelper::array($_POST, $field, []);
                 if ("project_types" === $field && $id < 1 && empty($assigned_ids)) {
                     $project_defaults = Settings::get_group("projects", []);
@@ -2923,31 +2935,41 @@ final class Project {
                 );
             }
 
-            $field_result = $this->field_service->save_project_values($result->get_id(), $this->project_field_input());
-            if (is_wp_error($field_result)) {
-                $result = $field_result;
+            if (!$is_wizard_save || array_key_exists("project_fields", $_POST)) {
+                $field_result = $this->field_service->save_project_values($result->get_id(), $this->project_field_input());
+                if (is_wp_error($field_result)) {
+                    $result = $field_result;
+                }
             }
 
-            $team_repository = new TeamRepository();
-            foreach ($team_repository->for_project($result->get_id()) as $assignment) {
-                $team_repository->remove_project(
-                    (int) $assignment["team_id"],
-                    $result->get_id(),
-                );
-            }
-            $selected_team_id = isset($input_team_id)
-                ? absint($input_team_id)
-                : (
-                    $id < 1
-                        ? absint(Settings::get_group("projects", [])["project_default_team_id"] ?? 0)
-                        : 0
-                );
-            if ($selected_team_id > 0) {
-                $team_repository->assign_project($selected_team_id, $result->get_id(), "contributor");
+            if (!$is_wizard_save || array_key_exists("project_team_id", $_POST)) {
+                $team_repository = new TeamRepository();
+                foreach ($team_repository->for_project($result->get_id()) as $assignment) {
+                    $team_repository->remove_project(
+                        (int) $assignment["team_id"],
+                        $result->get_id(),
+                    );
+                }
+                $selected_team_id = isset($input_team_id)
+                    ? absint($input_team_id)
+                    : (
+                        $id < 1
+                            ? absint(Settings::get_group("projects", [])["project_default_team_id"] ?? 0)
+                            : 0
+                    );
+                if ($selected_team_id > 0) {
+                    $team_repository->assign_project($selected_team_id, $result->get_id(), "contributor");
+                }
             }
 
             $project_defaults = Settings::get_group("projects", []);
-            if (!empty($project_defaults["project_allow_calendar_overrides"])) {
+            $wizard_stage = $is_wizard_save
+                ? RequestHelper::integer($_POST, "wizard_stage", 1)
+                : 5;
+            if (
+                !empty($project_defaults["project_allow_calendar_overrides"]) &&
+                (!$is_wizard_save || 5 === $wizard_stage)
+            ) {
                 $calendar_values = [
                     "project_date_format" => RequestHelper::key($_POST, "project_date_format", "inherit"),
                     "project_date_format_custom" => RequestHelper::text($_POST, "project_date_format_custom", ""),
