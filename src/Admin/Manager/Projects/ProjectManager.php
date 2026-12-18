@@ -442,7 +442,7 @@ final class ProjectManager extends Manager {
 		$this->register_datatables();
 
 		add_action("admin_post_projectpress_project_save", [$this->global_projects, "handle_global_save"]);
-		add_action("admin_post_projectpress_project_wizard_save", [$this->global_projects, "handle_global_save"]);
+		add_action("admin_post_projectpress_project_wizard_save", [$this->global_projects, "handle_wizard_save"]);
 		add_action("admin_post_projectpress_project_archive", [$this->global_projects, "handle_global_archive"]);
 		add_action("admin_post_projectpress_project_restore", [$this->global_projects, "handle_global_restore"]);
 		add_action("admin_post_projectpress_project_delete", [$this->global_projects, "handle_global_delete"]);

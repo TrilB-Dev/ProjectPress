@@ -2826,7 +2826,27 @@ final class Project {
      * @since 1.0.0
      */
     public function handle_global_save(): void {
-        $is_wizard_save = "projectpress_project_wizard_save" === RequestHelper::key($_POST, "action", "");
+        $this->process_project_save(false);
+    }
+
+    /**
+     * Handles wizard save and stage navigation for a project.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function handle_wizard_save(): void {
+        $this->process_project_save(true);
+    }
+
+    /**
+     * Process project modal or wizard save data.
+     *
+     * @param bool $is_wizard_save Whether the wizard save handler is active.
+     * @return void
+     * @since 1.0.0
+     */
+    private function process_project_save(bool $is_wizard_save): void {
         check_admin_referer(
             $is_wizard_save
                 ? "projectpress_project_wizard_save"
