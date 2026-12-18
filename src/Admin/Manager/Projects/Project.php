@@ -2394,43 +2394,43 @@ final class Project {
 						</a>
 					<?php endif; ?>
 					<?php
-					echo FormFieldHelper::button(
-						__("Save & Exit", "projectpress"),
-						[
-							"type" => "submit",
-							"class" => "btn-outline-primary",
-							"name" => "wizard_action",
-							"value" => "save_exit",
-						]
-					);
+						echo FormFieldHelper::button(
+							__("Save & Exit", "projectpress"),
+							[
+								"type" => "submit",
+								"class" => "btn-outline-primary",
+								"name" => "wizard_action",
+								"value" => "save_exit",
+							]
+						);
 					?>
 					<?php if ($stage < 6): ?>
 						<?php
-						echo FormFieldHelper::button(
-							sprintf(
-								__("Next: %s", "projectpress"),
-								$stages[$stage + 1]["heading"]
-							) . ' ' . FAHelper::icon("arrow-right", ["class" => "ms-2", "aria-hidden" => "true"]),
-							[
-								"type" => "submit",
-								"class" => "btn-primary",
-								"name" => "wizard_action",
-								"value" => "next",
-								"raw" => true,
-							]
-						);
+							echo FormFieldHelper::button(
+								sprintf(
+									__("Next: %s", "projectpress"),
+									$stages[$stage + 1]["heading"]
+								) . ' ' . FAHelper::icon("arrow-right", ["class" => "ms-2", "aria-hidden" => "true"]),
+								[
+									"type" => "submit",
+									"class" => "btn-primary",
+									"name" => "wizard_action",
+									"value" => "next",
+									"raw" => true,
+								]
+							);
 						?>
 					<?php else: ?>
 						<?php
-						echo FormFieldHelper::button(
-							__("Complete Project Wizard", "projectpress"),
-							[
-								"type" => "submit",
-								"class" => "btn-success",
-								"name" => "wizard_action",
-								"value" => "complete",
-							]
-						);
+							echo FormFieldHelper::button(
+								__("Complete Project Wizard", "projectpress"),
+								[
+									"type" => "submit",
+									"class" => "btn-success",
+									"name" => "wizard_action",
+									"value" => "complete",
+								]
+							);
 						?>
 					<?php endif; ?>
 				</div>
@@ -3017,12 +3017,14 @@ final class Project {
                 exit();
             }
 
-            $this->redirect_result(
-                $wizard_result,
-                "complete" === $wizard_action
-                    ? ["project_saved" => "1"]
-                    : [],
-            );
+            $url = admin_url("admin.php?page=projectpress&group=project-manager");
+            $url = add_query_arg([
+                "tab" => "projects",
+                "id" => absint($wizard_result->get_id()),
+                "p" => "overview",
+            ], $url);
+            wp_safe_redirect($url);
+            exit();
         }
 
         $this->redirect_result($result);

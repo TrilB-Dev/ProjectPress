@@ -567,6 +567,13 @@ final class ProjectManager extends Manager {
 
 		switch ($tab) {
 			case "projects":
+				$project_page = RequestHelper::get_key("p", "");
+				if ("overview" === $project_page) {
+					$this->global_projects->render_project_overview(
+						RequestHelper::get_integer("id", RequestHelper::get_integer("project_id", 0)),
+					);
+					break;
+				}
 				if ("new" === $wizard) {
 					$this->global_projects->render_project_wizard(0);
 					break;
