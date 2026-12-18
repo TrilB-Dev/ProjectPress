@@ -113,6 +113,13 @@ final class Project {
      */
     private ?DateTimeImmutable $actual_end_date;
     /**
+     * Wizard progress status.
+     *
+     * @var int
+     * @since 1.0.0
+     */
+    private int $wizard;
+    /**
      * Created by user ID.
      *
      * @var int|null
@@ -164,6 +171,9 @@ final class Project {
         $this->start_date = self::date($data["start_date"] ?? null);
         $this->target_end_date = self::date($data["target_end_date"] ?? null);
         $this->actual_end_date = self::date($data["actual_end_date"] ?? null);
+        $this->wizard = in_array(absint($data["wizard"] ?? 0), [0, 1, 2, 3, 4, 5, 6, 9], true)
+            ? absint($data["wizard"] ?? 0)
+            : 0;
         $this->created_by = self::nullable_id($data["created_by"] ?? null);
         $this->created_at = self::date($data["created_at"] ?? null);
         $this->updated_by = self::nullable_id($data["updated_by"] ?? null);
@@ -343,6 +353,15 @@ final class Project {
         return $this->actual_end_date;
     }
     /**
+     * Get the project wizard progress status.
+     *
+     * @return int
+     * @since 1.0.0
+     */
+    public function get_wizard(): int {
+        return $this->wizard;
+    }
+    /**
      * Get the ID of the user who created the project.
      *
      * @return int|null
@@ -400,6 +419,7 @@ final class Project {
             "start_date" => $this->start_date ? $this->start_date->format("Y-m-d H:i:s") : null,
             "target_end_date" => $this->target_end_date ? $this->target_end_date->format("Y-m-d H:i:s") : null,
             "actual_end_date" => $this->actual_end_date ? $this->actual_end_date->format("Y-m-d H:i:s") : null,
+            "wizard" => $this->wizard,
             "created_by" => $this->created_by,
             "created_at" => $this->created_at ? $this->created_at->format("Y-m-d H:i:s") : null,
             "updated_by" => $this->updated_by,

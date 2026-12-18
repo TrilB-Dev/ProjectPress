@@ -1,0 +1,1128 @@
+/**
+ * ProjectPress - Project Wizard
+ *
+ * Six-stage project creation and configuration wizard.
+ * Bootstrap 5.3 compatible.
+ *
+ * @package ProjectPress
+ * @since 1.0.0
+ */
+
+.projectpress-admin {
+    .projectpress-project-wizard {
+        --pp-wizard-primary: #0866d9;
+        --pp-wizard-primary-hover: #0055bd;
+        --pp-wizard-primary-light: #dceaff;
+
+        --pp-wizard-border: #c7d1e2;
+        --pp-wizard-background: #ffffff;
+        --pp-wizard-muted: #45536c;
+        --pp-wizard-text: #101827;
+
+        --pp-wizard-radius: 0.75rem;
+
+        color: var(--pp-wizard-text);
+        width: 100%;
+        min-width: 0;
+
+        /*
+         * ==========================================
+         * Page Header
+         * ==========================================
+         */
+
+        > .d-flex.align-items-start {
+            .text-primary {
+                color: var(--pp-wizard-primary) !important;
+            }
+
+            h1 {
+                font-size: 1.875rem;
+                font-weight: 700;
+                line-height: 1.25;
+                letter-spacing: -0.025em;
+            }
+
+            p {
+                font-size: 0.9375rem;
+                line-height: 1.6;
+            }
+        }
+
+        /*
+         * ==========================================
+         * Breadcrumb
+         * ==========================================
+         */
+
+        .breadcrumb {
+            margin-bottom: 0;
+            font-size: 0.875rem;
+
+            .breadcrumb-item {
+                a {
+                    color: var(--pp-wizard-primary);
+                    text-decoration: none;
+
+                    &:hover,
+                    &:focus-visible {
+                        color: var(--pp-wizard-primary-hover);
+                        text-decoration: underline;
+                    }
+                }
+
+                &.active {
+                    color: var(--pp-wizard-muted);
+                }
+            }
+
+            .breadcrumb-item + .breadcrumb-item {
+                &::before {
+                    color: #8795ab;
+                }
+            }
+        }
+
+        /*
+         * ==========================================
+         * Main Wizard Card
+         * ==========================================
+         */
+
+        #projectpress-wizard-form {
+            > .row {
+                > .col-xl-9 {
+                    > .card {
+                        background: var(--pp-wizard-background);
+                        border: 1px solid var(--pp-wizard-border);
+                        border-radius: var(--pp-wizard-radius);
+                        box-shadow: 0 4px 12px rgba(24, 44, 79, 0.06);
+                        overflow: hidden;
+                    }
+                }
+            }
+        }
+
+        /*
+         * ==========================================
+         * Wizard Navigation
+         * ==========================================
+         */
+
+        .card-header {
+            background: #fff !important;
+            border-bottom: 1px solid var(--pp-wizard-border);
+
+            padding: 1.25rem !important;
+        }
+
+        .projectpress-wizard-step {
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+
+            position: relative;
+
+            min-height: 100px;
+            padding: 0.75rem 0.375rem !important;
+
+            border: 1px solid transparent;
+            border-radius: 0.5rem;
+
+            color: var(--pp-wizard-text);
+            background: transparent;
+
+            text-align: center;
+            text-decoration: none;
+
+            transition:
+                background-color 160ms ease,
+                border-color 160ms ease,
+                color 160ms ease;
+
+            /*
+             * Stage Number
+             */
+
+            .rounded-circle {
+                width: 38px !important;
+                height: 38px !important;
+
+                flex-shrink: 0;
+
+                font-size: 1rem;
+                font-weight: 600;
+
+                border: 1px solid #bfcbdd;
+
+                background: #e1e7f1;
+                color: var(--pp-wizard-text);
+
+                transition:
+                    background-color 160ms ease,
+                    color 160ms ease;
+            }
+
+            /*
+             * Stage Title
+             */
+
+            strong {
+                display: block;
+
+                font-size: 0.875rem;
+                font-weight: 700;
+
+                line-height: 1.35;
+                margin-bottom: 0.25rem;
+            }
+
+            /*
+             * Stage Description
+             */
+
+            small {
+                display: block;
+
+                font-size: 0.75rem;
+                line-height: 1.4;
+
+                color: var(--pp-wizard-muted) !important;
+            }
+
+            /*
+             * Active Stage
+             */
+
+            &.bg-primary-subtle {
+                background: var(--pp-wizard-primary-light) !important;
+                border-color: #c6dbff;
+
+                .rounded-circle {
+                    background: var(--pp-wizard-primary) !important;
+                    border-color: var(--pp-wizard-primary);
+
+                    color: #fff !important;
+                }
+
+                small {
+                    color: #064ea6 !important;
+                }
+            }
+
+            /*
+             * Completed Stage
+             */
+
+            .rounded-circle.bg-success {
+                background: #198754 !important;
+                border-color: #198754;
+
+                color: #fff !important;
+            }
+
+            /*
+             * Available Stage
+             */
+
+            &[href] {
+                cursor: pointer;
+
+                &:hover {
+                    background: #edf3fc;
+                    border-color: #d6e3f5;
+
+                    color: var(--pp-wizard-primary);
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--pp-wizard-primary);
+                    outline-offset: 2px;
+                }
+            }
+
+            /*
+             * Unavailable Stage
+             */
+
+            &:not([href]):not(.bg-primary-subtle) {
+                opacity: 0.7;
+                cursor: default;
+            }
+        }
+
+        /*
+         * ==========================================
+         * Wizard Stage Content
+         * ==========================================
+         */
+
+        .card-body {
+            /*
+             * Stage Heading
+             */
+
+            > .d-flex.align-items-start {
+                margin-bottom: 1.75rem !important;
+
+                > .text-primary {
+                    color: var(--pp-wizard-primary) !important;
+
+                    i {
+                        font-size: 2.5rem;
+                    }
+                }
+
+                h2 {
+                    font-size: 1.5rem;
+                    font-weight: 700;
+
+                    margin-bottom: 0.375rem;
+                }
+
+                p {
+                    font-size: 0.9375rem;
+                    line-height: 1.5;
+
+                    color: var(--pp-wizard-muted) !important;
+                }
+            }
+        }
+
+        /*
+         * ==========================================
+         * Form Fields
+         * ==========================================
+         */
+
+        .form-label {
+            display: inline-block;
+
+            margin-bottom: 0.5rem;
+
+            font-size: 0.875rem;
+            font-weight: 600;
+
+            color: var(--pp-wizard-text);
+        }
+
+        .form-control,
+        .form-select {
+            width: 100%;
+
+            min-height: 42px;
+
+            padding: 0.625rem 0.75rem;
+
+            border: 1px solid #aebbd0;
+            border-radius: 0.375rem;
+
+            background-color: #fff;
+            color: var(--pp-wizard-text);
+
+            font-size: 0.9375rem;
+
+            transition:
+                border-color 150ms ease,
+                box-shadow 150ms ease;
+
+            &:hover {
+                border-color: #879bb8;
+            }
+
+            &:focus {
+                border-color: var(--pp-wizard-primary);
+
+                box-shadow: 0 0 0 0.2rem rgba(8, 102, 217, 0.12);
+
+                outline: none;
+            }
+
+            &:disabled,
+            &[readonly] {
+                background-color: #f1f4f9;
+                color: #66758c;
+
+                cursor: not-allowed;
+            }
+
+            &::placeholder {
+                color: #8a97aa;
+                opacity: 1;
+            }
+        }
+
+        /*
+         * Select Elements
+         */
+
+        .form-select {
+            padding-right: 2.25rem;
+            cursor: pointer;
+
+            &:disabled {
+                cursor: not-allowed;
+            }
+        }
+
+        /*
+         * Textareas
+         */
+
+        textarea.form-control {
+            min-height: 100px;
+
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        /*
+         * Date Inputs
+         */
+
+        input[type="date"],
+        input[type="time"],
+        input[type="datetime-local"] {
+            cursor: pointer;
+
+            &::-webkit-calendar-picker-indicator {
+                cursor: pointer;
+                opacity: 0.75;
+            }
+        }
+
+        /*
+         * Number Inputs
+         */
+
+        input[type="number"] {
+            appearance: textfield;
+            -moz-appearance: textfield;
+
+            &::-webkit-inner-spin-button,
+            &::-webkit-outer-spin-button {
+                opacity: 1;
+            }
+        }
+
+        /*
+         * Required Fields
+         */
+
+        .text-danger {
+            color: #dc3545 !important;
+        }
+
+        /*
+         * Help Text
+         */
+
+        .form-text {
+            margin-top: 0.375rem;
+
+            color: var(--pp-wizard-muted);
+
+            font-size: 0.8125rem;
+            line-height: 1.5;
+        }
+
+        /*
+         * ==========================================
+         * Advanced Options Accordion
+         * ==========================================
+         */
+
+        #wizard-advanced-accordion {
+            margin-top: 0.5rem;
+
+            .accordion-item {
+                border: 1px solid var(--pp-wizard-border) !important;
+                border-radius: 0.5rem !important;
+
+                overflow: hidden;
+
+                background: #fff;
+            }
+
+            .accordion-header {
+                margin: 0;
+            }
+
+            .accordion-button {
+                display: flex;
+                align-items: center;
+
+                width: 100%;
+
+                padding: 1rem 1.25rem;
+
+                background: #f2f5fa;
+                color: var(--pp-wizard-text);
+
+                font-size: 1rem;
+                font-weight: 700;
+
+                border: 0;
+                border-radius: 0;
+
+                box-shadow: none;
+
+                i {
+                    color: #34435e;
+                    font-size: 1.25rem;
+                }
+
+                &::after {
+                    background-size: 1rem;
+                    width: 1rem;
+                    height: 1rem;
+                }
+
+                &:hover {
+                    background: #eaf0f9;
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--pp-wizard-primary);
+                    outline-offset: -2px;
+                }
+
+                &:not(.collapsed) {
+                    background: #e8f0ff;
+                    color: var(--pp-wizard-primary);
+
+                    box-shadow: none;
+
+                    i {
+                        color: var(--pp-wizard-primary);
+                    }
+                }
+            }
+
+            .accordion-body {
+                padding: 1.5rem !important;
+
+                background: #fff;
+
+                border-top: 1px solid var(--pp-wizard-border);
+            }
+        }
+
+        /*
+         * ==========================================
+         * Custom Fields
+         * ==========================================
+         */
+
+        #wizard-advanced-options {
+            h4 {
+                font-weight: 700;
+                color: var(--pp-wizard-text);
+            }
+
+            hr {
+                border-color: var(--pp-wizard-border);
+                opacity: 1;
+
+                margin: 1.5rem 0;
+            }
+        }
+
+        /*
+         * ==========================================
+         * Team & Access Stage
+         * ==========================================
+         */
+
+        .form-check {
+            display: flex;
+            align-items: center;
+
+            gap: 0.625rem;
+
+            margin: 0;
+            padding-left: 0;
+
+            .form-check-input {
+                float: none;
+
+                flex-shrink: 0;
+
+                width: 1.125rem;
+                height: 1.125rem;
+
+                margin: 0;
+
+                border-color: #aebbd0;
+
+                cursor: pointer;
+
+                &:checked {
+                    background-color: var(--pp-wizard-primary);
+                    border-color: var(--pp-wizard-primary);
+                }
+
+                &:focus {
+                    box-shadow: 0 0 0 0.2rem rgba(8, 102, 217, 0.12);
+                }
+            }
+
+            .form-check-label {
+                font-size: 0.875rem;
+                cursor: pointer;
+            }
+        }
+
+        /*
+         * Member Selection Cards
+         */
+
+        .row > [class*="col-"] > .border.rounded {
+            border-color: var(--pp-wizard-border) !important;
+
+            transition:
+                border-color 150ms ease,
+                background-color 150ms ease;
+
+            &:hover {
+                border-color: #a8c8f2 !important;
+                background: #f5f9ff;
+            }
+        }
+
+        /*
+         * ==========================================
+         * Milestones & Tasks
+         * ==========================================
+         */
+
+        .list-group {
+            border-radius: 0.5rem;
+            overflow: hidden;
+
+            .list-group-item {
+                padding: 1rem 1.25rem;
+
+                border-color: var(--pp-wizard-border);
+
+                background: #fff;
+
+                font-size: 0.9375rem;
+
+                transition: background-color 150ms ease;
+
+                &:hover {
+                    background: #f5f9ff;
+                }
+
+                i {
+                    color: var(--pp-wizard-primary);
+                }
+
+                strong {
+                    font-weight: 600;
+                }
+
+                .small {
+                    margin-top: 0.25rem;
+                    font-size: 0.8125rem;
+                }
+            }
+        }
+
+        /*
+         * Stage Section Headings
+         */
+
+        h3.h5 {
+            font-size: 1.125rem;
+            font-weight: 700;
+
+            color: var(--pp-wizard-text);
+        }
+
+        /*
+         * ==========================================
+         * Alerts
+         * ==========================================
+         */
+
+        .alert {
+            display: block;
+
+            padding: 1rem 1.25rem;
+
+            border-radius: 0.5rem;
+
+            font-size: 0.875rem;
+            line-height: 1.6;
+
+            i {
+                font-size: 1rem;
+            }
+
+            &.alert-info {
+                background: #edf6ff;
+                border-color: #b8d9ff;
+
+                color: #174a7c;
+            }
+
+            &.alert-success {
+                background: #eaf7ef;
+                border-color: #b6dfc4;
+
+                color: #17633a;
+            }
+
+            &.alert-danger {
+                background: #fff0f0;
+                border-color: #f0b8b8;
+
+                color: #a52834;
+            }
+        }
+
+        /*
+         * ==========================================
+         * Review Stage
+         * ==========================================
+         */
+
+        .table-responsive {
+            border-radius: 0.5rem;
+            overflow-x: auto;
+        }
+
+        .table {
+            margin-bottom: 0;
+
+            border-color: var(--pp-wizard-border);
+
+            th {
+                background: #f5f7fb;
+
+                color: var(--pp-wizard-text);
+
+                font-size: 0.875rem;
+                font-weight: 600;
+            }
+
+            td {
+                background: #fff;
+
+                color: var(--pp-wizard-text);
+                font-size: 0.875rem;
+            }
+
+            th,
+            td {
+                padding: 0.875rem 1rem;
+                vertical-align: middle;
+            }
+        }
+
+        /*
+         * Review Summary Cards
+         */
+
+        .card.bg-light {
+            background: #f5f8fc !important;
+
+            border: 1px solid var(--pp-wizard-border);
+
+            border-radius: 0.625rem;
+
+            .card-body {
+                padding: 1.5rem;
+
+                i {
+                    color: var(--pp-wizard-primary) !important;
+                }
+
+                h4 {
+                    color: var(--pp-wizard-muted);
+
+                    font-weight: 600;
+                }
+
+                .display-6 {
+                    color: var(--pp-wizard-text);
+
+                    font-weight: 700;
+                }
+            }
+        }
+
+        /*
+         * ==========================================
+         * Right Sidebar
+         * ==========================================
+         */
+
+        .col-xl-3 {
+            > .card {
+                background: #fff;
+
+                border: 1px solid var(--pp-wizard-border);
+                border-radius: var(--pp-wizard-radius);
+
+                box-shadow: 0 4px 12px rgba(24, 44, 79, 0.04);
+
+                overflow: hidden;
+
+                .card-body {
+                    padding: 1.25rem;
+                }
+
+                h3 {
+                    font-size: 1.125rem;
+                    font-weight: 700;
+
+                    margin-bottom: 1rem;
+                }
+
+                p {
+                    font-size: 0.875rem;
+                    line-height: 1.6;
+                }
+            }
+        }
+
+        /*
+         * ==========================================
+         * Progress Bar
+         * ==========================================
+         */
+
+        .progress {
+            height: 14px;
+
+            background: #dbe4f2;
+
+            border-radius: 999px;
+
+            overflow: hidden;
+
+            .progress-bar {
+                background: linear-gradient(90deg, #0bb6ed, var(--pp-wizard-primary));
+
+                border-radius: 999px;
+
+                transition: width 250ms ease;
+            }
+        }
+
+        /*
+         * ==========================================
+         * Getting Started Checklist
+         * ==========================================
+         */
+
+        .col-xl-3 .card {
+            .fa-circle-check {
+                color: #198754 !important;
+                font-size: 1rem;
+            }
+
+            .fa-circle {
+                color: #8795ab !important;
+                font-size: 1rem;
+            }
+
+            .fa-rocket,
+            .fa-lightbulb {
+                color: var(--pp-wizard-primary) !important;
+            }
+
+            .d-flex.flex-column.gap-3 {
+                > .d-flex {
+                    font-size: 0.875rem;
+                    line-height: 1.5;
+
+                    span {
+                        flex: 1;
+                    }
+                }
+            }
+        }
+
+        /*
+         * ==========================================
+         * Wizard Footer
+         * ==========================================
+         */
+
+        #projectpress-wizard-form {
+            > .d-flex.justify-content-end {
+                padding: 1.25rem 0;
+
+                margin-top: 1rem !important;
+
+                border-top: 1px solid var(--pp-wizard-border);
+            }
+        }
+
+        /*
+         * ==========================================
+         * Buttons
+         * ==========================================
+         */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 0.375rem;
+
+            min-height: 42px;
+
+            padding: 0.625rem 1.25rem;
+
+            border-radius: 0.4375rem;
+
+            font-size: 0.875rem;
+            font-weight: 500;
+
+            text-decoration: none;
+
+            transition:
+                background-color 150ms ease,
+                border-color 150ms ease,
+                color 150ms ease,
+                box-shadow 150ms ease;
+
+            &:focus-visible {
+                outline: 2px solid var(--pp-wizard-primary);
+                outline-offset: 2px;
+            }
+        }
+
+        .btn-primary {
+            background: var(--pp-wizard-primary);
+            border-color: var(--pp-wizard-primary);
+
+            color: #fff;
+
+            &:hover,
+            &:focus-visible {
+                background: var(--pp-wizard-primary-hover);
+                border-color: var(--pp-wizard-primary-hover);
+
+                color: #fff;
+            }
+        }
+
+        .btn-outline-primary {
+            border-color: #a8c8f2;
+
+            background: #f5f9ff;
+            color: var(--pp-wizard-primary);
+
+            &:hover,
+            &:focus-visible {
+                background: var(--pp-wizard-primary);
+                border-color: var(--pp-wizard-primary);
+
+                color: #fff;
+            }
+        }
+
+        .btn-outline-secondary {
+            background: #fff;
+
+            border-color: #aebbd0;
+            color: var(--pp-wizard-text);
+
+            &:hover,
+            &:focus-visible {
+                background: #edf1f7;
+                border-color: #8795ab;
+
+                color: var(--pp-wizard-text);
+            }
+        }
+
+        .btn-success {
+            background: #198754;
+            border-color: #198754;
+
+            color: #fff;
+
+            &:hover,
+            &:focus-visible {
+                background: #146c43;
+                border-color: #146c43;
+
+                color: #fff;
+            }
+        }
+
+        /*
+         * ==========================================
+         * Responsive - Large Tablets
+         * ==========================================
+         */
+
+        @media (max-width: 1199.98px) {
+            .projectpress-wizard-step {
+                min-height: 95px;
+
+                strong {
+                    font-size: 0.8125rem;
+                }
+
+                small {
+                    font-size: 0.6875rem;
+                }
+            }
+
+            .col-xl-3 {
+                margin-top: 1.5rem;
+            }
+        }
+
+        /*
+         * ==========================================
+         * Responsive - Tablets
+         * ==========================================
+         */
+
+        @media (max-width: 991.98px) {
+            .card-header {
+                padding: 1rem !important;
+            }
+
+            .projectpress-wizard-step {
+                min-height: 90px;
+                padding: 0.625rem 0.25rem !important;
+            }
+
+            .card-body {
+                padding: 1.5rem !important;
+            }
+        }
+
+        /*
+         * ==========================================
+         * Responsive - Mobile
+         * ==========================================
+         */
+
+        @media (max-width: 767.98px) {
+            > .d-flex.align-items-start {
+                h1 {
+                    font-size: 1.5rem;
+                }
+
+                .text-primary {
+                    font-size: 1.75rem !important;
+                }
+            }
+
+            .projectpress-wizard-step {
+                min-height: 85px;
+
+                .rounded-circle {
+                    width: 34px !important;
+                    height: 34px !important;
+
+                    font-size: 0.875rem;
+                }
+
+                strong {
+                    font-size: 0.75rem;
+                }
+
+                small {
+                    font-size: 0.6875rem;
+                }
+            }
+
+            .card-body {
+                padding: 1.25rem !important;
+            }
+
+            .card-body > .d-flex.align-items-start {
+                h2 {
+                    font-size: 1.25rem;
+                }
+
+                .text-primary i {
+                    font-size: 1.75rem;
+                }
+            }
+
+            #projectpress-wizard-form {
+                > .d-flex.justify-content-end {
+                    justify-content: stretch !important;
+
+                    .btn {
+                        flex: 1 1 auto;
+                    }
+                }
+            }
+        }
+
+        /*
+         * ==========================================
+         * Responsive - Small Mobile
+         * ==========================================
+         */
+
+        @media (max-width: 575.98px) {
+            .projectpress-wizard-step {
+                min-height: 80px;
+            }
+
+            .card-header {
+                .row {
+                    row-gap: 0.75rem;
+                }
+            }
+
+            .form-control,
+            .form-select {
+                font-size: 1rem;
+            }
+
+            #projectpress-wizard-form {
+                > .d-flex.justify-content-end {
+                    flex-direction: column;
+                    align-items: stretch !important;
+
+                    .btn {
+                        width: 100%;
+                    }
+                }
+            }
+
+            .table {
+                th,
+                td {
+                    padding: 0.625rem;
+                    font-size: 0.8125rem;
+                }
+            }
+        }
+
+        /*
+         * ==========================================
+         * Reduced Motion
+         * ==========================================
+         */
+
+        @media (prefers-reduced-motion: reduce) {
+            .projectpress-wizard-step,
+            .form-control,
+            .form-select,
+            .btn,
+            .progress-bar,
+            .list-group-item {
+                transition: none;
+            }
+        }
+    }
+}

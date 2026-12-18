@@ -52,6 +52,7 @@ final class ProjectHydrator {
 			'start_date' => $data['start_date'],
 			'target_end_date' => $data['target_end_date'],
 			'actual_end_date' => $data['actual_end_date'],
+			'wizard' => $data['wizard'],
 			'created_by' => $data['created_by'],
 			'updated_by' => $data['updated_by'],
 		);

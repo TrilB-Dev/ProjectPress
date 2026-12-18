@@ -91,6 +91,14 @@ final class ProjectValidator {
 			}
 		}
 
+		if ( array_key_exists( 'wizard', $input ) ) {
+			$wizard = absint( $input['wizard'] );
+			if ( ! in_array( $wizard, array( 0, 1, 2, 3, 4, 5, 6, 9 ), true ) ) {
+				return new WP_Error( 'projectpress_invalid_wizard', __( 'An invalid project wizard status was supplied.', 'projectpress' ) );
+			}
+			$clean['wizard'] = $wizard;
+		}
+
 		return $clean;
 	}
 }

@@ -36,4 +36,13 @@ final class ProjectModelTest extends TestCase {
         $this->assertNull( $project->get_start_date() );
         $this->assertNull( $project->get_target_end_date() );
     }
+
+    public function testWizardStatusIsNormalisedAndSerialised(): void {
+        $project = new Project( [ 'name' => 'Wizard', 'wizard' => 4 ] );
+        $this->assertSame( 4, $project->get_wizard() );
+        $this->assertSame( 4, $project->to_array()['wizard'] );
+
+        $invalid = new Project( [ 'name' => 'Wizard', 'wizard' => 8 ] );
+        $this->assertSame( 0, $invalid->get_wizard() );
+    }
 }

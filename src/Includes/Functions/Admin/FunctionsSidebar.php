@@ -128,7 +128,7 @@ final class FunctionsSidebar {
     private static function core_sidebar_groups(): array {
         return [
             "project-manager" => [
-                "label" => __("Project Manager", "projectpress"),
+                "label" => __("Projects", "projectpress"),
                 "icon" => "fa-solid fa-diagram-project",
                 "items" => [
                     [

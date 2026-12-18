@@ -442,6 +442,7 @@ final class ProjectManager extends Manager {
 		$this->register_datatables();
 
 		add_action("admin_post_projectpress_project_save", [$this->global_projects, "handle_global_save"]);
+		add_action("admin_post_projectpress_project_wizard_save", [$this->global_projects, "handle_global_save"]);
 		add_action("admin_post_projectpress_project_archive", [$this->global_projects, "handle_global_archive"]);
 		add_action("admin_post_projectpress_project_restore", [$this->global_projects, "handle_global_restore"]);
 		add_action("admin_post_projectpress_project_delete", [$this->global_projects, "handle_global_delete"]);
@@ -549,10 +550,16 @@ final class ProjectManager extends Manager {
 		}
 
 		$allowed_tabs = ["projects", "clients", "overview", "new", "edit", "categories", "tags", "types", "labels", "fields", "teams"];
+		$allowed_wizard = ["", "new", "continue"];
 		$tab = $this->normalize_route(
 			"" !== $tab ? $tab : RequestHelper::get_key("tab", "projects"),
 			array_combine($allowed_tabs, $allowed_tabs),
 			"projects",
+		);
+		$wizard = $this->normalize_route(
+			"" !== $form ? $form : RequestHelper::get_key("wizard", ""),
+			array_combine($allowed_wizard, $allowed_wizard),
+			"",
 		);
 
 		$this->header();
@@ -560,6 +567,16 @@ final class ProjectManager extends Manager {
 
 		switch ($tab) {
 			case "projects":
+				if ("new" === $wizard) {
+					$this->global_projects->render_project_wizard(0);
+					break;
+				}
+				if ("continue" === $wizard) {
+					$this->global_projects->render_project_wizard(
+						RequestHelper::get_integer("id", 0),
+					);
+					break;
+				}
 				$this->global_projects->render_project_list();
 				break;
 			case "clients":
