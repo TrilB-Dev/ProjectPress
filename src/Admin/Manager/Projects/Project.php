@@ -424,6 +424,10 @@ final class Project {
 		$defaults = Settings::get_group("projects", []);
 
 		$is_new = !$project;
+		$project_error = RequestHelper::get_text("project_error", "");
+		if ("" !== $project_error) {
+			echo '<div class="alert alert-danger">' . esc_html($project_error) . '</div>';
+		}
 
 		$wizard_status = $project
 			? (int) $project->get_wizard()
@@ -900,6 +904,17 @@ final class Project {
 				"page" => "projectpress",
 				"group" => "project-manager",
 				"tab" => "projects",
+			],
+			$base_url
+		);
+
+		$project_overview_url = add_query_arg(
+			[
+				"page" => "projectpress",
+				"group" => "project-manager",
+				"tab" => "projects",
+				"id" => $project_id,
+				"p" => "overview"
 			],
 			$base_url
 		);
@@ -2373,25 +2388,35 @@ final class Project {
 				</div>
 				<!-- Wizard Footer -->
 				<div class="d-flex flex-wrap justify-content-end align-items-center gap-3 mt-4">
-					<a
-						href="<?php echo esc_url($projects_url); ?>"
-						class="btn btn-outline-secondary"
-					>
-						<?php esc_html_e("Cancel", "projectpress"); ?>
-					</a>
+					<?php if ( $is_new ): ?>
+						<?php echo FormFieldHelper::button(
+							__("Cancel", "projectpress"),
+							[
+								"href" => $projects_url,
+								"class" => "btn-outline-secondary",
+							]
+						); ?>
+					<?php elseif (!$is_new ): ?>
+						<?php echo FormFieldHelper::button(
+							__("Cancel", "projectpress"),
+							[
+								"href" => $project_overview_url,
+								"class" => "btn-outline-secondary",
+							]
+						); ?>
+					<?php endif; ?>
 					<?php if (!$is_new && $stage > 1): ?>
-						<a
-							href="<?php echo esc_url(
-								$wizard_url(
+						<?php echo FormFieldHelper::button(
+							FAHelper::icon("arrow-left", ["class" => "me-2", "aria-hidden" => "true"]) .
+								__("Previous", "projectpress"),
+							[
+								"href" => $wizard_url(
 									$project_id,
 									$stage - 1
-								)
-							); ?>"
-							class="btn btn-outline-secondary"
-						>
-							<?php echo FAHelper::icon("arrow-left", ["class" => "me-2", "aria-hidden" => "true"]); ?>
-							<?php esc_html_e("Previous", "projectpress"); ?>
-						</a>
+								),
+								"class" => "btn-outline-secondary",
+							]
+						);?>
 					<?php endif; ?>
 					<?php
 						echo FormFieldHelper::button(
@@ -3003,7 +3028,7 @@ final class Project {
 
         if ($is_wizard_save) {
             if (is_wp_error($result) || !($result instanceof Project)) {
-                $this->redirect_result($result);
+                $this->redirect_wizard_save_error($result, $id);
             }
 
             $wizard_stage = RequestHelper::integer($_POST, "wizard_stage", 1);
@@ -3011,9 +3036,9 @@ final class Project {
             $wizard_action = RequestHelper::key($_POST, "wizard_action", "save_exit");
             $wizard_status = max(absint($result->get_wizard()), $wizard_stage);
 
-            if ("complete" === $wizard_action) {
+            if ("complete" === $wizard_action && 6 === $wizard_stage) {
                 $wizard_status = 9;
-            } elseif ("next" === $wizard_action) {
+            } elseif ("next" === $wizard_action && $wizard_stage < 6) {
                 $wizard_status = max($wizard_status, $wizard_stage);
             }
 
@@ -3022,7 +3047,7 @@ final class Project {
                 ["wizard" => $wizard_status],
             );
             if (is_wp_error($wizard_result)) {
-                $this->redirect_result($wizard_result);
+                $this->redirect_wizard_save_error($wizard_result, absint($result->get_id()));
             }
 
             if ("next" === $wizard_action && $wizard_status < 9) {
@@ -3650,6 +3675,33 @@ final class Project {
             $url = add_query_arg(array_merge(["project_saved" => "1"], $args), $url);
         }
         wp_safe_redirect($url);
+        exit();
+    }
+    /**
+     * Redirect a failed wizard save back to the affected wizard stage.
+     *
+     * @param WP_Error|mixed $result Save result.
+     * @param int $project_id Project ID, or 0 for a new wizard.
+     * @return void
+     * @since 1.0.0
+     */
+    private function redirect_wizard_save_error($result, int $project_id): void {
+        $stage = max(1, min(6, RequestHelper::integer($_POST, "wizard_stage", 1)));
+        $message = is_wp_error($result)
+            ? $result->get_error_message()
+            : __("The project could not be saved.", "projectpress");
+        $url = admin_url("admin.php?page=projectpress&group=project-manager&tab=projects");
+        $args = [
+            "stage" => $stage,
+            "project_error" => rawurlencode($message),
+        ];
+        if ($project_id > 0) {
+            $args["id"] = $project_id;
+            $args["wizard"] = "continue";
+        } else {
+            $args["wizard"] = "new";
+        }
+        wp_safe_redirect(add_query_arg($args, $url));
         exit();
     }
 	/**
