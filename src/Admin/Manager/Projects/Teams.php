@@ -663,6 +663,9 @@ final class Teams {
 															);
 															$user_options = ["" => __("Select a user", "projectpress")];
 															foreach (get_users(["orderby" => "display_name", "fields" => ["ID", "display_name"]]) as $user) {
+																if ($team && absint($team["owner_id"] ?? 0) === absint($user->ID)) {
+																	continue;
+																}
 																$user_options[(string) $user->ID] = $user->display_name;
 															}
 															echo FormFieldHelper::bootstrap_select(
