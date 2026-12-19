@@ -141,10 +141,6 @@ function bindCheckboxSelection(element, instance) {
       } else {
         selected.delete(id);
       }
-      const row = checkbox.closest('tr');
-      if (row && instance.row) {
-        checkbox.checked ? instance.row(row).select() : instance.row(row).deselect();
-      }
       syncCheckboxes();
       dispatchSelection();
       return;
@@ -156,10 +152,6 @@ function bindCheckboxSelection(element, instance) {
         const id = String(checkbox.value || '').trim();
         checkbox.checked = header.checked;
         checkbox.checked ? selected.add(id) : selected.delete(id);
-        const row = checkbox.closest('tr');
-        if (row && instance.row) {
-          checkbox.checked ? instance.row(row).select() : instance.row(row).deselect();
-        }
       });
       header.indeterminate = false;
       dispatchSelection();

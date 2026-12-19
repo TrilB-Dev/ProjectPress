@@ -34,4 +34,13 @@ final class GlobalClassificationTeamUiTest extends TestCase
 		$this->assertStringContainsString('projectpress_classification_delete', $source);
 		$this->assertStringContainsString('projectpress_team_delete', $source);
 	}
+
+	public function testDataTablesUsesCustomCheckboxSelectionWithoutNativeSelect(): void
+	{
+		$source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Functions/Helpers/DataTablesHelper.php');
+		$javascript = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.datatables.js');
+		$this->assertStringNotContainsString('$js_options["select"]', $source);
+		$this->assertStringContainsString('projectpress-row-checkbox', $javascript);
+		$this->assertStringNotContainsString('instance.row(row).select()', $javascript);
+	}
 }

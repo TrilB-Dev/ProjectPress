@@ -521,7 +521,6 @@ final class DataTablesHelper {
      * @return array<string,mixed>
      */
     private static function options(array $options = []): array {
-        $checkbox_selection = !empty($options["checkboxSelection"]);
         $helper_keys = [
             "class",
             "caption",
@@ -555,13 +554,6 @@ final class DataTablesHelper {
         ];
 
         $js_options = array_merge($defaults, $js_options);
-        if ($checkbox_selection) {
-            $js_options["select"] = [
-                "style" => "multi",
-                "selector" => "td:first-child",
-            ];
-        }
-
         return $js_options;
     }
 
