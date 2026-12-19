@@ -2946,7 +2946,7 @@ final class Project {
             $result = $this->projects->create($input);
         }
 
-        if (!is_wp_error($result) && $result instanceof Project) {
+        if (!is_wp_error($result) && $result instanceof DomainProject) {
             foreach ($this->classification_map() as $field => $definition) {
                 if ($is_wizard_save && !array_key_exists($field, $_POST)) {
                     continue;
@@ -3027,7 +3027,7 @@ final class Project {
         }
 
         if ($is_wizard_save) {
-            if (is_wp_error($result) || !($result instanceof Project)) {
+            if (is_wp_error($result) || !($result instanceof DomainProject)) {
                 $this->redirect_wizard_save_error($result, $id);
             }
 
