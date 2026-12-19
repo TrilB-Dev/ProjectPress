@@ -1524,31 +1524,31 @@ final class Project {
 										<div class="col-12">
 											<h3 class="h5">
 												<?php
-												esc_html_e(
-													"Project Team",
-													"projectpress"
-												);
+													esc_html_e(
+														"Project Team",
+														"projectpress"
+													);
 												?>											
 											</h3>
 											<p class="text-secondary">
 												<?php
-												esc_html_e(
-													"Select the team responsible for this project.",
-													"projectpress"
-												);
+													esc_html_e(
+														"Select the team responsible for this project.",
+														"projectpress"
+													);
 												?>											
 											</p>
 											<?php
-											echo FormFieldHelper::bootstrap_select(
-												"project_team_id",
-												[
-													"id" => "projectpress-wizard-team",
-													"data" => $team_choices,
-													"selected" => $selected_team_id,
-													"live_search" => true,
-													"class" => "w-100",
-												]
-											);
+												echo FormFieldHelper::bootstrap_select(
+													"project_team_id",
+													[
+														"id" => "projectpress-wizard-team",
+														"data" => $team_choices,
+														"selected" => $selected_team_id,
+														"live_search" => true,
+														"class" => "w-100",
+													]
+												);
 											?>
 										</div>
 										<!-- Project Members -->
@@ -1556,18 +1556,18 @@ final class Project {
 											<hr>
 											<h3 class="h5">
 												<?php
-												esc_html_e(
-													"Project Members",
-													"projectpress"
-												);
+													esc_html_e(
+														"Project Members",
+														"projectpress"
+													);
 												?>
 											</h3>
 											<p class="text-secondary">
 												<?php
-												esc_html_e(
-													"Choose additional users who will participate in the project.",
-													"projectpress"
-												);
+													esc_html_e(
+														"Choose additional users who will participate in the project.",
+														"projectpress"
+													);
 												?>
 											</p>
 											<div class="row g-2">
@@ -1586,14 +1586,14 @@ final class Project {
 													<div class="col-md-6">
 														<div class="border rounded p-3">
 															<?php
-															echo FormFieldHelper::checkbox(
-																"project_member_ids[]",
-																(string) $user->ID,
-																$user->display_name,
-																[
-																	"id" => "wizard-member-" . $user->ID,
-																]
-															);
+																echo FormFieldHelper::checkbox(
+																	"project_member_ids[]",
+																	(string) $user->ID,
+																	$user->display_name,
+																	[
+																		"id" => "wizard-member-" . $user->ID,
+																	]
+																);
 															?>
 														</div>
 													</div>
@@ -1612,15 +1612,15 @@ final class Project {
 												?>
 											</h3>
 											<?php
-											echo FormFieldHelper::bootstrap_select(
-												"visibility",
-												[
-													"id" => "projectpress-wizard-access",
-													"data" => $visibility_choices,
-													"selected" => $project_visibility,
-													"class" => "w-100",
-												]
-											);
+												echo FormFieldHelper::bootstrap_select(
+													"visibility",
+													[
+														"id" => "projectpress-wizard-access",
+														"data" => $visibility_choices,
+														"selected" => $project_visibility,
+														"class" => "w-100",
+													]
+												);
 											?>
 										</div>
 									</div>
@@ -1651,10 +1651,10 @@ final class Project {
 											<div class="col-12">
 												<h3 class="h5 mb-3">
 													<?php
-													esc_html_e(
-														"Existing Milestones",
-														"projectpress"
-													);
+														esc_html_e(
+															"Existing Milestones",
+															"projectpress"
+														);
 													?>
 												</h3>
 												<div class="list-group">
@@ -1662,9 +1662,9 @@ final class Project {
 														<div class="list-group-item">
 															<?php echo FAHelper::icon("flag", ["class" => "text-primary me-2", "aria-hidden" => "true"]); ?>
 															<?php
-															echo esc_html(
-																$milestone->get_title()
-															);
+																echo esc_html(
+																	$milestone->get_title()
+																);
 															?>
 														</div>
 													<?php endforeach; ?>
@@ -1675,64 +1675,64 @@ final class Project {
 										<div class="col-12">
 											<h3 class="h5 mb-3">
 												<?php
-												esc_html_e(
-													"Add Milestone",
-													"projectpress"
-												);
+													esc_html_e(
+														"Add Milestone",
+														"projectpress"
+													);
 												?>
 											</h3>
 											<div class="row g-3">
 												<div class="col-md-8">
 													<?php
-													echo FormFieldHelper::label(
-														"wizard-milestone-title",
-														__("Milestone Title", "projectpress")
-													);
+														echo FormFieldHelper::label(
+															"wizard-milestone-title",
+															__("Milestone Title", "projectpress")
+														);
 
-													echo FormFieldHelper::text_input(
-														"milestone_title",
-														"",
-														[
-															"id" => "wizard-milestone-title",
-															"class" => "w-100",
-														]
-													);
+														echo FormFieldHelper::text_input(
+															"milestone_title",
+															"",
+															[
+																"id" => "wizard-milestone-title",
+																"class" => "w-100",
+															]
+														);
 													?>
 												</div>
 												<div class="col-md-4">
 													<?php
-													echo FormFieldHelper::label(
-														"wizard-milestone-date",
-														__("Target Date", "projectpress")
-													);
+														echo FormFieldHelper::label(
+															"wizard-milestone-date",
+															__("Target Date", "projectpress")
+														);
 
-													echo FormFieldHelper::input(
-														"milestone_target_date",
-														"",
-														[
-															"id" => "wizard-milestone-date",
-															"type" => "date",
-															"class" => "w-100",
-														]
-													);
+														echo FormFieldHelper::input(
+															"milestone_target_date",
+															"",
+															[
+																"id" => "wizard-milestone-date",
+																"type" => "date",
+																"class" => "w-100",
+															]
+														);
 													?>
 												</div>
 												<div class="col-12">
 													<?php
-													echo FormFieldHelper::label(
-														"wizard-milestone-description",
-														__("Description", "projectpress")
-													);
+														echo FormFieldHelper::label(
+															"wizard-milestone-description",
+															__("Description", "projectpress")
+														);
 
-													echo FormFieldHelper::textarea(
-														"milestone_description",
-														"",
-														[
-															"id" => "wizard-milestone-description",
-															"rows" => 3,
-															"class" => "w-100",
-														]
-													);
+														echo FormFieldHelper::textarea(
+															"milestone_description",
+															"",
+															[
+																"id" => "wizard-milestone-description",
+																"rows" => 3,
+																"class" => "w-100",
+															]
+														);
 													?>
 												</div>
 											</div>
@@ -1753,10 +1753,10 @@ final class Project {
 											<div class="alert alert-info">
 												<?php echo FAHelper::icon("circle-info", ["class" => "me-2", "aria-hidden" => "true"]); ?>
 												<?php
-												esc_html_e(
-													"Create the initial tasks needed to complete your project. Additional tasks can be added later.",
-													"projectpress"
-												);
+													esc_html_e(
+														"Create the initial tasks needed to complete your project. Additional tasks can be added later.",
+														"projectpress"
+													);
 												?>
 											</div>
 										</div>
@@ -1765,11 +1765,11 @@ final class Project {
 											<div class="col-12">
 												<h3 class="h5 mb-3">
 													<?php
-													esc_html_e(
-														"Existing Tasks",
-														"projectpress"
-													);
-													?>
+														esc_html_e(
+															"Existing Tasks",
+															"projectpress"
+														);
+														?>
 												</h3>
 												<div class="list-group">
 													<?php foreach ($tasks as $task): ?>
@@ -1778,16 +1778,16 @@ final class Project {
 															<div class="flex-grow-1">
 																<strong>
 																	<?php
-																	echo esc_html(
-																		$task->get_title()
-																	);
+																		echo esc_html(
+																			$task->get_title()
+																		);
 																	?>
 																</strong>
 																<div class="small text-secondary">
 																	<?php
-																	echo esc_html(
-																		$task->get_status()
-																	);
+																		echo esc_html(
+																			$task->get_status()
+																		);
 																	?>
 																</div>
 															</div>
@@ -1800,83 +1800,83 @@ final class Project {
 										<div class="col-12">
 											<h3 class="h5 mb-3">
 												<?php
-												esc_html_e(
-													"Create Task",
-													"projectpress"
-												);
+													esc_html_e(
+														"Create Task",
+														"projectpress"
+													);
 												?>
 											</h3>
 											<div class="row g-3">
 												<div class="col-12">
 													<?php
-													echo FormFieldHelper::label(
-														"wizard-task-title",
-														__("Task Title", "projectpress")
-													);
+														echo FormFieldHelper::label(
+															"wizard-task-title",
+															__("Task Title", "projectpress")
+														);
 
-													echo FormFieldHelper::text_input(
-														"task_title",
-														"",
-														[
-															"id" => "wizard-task-title",
-															"class" => "w-100",
-														]
-													);
+														echo FormFieldHelper::text_input(
+															"task_title",
+															"",
+															[
+																"id" => "wizard-task-title",
+																"class" => "w-100",
+															]
+														);
 													?>
 												</div>
 												<div class="col-12">
 													<?php
-													echo FormFieldHelper::label(
-														"wizard-task-description",
-														__("Description", "projectpress")
-													);
+														echo FormFieldHelper::label(
+															"wizard-task-description",
+															__("Description", "projectpress")
+														);
 
-													echo FormFieldHelper::textarea(
-														"task_description",
-														"",
-														[
-															"id" => "wizard-task-description",
-															"rows" => 3,
-															"class" => "w-100",
-														]
-													);
+														echo FormFieldHelper::textarea(
+															"task_description",
+															"",
+															[
+																"id" => "wizard-task-description",
+																"rows" => 3,
+																"class" => "w-100",
+															]
+														);
 													?>
 												</div>
 												<div class="col-md-6">
 													<?php
-													echo FormFieldHelper::label(
-														"wizard-task-assignee",
-														__("Assignee", "projectpress")
-													);
+														echo FormFieldHelper::label(
+															"wizard-task-assignee",
+															__("Assignee", "projectpress")
+														);
 
-													echo FormFieldHelper::bootstrap_select(
-														"task_assignee_id",
-														[
-															"id" => "wizard-task-assignee",
-															"data" => $user_choices,
-															"selected" => "",
-															"live_search" => true,
-															"class" => "w-100",
-														]
-													);
+														echo FormFieldHelper::bootstrap_select(
+															"task_assignee_id",
+															[
+																"id" => "wizard-task-assignee",
+																"data" => $user_choices,
+																"selected" => "",
+																"live_search" => true,
+																"class" => "w-100",
+															]
+														);
 													?>
 												</div>
 												<div class="col-md-6">
 													<?php
-													echo FormFieldHelper::label(
-														"wizard-task-due-date",
-														__("Due Date", "projectpress")
-													);
+														echo FormFieldHelper::label(
+															"wizard-task-due-date",
+															__("Due Date", "projectpress")
+														);
 
-													echo FormFieldHelper::input(
-														"task_due_date",
-														"",
-														[
-															"id" => "wizard-task-due-date",
-															"type" => "date",
-															"class" => "w-100",
-														]
-													);
+														echo FormFieldHelper::input(
+															"task_due_date",
+															"",
+															[
+																"id" => "wizard-task-due-date",
+																"type" => "date",
+																"class" => "w-100",
+															]
+														);
 													?>
 												</div>
 											</div>
@@ -1896,48 +1896,48 @@ final class Project {
 										<!-- Project Dates -->
 										<div class="col-md-6">
 											<?php
-											echo FormFieldHelper::label(
-												"wizard-start-date",
-												__("Project Start Date", "projectpress")
-											);
+												echo FormFieldHelper::label(
+													"wizard-start-date",
+													__("Project Start Date", "projectpress")
+												);
 
-											echo FormFieldHelper::input(
-												"start_date",
-												$project_start_date,
-												[
-													"id" => "wizard-start-date",
-													"type" => "date",
-													"class" => "w-100",
-												]
-											);
+												echo FormFieldHelper::input(
+													"start_date",
+													$project_start_date,
+													[
+														"id" => "wizard-start-date",
+														"type" => "date",
+														"class" => "w-100",
+													]
+												);
 											?>
 										</div>
 										<div class="col-md-6">
 											<?php
-											echo FormFieldHelper::label(
-												"wizard-target-date",
-												__("Project Target Date", "projectpress")
-											);
+												echo FormFieldHelper::label(
+													"wizard-target-date",
+													__("Project Target Date", "projectpress")
+												);
 
-											echo FormFieldHelper::input(
-												"target_end_date",
-												$project_target_date,
-												[
-													"id" => "wizard-target-date",
-													"type" => "date",
-													"class" => "w-100",
-												]
-											);
+												echo FormFieldHelper::input(
+													"target_end_date",
+													$project_target_date,
+													[
+														"id" => "wizard-target-date",
+														"type" => "date",
+														"class" => "w-100",
+													]
+												);
 											?>
 										</div>
 										<div class="col-12">
 											<hr>
 											<h3 class="h5">
 												<?php
-												esc_html_e(
-													"Project Calendar",
-													"projectpress"
-												);
+													esc_html_e(
+														"Project Calendar",
+														"projectpress"
+													);
 												?>
 											</h3>
 										</div>
@@ -1945,10 +1945,10 @@ final class Project {
 											<div class="col-12">
 												<div class="alert alert-info">
 													<?php
-													esc_html_e(
-														"Project calendar overrides are disabled. Global calendar settings will be used.",
-														"projectpress"
-													);
+														esc_html_e(
+															"Project calendar overrides are disabled. Global calendar settings will be used.",
+															"projectpress"
+														);
 													?>
 												</div>
 											</div>
@@ -1956,116 +1956,116 @@ final class Project {
 											<!-- Date Format -->
 											<div class="col-md-6">
 												<?php
-												echo FormFieldHelper::label(
-													"wizard-date-format",
-													__("Date Format", "projectpress")
-												);
+													echo FormFieldHelper::label(
+														"wizard-date-format",
+														__("Date Format", "projectpress")
+													);
 
-												echo FormFieldHelper::bootstrap_select(
-													"project_date_format",
-													[
-														"id" => "wizard-date-format",
-														"data" => [
-															"inherit" => __("Inherit WordPress setting", "projectpress"),
-															"F j, Y" => date_i18n("F j, Y"),
-															"Y-m-d" => date_i18n("Y-m-d"),
-															"m/d/Y" => date_i18n("m/d/Y"),
-															"d/m/Y" => date_i18n("d/m/Y"),
-															"d.m.Y" => date_i18n("d.m.Y"),
-															"custom" => __("Custom", "projectpress"),
-														],
-														"selected" => $project_date_format,
-														"class" => "w-100",
-													]
-												);
+													echo FormFieldHelper::bootstrap_select(
+														"project_date_format",
+														[
+															"id" => "wizard-date-format",
+															"data" => [
+																"inherit" => __("Inherit WordPress setting", "projectpress"),
+																"F j, Y" => date_i18n("F j, Y"),
+																"Y-m-d" => date_i18n("Y-m-d"),
+																"m/d/Y" => date_i18n("m/d/Y"),
+																"d/m/Y" => date_i18n("d/m/Y"),
+																"d.m.Y" => date_i18n("d.m.Y"),
+																"custom" => __("Custom", "projectpress"),
+															],
+															"selected" => $project_date_format,
+															"class" => "w-100",
+														]
+													);
 												?>
 											</div>
 											<!-- Time Format -->
 											<div class="col-md-6">
 												<?php
-												echo FormFieldHelper::label(
-													"wizard-time-format",
-													__("Time Format", "projectpress")
-												);
+													echo FormFieldHelper::label(
+														"wizard-time-format",
+														__("Time Format", "projectpress")
+													);
 
-												echo FormFieldHelper::bootstrap_select(
-													"project_time_format",
-													[
-														"id" => "wizard-time-format",
-														"data" => [
-															"inherit" => __("Inherit WordPress setting", "projectpress"),
-															"g:i a" => date_i18n("g:i a"),
-															"H:i" => date_i18n("H:i"),
-															"custom" => __("Custom", "projectpress"),
-														],
-														"selected" => $project_time_format,
-														"class" => "w-100",
-													]
-												);
+													echo FormFieldHelper::bootstrap_select(
+														"project_time_format",
+														[
+															"id" => "wizard-time-format",
+															"data" => [
+																"inherit" => __("Inherit WordPress setting", "projectpress"),
+																"g:i a" => date_i18n("g:i a"),
+																"H:i" => date_i18n("H:i"),
+																"custom" => __("Custom", "projectpress"),
+															],
+															"selected" => $project_time_format,
+															"class" => "w-100",
+														]
+													);
 												?>
 											</div>
 											<!-- Custom Date Format -->
 											<div class="col-md-6">
 												<?php
-												echo FormFieldHelper::label(
-													"wizard-custom-date-format",
-													__("Custom Date Format", "projectpress")
-												);
+													echo FormFieldHelper::label(
+														"wizard-custom-date-format",
+														__("Custom Date Format", "projectpress")
+													);
 
-												echo FormFieldHelper::text_input(
-													"project_date_format_custom",
-													$project_date_format_custom,
-													[
-														"id" => "wizard-custom-date-format",
-														"class" => "w-100",
-													]
-												);
+													echo FormFieldHelper::text_input(
+														"project_date_format_custom",
+														$project_date_format_custom,
+														[
+															"id" => "wizard-custom-date-format",
+															"class" => "w-100",
+														]
+													);
 												?>
 											</div>
 											<!-- Custom Time Format -->
 											<div class="col-md-6">
 												<?php
-												echo FormFieldHelper::label(
-													"wizard-custom-time-format",
-													__("Custom Time Format", "projectpress")
-												);
+													echo FormFieldHelper::label(
+														"wizard-custom-time-format",
+														__("Custom Time Format", "projectpress")
+													);
 
-												echo FormFieldHelper::text_input(
-													"project_time_format_custom",
-													$project_time_format_custom,
-													[
-														"id" => "wizard-custom-time-format",
-														"class" => "w-100",
-													]
-												);
+													echo FormFieldHelper::text_input(
+														"project_time_format_custom",
+														$project_time_format_custom,
+														[
+															"id" => "wizard-custom-time-format",
+															"class" => "w-100",
+														]
+													);
 												?>
 											</div>
 											<!-- Week Start -->
 											<div class="col-md-6">
 												<?php
-												echo FormFieldHelper::label(
-													"wizard-week-start",
-													__("Week Starts On", "projectpress")
-												);
+													echo FormFieldHelper::label(
+														"wizard-week-start",
+														__("Week Starts On", "projectpress")
+													);
 
-												echo FormFieldHelper::bootstrap_select(
-													"project_week_start",
-													[
-														"id" => "wizard-week-start",
-														"data" => [
-															"inherit" => __("Inherit WordPress setting", "projectpress"),
-															"0" => __("Sunday", "projectpress"),
-															"1" => __("Monday", "projectpress"),
-															"2" => __("Tuesday", "projectpress"),
-															"3" => __("Wednesday", "projectpress"),
-															"4" => __("Thursday", "projectpress"),
-															"5" => __("Friday", "projectpress"),
-															"6" => __("Saturday", "projectpress"),
-														],
-														"selected" => $project_week_start,
-														"class" => "w-100",
-													]
-												);
+													echo FormFieldHelper::bootstrap_select(
+														"project_week_start",
+														[
+															"id" => "wizard-week-start",
+															"data" => [
+																"inherit" => __("Inherit WordPress setting", "projectpress"),
+																"0" => __("Sunday", "projectpress"),
+																"1" => __("Monday", "projectpress"),
+																"2" => __("Tuesday", "projectpress"),
+																"3" => __("Wednesday", "projectpress"),
+																"4" => __("Thursday", "projectpress"),
+																"5" => __("Friday", "projectpress"),
+																"6" => __("Saturday", "projectpress"),
+															],
+															"selected" => $project_week_start,
+															"class" => "w-100",
+														]
+													);
 												?>
 											</div>
 											<!-- Working Hours -->

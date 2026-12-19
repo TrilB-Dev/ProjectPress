@@ -631,10 +631,107 @@ final class Teams {
 													<?php foreach ($team_members as $member): ?>
 														<?php $user = get_user_by("id", (int) $member["user_id"]); ?>
 														<?php if ($user): ?>
-															<div><?php echo esc_html($user->display_name); ?> <small class="text-secondary">(<?php echo esc_html($this->humanise((string) $member["member_role"])); ?>)</small></div>
+															<div class="d-flex align-items-center justify-content-between gap-2 py-1">
+																<div>
+																	<strong><?php echo esc_html($user->display_name); ?></strong>
+																	<small class="text-secondary d-block">
+																		<?php echo esc_html($this->humanise((string) $member["member_role"])); ?>
+																		&middot;
+																		<?php echo esc_html($this->humanise((string) $member["member_status"])); ?>
+																	</small>
+																</div>
+																<?php echo FormFieldHelper::button(
+																	__( "Remove", "projectpress" ),
+																	[
+																		"type" => "submit",
+																		"class" => "btn btn-outline-danger btn-sm",
+																		"name" => "member_remove_user_id",
+																		"value" => (string) (int) $member["user_id"],
+																	]
+																); ?>
+															</div>
 														<?php endif; ?>
 													<?php endforeach; ?>
 												<?php endif; ?>
+												<div class="border-top mt-3 pt-3">
+													<div class="row g-2 align-items-end">
+														<div class="col-md-5">
+															<?php
+															echo FormFieldHelper::label(
+																$modal_id . "-member-user",
+																__("User", "projectpress")
+															);
+															$user_options = ["" => __("Select a user", "projectpress")];
+															foreach (get_users(["orderby" => "display_name", "fields" => ["ID", "display_name"]]) as $user) {
+																$user_options[(string) $user->ID] = $user->display_name;
+															}
+															echo FormFieldHelper::bootstrap_select(
+																"member_user_id",
+																[
+																	"id" => $modal_id . "-member-user",
+																	"data" => $user_options,
+																	"selected" => "",
+																	"live_search" => true,
+																	"width" => "100%",
+																]
+															);
+															?>
+														</div>
+														<div class="col-md-3">
+															<?php
+															echo FormFieldHelper::label(
+																$modal_id . "-member-role",
+																__("Role", "projectpress")
+															);
+															echo FormFieldHelper::bootstrap_select(
+																"member_role",
+																[
+																	"id" => $modal_id . "-member-role",
+																	"data" => [
+																		"manager" => __("Manager", "projectpress"),
+																		"member" => __("Member", "projectpress"),
+																		"viewer" => __("Viewer", "projectpress"),
+																	],
+																	"selected" => "member",
+																	"width" => "100%",
+																]
+															);
+															?>
+														</div>
+														<div class="col-md-2">
+															<?php
+															echo FormFieldHelper::label(
+																$modal_id . "-member-status",
+																__("Status", "projectpress")
+															);
+															echo FormFieldHelper::bootstrap_select(
+																"member_status",
+																[
+																	"id" => $modal_id . "-member-status",
+																	"data" => [
+																		"active" => __("Active", "projectpress"),
+																		"inactive" => __("Inactive", "projectpress"),
+																		"invited" => __("Invited", "projectpress"),
+																	],
+																	"selected" => "active",
+																	"width" => "100%",
+																]
+															);
+															?>
+														</div>
+														<div class="col-md-2">
+															<?php echo FormFieldHelper::button(
+																__( "Save", "projectpress" ),
+																[
+																	"type" => "submit",
+																	"class" => "btn btn-primary w-100",
+																	"name" => "member_action",
+																	"value" => "save",
+																]
+															); ?>
+														</div>
+													</div>
+												</div>
 											</td>
 										</tr>
 										<tr>
@@ -730,6 +827,19 @@ final class Teams {
         $result = $team_id > 0
             ? $this->service->update($team_id, $input)
             : $this->service->create($input);
+        if (!is_wp_error($result) && $team_id > 0) {
+            $remove_user_id = RequestHelper::integer($_POST, "member_remove_user_id", 0);
+            if ($remove_user_id > 0) {
+                $result = $this->service->remove_member($team_id, $remove_user_id);
+            } elseif ("save" === RequestHelper::key($_POST, "member_action", "")) {
+                $result = $this->service->add_member(
+                    $team_id,
+                    RequestHelper::integer($_POST, "member_user_id", 0),
+                    RequestHelper::key($_POST, "member_role", "member"),
+                    RequestHelper::key($_POST, "member_status", "active"),
+                );
+            }
+        }
         $this->redirect_global($result);
     }
     /**

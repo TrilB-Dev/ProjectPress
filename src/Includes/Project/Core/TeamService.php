@@ -183,7 +183,7 @@ final class TeamService {
      * @return true|WP_Error True on success or WP_Error on failure.
      * @since 1.0.0
      */
-    public function add_member(int $team_id, int $user_id, string $role = "member") {
+    public function add_member(int $team_id, int $user_id, string $role = "member", string $status = "active") {
         if (!$this->can_manage()) {
             return new WP_Error(
                 "projectpress_team_forbidden",
@@ -206,7 +206,14 @@ final class TeamService {
                 __("The team member role is invalid.", "projectpress"),
             );
         }
-        if (!$this->repository->add_member($team_id, $user_id, $role)) {
+        $status = sanitize_key($status);
+        if (!in_array($status, ["active", "inactive", "invited"], true)) {
+            return new WP_Error(
+                "projectpress_team_member_status_invalid",
+                __("The team member status is invalid.", "projectpress"),
+            );
+        }
+        if (!$this->repository->add_member($team_id, $user_id, $role, $status)) {
             return new WP_Error(
                 "projectpress_team_member_failed",
                 __("The team member could not be saved.", "projectpress"),

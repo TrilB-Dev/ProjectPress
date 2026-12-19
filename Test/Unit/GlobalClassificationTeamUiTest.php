@@ -22,6 +22,10 @@ final class GlobalClassificationTeamUiTest extends TestCase
 		$this->assertStringContainsString('DataTablesHelper::table', $source);
 		$this->assertStringContainsString('projectpress-team-create-modal', $source);
 		$this->assertStringContainsString('projectpress_team_delete', $source);
+		$this->assertStringContainsString('member_user_id', $source);
+		$this->assertStringContainsString('member_remove_user_id', $source);
+		$this->assertStringContainsString('member_role', $source);
+		$this->assertStringContainsString('member_status', $source);
 	}
 
 	public function testClassificationAndTeamHandlersAreRegistered(): void
