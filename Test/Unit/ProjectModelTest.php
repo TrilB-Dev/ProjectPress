@@ -45,4 +45,13 @@ final class ProjectModelTest extends TestCase {
         $invalid = new Project( [ 'name' => 'Wizard', 'wizard' => 8 ] );
         $this->assertSame( 0, $invalid->get_wizard() );
     }
+
+    public function testWizardMilestoneRepeaterAndSaveHookExist(): void {
+        $project_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Project.php');
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $this->assertStringContainsString('data-projectpress-milestone-repeater', $project_source);
+        $this->assertStringContainsString('wizard_milestones', $project_source);
+        $this->assertStringContainsString('data-projectpress-milestone-add', $javascript_source);
+        $this->assertStringContainsString('data-projectpress-milestone-remove', $javascript_source);
+    }
 }

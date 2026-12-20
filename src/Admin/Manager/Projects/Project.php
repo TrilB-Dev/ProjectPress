@@ -21,6 +21,8 @@ use ProjectPress\Includes\Project\Core\ProjectService;
 use ProjectPress\Includes\Project\Core\ProjectSettingsRepository;
 use ProjectPress\Includes\Project\Core\TeamRepository;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
+use ProjectPress\Includes\Project\Work\MilestoneRepository;
+use ProjectPress\Includes\Project\Work\MilestoneService;
 use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 use ProjectPress\Admin\Manager\Projects\Backlog;
 use ProjectPress\Admin\Manager\Projects\Collaboration;
@@ -1681,60 +1683,110 @@ final class Project {
 													);
 												?>
 											</h3>
-											<div class="row g-3">
-												<div class="col-md-8">
-													<?php
-														echo FormFieldHelper::label(
-															"wizard-milestone-title",
-															__("Milestone Title", "projectpress")
-														);
-
-														echo FormFieldHelper::text_input(
-															"milestone_title",
-															"",
-															[
-																"id" => "wizard-milestone-title",
-																"class" => "w-100",
-															]
-														);
-													?>
+											<div
+												class="accordion"
+												id="wizard-milestone-repeater"
+												data-projectpress-milestone-repeater
+											>
+												<div
+													class="accordion-item"
+													data-projectpress-milestone-item
+												>
+													<h2 class="accordion-header">
+														<button
+															class="accordion-button"
+															type="button"
+															data-bs-toggle="collapse"
+															data-bs-target="#wizard-milestone-1"
+															aria-expanded="true"
+															aria-controls="wizard-milestone-1"
+														>
+															<?php esc_html_e("Milestone 1", "projectpress"); ?>
+														</button>
+													</h2>
+													<div
+														id="wizard-milestone-1"
+														class="accordion-collapse collapse show"
+														data-bs-parent="#wizard-milestone-repeater"
+													>
+														<div class="accordion-body">
+															<div class="row g-3">
+																<div class="col-md-8">
+																	<?php
+																		echo FormFieldHelper::label(
+																			"wizard-milestone-title-1",
+																			__("Milestone Title", "projectpress")
+																		);
+																		echo FormFieldHelper::text_input(
+																			"wizard_milestones[0][title]",
+																			"",
+																			[
+																				"id" => "wizard-milestone-title-1",
+																				"class" => "w-100",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-md-4">
+																	<?php
+																		echo FormFieldHelper::label(
+																			"wizard-milestone-date-1",
+																			__("Target Date", "projectpress")
+																		);
+																		echo FormFieldHelper::input(
+																			"wizard_milestones[0][target_date]",
+																			"",
+																			[
+																				"id" => "wizard-milestone-date-1",
+																				"type" => "date",
+																				"class" => "w-100",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-12">
+																	<?php
+																		echo FormFieldHelper::label(
+																			"wizard-milestone-description-1",
+																			__("Description", "projectpress")
+																		);
+																		echo FormFieldHelper::textarea(
+																			"wizard_milestones[0][description]",
+																			"",
+																			[
+																				"id" => "wizard-milestone-description-1",
+																				"rows" => 3,
+																				"class" => "w-100",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-12 d-flex justify-content-end">
+																	<?php echo FormFieldHelper::button(
+																		FAHelper::icon("trash") . " " . __("Remove", "projectpress"),
+																		[
+																			"type" => "button",
+																			"class" => "btn btn-outline-danger btn-sm",
+																			"data-projectpress-milestone-remove" => "true",
+																			"raw" => true,
+																		]
+																	); ?>
+																</div>
+															</div>
+														</div>
+													</div>
 												</div>
-												<div class="col-md-4">
-													<?php
-														echo FormFieldHelper::label(
-															"wizard-milestone-date",
-															__("Target Date", "projectpress")
-														);
-
-														echo FormFieldHelper::input(
-															"milestone_target_date",
-															"",
-															[
-																"id" => "wizard-milestone-date",
-																"type" => "date",
-																"class" => "w-100",
-															]
-														);
-													?>
-												</div>
-												<div class="col-12">
-													<?php
-														echo FormFieldHelper::label(
-															"wizard-milestone-description",
-															__("Description", "projectpress")
-														);
-
-														echo FormFieldHelper::textarea(
-															"milestone_description",
-															"",
-															[
-																"id" => "wizard-milestone-description",
-																"rows" => 3,
-																"class" => "w-100",
-															]
-														);
-													?>
-												</div>
+											</div>
+											<div class="d-flex justify-content-end mt-3">
+												<?php echo FormFieldHelper::button(
+													FAHelper::icon("plus") . " " . __("Add Another Milestone", "projectpress"),
+													[
+														"type" => "button",
+														"class" => "btn btn-outline-primary",
+														"data-projectpress-milestone-add" => "true",
+														"raw" => true,
+													]
+												); ?>
 											</div>
 										</div>
 									</div>
@@ -3022,6 +3074,47 @@ final class Project {
                 ];
                 foreach ($calendar_values as $setting_key => $setting_value) {
                     $this->project_settings->save($result->get_id(), $setting_key, (string) $setting_value);
+                }
+            }
+
+            if ($is_wizard_save && 3 === $wizard_stage) {
+                $milestone_repository = new MilestoneRepository();
+                $milestone_service = new MilestoneService(
+                    $milestone_repository,
+                    $this->projects->repository(),
+                    $this->permissions,
+                );
+                $milestone_rows = RequestHelper::array($_POST, "wizard_milestones", []);
+                $default_milestone_status = sanitize_key(
+                    (string) (Settings::get_group(Settings::WORK, [])["default_milestone_status"] ?? "planned")
+                );
+                $existing_milestone_titles = [];
+                foreach ($milestone_repository->for_project($result->get_id()) as $existing_milestone) {
+                    $existing_milestone_titles[] = sanitize_title($existing_milestone->get_title());
+                }
+                foreach ($milestone_rows as $milestone_row) {
+                    if (!is_array($milestone_row)) {
+                        continue;
+                    }
+                    $title = sanitize_text_field(wp_unslash((string) ($milestone_row["title"] ?? "")));
+                    if ("" === $title) {
+                        continue;
+                    }
+                    $title_key = sanitize_title($title);
+                    if (in_array($title_key, $existing_milestone_titles, true)) {
+                        continue;
+                    }
+                    $milestone_result = $milestone_service->create($result->get_id(), [
+                        "title" => $title,
+                        "description" => sanitize_textarea_field(wp_unslash((string) ($milestone_row["description"] ?? ""))),
+                        "status" => $default_milestone_status,
+                        "target_date" => sanitize_text_field(wp_unslash((string) ($milestone_row["target_date"] ?? ""))),
+                    ]);
+                    if (is_wp_error($milestone_result)) {
+                        $result = $milestone_result;
+                        break;
+                    }
+                    $existing_milestone_titles[] = $title_key;
                 }
             }
         }
