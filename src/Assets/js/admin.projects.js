@@ -206,6 +206,8 @@
 				return;
 			}
 			const clone = first.cloneNode(true);
+			const cloneNumber = items.length + 1;
+			const cloneCollapseId = `wizard-milestone-${cloneNumber}`;
 			clone.querySelectorAll('input, textarea').forEach((field) => {
 				field.value = '';
 				field.checked = false;
@@ -213,9 +215,12 @@
 			const collapse = clone.querySelector('.accordion-collapse');
 			collapse.classList.remove('show');
 			collapse.classList.add('collapse');
+			collapse.id = cloneCollapseId;
 			const button = clone.querySelector('.accordion-button');
 			button.classList.add('collapsed');
 			button.setAttribute('aria-expanded', 'false');
+			button.setAttribute('aria-controls', cloneCollapseId);
+			button.dataset.bsTarget = `#${cloneCollapseId}`;
 			milestoneRepeater.appendChild(clone);
 			renumberMilestones();
 			window.requestAnimationFrame(renumberMilestones);
@@ -330,6 +335,8 @@
 				return;
 			}
 			const clone = first.cloneNode(true);
+			const cloneNumber = items.length + 1;
+			const cloneCollapseId = `wizard-task-${cloneNumber}`;
 			clone.querySelectorAll('input, textarea').forEach((field) => {
 				field.value = '';
 				field.checked = false;
@@ -340,9 +347,12 @@
 			const collapse = clone.querySelector('.accordion-collapse');
 			collapse.classList.remove('show');
 			collapse.classList.add('collapse');
+			collapse.id = cloneCollapseId;
 			const button = clone.querySelector('.accordion-button');
 			button.classList.add('collapsed');
 			button.setAttribute('aria-expanded', 'false');
+			button.setAttribute('aria-controls', cloneCollapseId);
+			button.dataset.bsTarget = `#${cloneCollapseId}`;
 			taskRepeater.appendChild(clone);
 			renumberTasks();
 			window.requestAnimationFrame(renumberTasks);
