@@ -6,6 +6,7 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
@@ -1273,7 +1274,7 @@ final class Project {
 										</div>
 										<!-- Advanced Options -->
 										<div class="col-12 mt-4">
-											<div class="accordion" id="wizard-advanced-accordion">
+											<div class="accordion wizard-accordion" id="wizard-advanced-accordion">
 												<div class="accordion-item border rounded">
 													<h3 class="accordion-header">
 														<button
@@ -1684,7 +1685,7 @@ final class Project {
 												?>
 											</h3>
 											<div
-												class="accordion"
+												class="accordion wizard-accordion"
 												id="wizard-milestone-repeater"
 												data-projectpress-milestone-repeater
 											>
