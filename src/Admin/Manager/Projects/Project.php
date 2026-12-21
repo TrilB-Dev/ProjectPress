@@ -1694,7 +1694,12 @@ final class Project {
 																			<?php echo FormFieldHelper::text_input(
 																				"wizard_existing_milestones[" . absint($milestone->get_id()) . "][title]",
 																				$milestone->get_title(),
-																				["id" => $collapse_id . "-title", "class" => "w-100"]
+																				[
+																					"id" => $collapse_id . "-title", 
+																					"class" => "w-100", 
+																					"data-projectpress-milestone-title" => "true"
+																					
+																				]
 																			); ?>
 																		</div>
 																		<div class="col-md-4">
@@ -1702,7 +1707,11 @@ final class Project {
 																			<?php echo FormFieldHelper::input(
 																				"wizard_existing_milestones[" . absint($milestone->get_id()) . "][target_date]",
 																				$target_date,
-																				["id" => $collapse_id . "-date", "type" => "date", "class" => "w-100"]
+																				[
+																					"id" => $collapse_id . "-date", 
+																					"type" => "date", 
+																					"class" => "w-100"
+																				]
 																			); ?>
 																		</div>
 																		<div class="col-12">
@@ -1710,7 +1719,11 @@ final class Project {
 																			<?php echo FormFieldHelper::textarea(
 																				"wizard_existing_milestones[" . absint($milestone->get_id()) . "][description]",
 																				(string) $milestone->get("description", ""),
-																				["id" => $collapse_id . "-description", "rows" => 3, "class" => "w-100"]
+																				[
+																					"id" => $collapse_id . "-description", 
+																					"rows" => 3, 
+																					"class" => "w-100"
+																				]
 																			); ?>
 																		</div>
 																	</div>
@@ -1771,6 +1784,7 @@ final class Project {
 																			[
 																				"id" => "wizard-milestone-title-1",
 																				"class" => "w-100",
+																				"data-projectpress-milestone-title" => "true",
 																			]
 																		);
 																	?>
@@ -1916,7 +1930,11 @@ final class Project {
 																					<?php echo FormFieldHelper::text_input(
 																						"wizard_existing_tasks[" . absint($task->get_id()) . "][title]",
 																						$task->get_title(),
-																						["id" => $collapse_id . "-title", "class" => "w-100"]
+																						[
+																							"id" => $collapse_id . "-title", 
+																							"class" => "w-100", 
+																							"data-projectpress-task-title" => "true"
+																						]
 																					); ?>
 																				</div>
 																				<div class="col-12">
@@ -1924,14 +1942,24 @@ final class Project {
 																					<?php echo FormFieldHelper::textarea(
 																						"wizard_existing_tasks[" . absint($task->get_id()) . "][description]",
 																						$task->get_description(),
-																						["id" => $collapse_id . "-description", "rows" => 3, "class" => "w-100"]
+																						[
+																							"id" => $collapse_id . "-description", 
+																							"rows" => 3, 
+																							"class" => "w-100"
+																						]
 																					); ?>
 																				</div>
 																				<div class="col-md-4">
 																					<?php echo FormFieldHelper::label($collapse_id . "-assignee", __("Assignee", "projectpress")); ?>
 																					<?php echo FormFieldHelper::bootstrap_select(
 																						"wizard_existing_tasks[" . absint($task->get_id()) . "][assignee_id]",
-																						["id" => $collapse_id . "-assignee", "data" => $user_choices, "selected" => (string) ($task->get_assignee_id() ?? ""), "live_search" => true, "class" => "w-100"]
+																						[
+																							"id" => $collapse_id . "-assignee", 
+																							"data" => $user_choices, 
+																							"selected" => (string) ($task->get_assignee_id() ?? ""), 
+																							"live_search" => true, 
+																							"class" => "w-100"
+																						]
 																					); ?>
 																				</div>
 																				<div class="col-md-4">
@@ -1939,21 +1967,37 @@ final class Project {
 																					<?php echo FormFieldHelper::input(
 																						"wizard_existing_tasks[" . absint($task->get_id()) . "][due_date]",
 																						$task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "",
-																						["id" => $collapse_id . "-due", "type" => "date", "class" => "w-100"]
+																						[
+																							"id" => $collapse_id . "-due", 
+																							"type" => "date", 
+																							"class" => "w-100"
+																						]
 																					); ?>
 																				</div>
 																				<div class="col-md-4">
 																					<?php echo FormFieldHelper::label($collapse_id . "-milestone", __("Parent Milestone", "projectpress")); ?>
 																					<?php echo FormFieldHelper::bootstrap_select(
 																						"wizard_existing_tasks[" . absint($task->get_id()) . "][milestone_id]",
-																						["id" => $collapse_id . "-milestone", "data" => $milestone_choices, "selected" => (string) ($task->get_milestone_id() ?? ""), "live_search" => true, "class" => "w-100"]
+																						[
+																							"id" => $collapse_id . "-milestone", 
+																							"data" => $milestone_choices, 
+																							"selected" => (string) ($task->get_milestone_id() ?? ""), 
+																							"live_search" => true, 
+																							"class" => "w-100"
+																						]
 																					); ?>
 																				</div>
 																				<div class="col-12">
 																					<?php echo FormFieldHelper::label($collapse_id . "-parent", __("Parent Task", "projectpress")); ?>
 																					<?php echo FormFieldHelper::bootstrap_select(
 																						"wizard_existing_tasks[" . absint($task->get_id()) . "][parent_task_id]",
-																						["id" => $collapse_id . "-parent", "data" => $task_parent_choices, "selected" => (string) ($task->get_parent_task_id() ?? ""), "live_search" => true, "class" => "w-100"]
+																						[
+																							"id" => $collapse_id . "-parent", 
+																							"data" => $task_parent_choices, 
+																							"selected" => (string) ($task->get_parent_task_id() ?? ""), 
+																							"live_search" => true, 
+																							"class" => "w-100"
+																						]
 																					); ?>
 																				</div>
 																			</div>

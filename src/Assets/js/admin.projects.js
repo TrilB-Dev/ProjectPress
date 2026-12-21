@@ -173,11 +173,12 @@
 				const number = index + 1;
 				const collapse = item.querySelector('.accordion-collapse');
 				const button = item.querySelector('.accordion-button');
+				const titleInput = item.querySelector('[data-projectpress-milestone-title]');
 				const collapseId = `wizard-milestone-${number}`;
 				collapse.id = collapseId;
 				button.dataset.bsTarget = `#${collapseId}`;
 				button.setAttribute('aria-controls', collapseId);
-				button.textContent = `Milestone ${number}`;
+				button.textContent = titleInput?.value.trim() || `Milestone ${number}`;
 				item.querySelectorAll('input, textarea').forEach((field) => {
 					const name = field.getAttribute('name');
 					if (!name) {
@@ -232,6 +233,18 @@
 			}
 			remove.closest('[data-projectpress-milestone-item]')?.remove();
 			renumberMilestones();
+		});
+
+		milestoneRepeater.addEventListener('input', (event) => {
+			if (event.target.matches('[data-projectpress-milestone-title]')) {
+				renumberMilestones();
+			}
+		});
+
+		milestoneRepeater.addEventListener('change', (event) => {
+			if (event.target.matches('[data-projectpress-milestone-title]')) {
+				renumberMilestones();
+			}
 		});
 
 		renumberMilestones();
@@ -361,6 +374,35 @@
 
 		renumberTasks();
 	}
+
+	const bindExistingAccordionTitles = (accordionSelector, titleSelector, fallbackPrefix) => {
+		document.querySelectorAll(accordionSelector).forEach((accordion) => {
+			accordion.querySelectorAll('.accordion-item').forEach((item, index) => {
+				const button = item.querySelector('.accordion-button');
+				const titleInput = item.querySelector(titleSelector);
+				if (!button || !titleInput) {
+					return;
+				}
+				const updateHeader = () => {
+					button.textContent = titleInput.value.trim() || `${fallbackPrefix} ${index + 1}`;
+				};
+				titleInput.addEventListener('input', updateHeader);
+				titleInput.addEventListener('change', updateHeader);
+				updateHeader();
+			});
+		});
+	};
+
+	bindExistingAccordionTitles(
+		'#wizard-existing-milestones',
+		'[data-projectpress-milestone-title]',
+		'Milestone',
+	);
+	bindExistingAccordionTitles(
+		'#wizard-existing-tasks',
+		'[data-projectpress-task-title]',
+		'Task',
+	);
 
 	/**
 	 * Team and classification delete actions.
