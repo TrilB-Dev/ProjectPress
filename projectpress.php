@@ -32,7 +32,7 @@ if ( ! defined( 'WPINC' ) ) {
  *
  * @since 1.0.0
  */
-define( 'PROJECTPRESS_VERSION', '1.0.0' );
+define( 'PROJECTPRESS_VERSION', '1.0.1' );
 define( 'PROJECTPRESS_NAME', 'projectpress' );
 define( 'PROJECTPRESS_DEFAULT_LANGUAGE', 'en_GB' );
 define( 'PROJECTPRESS_FILE', __FILE__ );

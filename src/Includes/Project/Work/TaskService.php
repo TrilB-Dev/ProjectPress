@@ -210,6 +210,14 @@ final class TaskService {
             }
             $data["due_date"] = "" === $value ? null : gmdate("Y-m-d H:i:s", strtotime($value));
         }
+        if (array_key_exists("milestone_id", $input)) {
+            $id = absint($input["milestone_id"]);
+            $data["milestone_id"] = $id ?: null;
+        }
+        if (array_key_exists("parent_task_id", $input)) {
+            $id = absint($input["parent_task_id"]);
+            $data["parent_task_id"] = $id ?: null;
+        }
         return $data;
     }
 }

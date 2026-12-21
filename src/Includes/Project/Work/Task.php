@@ -103,6 +103,20 @@ final class Task {
         return "" === $v ? null : $v;
     }
     /**
+     * Get milestone ID.
+     */
+    public function get_milestone_id(): ?int {
+        $id = absint($this->data["milestone_id"] ?? 0);
+        return $id ?: null;
+    }
+    /**
+     * Get parent task ID.
+     */
+    public function get_parent_task_id(): ?int {
+        $id = absint($this->data["parent_task_id"] ?? 0);
+        return $id ?: null;
+    }
+    /**
      * To array.
      *
      * @return array

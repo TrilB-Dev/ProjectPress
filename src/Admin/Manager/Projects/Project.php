@@ -24,6 +24,8 @@ use ProjectPress\Includes\Project\Core\TeamRepository;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Project\Work\MilestoneRepository;
 use ProjectPress\Includes\Project\Work\MilestoneService;
+use ProjectPress\Includes\Project\Work\TaskRepository;
+use ProjectPress\Includes\Project\Work\TaskService;
 use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 use ProjectPress\Admin\Manager\Projects\Backlog;
 use ProjectPress\Admin\Manager\Projects\Collaboration;
@@ -1859,79 +1861,153 @@ final class Project {
 													);
 												?>
 											</h3>
-											<div class="row g-3">
-												<div class="col-12">
-													<?php
-														echo FormFieldHelper::label(
-															"wizard-task-title",
-															__("Task Title", "projectpress")
-														);
-
-														echo FormFieldHelper::text_input(
-															"task_title",
-															"",
-															[
-																"id" => "wizard-task-title",
-																"class" => "w-100",
-															]
-														);
-													?>
+											<div
+												class="accordion"
+												id="wizard-task-repeater"
+												data-projectpress-task-repeater
+											>
+												<div class="accordion-item" data-projectpress-task-item>
+													<h2 class="accordion-header">
+														<button
+															class="accordion-button"
+															type="button"
+															data-bs-toggle="collapse"
+															data-bs-target="#wizard-task-1"
+															aria-expanded="true"
+															aria-controls="wizard-task-1"
+														>
+															<?php esc_html_e("Task 1", "projectpress"); ?>
+														</button>
+													</h2>
+													<div
+														id="wizard-task-1"
+														class="accordion-collapse collapse show"
+														data-bs-parent="#wizard-task-repeater"
+													>
+														<div class="accordion-body">
+															<div class="row g-3">
+																<div class="col-12">
+																	<?php
+																		echo FormFieldHelper::label("wizard-task-title-1", __("Task Title", "projectpress"));
+																		echo FormFieldHelper::text_input(
+																			"wizard_tasks[0][title]",
+																			"",
+																			[
+																				"id" => "wizard-task-title-1",
+																				"class" => "w-100",
+																				"data-projectpress-task-title" => "true",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-12">
+																	<?php
+																		echo FormFieldHelper::label("wizard-task-description-1", __("Description", "projectpress"));
+																		echo FormFieldHelper::textarea(
+																			"wizard_tasks[0][description]",
+																			"",
+																			[
+																				"id" => "wizard-task-description-1",
+																				"rows" => 3,
+																				"class" => "w-100",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-md-4">
+																	<?php
+																		echo FormFieldHelper::label("wizard-task-assignee-1", __("Assignee", "projectpress"));
+																		echo FormFieldHelper::bootstrap_select(
+																			"wizard_tasks[0][assignee_id]",
+																			[
+																				"id" => "wizard-task-assignee-1",
+																				"data" => $user_choices,
+																				"selected" => "",
+																				"live_search" => true,
+																				"class" => "w-100",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-md-4">
+																	<?php
+																		echo FormFieldHelper::label("wizard-task-due-date-1", __("Due Date", "projectpress"));
+																		echo FormFieldHelper::input(
+																			"wizard_tasks[0][due_date]",
+																			"",
+																			[
+																				"id" => "wizard-task-due-date-1",
+																				"type" => "date",
+																				"class" => "w-100",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-md-4">
+																	<?php
+																		$milestone_choices = ["" => __("No parent milestone", "projectpress")];
+																		foreach ($milestones as $milestone) {
+																			$milestone_choices[(string) $milestone->get_id()] = $milestone->get_title();
+																		}
+																		echo FormFieldHelper::label("wizard-task-milestone-1", __("Parent Milestone", "projectpress"));
+																		echo FormFieldHelper::bootstrap_select(
+																			"wizard_tasks[0][milestone_id]",
+																			[
+																				"id" => "wizard-task-milestone-1",
+																				"data" => $milestone_choices,
+																				"selected" => "",
+																				"live_search" => true,
+																				"class" => "w-100",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-12">
+																	<?php
+																		$task_parent_choices = ["" => __("No parent task", "projectpress")];
+																		foreach ($tasks as $saved_task) {
+																			$task_parent_choices[(string) $saved_task->get_id()] = $saved_task->get_title();
+																		}
+																		echo FormFieldHelper::label("wizard-task-parent-1", __("Parent Task", "projectpress"));
+																		echo FormFieldHelper::bootstrap_select(
+																			"wizard_tasks[0][parent_task_key]",
+																			[
+																				"id" => "wizard-task-parent-1",
+																				"data" => $task_parent_choices,
+																				"selected" => "",
+																				"live_search" => true,
+																				"class" => "w-100",
+																				"data-projectpress-task-parent" => "true",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-12 d-flex justify-content-end">
+																	<?php echo FormFieldHelper::button(
+																		FAHelper::icon("trash") . " " . __("Remove", "projectpress"),
+																		[
+																			"type" => "button",
+																			"class" => "btn btn-outline-danger btn-sm",
+																			"data-projectpress-task-remove" => "true",
+																			"raw" => true,
+																		]
+																	); ?>
+																</div>
+															</div>
+														</div>
+													</div>
 												</div>
-												<div class="col-12">
-													<?php
-														echo FormFieldHelper::label(
-															"wizard-task-description",
-															__("Description", "projectpress")
-														);
-
-														echo FormFieldHelper::textarea(
-															"task_description",
-															"",
-															[
-																"id" => "wizard-task-description",
-																"rows" => 3,
-																"class" => "w-100",
-															]
-														);
-													?>
-												</div>
-												<div class="col-md-6">
-													<?php
-														echo FormFieldHelper::label(
-															"wizard-task-assignee",
-															__("Assignee", "projectpress")
-														);
-
-														echo FormFieldHelper::bootstrap_select(
-															"task_assignee_id",
-															[
-																"id" => "wizard-task-assignee",
-																"data" => $user_choices,
-																"selected" => "",
-																"live_search" => true,
-																"class" => "w-100",
-															]
-														);
-													?>
-												</div>
-												<div class="col-md-6">
-													<?php
-														echo FormFieldHelper::label(
-															"wizard-task-due-date",
-															__("Due Date", "projectpress")
-														);
-
-														echo FormFieldHelper::input(
-															"task_due_date",
-															"",
-															[
-																"id" => "wizard-task-due-date",
-																"type" => "date",
-																"class" => "w-100",
-															]
-														);
-													?>
-												</div>
+											</div>
+											<div class="d-flex justify-content-end mt-3">
+												<?php echo FormFieldHelper::button(
+													FAHelper::icon("plus") . " " . __("Add Another Task", "projectpress"),
+													[
+														"type" => "button",
+														"class" => "btn btn-outline-primary",
+														"data-projectpress-task-add" => "true",
+														"raw" => true,
+													]
+												); ?>
 											</div>
 										</div>
 									</div>
@@ -3116,6 +3192,63 @@ final class Project {
                         break;
                     }
                     $existing_milestone_titles[] = $title_key;
+                }
+            }
+
+            if ($is_wizard_save && 4 === $wizard_stage) {
+                $task_repository = new TaskRepository();
+                $task_service = new TaskService(
+                    $task_repository,
+                    $this->projects->repository(),
+                    $this->permissions,
+                );
+                $task_rows = RequestHelper::array($_POST, "wizard_tasks", []);
+                $existing_task_titles = [];
+                foreach ($task_repository->for_project($result->get_id()) as $existing_task) {
+                    $existing_task_titles[] = sanitize_title($existing_task->get_title());
+                }
+                $created_task_keys = [];
+                foreach ($task_rows as $index => $task_row) {
+                    if (!is_array($task_row)) {
+                        continue;
+                    }
+                    $title = sanitize_text_field(wp_unslash((string) ($task_row["title"] ?? "")));
+                    if ("" === $title) {
+                        continue;
+                    }
+                    $title_key = sanitize_title($title);
+                    if (in_array($title_key, $existing_task_titles, true)) {
+                        continue;
+                    }
+
+                    $milestone_id = absint($task_row["milestone_id"] ?? 0);
+                    $parent_task_id = 0;
+                    $parent_task_key = sanitize_text_field(wp_unslash((string) ($task_row["parent_task_key"] ?? "")));
+                    if (str_starts_with($parent_task_key, "new:")) {
+                        $parent_task_id = absint($created_task_keys[$parent_task_key] ?? 0);
+                    } else {
+                        $parent_task_id = absint($parent_task_key);
+                        if (!$parent_task_id) {
+                            $parent_task_id = 0;
+                        }
+                    }
+
+                    $task_result = $task_service->create($result->get_id(), [
+                        "title" => $title,
+                        "description" => sanitize_textarea_field(wp_unslash((string) ($task_row["description"] ?? ""))),
+                        "status" => sanitize_key((string) (Settings::get_group(Settings::WORK, [])["default_task_status"] ?? "todo")),
+                        "priority" => sanitize_key((string) (Settings::get_group(Settings::WORK, [])["default_task_priority"] ?? "normal")),
+                        "assignee_id" => absint($task_row["assignee_id"] ?? 0),
+                        "due_date" => sanitize_text_field(wp_unslash((string) ($task_row["due_date"] ?? ""))),
+                        "milestone_id" => $milestone_id,
+                        "parent_task_id" => $parent_task_id,
+                    ]);
+                    if (is_wp_error($task_result)) {
+                        $result = $task_result;
+                        break;
+                    }
+                    $existing_task_titles[] = $title_key;
+                    $created_task_keys["new:" . absint($index)] = absint($task_result->get_id());
                 }
             }
         }

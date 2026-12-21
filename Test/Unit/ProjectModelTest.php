@@ -61,4 +61,21 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringNotContainsString('$data["updated_by"]', $service_source);
         $this->assertStringNotContainsString('sort_order ASC', $repository_source);
     }
+
+    public function testWizardTaskRepeaterIncludesParentRelationships(): void {
+        $project_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Project.php');
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $task_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Work/Task.php');
+        $schema_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Core/Schema.php');
+        $this->assertStringContainsString('data-projectpress-task-repeater', $project_source);
+        $this->assertStringContainsString('wizard_tasks', $project_source);
+        $this->assertStringContainsString('Parent Milestone', $project_source);
+        $this->assertStringContainsString('Parent Task', $project_source);
+        $this->assertStringContainsString('data-projectpress-task-add', $javascript_source);
+        $this->assertStringContainsString('new:${parentIndex}', $javascript_source);
+        $this->assertStringContainsString('get_milestone_id', $task_source);
+        $this->assertStringContainsString('get_parent_task_id', $task_source);
+        $this->assertStringContainsString('milestone_id bigint', $schema_source);
+        $this->assertStringContainsString('parent_task_id bigint', $schema_source);
+    }
 }

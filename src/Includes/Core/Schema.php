@@ -444,6 +444,8 @@ final class Schema {
                 "priority varchar(32) NOT NULL DEFAULT 'normal',\n" .
                 "assignee_id bigint(20) unsigned DEFAULT NULL,\n" .
                 "due_date datetime DEFAULT NULL,\n" .
+                "milestone_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "parent_task_id bigint(20) unsigned DEFAULT NULL,\n" .
                 "sort_order int(11) NOT NULL DEFAULT 0,\n" .
                 "created_by bigint(20) unsigned DEFAULT NULL,\n" .
                 "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
@@ -452,7 +454,9 @@ final class Schema {
                 "PRIMARY KEY (id),\n" .
                 "KEY project_status (project_id,status),\n" .
                 "KEY assignee_id (assignee_id),\n" .
-                "KEY due_date (due_date)\n" .
+                "KEY due_date (due_date),\n" .
+                "KEY milestone_id (milestone_id),\n" .
+                "KEY parent_task_id (parent_task_id)\n" .
                 ") {$charset};";
         });
 
