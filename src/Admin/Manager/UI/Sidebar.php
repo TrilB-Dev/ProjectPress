@@ -31,7 +31,7 @@ final class Sidebar {
             <div class="projectpress-sidebar pp-sidebar position-sticky">
                 <div class="pp-sidebar-brand">
                     <a href="<?php echo esc_url( admin_url( 'admin.php?page=projectpress' ) ); ?>">
-						<img class="navbar-brand d-flex align-items-center gap-2" src="<?php echo esc_url( Assets::get_image( 'logo/ProjectPress-Logo.svg' ) ); ?>" alt="" />
+						<img class="pp-brand-icon d-flex align-items-center gap-2" src="<?php echo esc_url( Assets::get_image( 'logo/ProjectPress-Logo.svg' ) ); ?>" alt="" />
 					</a>
                 </div>
                 <nav class="pp-sidebar-nav" aria-label="<?php esc_attr_e('ProjectPress admin navigation', 'projectpress'); ?>">
