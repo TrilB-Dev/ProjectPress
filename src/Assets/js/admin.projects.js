@@ -393,16 +393,50 @@
 		});
 	};
 
-	bindExistingAccordionTitles(
-		'#wizard-existing-milestones',
-		'[data-projectpress-milestone-title]',
-		'Milestone',
-	);
-	bindExistingAccordionTitles(
-		'#wizard-existing-tasks',
-		'[data-projectpress-task-title]',
-		'Task',
-	);
+	const syncAccordionTitle = (titleInput) => {
+		if (!(titleInput instanceof HTMLInputElement) && !(titleInput instanceof HTMLTextAreaElement)) {
+			return;
+		}
+		const item = titleInput.closest('.accordion-item');
+		const button = item?.querySelector('.accordion-header .accordion-button');
+		if (!button) {
+			return;
+		}
+		const name = titleInput.getAttribute('name') || '';
+		const fallback = name.includes('wizard_existing_milestones') || name.includes('wizard_milestones')
+			? 'Milestone'
+			: 'Task';
+		const siblings = item?.parentElement
+			? Array.from(item.parentElement.querySelectorAll(':scope > .accordion-item'))
+			: [];
+		const index = siblings.indexOf(item);
+		button.textContent = titleInput.value.trim() || `${fallback} ${index > -1 ? index + 1 : 1}`;
+	};
+
+	document.addEventListener('input', (event) => {
+		const titleInput = event.target.closest(
+			'[data-projectpress-milestone-title], [data-projectpress-task-title], '
+			+ '[name^="wizard_existing_milestones["], [name^="wizard_existing_tasks["]'
+		);
+		if (titleInput) {
+			syncAccordionTitle(titleInput);
+		}
+	});
+
+	document.addEventListener('change', (event) => {
+		const titleInput = event.target.closest(
+			'[data-projectpress-milestone-title], [data-projectpress-task-title], '
+			+ '[name^="wizard_existing_milestones["], [name^="wizard_existing_tasks["]'
+		);
+		if (titleInput) {
+			syncAccordionTitle(titleInput);
+		}
+	});
+
+	document.querySelectorAll(
+		'[data-projectpress-milestone-title], [data-projectpress-task-title], '
+		+ '[name^="wizard_existing_milestones["], [name^="wizard_existing_tasks["]'
+	).forEach(syncAccordionTitle);
 
 	/**
 	 * Team and classification delete actions.
