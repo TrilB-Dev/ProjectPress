@@ -2172,7 +2172,7 @@ final class Project {
 																		);
 																	?>
 																</div>
-																<div class="col-12">
+																<div class="col-md-6">
 																	<?php
 																		$task_parent_choices = ["" => __("No parent task", "projectpress")];
 																		foreach ($tasks as $saved_task) {

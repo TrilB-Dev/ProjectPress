@@ -282,6 +282,14 @@
 				const titleInput = item.querySelector('[data-projectpress-task-title]');
 				const unsavedLabel = titleInput?.value.trim() || `Task ${number}`;
 				button.textContent = unsavedLabel;
+				if (titleInput) {
+					titleInput.oninput = () => {
+						button.textContent = titleInput.value.trim() || `Task ${number}`;
+					};
+					titleInput.onchange = () => {
+						button.textContent = titleInput.value.trim() || `Task ${number}`;
+					};
+				}
 
 				item.querySelectorAll('input, textarea, select').forEach((field) => {
 					const name = field.getAttribute('name');
