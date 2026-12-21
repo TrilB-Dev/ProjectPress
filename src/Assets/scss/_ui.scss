@@ -230,9 +230,9 @@
         background: transparent;
         box-shadow: none;
         &:not(.collapsed) {
-            background: #f0f5f8;
+            background: #e8f0ff;
+            color: var(--pp-wizard-primary);
             box-shadow: none;
-            color: var(--projectpress-navy);
         }
     }
     .accordion-body {
