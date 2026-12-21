@@ -78,4 +78,16 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('milestone_id bigint', $schema_source);
         $this->assertStringContainsString('parent_task_id bigint', $schema_source);
     }
+
+    public function testExistingWizardMilestonesAndTasksAreEditable(): void {
+        $project_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Project.php');
+        $milestone_service = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Work/MilestoneService.php');
+        $task_service = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Work/TaskService.php');
+        $this->assertStringContainsString('wizard_existing_milestones', $project_source);
+        $this->assertStringContainsString('wizard_existing_tasks', $project_source);
+        $this->assertStringContainsString('wizard-existing-milestones', $project_source);
+        $this->assertStringContainsString('wizard-existing-tasks', $project_source);
+        $this->assertStringContainsString('public function update(Milestone $milestone', $milestone_service);
+        $this->assertStringContainsString('public function update(Task $task', $task_service);
+    }
 }

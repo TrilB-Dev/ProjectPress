@@ -1663,15 +1663,59 @@ final class Project {
 														);
 													?>
 												</h3>
-												<div class="list-group">
-													<?php foreach ($milestones as $milestone): ?>
-														<div class="list-group-item">
-															<?php echo FAHelper::icon("flag", ["class" => "text-primary me-2", "aria-hidden" => "true"]); ?>
-															<?php
-																echo esc_html(
-																	$milestone->get_title()
-																);
-															?>
+												<div class="accordion" id="wizard-existing-milestones">
+													<?php foreach ($milestones as $index => $milestone): ?>
+														<?php
+															$collapse_id = "wizard-existing-milestone-" . absint($milestone->get_id());
+															$target_date = $milestone->get_target_date();
+															$target_date = $target_date ? substr($target_date, 0, 10) : "";
+														?>
+														<div class="accordion-item">
+															<h2 class="accordion-header">
+																<button
+																	class="accordion-button <?php echo $index > 0 ? "collapsed" : ""; ?>"
+																	type="button"
+																	data-bs-toggle="collapse"
+																	data-bs-target="#<?php echo esc_attr($collapse_id); ?>"
+																	aria-expanded="<?php echo $index === 0 ? "true" : "false"; ?>"
+																>
+																	<?php echo esc_html($milestone->get_title()); ?>
+																</button>
+															</h2>
+															<div
+																id="<?php echo esc_attr($collapse_id); ?>"
+																class="accordion-collapse collapse <?php echo $index === 0 ? "show" : ""; ?>"
+																data-bs-parent="#wizard-existing-milestones"
+															>
+																<div class="accordion-body">
+																	<div class="row g-3">
+																		<div class="col-md-8">
+																			<?php echo FormFieldHelper::label($collapse_id . "-title", __("Milestone Title", "projectpress")); ?>
+																			<?php echo FormFieldHelper::text_input(
+																				"wizard_existing_milestones[" . absint($milestone->get_id()) . "][title]",
+																				$milestone->get_title(),
+																				["id" => $collapse_id . "-title", "class" => "w-100"]
+																			); ?>
+																		</div>
+																		<div class="col-md-4">
+																			<?php echo FormFieldHelper::label($collapse_id . "-date", __("Target Date", "projectpress")); ?>
+																			<?php echo FormFieldHelper::input(
+																				"wizard_existing_milestones[" . absint($milestone->get_id()) . "][target_date]",
+																				$target_date,
+																				["id" => $collapse_id . "-date", "type" => "date", "class" => "w-100"]
+																			); ?>
+																		</div>
+																		<div class="col-12">
+																			<?php echo FormFieldHelper::label($collapse_id . "-description", __("Description", "projectpress")); ?>
+																			<?php echo FormFieldHelper::textarea(
+																				"wizard_existing_milestones[" . absint($milestone->get_id()) . "][description]",
+																				(string) $milestone->get("description", ""),
+																				["id" => $collapse_id . "-description", "rows" => 3, "class" => "w-100"]
+																			); ?>
+																		</div>
+																	</div>
+																</div>
+															</div>
 														</div>
 													<?php endforeach; ?>
 												</div>
@@ -1693,7 +1737,7 @@ final class Project {
 												data-projectpress-milestone-repeater
 											>
 												<div
-													class="accordion-item"
+													class="accordion-item "
 													data-projectpress-milestone-item
 												>
 													<h2 class="accordion-header">
@@ -1807,7 +1851,13 @@ final class Project {
 									<div class="row g-4">
 										<div class="col-12">
 											<div class="alert alert-info">
-												<?php echo FAHelper::icon("circle-info", ["class" => "me-2", "aria-hidden" => "true"]); ?>
+												<?php echo FAHelper::icon(
+													"circle-info",
+													[
+														"class" => "me-2",
+														"aria-hidden" => "true"
+													]
+												); ?>
 												<?php
 													esc_html_e(
 														"Create the initial tasks needed to complete your project. Additional tasks can be added later.",
@@ -1827,27 +1877,89 @@ final class Project {
 														);
 														?>
 												</h3>
-												<div class="list-group">
-													<?php foreach ($tasks as $task): ?>
-														<div class="list-group-item d-flex align-items-center gap-3">
-															<?php echo FAHelper::icon("square-check", ["style" => "regular", "class" => "text-primary", "aria-hidden" => "true"]); ?>
-															<div class="flex-grow-1">
-																<strong>
-																	<?php
-																		echo esc_html(
-																			$task->get_title()
-																		);
-																	?>
-																</strong>
-																<div class="small text-secondary">
-																	<?php
-																		echo esc_html(
-																			$task->get_status()
-																		);
-																	?>
+														<div class="accordion" id="wizard-existing-tasks">
+															<?php foreach ($tasks as $index => $task): ?>
+																<?php
+																	$collapse_id = "wizard-existing-task-" . absint($task->get_id());
+																	$task_parent_choices = ["" => __("No parent task", "projectpress")];
+																	foreach ($tasks as $saved_task) {
+																		if ($saved_task->get_id() !== $task->get_id()) {
+																			$task_parent_choices[(string) $saved_task->get_id()] = $saved_task->get_title();
+																		}
+																	}
+																	$milestone_choices = ["" => __("No parent milestone", "projectpress")];
+																	foreach ($milestones as $milestone) {
+																		$milestone_choices[(string) $milestone->get_id()] = $milestone->get_title();
+																	}
+																?>
+																<div class="accordion-item">
+																	<h2 class="accordion-header">
+																		<button
+																			class="accordion-button <?php echo $index > 0 ? "collapsed" : ""; ?>"
+																			type="button"
+																			data-bs-toggle="collapse"
+																			data-bs-target="#<?php echo esc_attr($collapse_id); ?>"
+																			aria-expanded="<?php echo $index === 0 ? "true" : "false"; ?>"
+																		>
+																			<?php echo esc_html($task->get_title()); ?>
+																		</button>
+																	</h2>
+																	<div
+																		id="<?php echo esc_attr($collapse_id); ?>"
+																		class="accordion-collapse collapse <?php echo $index === 0 ? "show" : ""; ?>"
+																		data-bs-parent="#wizard-existing-tasks"
+																	>
+																		<div class="accordion-body">
+																			<div class="row g-3">
+																				<div class="col-12">
+																					<?php echo FormFieldHelper::label($collapse_id . "-title", __("Task Title", "projectpress")); ?>
+																					<?php echo FormFieldHelper::text_input(
+																						"wizard_existing_tasks[" . absint($task->get_id()) . "][title]",
+																						$task->get_title(),
+																						["id" => $collapse_id . "-title", "class" => "w-100"]
+																					); ?>
+																				</div>
+																				<div class="col-12">
+																					<?php echo FormFieldHelper::label($collapse_id . "-description", __("Description", "projectpress")); ?>
+																					<?php echo FormFieldHelper::textarea(
+																						"wizard_existing_tasks[" . absint($task->get_id()) . "][description]",
+																						$task->get_description(),
+																						["id" => $collapse_id . "-description", "rows" => 3, "class" => "w-100"]
+																					); ?>
+																				</div>
+																				<div class="col-md-4">
+																					<?php echo FormFieldHelper::label($collapse_id . "-assignee", __("Assignee", "projectpress")); ?>
+																					<?php echo FormFieldHelper::bootstrap_select(
+																						"wizard_existing_tasks[" . absint($task->get_id()) . "][assignee_id]",
+																						["id" => $collapse_id . "-assignee", "data" => $user_choices, "selected" => (string) ($task->get_assignee_id() ?? ""), "live_search" => true, "class" => "w-100"]
+																					); ?>
+																				</div>
+																				<div class="col-md-4">
+																					<?php echo FormFieldHelper::label($collapse_id . "-due", __("Due Date", "projectpress")); ?>
+																					<?php echo FormFieldHelper::input(
+																						"wizard_existing_tasks[" . absint($task->get_id()) . "][due_date]",
+																						$task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "",
+																						["id" => $collapse_id . "-due", "type" => "date", "class" => "w-100"]
+																					); ?>
+																				</div>
+																				<div class="col-md-4">
+																					<?php echo FormFieldHelper::label($collapse_id . "-milestone", __("Parent Milestone", "projectpress")); ?>
+																					<?php echo FormFieldHelper::bootstrap_select(
+																						"wizard_existing_tasks[" . absint($task->get_id()) . "][milestone_id]",
+																						["id" => $collapse_id . "-milestone", "data" => $milestone_choices, "selected" => (string) ($task->get_milestone_id() ?? ""), "live_search" => true, "class" => "w-100"]
+																					); ?>
+																				</div>
+																				<div class="col-12">
+																					<?php echo FormFieldHelper::label($collapse_id . "-parent", __("Parent Task", "projectpress")); ?>
+																					<?php echo FormFieldHelper::bootstrap_select(
+																						"wizard_existing_tasks[" . absint($task->get_id()) . "][parent_task_id]",
+																						["id" => $collapse_id . "-parent", "data" => $task_parent_choices, "selected" => (string) ($task->get_parent_task_id() ?? ""), "live_search" => true, "class" => "w-100"]
+																					); ?>
+																				</div>
+																			</div>
+																		</div>
+																	</div>
 																</div>
-															</div>
-														</div>
 													<?php endforeach; ?>
 												</div>
 											</div>
@@ -1867,7 +1979,7 @@ final class Project {
 												id="wizard-task-repeater"
 												data-projectpress-task-repeater
 											>
-												<div class="accordion-item" data-projectpress-task-item>
+												<div class="accordion-item  border rounded" data-projectpress-task-item>
 													<h2 class="accordion-header">
 														<button
 															class="accordion-button"
@@ -1903,7 +2015,10 @@ final class Project {
 																</div>
 																<div class="col-12">
 																	<?php
-																		echo FormFieldHelper::label("wizard-task-description-1", __("Description", "projectpress"));
+																		echo FormFieldHelper::label(
+																			"wizard-task-description-1",
+																			__("Description", "projectpress")
+																		);
 																		echo FormFieldHelper::textarea(
 																			"wizard_tasks[0][description]",
 																			"",
@@ -1917,7 +2032,10 @@ final class Project {
 																</div>
 																<div class="col-md-4">
 																	<?php
-																		echo FormFieldHelper::label("wizard-task-assignee-1", __("Assignee", "projectpress"));
+																		echo FormFieldHelper::label(
+																			"wizard-task-assignee-1",
+																			__("Assignee", "projectpress")
+																		);
 																		echo FormFieldHelper::bootstrap_select(
 																			"wizard_tasks[0][assignee_id]",
 																			[
@@ -1932,7 +2050,10 @@ final class Project {
 																</div>
 																<div class="col-md-4">
 																	<?php
-																		echo FormFieldHelper::label("wizard-task-due-date-1", __("Due Date", "projectpress"));
+																		echo FormFieldHelper::label(
+																			"wizard-task-due-date-1",
+																			__("Due Date", "projectpress")
+																		);
 																		echo FormFieldHelper::input(
 																			"wizard_tasks[0][due_date]",
 																			"",
@@ -1950,7 +2071,10 @@ final class Project {
 																		foreach ($milestones as $milestone) {
 																			$milestone_choices[(string) $milestone->get_id()] = $milestone->get_title();
 																		}
-																		echo FormFieldHelper::label("wizard-task-milestone-1", __("Parent Milestone", "projectpress"));
+																		echo FormFieldHelper::label(
+																			"wizard-task-milestone-1",
+																			__("Parent Milestone", "projectpress")
+																		);
 																		echo FormFieldHelper::bootstrap_select(
 																			"wizard_tasks[0][milestone_id]",
 																			[
@@ -1969,7 +2093,10 @@ final class Project {
 																		foreach ($tasks as $saved_task) {
 																			$task_parent_choices[(string) $saved_task->get_id()] = $saved_task->get_title();
 																		}
-																		echo FormFieldHelper::label("wizard-task-parent-1", __("Parent Task", "projectpress"));
+																		echo FormFieldHelper::label(
+																			"wizard-task-parent-1",
+																			__("Parent Task", "projectpress")
+																		);
 																		echo FormFieldHelper::bootstrap_select(
 																			"wizard_tasks[0][parent_task_key]",
 																			[
@@ -3162,7 +3289,29 @@ final class Project {
                     $this->projects->repository(),
                     $this->permissions,
                 );
-                $milestone_rows = RequestHelper::array($_POST, "wizard_milestones", []);
+                $existing_milestone_rows = RequestHelper::array($_POST, "wizard_existing_milestones", []);
+                foreach ($existing_milestone_rows as $milestone_id => $milestone_row) {
+                    if (!is_array($milestone_row)) {
+                        continue;
+                    }
+                    $milestone = $milestone_repository->find(absint($milestone_id));
+                    if (!$milestone || $milestone->get_project_id() !== $result->get_id()) {
+                        continue;
+                    }
+                    $milestone_result = $milestone_service->update($milestone, [
+                        "title" => sanitize_text_field(wp_unslash((string) ($milestone_row["title"] ?? ""))),
+                        "description" => sanitize_textarea_field(wp_unslash((string) ($milestone_row["description"] ?? ""))),
+                        "status" => $milestone->get_status(),
+                        "target_date" => sanitize_text_field(wp_unslash((string) ($milestone_row["target_date"] ?? ""))),
+                    ]);
+                    if (is_wp_error($milestone_result)) {
+                        $result = $milestone_result;
+                        break;
+                    }
+                }
+                $milestone_rows = is_wp_error($result)
+                    ? []
+                    : RequestHelper::array($_POST, "wizard_milestones", []);
                 $default_milestone_status = sanitize_key(
                     (string) (Settings::get_group(Settings::WORK, [])["default_milestone_status"] ?? "planned")
                 );
@@ -3203,7 +3352,33 @@ final class Project {
                     $this->projects->repository(),
                     $this->permissions,
                 );
-                $task_rows = RequestHelper::array($_POST, "wizard_tasks", []);
+                $existing_task_rows = RequestHelper::array($_POST, "wizard_existing_tasks", []);
+                foreach ($existing_task_rows as $task_id => $task_row) {
+                    if (!is_array($task_row)) {
+                        continue;
+                    }
+                    $task = $task_repository->find(absint($task_id));
+                    if (!$task || $task->get_project_id() !== $result->get_id()) {
+                        continue;
+                    }
+                    $task_result = $task_service->update($task, [
+                        "title" => sanitize_text_field(wp_unslash((string) ($task_row["title"] ?? ""))),
+                        "description" => sanitize_textarea_field(wp_unslash((string) ($task_row["description"] ?? ""))),
+                        "status" => $task->get_status(),
+                        "priority" => $task->get_priority(),
+                        "assignee_id" => absint($task_row["assignee_id"] ?? 0),
+                        "due_date" => sanitize_text_field(wp_unslash((string) ($task_row["due_date"] ?? ""))),
+                        "milestone_id" => absint($task_row["milestone_id"] ?? 0),
+                        "parent_task_id" => absint($task_row["parent_task_id"] ?? 0),
+                    ]);
+                    if (is_wp_error($task_result)) {
+                        $result = $task_result;
+                        break;
+                    }
+                }
+                $task_rows = is_wp_error($result)
+                    ? []
+                    : RequestHelper::array($_POST, "wizard_tasks", []);
                 $existing_task_titles = [];
                 foreach ($task_repository->for_project($result->get_id()) as $existing_task) {
                     $existing_task_titles[] = sanitize_title($existing_task->get_title());

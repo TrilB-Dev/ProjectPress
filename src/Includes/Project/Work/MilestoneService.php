@@ -144,43 +144,78 @@ final class MilestoneService {
     }
 
     /**
+     * Update a milestone.
+     *
+     * @param Milestone $milestone Milestone.
+     * @param array $input Input.
+     * @return mixed
+     * @since 1.0.0
+     */
+    public function update(Milestone $milestone, array $input) {
+        $project = $this->projects->find($milestone->get_project_id());
+        if (!$project || !$this->permissions->can_edit($project)) {
+            return new WP_Error(
+                "projectpress_milestone_forbidden",
+                __("You do not have permission to edit milestones in this project.", "projectpress"),
+            );
+        }
+        $data = $this->validate($input, true);
+        if (is_wp_error($data)) {
+            return $data;
+        }
+        $data["updated_at"] = current_time("mysql", true);
+        return $this->milestones->update($milestone->get_id(), $data)
+            ? $this->milestones->find($milestone->get_id())
+            : new WP_Error("projectpress_milestone_update_failed", __("The milestone could not be updated.", "projectpress"));
+    }
+
+    /**
      * Validate.
      *
      * @param array $input Input.
      * @return mixed
      * @since 1.0.0
      */
-    private function validate(array $input) {
-        $title = sanitize_text_field($input["title"] ?? "");
-        if ("" === $title) {
-            return new WP_Error(
-                "projectpress_milestone_title_required",
-                __("A milestone title is required.", "projectpress"),
-            );
+    private function validate(array $input, bool $partial = false) {
+        $data = [];
+        if (!$partial || array_key_exists("title", $input)) {
+            $title = sanitize_text_field($input["title"] ?? "");
+            if ("" === $title) {
+                return new WP_Error(
+                    "projectpress_milestone_title_required",
+                    __("A milestone title is required.", "projectpress"),
+                );
+            }
+            $data["title"] = $title;
         }
 
-        $defaults = Settings::get_group(Settings::WORK, []);
-        $status = sanitize_key($input["status"] ?? $defaults["default_milestone_status"] ?? "planned");
-        if (!in_array($status, self::statuses(), true)) {
-            return new WP_Error(
-                "projectpress_milestone_status_invalid",
-                __("The milestone status is invalid.", "projectpress"),
-            );
+        if (array_key_exists("description", $input)) {
+            $data["description"] = sanitize_textarea_field($input["description"]);
         }
 
-        $target = sanitize_text_field($input["target_date"] ?? "");
-        if ("" !== $target && false === strtotime($target)) {
-            return new WP_Error(
-                "projectpress_milestone_date_invalid",
-                __("The milestone target date is invalid.", "projectpress"),
-            );
+        if (!$partial || array_key_exists("status", $input)) {
+            $defaults = Settings::get_group(Settings::WORK, []);
+            $status = sanitize_key($input["status"] ?? $defaults["default_milestone_status"] ?? "planned");
+            if (!in_array($status, self::statuses(), true)) {
+                return new WP_Error(
+                    "projectpress_milestone_status_invalid",
+                    __("The milestone status is invalid.", "projectpress"),
+                );
+            }
+            $data["status"] = $status;
         }
 
-        return [
-            "title" => $title,
-            "description" => sanitize_textarea_field($input["description"] ?? ""),
-            "status" => $status,
-            "target_date" => "" === $target ? null : gmdate("Y-m-d H:i:s", strtotime($target)),
-        ];
+        if (!$partial || array_key_exists("target_date", $input)) {
+            $target = sanitize_text_field($input["target_date"] ?? "");
+            if ("" !== $target && false === strtotime($target)) {
+                return new WP_Error(
+                    "projectpress_milestone_date_invalid",
+                    __("The milestone target date is invalid.", "projectpress"),
+                );
+            }
+            $data["target_date"] = "" === $target ? null : gmdate("Y-m-d H:i:s", strtotime($target));
+        }
+
+        return $data;
     }
 }
