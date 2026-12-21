@@ -101,6 +101,13 @@ final class ProjectModelTest extends TestCase {
         $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
         $this->assertStringContainsString('`wizard-task-${number}-${key}`', $javascript_source);
         $this->assertStringContainsString('`wizard-milestone-${number}-${key}`', $javascript_source);
-        $this->assertStringContainsString('keyMatch', $javascript_source);
+        $this->assertStringContainsString('projectpressFieldKey', $javascript_source);
+    }
+
+    public function testRepeaterItemsExposeSequentialBaseIds(): void {
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $this->assertStringContainsString('item.dataset.projectpressRepeaterId = collapseId', $javascript_source);
+        $this->assertStringContainsString('const collapseId = `wizard-task-${number}`', $javascript_source);
+        $this->assertStringContainsString('const collapseId = `wizard-milestone-${number}`', $javascript_source);
     }
 }

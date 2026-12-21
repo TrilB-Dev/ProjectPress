@@ -1805,6 +1805,7 @@ final class Project {
 																				"id" => "wizard-milestone-title-1",
 																				"class" => "w-100",
 																				"data-projectpress-milestone-title" => "true",
+																				"data-projectpress-field-key" => "title",
 																			]
 																		);
 																	?>
@@ -1822,6 +1823,7 @@ final class Project {
 																				"id" => "wizard-milestone-date-1",
 																				"type" => "date",
 																				"class" => "w-100",
+																				"data-projectpress-field-key" => "target_date",
 																			]
 																		);
 																	?>
@@ -1839,6 +1841,7 @@ final class Project {
 																				"id" => "wizard-milestone-description-1",
 																				"rows" => 3,
 																				"class" => "w-100",
+																				"data-projectpress-field-key" => "description",
 																			]
 																		);
 																	?>
@@ -2094,6 +2097,7 @@ final class Project {
 																				"id" => "wizard-task-title-1",
 																				"class" => "w-100",
 																				"data-projectpress-task-title" => "true",
+																				"data-projectpress-field-key" => "title",
 																			]
 																		);
 																	?>
@@ -2111,6 +2115,7 @@ final class Project {
 																				"id" => "wizard-task-description-1",
 																				"rows" => 3,
 																				"class" => "w-100",
+																				"data-projectpress-field-key" => "description",
 																			]
 																		);
 																	?>
@@ -2129,6 +2134,7 @@ final class Project {
 																				"selected" => "",
 																				"live_search" => true,
 																				"class" => "w-100",
+																				"data-projectpress-field-key" => "assignee_id",
 																			]
 																		);
 																	?>
@@ -2146,6 +2152,7 @@ final class Project {
 																				"id" => "wizard-task-due-date-1",
 																				"type" => "date",
 																				"class" => "w-100",
+																				"data-projectpress-field-key" => "due_date",
 																			]
 																		);
 																	?>
@@ -2168,6 +2175,7 @@ final class Project {
 																				"selected" => "",
 																				"live_search" => true,
 																				"class" => "w-100",
+																				"data-projectpress-field-key" => "milestone_id",
 																			]
 																		);
 																	?>
@@ -2191,6 +2199,7 @@ final class Project {
 																				"live_search" => true,
 																				"class" => "w-100",
 																				"data-projectpress-task-parent" => "true",
+																				"data-projectpress-field-key" => "parent_task_key",
 																			]
 																		);
 																	?>

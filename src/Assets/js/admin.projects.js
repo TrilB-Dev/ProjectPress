@@ -176,6 +176,7 @@
 				const titleInput = item.querySelector('[data-projectpress-milestone-title]');
 				const collapseId = `wizard-milestone-${number}`;
 				collapse.id = collapseId;
+				item.dataset.projectpressRepeaterId = collapseId;
 				button.dataset.bsTarget = `#${collapseId}`;
 				button.setAttribute('aria-controls', collapseId);
 				button.textContent = titleInput?.value.trim() || `Milestone ${number}`;
@@ -184,11 +185,12 @@
 					if (!name) {
 						return;
 					}
-					const keyMatch = name.match(/wizard_milestones\[\d+\]\[([^\]]+)\]$/);
 					field.name = name.replace(/wizard_milestones\[\d+\]/, `wizard_milestones[${index}]`);
 					if (field.type !== 'hidden') {
 						const oldId = field.id;
-						const key = keyMatch?.[1] || 'field';
+						const key = field.dataset.projectpressFieldKey
+							|| name.match(/wizard_milestones\[\d+\]\[([^\]]+)\]$/)?.[1]
+							|| 'field';
 						field.id = `wizard-milestone-${number}-${key}`;
 						const label = item.querySelector(`label[for="${CSS.escape(oldId)}"]`);
 						label?.setAttribute('for', field.id);
@@ -277,6 +279,7 @@
 				const button = item.querySelector('.accordion-button');
 				const collapseId = `wizard-task-${number}`;
 				collapse.id = collapseId;
+				item.dataset.projectpressRepeaterId = collapseId;
 				button.dataset.bsTarget = `#${collapseId}`;
 				button.setAttribute('aria-controls', collapseId);
 				const titleInput = item.querySelector('[data-projectpress-task-title]');
@@ -286,11 +289,12 @@
 				item.querySelectorAll('input, textarea, select').forEach((field) => {
 					const name = field.getAttribute('name');
 					if (name) {
-						const keyMatch = name.match(/wizard_tasks\[\d+\]\[([^\]]+)\]$/);
 						field.name = name.replace(/wizard_tasks\[\d+\]/, `wizard_tasks[${index}]`);
 						if (field.type !== 'hidden') {
 							const oldId = field.id;
-							const key = keyMatch?.[1] || 'field';
+							const key = field.dataset.projectpressFieldKey
+								|| name.match(/wizard_tasks\[\d+\]\[([^\]]+)\]$/)?.[1]
+								|| 'field';
 							field.id = `wizard-task-${number}-${key}`;
 							const label = item.querySelector(`label[for="${CSS.escape(oldId)}"]`);
 							label?.setAttribute('for', field.id);
