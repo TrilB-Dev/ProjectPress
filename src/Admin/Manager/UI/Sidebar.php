@@ -10,10 +10,16 @@ namespace ProjectPress\Admin\Manager\UI;
 
 use ProjectPress\Includes\Functions\Admin\FunctionsSidebar;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Assets\Assets;
 
 if (!defined('ABSPATH')) { exit; }
 
 final class Sidebar {
+    /**
+     * Render the project sidebar.
+     *
+     * @since 1.0.0
+     */
     public static function render(): void {
         $current = RequestHelper::get_key('page', 'projectpress');
         $groups = FunctionsSidebar::get_sidebar_groups();
@@ -67,7 +73,13 @@ final class Sidebar {
         </aside>
         <?php
     }
-
+    /**
+     * Render the icon markup for a sidebar item.
+     *
+     * @param string $icon Icon class or URL.
+     * @return string HTML markup for the icon.
+     * @since 1.0.0
+     */
     private static function render_icon_markup(string $icon): string {
         $icon = trim($icon);
         if ('' === $icon) { return ''; }
@@ -76,7 +88,15 @@ final class Sidebar {
         }
         return '<span class="pp-nav-icon" aria-hidden="true"><i class="' . esc_attr($icon) . '"></i></span>';
     }
-
+    /**
+     * Determine if a sidebar group is expanded.
+     *
+     * @param string $key Group key.
+     * @param array $group Group data.
+     * @param string $current Current page slug.
+     * @return bool True if the group is expanded, false otherwise.
+     * @since 1.0.0
+     */
     private static function group_is_expanded(string $key, array $group, string $current): bool {
         if ($key === RequestHelper::get_key('group', '')) { return true; }
         foreach (($group['items'] ?? []) as $slug => $item) {
@@ -85,17 +105,37 @@ final class Sidebar {
         }
         return false;
     }
-
+    /**
+     * Get the page slug from a sidebar item link.
+     *
+     * @param string $slug Sidebar item slug.
+     * @return string Page slug.
+     * @since 1.0.0
+     */
     private static function item_page(string $slug): string {
         $page = trim((string)strtok($slug, '&'));
         return '' === $page || preg_match('/^\d+$/', $page) ? 'projectpress' : $page;
     }
-
+    /**
+     * Get the full link for a sidebar item.
+     *
+     * @param string $slug Sidebar item slug.
+     * @param array $item Sidebar item data.
+     * @return string Full link URL.
+     * @since 1.0.0
+     */
     private static function item_link(string $slug, array $item): string {
         $link = trim((string)($item['link'] ?? ''));
         return '' !== $link ? $link : trim($slug);
     }
 
+    /**
+     * Get the query parameters from a sidebar item slug.
+     *
+     * @param string $slug Sidebar item slug.
+     * @return array Query parameters.
+     * @since 1.0.0
+     */
     private static function item_query(string $slug): array {
         $query = [];
         $pos = strpos($slug, '&');
@@ -103,6 +143,14 @@ final class Sidebar {
         return $query;
     }
 
+    /**
+     * Build the full URL for a sidebar item.
+     *
+     * @param string $page Page slug.
+     * @param array $query Query parameters.
+     * @return string Full URL.
+     * @since 1.0.0
+     */
     private static function item_url(string $page, array $query): string {
         $page = trim($page);
         if ('' === $page || preg_match('/^\d+$/', $page)) { $page = 'projectpress'; }
@@ -113,6 +161,15 @@ final class Sidebar {
         return admin_url('admin.php?page=' . $page . ($query_string ? '&' . $query_string : ''));
     }
 
+    /**
+     * Determine if a sidebar item is active.
+     *
+     * @param string $page Page slug.
+     * @param array $query Query parameters.
+     * @param string $current Current page slug.
+     * @return bool True if the item is active, false otherwise.
+     * @since 1.0.0
+     */
     private static function item_is_active(string $page, array $query, string $current): bool {
         if ($page !== $current) { return false; }
         foreach ($query as $key => $value) {
