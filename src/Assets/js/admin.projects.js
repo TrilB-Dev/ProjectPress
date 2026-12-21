@@ -282,14 +282,6 @@
 				const titleInput = item.querySelector('[data-projectpress-task-title]');
 				const unsavedLabel = titleInput?.value.trim() || `Task ${number}`;
 				button.textContent = unsavedLabel;
-				if (titleInput) {
-					titleInput.oninput = () => {
-						button.textContent = titleInput.value.trim() || `Task ${number}`;
-					};
-					titleInput.onchange = () => {
-						button.textContent = titleInput.value.trim() || `Task ${number}`;
-					};
-				}
 
 				item.querySelectorAll('input, textarea, select').forEach((field) => {
 					const name = field.getAttribute('name');
@@ -353,12 +345,24 @@
 
 		taskRepeater.addEventListener('input', (event) => {
 			if (event.target.matches('[data-projectpress-task-title]')) {
+				const item = event.target.closest('[data-projectpress-task-item]');
+				const button = item?.querySelector(':scope > .accordion-header > .accordion-button');
+				const number = Array.from(taskRepeater.querySelectorAll('[data-projectpress-task-item]')).indexOf(item) + 1;
+				if (button) {
+					button.textContent = event.target.value.trim() || `Task ${number > 0 ? number : 1}`;
+				}
 				renumberTasks();
 			}
 		});
 
 		taskRepeater.addEventListener('change', (event) => {
 			if (event.target.matches('[data-projectpress-task-title]')) {
+				const item = event.target.closest('[data-projectpress-task-item]');
+				const button = item?.querySelector(':scope > .accordion-header > .accordion-button');
+				const number = Array.from(taskRepeater.querySelectorAll('[data-projectpress-task-item]')).indexOf(item) + 1;
+				if (button) {
+					button.textContent = event.target.value.trim() || `Task ${number > 0 ? number : 1}`;
+				}
 				renumberTasks();
 			}
 		});
