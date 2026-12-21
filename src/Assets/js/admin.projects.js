@@ -416,7 +416,8 @@
 	document.addEventListener('input', (event) => {
 		const titleInput = event.target.closest(
 			'[data-projectpress-milestone-title], [data-projectpress-task-title], '
-			+ '[name^="wizard_existing_milestones["], [name^="wizard_existing_tasks["]'
+			+ '[name^="wizard_existing_milestones["][name$="][title]"], '
+			+ '[name^="wizard_existing_tasks["][name$="][title]"]'
 		);
 		if (titleInput) {
 			syncAccordionTitle(titleInput);
@@ -426,7 +427,8 @@
 	document.addEventListener('change', (event) => {
 		const titleInput = event.target.closest(
 			'[data-projectpress-milestone-title], [data-projectpress-task-title], '
-			+ '[name^="wizard_existing_milestones["], [name^="wizard_existing_tasks["]'
+			+ '[name^="wizard_existing_milestones["][name$="][title]"], '
+			+ '[name^="wizard_existing_tasks["][name$="][title]"]'
 		);
 		if (titleInput) {
 			syncAccordionTitle(titleInput);
@@ -435,7 +437,8 @@
 
 	document.querySelectorAll(
 		'[data-projectpress-milestone-title], [data-projectpress-task-title], '
-		+ '[name^="wizard_existing_milestones["], [name^="wizard_existing_tasks["]'
+		+ '[name^="wizard_existing_milestones["][name$="][title]"], '
+		+ '[name^="wizard_existing_tasks["][name$="][title]"]'
 	).forEach(syncAccordionTitle);
 
 	/**
