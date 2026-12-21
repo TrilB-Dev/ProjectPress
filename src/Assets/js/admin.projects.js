@@ -204,15 +204,7 @@
 				return;
 			}
 			const clone = first.cloneNode(true);
-			const clonedIdPrefix = `wizard-task-${items.length + 1}`;
-			const clonedCollapse = clone.querySelector('.accordion-collapse');
-			const clonedButton = clone.querySelector('.accordion-button');
-			if (clonedCollapse && clonedButton) {
-				clonedCollapse.id = clonedIdPrefix;
-				clonedCollapse.dataset.bsParent = '#wizard-task-repeater';
-				clonedButton.dataset.bsTarget = `#${clonedIdPrefix}`;
-				clonedButton.setAttribute('aria-controls', clonedIdPrefix);
-			}
+			clone.removeAttribute('data-projectpress-task-uid');
 			clone.querySelectorAll('input, textarea').forEach((field) => {
 				field.value = '';
 				field.checked = false;
@@ -264,6 +256,17 @@
 	 */
 	const taskRepeater = document.querySelector('[data-projectpress-task-repeater]');
 	if (taskRepeater) {
+		let taskRepeaterUid = 1;
+
+		const ensureTaskUid = (item) => {
+			let uid = item.dataset.projectpressTaskUid;
+			if (!uid) {
+				uid = String(taskRepeaterUid++);
+				item.dataset.projectpressTaskUid = uid;
+			}
+			return uid;
+		};
+
 		const firstParentSelect = taskRepeater.querySelector('[data-projectpress-task-parent]');
 		const savedParentOptions = firstParentSelect
 			? Array.from(firstParentSelect.options).map((option) => ({
@@ -282,9 +285,10 @@
 			const items = Array.from(taskRepeater.querySelectorAll('[data-projectpress-task-item]'));
 			items.forEach((item, index) => {
 				const number = index + 1;
+				const uid = ensureTaskUid(item);
 				const collapse = item.querySelector('.accordion-collapse');
 				const button = item.querySelector('.accordion-button');
-				const collapseId = `wizard-task-${number}`;
+				const collapseId = `wizard-task-${uid}`;
 				collapse.id = collapseId;
 				collapse.dataset.bsParent = '#wizard-task-repeater';
 				button.dataset.bsTarget = `#${collapseId}`;
@@ -299,10 +303,10 @@
 						field.name = name.replace(/wizard_tasks\[\d+\]/, `wizard_tasks[${index}]`);
 					}
 					if (field.type !== 'hidden') {
-						field.id = field.name
-							.replace('wizard_tasks[', 'wizard-task-')
-							.replace(/]\[(.+)\]/, '-$1')
-							.replace(']', '');
+						const fieldKey = name
+							? name.match(/\[([^\]]*)\]\[([^\]]*)\]\]?$/)?.[2] || name
+							: '';
+						field.id = `wizard-task-${uid}-${fieldKey || 'field'}`;
 						const label = item.querySelector(`label[for="${CSS.escape(field.id)}"]`);
 						label?.setAttribute('for', field.id);
 					}

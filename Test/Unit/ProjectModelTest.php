@@ -96,4 +96,12 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString("titleInput.closest('.accordion-item')", $javascript_source);
         $this->assertStringContainsString(":scope > .accordion-header > .accordion-button", $javascript_source);
     }
+
+    public function testTaskRepeaterUsesUniqueStableCollapseIds(): void {
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $this->assertStringContainsString('ensureTaskUid', $javascript_source);
+        $this->assertStringContainsString('data-projectpress-task-uid', $javascript_source);
+        $this->assertStringContainsString('wizard-task-${uid}', $javascript_source);
+        $this->assertStringContainsString('collapse.dataset.bsParent', $javascript_source);
+    }
 }
