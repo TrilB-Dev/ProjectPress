@@ -41,7 +41,7 @@ final class MilestoneRepository {
                 "milestones",
                 ["project_id" => absint($project_id)],
                 "*",
-                "sort_order ASC, created_at ASC",
+                "created_at ASC",
             ),
         );
     }

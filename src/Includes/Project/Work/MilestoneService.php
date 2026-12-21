@@ -110,7 +110,6 @@ final class MilestoneService {
         $data["project_id"] = $project_id;
         $data["created_by"] = get_current_user_id();
         $data["created_at"] = $now;
-        $data["updated_by"] = get_current_user_id();
         $data["updated_at"] = $now;
         $id = $this->milestones->create($data);
         return false === $id

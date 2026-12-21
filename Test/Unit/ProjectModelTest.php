@@ -54,4 +54,11 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('data-projectpress-milestone-add', $javascript_source);
         $this->assertStringContainsString('data-projectpress-milestone-remove', $javascript_source);
     }
+
+    public function testMilestonePersistenceMatchesSchemaColumns(): void {
+        $service_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Work/MilestoneService.php');
+        $repository_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Work/MilestoneRepository.php');
+        $this->assertStringNotContainsString('$data["updated_by"]', $service_source);
+        $this->assertStringNotContainsString('sort_order ASC', $repository_source);
+    }
 }
