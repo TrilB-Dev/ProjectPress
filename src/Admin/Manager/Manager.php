@@ -187,7 +187,7 @@ abstract class Manager {
         Header::render();
         ?>
 		<main class="projectpress-admin-main">
-			<div class="container-fluid projectpress-shell px-3 px-lg-4 py-4">
+			<div class="container-fluid projectpress-shell px-lg-1 py-4">
 				<div class="row g-4">
 					<?php Sidebar::render(); ?>
 					<section class="col-12 col-lg flex-grow-1" aria-labelledby="projectpress-page-title">
