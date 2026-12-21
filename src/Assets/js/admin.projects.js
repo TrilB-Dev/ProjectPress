@@ -398,7 +398,7 @@
 			return;
 		}
 		const item = titleInput.closest('.accordion-item');
-		const button = item?.querySelector('.accordion-header .accordion-button');
+		const button = item?.querySelector(':scope > .accordion-header > .accordion-button');
 		if (!button) {
 			return;
 		}

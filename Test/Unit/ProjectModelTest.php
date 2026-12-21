@@ -90,4 +90,10 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('public function update(Milestone $milestone', $milestone_service);
         $this->assertStringContainsString('public function update(Task $task', $task_service);
     }
+
+    public function testExistingAccordionTitlesTargetNearestItem(): void {
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $this->assertStringContainsString("titleInput.closest('.accordion-item')", $javascript_source);
+        $this->assertStringContainsString(":scope > .accordion-header > .accordion-button", $javascript_source);
+    }
 }
