@@ -2061,7 +2061,7 @@ final class Project {
 												id="wizard-task-repeater"
 												data-projectpress-task-repeater
 											>
-												<div class="accordion-item  border rounded" data-projectpress-task-item>
+												<div class="accordion-item border rounded" data-projectpress-task-item>
 													<h2 class="accordion-header">
 														<button
 															class="accordion-button"
@@ -2083,7 +2083,10 @@ final class Project {
 															<div class="row g-3">
 																<div class="col-12">
 																	<?php
-																		echo FormFieldHelper::label("wizard-task-title-1", __("Task Title", "projectpress"));
+																		echo FormFieldHelper::label(
+																			"wizard-task-title-1", 
+																			__("Task Title", "projectpress")
+																		);
 																		echo FormFieldHelper::text_input(
 																			"wizard_tasks[0][title]",
 																			"",
@@ -2112,7 +2115,7 @@ final class Project {
 																		);
 																	?>
 																</div>
-																<div class="col-md-4">
+																<div class="col-md-6">
 																	<?php
 																		echo FormFieldHelper::label(
 																			"wizard-task-assignee-1",
@@ -2130,7 +2133,7 @@ final class Project {
 																		);
 																	?>
 																</div>
-																<div class="col-md-4">
+																<div class="col-md-6">
 																	<?php
 																		echo FormFieldHelper::label(
 																			"wizard-task-due-date-1",
@@ -2147,7 +2150,7 @@ final class Project {
 																		);
 																	?>
 																</div>
-																<div class="col-md-4">
+																<div class="col-md-6">
 																	<?php
 																		$milestone_choices = ["" => __("No parent milestone", "projectpress")];
 																		foreach ($milestones as $milestone) {
