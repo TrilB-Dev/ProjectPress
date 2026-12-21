@@ -184,13 +184,13 @@
 					if (!name) {
 						return;
 					}
+					const keyMatch = name.match(/wizard_milestones\[\d+\]\[([^\]]+)\]$/);
 					field.name = name.replace(/wizard_milestones\[\d+\]/, `wizard_milestones[${index}]`);
 					if (field.type !== 'hidden') {
-						field.id = field.name
-							.replace('wizard_milestones[', 'wizard-milestone-')
-							.replace(/]\[(.+)\]/, '-$1')
-							.replace(']', '');
-						const label = item.querySelector(`label[for="${CSS.escape(field.id)}"]`);
+						const oldId = field.id;
+						const key = keyMatch?.[1] || 'field';
+						field.id = `wizard-milestone-${number}-${key}`;
+						const label = item.querySelector(`label[for="${CSS.escape(oldId)}"]`);
 						label?.setAttribute('for', field.id);
 					}
 				});
@@ -204,7 +204,6 @@
 				return;
 			}
 			const clone = first.cloneNode(true);
-			clone.removeAttribute('data-projectpress-task-uid');
 			clone.querySelectorAll('input, textarea').forEach((field) => {
 				field.value = '';
 				field.checked = false;
@@ -256,17 +255,6 @@
 	 */
 	const taskRepeater = document.querySelector('[data-projectpress-task-repeater]');
 	if (taskRepeater) {
-		let taskRepeaterUid = 1;
-
-		const ensureTaskUid = (item) => {
-			let uid = item.dataset.projectpressTaskUid;
-			if (!uid) {
-				uid = String(taskRepeaterUid++);
-				item.dataset.projectpressTaskUid = uid;
-			}
-			return uid;
-		};
-
 		const firstParentSelect = taskRepeater.querySelector('[data-projectpress-task-parent]');
 		const savedParentOptions = firstParentSelect
 			? Array.from(firstParentSelect.options).map((option) => ({
@@ -285,12 +273,10 @@
 			const items = Array.from(taskRepeater.querySelectorAll('[data-projectpress-task-item]'));
 			items.forEach((item, index) => {
 				const number = index + 1;
-				const uid = ensureTaskUid(item);
 				const collapse = item.querySelector('.accordion-collapse');
 				const button = item.querySelector('.accordion-button');
-				const collapseId = `wizard-task-${uid}`;
+				const collapseId = `wizard-task-${number}`;
 				collapse.id = collapseId;
-				collapse.dataset.bsParent = '#wizard-task-repeater';
 				button.dataset.bsTarget = `#${collapseId}`;
 				button.setAttribute('aria-controls', collapseId);
 				const titleInput = item.querySelector('[data-projectpress-task-title]');
@@ -300,15 +286,15 @@
 				item.querySelectorAll('input, textarea, select').forEach((field) => {
 					const name = field.getAttribute('name');
 					if (name) {
+						const keyMatch = name.match(/wizard_tasks\[\d+\]\[([^\]]+)\]$/);
 						field.name = name.replace(/wizard_tasks\[\d+\]/, `wizard_tasks[${index}]`);
-					}
-					if (field.type !== 'hidden') {
-						const fieldKey = name
-							? name.match(/\[([^\]]*)\]\[([^\]]*)\]\]?$/)?.[2] || name
-							: '';
-						field.id = `wizard-task-${uid}-${fieldKey || 'field'}`;
-						const label = item.querySelector(`label[for="${CSS.escape(field.id)}"]`);
-						label?.setAttribute('for', field.id);
+						if (field.type !== 'hidden') {
+							const oldId = field.id;
+							const key = keyMatch?.[1] || 'field';
+							field.id = `wizard-task-${number}-${key}`;
+							const label = item.querySelector(`label[for="${CSS.escape(oldId)}"]`);
+							label?.setAttribute('for', field.id);
+						}
 					}
 				});
 
@@ -343,10 +329,9 @@
 				field.value = '';
 				field.checked = false;
 			});
-			const select = clone.querySelector('[data-projectpress-task-parent]');
-			if (select) {
+			clone.querySelectorAll('select').forEach((select) => {
 				select.value = '';
-			}
+			});
 			const collapse = clone.querySelector('.accordion-collapse');
 			collapse.classList.remove('show');
 			collapse.classList.add('collapse');
