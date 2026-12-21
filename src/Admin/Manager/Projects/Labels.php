@@ -143,7 +143,7 @@ final class Labels extends Classifications {
                                         "classification_ids[]",
                                         (string) $term->term_id,
                                         "",
-                                        ["id" => "classification-select-" . $term->term_id],
+                                        ["id" => "classification-select-" . $term->term_id, "class" => "projectpress-row-checkbox"],
                                     ),
                                     "name" => "<strong>" . esc_html($term->name) . "</strong>",
                                     "slug" => "<code>" . esc_html($term->slug) . "</code>",

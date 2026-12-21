@@ -296,6 +296,7 @@ final class Project {
 				"",
 				[
 					"id" => "project-select-" . $projects->get_id(),
+					"class" => "projectpress-row-checkbox",
 				],
 			);
 		$row["key"] = (string) $projects->get_key();

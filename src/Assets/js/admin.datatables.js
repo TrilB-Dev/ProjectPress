@@ -8,7 +8,7 @@ import 'datatables.net-autofill-bs5';
 import 'datatables.net-buttons-bs5';
 import 'datatables.net-colreorder-bs5';
 import 'datatables.net-columncontrol-bs5';
-import DateTime from 'datatables.net-datetime';
+import 'datatables.net-datetime';
 import 'datatables.net-fixedcolumns-bs5';
 import 'datatables.net-fixedheader-bs5';
 import 'datatables.net-keytable-bs5';
@@ -37,8 +37,8 @@ const selections = new WeakMap();
  * @since 1.0.0
  */
 function parseOptions(element) {
-  const raw = element.dataset.wikipressDatatableOptions
-    || element.dataset.wikipressDatatablesOptions;
+  const raw = element.dataset.projectpressDatatableOptions
+    || element.dataset.projectpressDatatablesOptions;
 
   if (!raw) {
     return {};
@@ -47,7 +47,7 @@ function parseOptions(element) {
   try {
     return JSON.parse(raw);
   } catch (error) {
-    console.error('[wikipress] Invalid DataTables options', {
+    console.error('[projectpress] Invalid DataTables options', {
       table: element.id || element,
       error,
     });
@@ -63,7 +63,7 @@ function parseOptions(element) {
  */
 function initializeTable(element) {
   if (!(element instanceof HTMLTableElement)) {
-    console.error('[wikipress] DataTables target is not a table', element);
+    console.error('[projectpress] DataTables target is not a table', element);
     return null;
   }
 
@@ -119,17 +119,17 @@ function initializeTable(element) {
     selections.set(element, new Set());
     bindAvailabilityFilter(element, instance);
     bindCheckboxSelection(element, instance, options.checkboxSelection === true);
-    element.dispatchEvent(new CustomEvent('wikipress:datatables:initialized', {
+    element.dispatchEvent(new CustomEvent('projectpress:datatables:initialized', {
       detail: { instance, table: element },
     }));
     return instance;
   } catch (error) {
-    console.error('[wikipress] DataTable initialization failed', {
+    console.error('[projectpress] DataTable initialization failed', {
       table: element.id || element,
       options,
       error,
     });
-    element.classList.add('wikipress-datatables-error');
+    element.classList.add('projectpress-datatables-error');
     return null;
   }
 }
@@ -181,7 +181,7 @@ function bindCheckboxSelection(element, instance, enabled) {
   selections.set(element, selected);
 
   const dispatchSelection = () => {
-    element.dispatchEvent(new CustomEvent('wikipress:datatables:selectionchange', {
+    element.dispatchEvent(new CustomEvent('projectpress:datatables:selectionchange', {
       detail: {
         instance,
         table: element,
@@ -191,12 +191,12 @@ function bindCheckboxSelection(element, instance, enabled) {
   };
 
   const syncCheckboxes = () => {
-    const checkboxes = Array.from(element.querySelectorAll('tbody .wikipress-row-checkbox'));
+    const checkboxes = Array.from(element.querySelectorAll('tbody .projectpress-row-checkbox'));
     checkboxes.forEach((checkbox) => {
       checkbox.checked = selected.has(String(checkbox.value || '').trim());
     });
 
-    const header = element.querySelector('thead .wikipress-select-all');
+    const header = element.querySelector('thead .projectpress-select-all');
     if (header) {
       header.checked = checkboxes.length > 0 && checkboxes.every((checkbox) => checkbox.checked);
       header.indeterminate = !header.checked && checkboxes.some((checkbox) => checkbox.checked);
@@ -204,7 +204,7 @@ function bindCheckboxSelection(element, instance, enabled) {
   };
 
   element.addEventListener('change', (event) => {
-    const checkbox = event.target.closest('.wikipress-row-checkbox');
+    const checkbox = event.target.closest('.projectpress-row-checkbox');
     if (checkbox) {
       const id = String(checkbox.value || '').trim();
       if (checkbox.checked) {
@@ -217,9 +217,9 @@ function bindCheckboxSelection(element, instance, enabled) {
       return;
     }
 
-    const header = event.target.closest('.wikipress-select-all');
+    const header = event.target.closest('.projectpress-select-all');
     if (header) {
-      element.querySelectorAll('tbody .wikipress-row-checkbox').forEach((checkbox) => {
+      element.querySelectorAll('tbody .projectpress-row-checkbox').forEach((checkbox) => {
         const id = String(checkbox.value || '').trim();
         checkbox.checked = header.checked;
         if (header.checked) {
@@ -243,8 +243,8 @@ function bindCheckboxSelection(element, instance, enabled) {
  * @since 1.0.0
  */
 function initializeAll(root = document) {
-  root.querySelectorAll('table[data-wikipress-datatable="true"]').forEach((element) => {
-    if (element.dataset.wikipressDatatableLazy === 'true') {
+  root.querySelectorAll('table[data-projectpress-datatable="true"]').forEach((element) => {
+    if (element.dataset.projectpressDatatableLazy === 'true') {
       return;
     }
     initializeTable(element);
@@ -258,13 +258,13 @@ function initializeAll(root = document) {
  */
 document.addEventListener('shown.bs.collapse', (event) => {
   event.target.querySelectorAll(
-    'table[data-wikipress-datatable="true"][data-wikipress-datatable-lazy="true"]',
+    'table[data-projectpress-datatable="true"][data-projectpress-datatable-lazy="true"]',
   ).forEach((element) => {
     initializeTable(element);
   });
 });
 /**
- * Expose the DataTables API for WikiPress.
+ * Expose the DataTables API for ProjectPress.
  *
  * @property {Function} initializeAll Initialize all DataTables within a root element.
  * @property {Function} initializeTable Initialize a single DataTable.
@@ -273,7 +273,7 @@ document.addEventListener('shown.bs.collapse', (event) => {
  * @property {Function} clearSelection Clear the selection for a table element.
  * @since 1.0.0
  */
-window.wikipressDataTables = Object.freeze({
+window.projectpressDataTables = Object.freeze({
   initializeAll,
   initializeTable,
   getInstance(element) {
@@ -287,10 +287,10 @@ window.wikipressDataTables = Object.freeze({
       return;
     }
     selections.get(element)?.clear();
-    element.querySelectorAll('.wikipress-row-checkbox').forEach((checkbox) => {
+    element.querySelectorAll('.projectpress-row-checkbox').forEach((checkbox) => {
       checkbox.checked = false;
     });
-    const header = element.querySelector('thead .wikipress-select-all');
+    const header = element.querySelector('thead .projectpress-select-all');
     if (header) {
       header.checked = false;
       header.indeterminate = false;

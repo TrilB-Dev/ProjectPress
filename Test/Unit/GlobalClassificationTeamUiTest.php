@@ -42,5 +42,7 @@ final class GlobalClassificationTeamUiTest extends TestCase
 		$this->assertStringNotContainsString('$js_options["select"]', $source);
 		$this->assertStringContainsString('projectpress-row-checkbox', $javascript);
 		$this->assertStringNotContainsString('instance.row(row).select()', $javascript);
+		$this->assertStringNotContainsString('wikipress', $javascript);
+		$this->assertStringContainsString('ProjectPressDataTables', $javascript);
 	}
 }

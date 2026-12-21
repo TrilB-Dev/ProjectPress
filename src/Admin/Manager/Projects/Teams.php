@@ -329,7 +329,15 @@ final class Teams {
         foreach ($teams as $team) {
             $team_id = (int) $team["id"];
             $rows[] = [
-                "checkbox" => FormFieldHelper::checkbox("team_ids[]", (string) $team_id, "", ["id" => "team-select-" . $team_id]),
+                "checkbox" => FormFieldHelper::checkbox(
+                    "team_ids[]",
+                    (string) $team_id,
+                    "",
+                    [
+						"id" => "team-select-" . $team_id, 
+						"class" => "projectpress-row-checkbox"
+					],
+                ),
                 "name" => '<strong>' . esc_html($team["team_name"]) . '</strong>',
                 "owner" => $this->team_owner_name((int) ($team["owner_id"] ?? 0)),
                 "members" => (string) count($this->teams->members($team_id)),
