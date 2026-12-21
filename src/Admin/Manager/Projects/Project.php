@@ -1663,14 +1663,14 @@ final class Project {
 														);
 													?>
 												</h3>
-												<div class="accordion" id="wizard-existing-milestones">
+												<div class="accordion wizard-accordion" id="wizard-existing-milestones">
 													<?php foreach ($milestones as $index => $milestone): ?>
 														<?php
 															$collapse_id = "wizard-existing-milestone-" . absint($milestone->get_id());
 															$target_date = $milestone->get_target_date();
 															$target_date = $target_date ? substr($target_date, 0, 10) : "";
 														?>
-														<div class="accordion-item">
+														<div class="accordion-item border rounded">
 															<h2 class="accordion-header">
 																<button
 																	class="accordion-button <?php echo $index > 0 ? "collapsed" : ""; ?>"
@@ -1770,7 +1770,7 @@ final class Project {
 												data-projectpress-milestone-repeater
 											>
 												<div
-													class="accordion-item "
+													class="accordion-item border rounded"
 													data-projectpress-milestone-item
 												>
 													<h2 class="accordion-header">
@@ -1900,7 +1900,7 @@ final class Project {
 														);
 														?>
 												</h3>
-												<div class="accordion" id="wizard-existing-tasks">
+												<div class="accordion wizard-accordion" id="wizard-existing-tasks">
 													<?php foreach ($tasks as $index => $task): ?>
 														<?php
 															$collapse_id = "wizard-existing-task-" . absint($task->get_id());
@@ -1915,7 +1915,7 @@ final class Project {
 																$milestone_choices[(string) $milestone->get_id()] = $milestone->get_title();
 															}
 														?>
-														<div class="accordion-item">
+														<div class="accordion-item border rounded">
 															<h2 class="accordion-header">
 																<button
 																	class="accordion-button <?php echo $index > 0 ? "collapsed" : ""; ?>"
@@ -1964,7 +1964,7 @@ final class Project {
 																				]
 																			); ?>
 																		</div>
-																		<div class="col-md-4">
+																		<div class="col-md-6">
 																			<?php echo FormFieldHelper::label(
 																				$collapse_id . "-assignee",
 																				__("Assignee", "projectpress")
@@ -1980,7 +1980,7 @@ final class Project {
 																				]
 																			); ?>
 																		</div>
-																		<div class="col-md-4">
+																		<div class="col-md-6">
 																			<?php echo FormFieldHelper::label(
 																				$collapse_id . "-due",
 																				__("Due Date", "projectpress")
@@ -1995,7 +1995,7 @@ final class Project {
 																				]
 																			); ?>
 																		</div>
-																		<div class="col-md-4">
+																		<div class="col-md-6">
 																			<?php echo FormFieldHelper::label(
 																				$collapse_id . "-milestone",
 																				__("Parent Milestone", "projectpress")
@@ -2011,7 +2011,7 @@ final class Project {
 																				]
 																			); ?>
 																		</div>
-																		<div class="col-12">
+																		<div class="col-md-6">
 																			<?php echo FormFieldHelper::label(
 																				$collapse_id . "-parent",
 																				__("Parent Task", "projectpress")
@@ -2057,7 +2057,7 @@ final class Project {
 												); ?>
 											</div>
 											<div
-												class="accordion"
+												class="accordion wizard-accordion"
 												id="wizard-task-repeater"
 												data-projectpress-task-repeater
 											>
