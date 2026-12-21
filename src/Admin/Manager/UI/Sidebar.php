@@ -5,6 +5,7 @@
  *
  * @package ProjectPress
  */
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\UI;
 
 use ProjectPress\Includes\Functions\Admin\FunctionsSidebar;
@@ -23,8 +24,9 @@ final class Sidebar {
         <aside class="col-12 col-lg-auto projectpress-sidebar-column pp-sidebar-column">
             <div class="projectpress-sidebar pp-sidebar position-sticky">
                 <div class="pp-sidebar-brand">
-                    <span class="pp-brand-icon" aria-hidden="true">P</span>
-                    <span><?php esc_html_e('ProjectPress', 'projectpress'); ?></span>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=projectpress' ) ); ?>">
+						<img class="navbar-brand d-flex align-items-center gap-2" src="<?php echo esc_url( Assets::get_image( 'logo/ProjectPress-Logo.svg' ) ); ?>" alt="" />
+					</a>
                 </div>
                 <nav class="pp-sidebar-nav" aria-label="<?php esc_attr_e('ProjectPress admin navigation', 'projectpress'); ?>">
                     <a class="pp-nav-link<?php echo $is_dashboard ? ' active' : ''; ?>" <?php echo $is_dashboard ? 'aria-current="page"' : ''; ?> href="<?php echo esc_url(admin_url('admin.php?page=projectpress')); ?>">

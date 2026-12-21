@@ -11,9 +11,9 @@
 @import "~datatables.net-rowreorder-bs5/css/rowReorder.bootstrap5.css";
 @import "~datatables.net-scroller-bs5/css/scroller.bootstrap5.css";
 @import "~datatables.net-searchbuilder-bs5/css/searchBuilder.bootstrap5.css";
-@import "~datatables.net-select-bs5/css/select.bootstrap5.css";
+//@import "~datatables.net-select-bs5/css/select.bootstrap5.css";
 
-.modpress-datatables-error {
-  outline: 2px solid #dc3545;
-  outline-offset: 2px;
+.projectpress-datatables-error {
+    outline: 2px solid #dc3545;
+    outline-offset: 2px;
 }

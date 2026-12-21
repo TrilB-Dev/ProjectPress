@@ -6,7 +6,7 @@
  * @subpackage Includes\Functions\Helpers
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Includes\Functions\Helpers;
 
 use DataTables\Database;
@@ -55,7 +55,6 @@ final class DataTablesHelper {
             "rowreorder" => "RowReorder",
             "scroller" => "Scroller",
             "searchbuilder" => "SearchBuilder",
-            "select" => "Select",
         ];
     }
 
@@ -82,9 +81,7 @@ final class DataTablesHelper {
             static function (array $request): array {
                 $resolved_config = [
                     "source" => SanitizationHelper::key((string) ($request["projectpress_datatables_source"] ?? "")),
-                    "taxonomy" => SanitizationHelper::key(
-                        (string) ($request["projectpress_datatables_taxonomy"] ?? ""),
-                    ),
+                    "taxonomy" => SanitizationHelper::key((string) ($request["projectpress_datatables_taxonomy"] ?? "")),
                     "post_type" => SanitizationHelper::key(
                         (string) ($request["projectpress_datatables_post_type"] ?? ""),
                         "post",
@@ -283,8 +280,7 @@ final class DataTablesHelper {
                             (string) ($request["projectpress_datatables_source"] ?? ($server_config["source"] ?? "")),
                         ),
                         "taxonomy" => SanitizationHelper::key(
-                            (string) ($request["projectpress_datatables_taxonomy"] ??
-                                ($server_config["taxonomy"] ?? "")),
+                            (string) ($request["projectpress_datatables_taxonomy"] ?? ($server_config["taxonomy"] ?? "")),
                         ),
                         "post_type" => SanitizationHelper::key(
                             (string) ($request["projectpress_datatables_post_type"] ??
@@ -533,7 +529,6 @@ final class DataTablesHelper {
             "nonce_action",
             "nonce_name",
             "capability",
-            "checkboxSelection",
         ];
         $js_options = [];
         foreach ($options as $key => $value) {
@@ -549,7 +544,6 @@ final class DataTablesHelper {
             "ordering" => true,
             "info" => true,
             "processing" => true,
-            "responsive" => true,
             "autoWidth" => false,
         ];
 
@@ -577,8 +571,7 @@ final class DataTablesHelper {
 
         $callback = static function () use ($action, $handler, $permissions): void {
             if ("projectpress_datatables" === $action) {
-                $nonce_action =
-                    (string) ($_REQUEST["projectpress_datatables_nonce_action"] ?? "projectpress_datatables");
+                $nonce_action = (string) ($_REQUEST["projectpress_datatables_nonce_action"] ?? "projectpress_datatables");
                 $nonce_name = (string) ($_REQUEST["projectpress_datatables_nonce_name"] ?? "nonce");
                 $capability = (string) ($_REQUEST["projectpress_datatables_capability"] ?? "");
             } else {
@@ -1327,12 +1320,28 @@ final class DataTablesHelper {
      * @return array<string,array<int,array<string,mixed>>>
      */
     private static function asset_bundle(): array {
+        $style_path = defined("PROJECTPRESS_ASSETS")
+            ? PROJECTPRESS_ASSETS . "/dist/css/admin.datatables.css"
+            : "";
+        $script_path = defined("PROJECTPRESS_ASSETS")
+            ? PROJECTPRESS_ASSETS . "/dist/js/admin.datatables.js"
+            : "";
+        $style_version =
+            "" !== $style_path && is_file($style_path) && false !== filemtime($style_path)
+                ? PROJECTPRESS_VERSION . "." . filemtime($style_path)
+                : PROJECTPRESS_VERSION;
+        $script_version =
+            "" !== $script_path && is_file($script_path) && false !== filemtime($script_path)
+                ? PROJECTPRESS_VERSION . "." . filemtime($script_path)
+                : PROJECTPRESS_VERSION;
+
         return [
             "styles" => [
                 [
                     "handle" => "projectpress-admin-datatables",
                     "src" => PROJECTPRESS_ASSETS_URL . "/dist/css/admin.datatables.css",
                     "deps" => ["projectpress-admin-ui"],
+                    "version" => $style_version,
                 ],
             ],
             "scripts" => [
@@ -1341,6 +1350,7 @@ final class DataTablesHelper {
                     "src" => PROJECTPRESS_ASSETS_URL . "/dist/js/admin.datatables.js",
                     "deps" => ["projectpress-admin-ui", "projectpress-bootstrap"],
                     "in_footer" => true,
+                    "version" => $script_version,
                 ],
             ],
         ];
