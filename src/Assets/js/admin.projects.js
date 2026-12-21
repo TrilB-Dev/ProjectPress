@@ -218,6 +218,7 @@
 			button.setAttribute('aria-expanded', 'false');
 			milestoneRepeater.appendChild(clone);
 			renumberMilestones();
+			window.requestAnimationFrame(renumberMilestones);
 		});
 
 		milestoneRepeater.addEventListener('click', (event) => {
@@ -344,6 +345,7 @@
 			button.setAttribute('aria-expanded', 'false');
 			taskRepeater.appendChild(clone);
 			renumberTasks();
+			window.requestAnimationFrame(renumberTasks);
 		});
 
 		taskRepeater.addEventListener('input', (event) => {
