@@ -48,6 +48,9 @@
 	}
 	/**
 	 * Show field options only for field types that support choices.
+	 * 
+	 * @param {HTMLElement} typeSelect The field type select element.
+	 * @since 1.0.0
 	 */
 	const updateFieldOptionsRow = (typeSelect) => {
 		const modal = typeSelect.closest('.modal');
@@ -62,7 +65,12 @@
 			optionsInput.disabled = !choiceType;
 		}
 	};
-
+	/**
+	 * Initialize field options rows for all type selects.
+	 *
+	 * @param {HTMLElement} typeSelect The field type select element.
+	 * @since 1.0.0
+	 */
 	document.querySelectorAll('.modal select[name="type"]').forEach((typeSelect) => {
 		updateFieldOptionsRow(typeSelect);
 		typeSelect.addEventListener('change', () => updateFieldOptionsRow(typeSelect));
@@ -70,6 +78,9 @@
 
 	/**
 	 * Generate project slugs from project names for new projects.
+	 *
+	 * @param {string} value The project name to generate the slug from.
+	 * @since 1.0.0
 	 */
 	const slugify = (value) => value
 		.normalize('NFKD')
@@ -79,7 +90,12 @@
 		.replace(/['’]/g, '')
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-+|-+$/g, '');
-
+	/**
+	 * Bind slug generation for project name inputs.
+	 *
+	 * @param {HTMLElement} nameInput The project name input field.
+	 * @since 1.0.0
+	 */
 	document.querySelectorAll('[data-projectpress-slug-source="true"]').forEach((nameInput) => {
 		const form = nameInput.closest('form');
 		const projectIdInput = form?.querySelector('input[name="project_id"]');
@@ -107,6 +123,9 @@
 
 	/**
 	 * Generate project keys from project names and the saved key prefix.
+	 *
+	 * @param {string} value The project name to generate the key from.
+	 * @since 1.0.0
 	 */
 	const keyify = (value) => value
 		.normalize('NFKD')
@@ -115,7 +134,12 @@
 		.replace(/[^A-Z0-9]+/g, '-')
 		.replace(/^-+|-+$/g, '')
 		.slice(0, 24);
-
+	/**
+	 * Bind key generation for project name inputs.
+	 *
+	 * @param {HTMLElement} nameInput The project name input field.
+	 * @since 1.0.0
+	 */
 	document.querySelectorAll('[data-projectpress-key-source="true"]').forEach((nameInput) => {
 		const form = nameInput.closest('form');
 		const projectIdInput = form?.querySelector('input[name="project_id"]');
@@ -146,6 +170,9 @@
 
 	/**
 	 * Toggle project calendar custom-format rows.
+	 *
+	 * @param {HTMLElement} select The date or time format select element.
+	 * @since 1.0.0
 	 */
 	document.querySelectorAll('.modal select[name="project_date_format"], .modal select[name="project_time_format"], #projectpress-wizard-form select[name="project_date_format"], #projectpress-wizard-form select[name="project_time_format"]').forEach((select) => {
 		const modal = select.closest('.modal') || select.closest('form');
@@ -164,6 +191,9 @@
 
 	/**
 	 * Repeat wizard milestone accordion items.
+	 * 
+	 * @param {HTMLElement} milestoneRepeater The milestone repeater container.
+	 * @since 1.0.0
 	 */
 	const milestoneRepeater = document.querySelector('[data-projectpress-milestone-repeater]');
 	if (milestoneRepeater) {
@@ -260,6 +290,9 @@
 
 	/**
 	 * Repeat wizard task accordion items and update parent-task choices.
+	 * 
+	 * @param {HTMLElement} taskRepeater The task repeater container.
+	 * @since 1.0.0
 	 */
 	const taskRepeater = document.querySelector('[data-projectpress-task-repeater]');
 	if (taskRepeater) {
@@ -269,6 +302,20 @@
 				value: option.value,
 				label: option.textContent,
 			})).filter((option) => option.value !== '')
+			: [];
+		const firstAssigneeSelect = taskRepeater.querySelector('[data-projectpress-field-key="assignee_id"]');
+		const savedAssigneeOptions = firstAssigneeSelect
+			? Array.from(firstAssigneeSelect.options).map((option) => ({
+				value: option.value,
+				label: option.textContent,
+			}))
+			: [];
+		const firstMilestoneSelect = taskRepeater.querySelector('[data-projectpress-field-key="milestone_id"]');
+		const savedMilestoneOptions = firstMilestoneSelect
+			? Array.from(firstMilestoneSelect.options).map((option) => ({
+				value: option.value,
+				label: option.textContent,
+			}))
 			: [];
 
 		const refreshSelect = (select) => {
@@ -304,9 +351,38 @@
 							field.id = `wizard-task-${number}-${key}`;
 							const label = item.querySelector(`label[for="${CSS.escape(oldId)}"]`);
 							label?.setAttribute('for', field.id);
+							field.closest('.bootstrap-select')
+								?.querySelector('.dropdown-toggle')
+								?.setAttribute('data-id', field.id);
 						}
 					}
 				});
+
+				const assigneeSelect = item.querySelector('[data-projectpress-field-key="assignee_id"]');
+				if (assigneeSelect) {
+					const selected = assigneeSelect.value;
+					assigneeSelect.replaceChildren();
+					savedAssigneeOptions.forEach((option) => {
+						assigneeSelect.add(new Option(option.label, option.value));
+					});
+					assigneeSelect.value = Array.from(assigneeSelect.options).some((option) => option.value === selected)
+						? selected
+						: '';
+					refreshSelect(assigneeSelect);
+				}
+
+				const milestoneSelect = item.querySelector('[data-projectpress-field-key="milestone_id"]');
+				if (milestoneSelect) {
+					const selected = milestoneSelect.value;
+					milestoneSelect.replaceChildren();
+					savedMilestoneOptions.forEach((option) => {
+						milestoneSelect.add(new Option(option.label, option.value));
+					});
+					milestoneSelect.value = Array.from(milestoneSelect.options).some((option) => option.value === selected)
+						? selected
+						: '';
+					refreshSelect(milestoneSelect);
+				}
 
 				const parentSelect = item.querySelector('[data-projectpress-task-parent]');
 				if (parentSelect) {
@@ -401,7 +477,14 @@
 
 		renumberTasks();
 	}
-
+	/**
+	 * Bind existing accordion titles to their respective input fields.
+	 *
+	 * @param {string} accordionSelector The selector for the accordion container.
+	 * @param {string} titleSelector The selector for the title input fields.
+	 * @param {string} fallbackPrefix The fallback prefix for the accordion titles.
+	 * @since 1.0.0
+	 */
 	const bindExistingAccordionTitles = (accordionSelector, titleSelector, fallbackPrefix) => {
 		document.querySelectorAll(accordionSelector).forEach((accordion) => {
 			accordion.querySelectorAll('.accordion-item').forEach((item, index) => {
@@ -419,7 +502,12 @@
 			});
 		});
 	};
-
+	/**
+	 * Sync accordion title for a given input field.
+	 *
+	 * @param {HTMLInputElement|HTMLTextAreaElement} titleInput The title input field.
+	 * @since 1.0.0
+	 */
 	const syncAccordionTitle = (titleInput) => {
 		if (!(titleInput instanceof HTMLInputElement) && !(titleInput instanceof HTMLTextAreaElement)) {
 			return;
@@ -439,7 +527,12 @@
 		const index = siblings.indexOf(item);
 		button.textContent = titleInput.value.trim() || `${fallback} ${index > -1 ? index + 1 : 1}`;
 	};
-
+	/**
+	 * Sync accordion title for a given input field.
+	 *
+	 * @param {HTMLInputElement|HTMLTextAreaElement} titleInput The title input field.
+	 * @since 1.0.0
+	 */
 	document.addEventListener('input', (event) => {
 		const titleInput = event.target.closest(
 			'[data-projectpress-milestone-title], [data-projectpress-task-title], '
@@ -450,7 +543,12 @@
 			syncAccordionTitle(titleInput);
 		}
 	});
-
+	/**
+	 * Sync accordion title on change.
+	 * 
+	 * @param {Event} event The change event.
+	 * @since 1.0.0
+	 */
 	document.addEventListener('change', (event) => {
 		const titleInput = event.target.closest(
 			'[data-projectpress-milestone-title], [data-projectpress-task-title], '
@@ -461,7 +559,11 @@
 			syncAccordionTitle(titleInput);
 		}
 	});
-
+	/**
+	 * Initialize accordion titles for existing items.
+	 * 
+	 * @since 1.0.0
+	 */
 	document.querySelectorAll(
 		'[data-projectpress-milestone-title], [data-projectpress-task-title], '
 		+ '[name^="wizard_existing_milestones["][name$="][title]"], '
