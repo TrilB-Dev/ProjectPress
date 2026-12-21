@@ -204,6 +204,15 @@
 				return;
 			}
 			const clone = first.cloneNode(true);
+			const clonedIdPrefix = `wizard-task-${items.length + 1}`;
+			const clonedCollapse = clone.querySelector('.accordion-collapse');
+			const clonedButton = clone.querySelector('.accordion-button');
+			if (clonedCollapse && clonedButton) {
+				clonedCollapse.id = clonedIdPrefix;
+				clonedCollapse.dataset.bsParent = '#wizard-task-repeater';
+				clonedButton.dataset.bsTarget = `#${clonedIdPrefix}`;
+				clonedButton.setAttribute('aria-controls', clonedIdPrefix);
+			}
 			clone.querySelectorAll('input, textarea').forEach((field) => {
 				field.value = '';
 				field.checked = false;
@@ -277,6 +286,7 @@
 				const button = item.querySelector('.accordion-button');
 				const collapseId = `wizard-task-${number}`;
 				collapse.id = collapseId;
+				collapse.dataset.bsParent = '#wizard-task-repeater';
 				button.dataset.bsTarget = `#${collapseId}`;
 				button.setAttribute('aria-controls', collapseId);
 				const titleInput = item.querySelector('[data-projectpress-task-title]');
