@@ -23,6 +23,7 @@ use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Project\Tracking\ActivityRepository;
 use ProjectPress\Includes\Settings\Settings;
 use ProjectPress\Admin\Manager\Projects\Communication;
+use ProjectPress\Admin\Manager\Projects\ProjectOverview;
 use ProjectPress\Admin\Manager\Projects\ProjectWorkspaceHeader;
 
 if (!defined("ABSPATH")) {
@@ -40,6 +41,7 @@ final class ProjectManager extends Manager {
 	 * @since 1.0.0
 	 */
 	private DomainProjectManager $projects;
+	private ProjectPermissions $permissions;
 
 	/**
 	 * Resolved project record.
@@ -73,6 +75,7 @@ final class ProjectManager extends Manager {
 	 */
 	private Project $global_projects;
 	private ProjectWizard $project_wizard;
+	private ProjectOverview $overview;
 
 	/**
 	 * Global category handler.
@@ -274,6 +277,7 @@ final class ProjectManager extends Manager {
 		 * @since 1.0.0
 		 */
 		$permissions = new ProjectPermissions();
+		$this->permissions = $permissions;
 		/**
 		 * Initialize the repositories and managers
 		 * 
@@ -304,6 +308,7 @@ final class ProjectManager extends Manager {
 		 * @since 1.0.0
 		 */
 		$this->project_wizard = new ProjectWizard($this->projects, $permissions);
+		$this->overview = new ProjectOverview();
 		/**
 		 * Initialize the global teams manager
 		 * 
@@ -580,9 +585,7 @@ final class ProjectManager extends Manager {
 					break;
 				}
 				if ("overview" === $project_page) {
-					$this->global_projects->render_project_overview(
-						RequestHelper::get_integer("id", RequestHelper::get_integer("project_id", 0)),
-					);
+					$this->render_workspace("overview", "");
 					break;
 				}
 				if ("new" === $wizard) {
@@ -601,9 +604,7 @@ final class ProjectManager extends Manager {
 				$this->clients->render_page_content();
 				break;
 			case "overview":
-				$this->global_projects->render_project_overview(
-					RequestHelper::get_integer("project_id", 0),
-				);
+				$this->render_workspace("overview", "");
 				break;
 			case "categories":
 				$this->labels->render("pp_project_category");
@@ -670,7 +671,24 @@ final class ProjectManager extends Manager {
 		$this->tabs = $tabs;
 		$this->header($this->project->get_name());
 		echo '<div class="projectpress-projects-panel">';
-		ProjectWorkspaceHeader::render($this->project, $tab);
+		ProjectWorkspaceHeader::render(
+			$this->project,
+			$tab,
+			[
+				"can_edit" => $this->permissions->can_edit($this->project),
+				"edit_url" => add_query_arg(
+					[
+						"page" => "projectpress",
+						"group" => "project-manager",
+						"tab" => "projects",
+						"id" => $this->project->get_id(),
+						"wizard" => "continue",
+						"stage" => 1,
+					],
+					admin_url("admin.php"),
+				),
+			],
+		);
 		$this->render_tab($tab);
 		echo "</div>";
 		$this->footer();
@@ -832,92 +850,18 @@ final class ProjectManager extends Manager {
 	}
 
 	/**
-	 * Render the project overview tab.
+	 * Render the project overview dashboard.
 	 *
 	 * @return void
 	 */
 	private function render_overview(): void {
-		$id = $this->project->get_id();
-		$owner = $this->project->get_owner_id() ? get_user_by("id", $this->project->get_owner_id()) : false;
-		$teams = $this->teams->for_project($id);
-		$activity = $this->activity->for_project($id, 5);
-		?>
-		<div class="row g-3 mb-4">
-			<?php
-			$this->stat(__("Status", "projectpress"), $this->humanise($this->project->get_status()));
-			$this->stat(__("Priority", "projectpress"), $this->humanise($this->project->get_priority()));
-			$this->stat(__("Visibility", "projectpress"), $this->humanise($this->project->get_visibility()));
-			$this->stat(__("Teams", "projectpress"), (string) count($teams));
-			?>
-		</div>
-
-		<div class="row g-4">
-			<div class="col-xl-7">
-				<div class="card card-body">
-					<h2 class="h4">
-						<?php esc_html_e("Project summary", "projectpress"); ?>
-					</h2>
-					<p>
-						<strong><?php esc_html_e("Owner:", "projectpress"); ?></strong>
-						<?php echo esc_html($owner ? $owner->display_name : __("Not assigned", "projectpress")); ?>
-					</p>
-					<p>
-						<strong><?php esc_html_e("Start:", "projectpress"); ?></strong>
-						<?php echo esc_html($this->format_date($this->project->get_start_date())); ?>
-					</p>
-					<p class="mb-0">
-						<strong><?php esc_html_e("Target:", "projectpress"); ?></strong>
-						<?php echo esc_html($this->format_date($this->project->get_target_end_date())); ?>
-					</p>
-				</div>
-			</div>
-
-			<?php if (!empty(Settings::get_group("layout", [])["workspace_show_activity"])): ?>
-			<div class="col-xl-5">
-				<div class="card card-body">
-					<h2 class="h4">
-						<?php esc_html_e("Recent activity", "projectpress"); ?>
-					</h2>
-					<?php if (empty($activity)): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("No activity yet.", "projectpress"); ?>
-						</p>
-					<?php endif; ?>
-					<?php foreach ($activity as $item): ?>
-						<div class="border-bottom py-2">
-							<?php
-							echo esc_html(
-								(string) ($item["activity_summary"] ?: $this->humanise((string) $item["action"])),
-							);
-							?>
-						</div>
-					<?php endforeach; ?>
-				</div>
-				<?php endif; ?>
-			</div>
-		</div>
-		<?php
+		$this->overview->render(
+			(int) $this->project->get_id(),
+			(string) $this->project->get_name(),
+		);
 	}
 
-	/**
-	 * Render an overview statistic card.
-	 *
-	 * @param string $label Statistic label.
-	 * @param string $value Statistic value.
-	 * @return void
-	 */
-	private function stat(string $label, string $value): void {
-		?>
-		<div class="col-sm-6 col-xl-3">
-			<div class="card card-body">
-				<span class="small text-secondary"><?php echo esc_html($label); ?></span>
-				<strong><?php echo esc_html($value); ?></strong>
-			</div>
-		</div>
-		<?php
-	}
-
-	/**
+/**
 	 * Build a project workspace URL.
 	 *
 	 * @param string $tab Workspace tab.

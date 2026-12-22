@@ -88,16 +88,53 @@ final class ProjectOverview {
                 <?php foreach ($widgets as $key => $widget):
                     [$title, $type, $width] = $widget;
                     $value = null;
-                    if ($key === 'progress') { $value = is_numeric($data['progress']) ? min(99, max(0, (float) $data['progress'])) . '%' : null; }
-                    if ($key === 'tasks') { $value = $data['tasks_total']; }
-                    if ($key === 'milestones') { $value = $data['milestones_total']; }
-                    if ($key === 'deadlines_count') { $value = $data['overdue']; }
-                    if ($key === 'budget' && is_numeric($data['budget'])) { $value = $this->money((float) $data['budget'], (string) $data['currency']); }
-                    $link = in_array($key, ['tasks', 'task_status'], true) ? 'tasks' : (in_array($key, ['milestones', 'milestone_status'], true) ? 'milestones' : 'overview');
+                    if ($key === 'progress') { 
+                        $value = is_numeric(
+                            $data['progress']) ? min(
+                                99, 
+                                max(
+                                    0, 
+                                    (float) $data['progress']
+                                )
+                            ) . '%' : null; 
+                        }
+                    if ($key === 'tasks') { 
+                        $value = $data['tasks_total']; 
+                    }
+                    if ($key === 'milestones') { 
+                        $value = $data['milestones_total']; }
+                    if ($key === 'deadlines_count') { 
+                        $value = $data['overdue']; 
+                    }
+                    if ($key === 'budget' && is_numeric($data['budget'])) { 
+                        $value = $this->money(
+                            (float) $data['budget'], 
+                            (string) $data['currency']
+                        ); 
+                    }
+                    $link = in_array(
+                        $key, 
+                        [
+                            'tasks', 
+                            'task_status'
+                        ], 
+                        true
+                    ) ? 'tasks' : (
+                        in_array(
+                            $key, 
+                            [
+                                'milestones', 
+                                'milestone_status'
+                            ], 
+                            true
+                        ) ? 'milestones' : 'overview'
+                    );
                     ?>
                     <article class="pp-overview-card" data-pp-widget="<?php echo esc_attr($key); ?>" data-width="<?php echo esc_attr((string) $width); ?>">
                         <header class="pp-overview-card-head">
-                            <h3 class="h6 mb-0"><?php echo esc_html($title); ?></h3>
+                            <h3 class="h6 mb-0">
+                                <?php echo esc_html($title); ?>
+                            </h3>
                             <div class="pp-overview-card-tools" hidden>
                                 <button type="button" data-pp-move="-1" aria-label="Move <?php echo esc_attr($title); ?> earlier">←</button>
                                 <button type="button" data-pp-move="1" aria-label="Move <?php echo esc_attr($title); ?> later">→</button>
@@ -106,22 +143,64 @@ final class ProjectOverview {
                             </div>
                         </header>
                         <?php if ($type === 'stat'): ?>
-                            <div class="pp-overview-number"><?php echo $value === null ? '—' : esc_html((string) $value); ?></div>
-                            <?php if ($key === 'progress'): ?><p class="small text-secondary mb-0"><?php esc_html_e('Awaiting verification before 100%', 'projectpress'); ?></p><?php endif; ?>
-                            <?php if ($key === 'tasks' && is_numeric($data['tasks_done'])): ?><p class="small text-secondary mb-0"><?php echo esc_html((string) $data['tasks_done']); ?> completed · <?php echo esc_html((string) ($data['tasks_review'] ?? 0)); ?> in review</p><?php endif; ?>
-                            <?php if ($key === 'milestones' && is_numeric($data['milestones_done'])): ?><p class="small text-secondary mb-0"><?php echo esc_html((string) $data['milestones_done']); ?> achieved</p><?php endif; ?>
-                            <?php if ($key === 'budget' && is_numeric($data['spent'])): ?><p class="small text-secondary mb-0"><?php echo esc_html($this->money((float) $data['spent'], (string) $data['currency'])); ?> spent</p><?php endif; ?>
-                            <?php if ($value === null): ?><p class="small text-secondary mb-0"><?php esc_html_e('No data connected', 'projectpress'); ?></p><?php endif; ?>
-                            <?php if ($link !== 'overview'): ?><a class="small" href="<?php echo esc_url($url($link)); ?>"><?php esc_html_e('View details', 'projectpress'); ?></a><?php endif; ?>
+                            <div class="pp-overview-number">
+                                <?php echo $value === null ? '—' : esc_html((string) $value); ?>
+                            </div>
+                            <?php if ($key === 'progress'): ?>
+                                <p class="small text-secondary mb-0">
+                                    <?php esc_html_e('Awaiting verification before 100%', 'projectpress'); ?>
+                                </p>
+                            <?php endif; ?>
+                            <?php if ($key === 'tasks' && is_numeric($data['tasks_done'])): ?>
+                                <p class="small text-secondary mb-0">
+                                    <?php echo esc_html((string) $data['tasks_done']); ?> completed · <?php echo esc_html((string) ($data['tasks_review'] ?? 0)); ?> in review
+                                </p>
+                            <?php endif; ?>
+                            <?php if ($key === 'milestones' && is_numeric($data['milestones_done'])): ?>
+                                <p class="small text-secondary mb-0">
+                                    <?php echo esc_html((string) $data['milestones_done']); ?> achieved
+                                </p>
+                            <?php endif; ?>
+                            <?php if ($key === 'budget' && is_numeric($data['spent'])): ?>
+                                <p class="small text-secondary mb-0">
+                                    <?php echo esc_html($this->money((float) $data['spent'], (string) $data['currency'])); ?> spent
+                                </p>
+                            <?php endif; ?>
+                            <?php if ($value === null): ?>
+                                <p class="small text-secondary mb-0">
+                                    <?php esc_html_e('No data connected', 'projectpress'); ?>
+                                </p>
+                            <?php endif; ?>
+                            <?php if ($link !== 'overview'): ?>
+                                <a class="small" href="<?php echo esc_url($url($link)); ?>">
+                                    <?php esc_html_e('View details', 'projectpress'); ?>
+                                </a>
+                            <?php endif; ?>
                         <?php elseif ($type === 'chart'): ?>
-                            <div class="pp-overview-chart" data-pp-chart="<?php echo esc_attr($key); ?>"><canvas aria-label="<?php echo esc_attr($title); ?>" role="img"></canvas><p class="small text-secondary pp-chart-empty"><?php esc_html_e('No chart data available', 'projectpress'); ?></p></div>
+                            <div class="pp-overview-chart" data-pp-chart="<?php echo esc_attr($key); ?>">
+                                <canvas aria-label="<?php echo esc_attr($title); ?>" role="img"></canvas>
+                                <p class="small text-secondary pp-chart-empty">
+                                    <?php esc_html_e('No chart data available', 'projectpress'); ?>
+                                </p>
+                            </div>
                         <?php else: ?>
                             <ul class="pp-overview-list">
                                 <?php $rows = is_array($data[$key]) ? array_slice($data[$key], 0, 6) : []; ?>
                                 <?php foreach ($rows as $row): if (!is_array($row)) { continue; } ?>
-                                    <li><strong><?php echo esc_html((string) ($row['title'] ?? '')); ?></strong><small><?php echo esc_html((string) ($row['date'] ?? $row['detail'] ?? '')); ?></small></li>
+                                    <li>
+                                        <strong>
+                                            <?php echo esc_html((string) ($row['title'] ?? '')); ?>
+                                        </strong>
+                                        <small>
+                                            <?php echo esc_html((string) ($row['date'] ?? $row['detail'] ?? '')); ?>
+                                        </small>
+                                    </li>
                                 <?php endforeach; ?>
-                                <?php if (!$rows): ?><li class="text-secondary"><?php esc_html_e('Nothing to show yet', 'projectpress'); ?></li><?php endif; ?>
+                                <?php if (!$rows): ?>
+                                    <li class="text-secondary">
+                                        <?php esc_html_e('Nothing to show yet', 'projectpress'); ?>
+                                    </li>
+                                <?php endif; ?>
                             </ul>
                         <?php endif; ?>
                     </article>

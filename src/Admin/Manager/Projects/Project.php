@@ -86,7 +86,12 @@ final class Project {
 	 * @since 1.0.0
 	 */
 	private ProjectFieldService $field_service;
-
+	/**
+	 * Project settings repository.
+	 *
+	 * @var ProjectSettingsRepository
+	 * @since 1.0.0
+	 */
 	private ProjectSettingsRepository $project_settings;
 
 	/**
@@ -94,20 +99,59 @@ final class Project {
 	 *
 	 * @param DomainProjectManager|null $projects Project manager service.
 	 * @param ProjectPermissions|null $permissions Project permission service.
+	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function __construct(?DomainProjectManager $projects = null, ?ProjectPermissions $permissions = null) {
+		/**
+		 * Initialise project manager
+		 * 
+		 * @param DomainProjectManager|null $projects
+		 * @return void
+		 * @since 1.0.0
+		 */
 		$this->projects = $projects ?? DomainProjectManager::get_instance();
+		/**
+		 * Initialise project permissions
+		 * 
+		 * @param ProjectPermissions|null $permissions
+		 * @return void
+		 * @since 1.0.0
+		 */
 		$this->permissions = $permissions ?? new ProjectPermissions();
+		/**
+		 * Initialise project classifications
+		 * 
+		 * @return void
+		 * @since 1.0.0
+		 */
 		$this->classifications = new ProjectClassificationRepository();
+		/**
+		 * Initialise project fields
+		 * 
+		 * @return void
+		 * @since 1.0.0
+		 */
 		$this->fields = new ProjectFieldRepository();
+		/**
+		 * Initialise project settings
+		 * 
+		 * @return void
+		 * @since 1.0.0
+		 */
 		$this->project_settings = new ProjectSettingsRepository();
+		/**
+		 * Initialise project field service
+		 * 
+		 * @return void
+		 * @since 1.0.0
+		 */
 		$this->field_service = new ProjectFieldService(
 			$this->fields,
 			$this->projects->repository(),
 			$this->permissions,
 		);
 	}
-
     /**
      * Render the project list.
      *
@@ -363,359 +407,7 @@ final class Project {
 			"</div>";
 		return $row;
 	}
-
 	/**
-	 * Render the project overview section.
-	 *
-	 * @param int $project_id The ID of the project to render the overview for.
-	 * @return void
-	 * @since 1.0.0
-	 */
-	public function render_project_overview(int $project_id): void {
-		$project = $this->projects->find($project_id);
-		if (!$project) {
-			echo '<div class="notice notice-error"><p>' .
-				esc_html__("Project not found.", "projectpress") .
-				"</p></div>";
-			return;
-		}?>
-		<?php
-		$workspace_url = static function (int $project_id, string $section = "overview", string $value = "all"): string {
-			$query = [
-				"page" => "projectpress",
-				"group" => "project-manager",
-				"tab" => "projects",
-				"id" => $project_id,
-				"p" => $section,
-			];
-			if ("overview" === $section && "all" !== $value) {
-				$query["o"] = $value;
-			}
-			if ("governance" === $section && "all" !== $value) {
-				$query["g"] = "risks" === $value ? "risk" : ("issues" === $value ? "issue" : $value);
-			}
-			return add_query_arg($query, admin_url("admin.php"));
-		};
-		?>
-		<div class="project-overview">
-			<nav class="navbar navbar-expand-lg project-overview-navbar" aria-label="<?php esc_attr_e("Project navigation", "projectpress"); ?>">
-				<div class="container-fluid">
-					<a class="navbar-brand" href="<?php echo esc_url($workspace_url($project_id, "overview")); ?>">
-						<?php echo esc_html($project->get_name()); ?>
-					</a>
-					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#projectNavbarContent" aria-controls="projectNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
-						<span class="navbar-toggler-icon"></span>
-					</button>
-					<div class="collapse navbar-collapse" id="projectNavbarContent">
-						<ul class="nav nav-tabs" id="projectNav" role="tablist">
-							<li class="nav-item" role="presentation">
-								<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-									<?php echo esc_html__("Overview", "projectpress"); ?>
-								</a>
-								<ul class="dropdown-menu">
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "overview")); ?>">
-											<?php echo esc_html__("Overview", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "planning", "all")); ?>">
-											<?php echo esc_html__("Timeline", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "activity", "all")); ?>">
-											<?php echo esc_html__("Activity", "projectpress"); ?>
-										</a>
-									</li>
-								</ul>
-							</li>
-							<li class="nav-item" role="presentation">
-								<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-									<?php echo esc_html__("Tasks", "projectpress"); ?>
-								</a>
-								<ul class="dropdown-menu">
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "tasks", "all")); ?>">
-											<?php echo esc_html__("All Tasks", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "tasks", "myTasks")); ?>">
-											<?php echo esc_html__("My Tasks", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "tasks", "assigned")); ?>">
-											<?php echo esc_html__("Assigned Tasks", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "tasks", "unassigned")); ?>">
-											<?php echo esc_html__("Unassigned Tasks", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "tasks", "completed")); ?>">
-											<?php echo esc_html__("Completed Tasks", "projectpress"); ?>
-										</a>
-									</li>
-								</ul>
-							</li>
-							<li class="nav-item" role="presentation">
-								<a class="nav-link dropdown-toggle" href="<?php echo esc_url($workspace_url($project_id, "milestones")); ?>">
-									<?php echo esc_html__("Milestones", "projectpress"); ?>
-								</a>
-								<ul class="dropdown-menu">
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "milestones", "all")); ?>">
-											<?php echo esc_html__("All Milestones", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "milestones", "upcoming")); ?>">
-											<?php echo esc_html__("Upcoming Milestones", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "milestones", "completed")); ?>">
-											<?php echo esc_html__("Completed Milestones", "projectpress"); ?>
-										</a>
-									</li>
-								</ul>
-							</li>
-							<li class="nav-item" role="presentation">
-								<a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-									<?php echo esc_html__("Discussion", "projectpress"); ?>
-								</a>
-								<ul class="dropdown-menu">
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "discussions", "all")); ?>">
-											<?php echo esc_html__("All Discussions", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "discussions", "announcements")); ?>">
-											<?php echo esc_html__("Announcements", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "discussions", "questions")); ?>">
-											<?php echo esc_html__("Questions", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "discussions", "decisions")); ?>">
-											<?php echo esc_html__("Decisions", "projectpress"); ?>
-										</a>
-									</li>
-								</ul>
-							</li>
-							<li class="nav-item" role="presentation">
-								<a class="nav-link dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-									<?php echo esc_html__("Notes", "projectpress"); ?>
-								</a>
-								<ul class="dropdown-menu">
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "notes", "all")); ?>">
-											<?php echo esc_html__("All Notes", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "notes", "mynotes")); ?>">
-											<?php echo esc_html__("My Notes", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "notes", "shared")); ?>">
-											<?php echo esc_html__("Shared Notes", "projectpress"); ?>
-										</a>
-									</li>
-								</ul>
-							</li>
-							<li class="nav-item" role="presentation">
-								<a class="nav-link dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-									<?php echo esc_html__("Files", "projectpress"); ?>
-								</a>
-								<ul class="dropdown-menu">
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "files", "all")); ?>">
-											<?php echo esc_html__("All Files", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "documents", "documents")); ?>">
-											<?php echo esc_html__("Documents", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "files", "images")); ?>">
-											<?php echo esc_html__("Images", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "files", "attachments")); ?>">
-											<?php echo esc_html__("Attachments", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "files", "links")); ?>">
-											<?php echo esc_html__("Links", "projectpress"); ?>
-										</a>
-									</li>
-								</ul>
-							</li>
-							<li class="nav-item" role="presentation">
-								<a class="nav-link dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-									<?php echo esc_html__("Team", "projectpress"); ?>
-								</a>
-								<ul class="dropdown-menu">
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "members", "members")); ?>">
-											<?php echo esc_html__("Team Members", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "members", "teams")); ?>">
-											<?php echo esc_html__("Teams", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "members", "roles")); ?>">
-											<?php echo esc_html__("Roles & Permissions", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "members", "invitations")); ?>">
-											<?php echo esc_html__("Invitations", "projectpress"); ?>
-										</a>
-									</li>
-								</ul>
-							</li>
-							<li class="nav-item" role="presentation">
-								<a class="nav-link dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-									<?php echo esc_html__("Issues & Risks", "projectpress"); ?>
-								</a>
-								<ul class="dropdown-menu">
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "governance", "all")); ?>">
-											<?php echo esc_html__("Issues", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "governance", "risks")); ?>">
-											<?php echo esc_html__("Risks", "projectpress"); ?>
-										</a>
-									</li>
-								</ul>
-							</li>
-							<li class="nav-item" role="presentation">
-								<a class="nav-link dropdown-toggle" href="#" id="projectDiscussionsTab" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-									<?php echo esc_html__("Settings", "projectpress"); ?>
-								</a>
-								<ul class="dropdown-menu">
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "settings", "general")); ?>">
-											<?php echo esc_html__("General", "projectpress"); ?></a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "settings", "details")); ?>">
-											<?php echo esc_html__("Details", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "settings", "features")); ?>">
-											<?php echo esc_html__("Features", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "settings", "access")); ?>">
-											<?php echo esc_html__("Access", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "settings", "notifications")); ?>">
-											<?php echo esc_html__("Notifications", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "settings", "integrations")); ?>">
-											<?php echo esc_html__("Integrations", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "overview", "subprojects")); ?>">
-											<?php echo esc_html__("Subprojects", "projectpress"); ?>
-										</a>
-									</li>
-									<li>
-										<a class="dropdown-item" href="<?php echo esc_url($workspace_url($project_id, "settings", "advanced")); ?>">
-											<?php echo esc_html__("Advanced", "projectpress"); ?>
-										</a>
-									</li>
-								</ul>
-							</li>
-						</ul>
-					</div>
-				</div>
-			</nav>
-			<div class=" shadow-sm border-0 mb-4">
-				<div class="card shadow-sm border-0 mt-4">
-					<div class="tab-content" id="projectNavContent">
-						<div class="tab-pane fade show active" role="tabpanel">
-							<div class="card-body">
-								<?php
-								$task = RequestHelper::get_text("task", "");
-								$milestones = RequestHelper::get_text("milestones", "");
-								$timeline = RequestHelper::get_text("timeline", "");
-								$discussion = RequestHelper::get_text("discussion", "");
-								$notes = RequestHelper::get_text("notes", "");
-								$files = RequestHelper::get_text("files", "");
-								$team = RequestHelper::get_text("team", "");
-								$activity = RequestHelper::get_text("activity", "");
-								$issues = RequestHelper::get_text("issues", "");
-								$settings = RequestHelper::get_text("settings", "");
-
-								if ("" !== $task) {
-									(new Tasks($this->projects, $this->permissions))->render($project);
-								} elseif ("" !== $milestones) {
-									(new Milestones($this->projects, $this->permissions))->render($project);
-								} elseif ("" !== $timeline) {
-									(new Planning($this->projects))->render($project);
-								} elseif ("" !== $discussion) {
-									(new WorkspaceContent($this->projects, $this->permissions))->render($project, "discussions");
-								} elseif ("" !== $notes) {
-									(new WorkspaceContent($this->projects, $this->permissions))->render($project, "notes");
-								} elseif ("documents" === $files) {
-									(new Collaboration($this->projects, $this->permissions))->render_documents($project);
-								} elseif ("" !== $files) {
-									(new Collaboration($this->projects, $this->permissions))->render_files($project);
-								} elseif ("" !== $team) {
-									(new Teams($this->projects, $this->permissions))->render($project);
-								} elseif ("" !== $activity) {
-									(new WorkspaceContent($this->projects, $this->permissions))->render($project, "activity");
-								} elseif ("" !== $issues) {
-									(new Governance($this->projects, $this->permissions))->render($project);
-								} elseif ("" !== $settings) {
-									(new WorkspaceContent($this->projects, $this->permissions))->render($project, "settings");
-								} else {
-									?>
-									<h2 class="h4"><?php echo esc_html($project->get_name()); ?></h2>
-									<p class="text-secondary mb-0">
-										<?php echo esc_html($project->get_description()); ?>
-									</p>
-									<?php
-								}
-								?>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<?php
-	}
-    /**
      * Renders the project form.
      *
      * @param int $project_id The ID of the project to edit, or 0 to create a new project.
@@ -742,7 +434,6 @@ final class Project {
         check_admin_referer("projectpress_project_archive");
         $this->handle_single_lifecycle("archive");
     }
-
     /**
      * Handles restoring a project.
      *
@@ -753,7 +444,6 @@ final class Project {
         check_admin_referer("projectpress_project_restore");
         $this->handle_single_lifecycle("restore");
     }
-
     /**
      * Handles deleting a project.
      *
@@ -764,7 +454,6 @@ final class Project {
         check_admin_referer("projectpress_project_delete");
         $this->handle_single_lifecycle("delete");
     }
-
     /**
      * Handles bulk actions on projects.
      *
@@ -817,7 +506,6 @@ final class Project {
             "bulk_skipped" => $skipped,
         ]);
     }
-
     /**
      * Handles a single lifecycle action on a project.
      *
