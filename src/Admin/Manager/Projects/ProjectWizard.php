@@ -43,8 +43,10 @@ final class ProjectWizard {
     private ProjectFieldService $field_service;
     private ProjectSettingsRepository $project_settings;
 
-    public function __construct(?DomainProjectManager $projects = null, ?ProjectPermissions $permissions = null) {
-        $this->projects = $projects ?? DomainProjectManager::get_instance();
+    public function __construct($projects = null, ?ProjectPermissions $permissions = null) {
+        $this->projects = $projects instanceof DomainProjectManager
+            ? $projects
+            : DomainProjectManager::get_instance();
         $this->permissions = $permissions ?? new ProjectPermissions();
         $this->classifications = new ProjectClassificationRepository();
         $this->fields = new ProjectFieldRepository();
