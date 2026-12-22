@@ -303,7 +303,7 @@ final class ProjectManager extends Manager {
 		 * 
 		 * @since 1.0.0
 		 */
-		$this->project_wizard = new ProjectWizard($this->global_projects);
+		$this->project_wizard = new ProjectWizard($this->projects, $permissions);
 		/**
 		 * Initialize the global teams manager
 		 * 
