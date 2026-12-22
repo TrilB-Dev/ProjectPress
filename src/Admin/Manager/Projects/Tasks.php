@@ -356,7 +356,13 @@ final class Tasks {
 	 */
 	private function redirect(int $project_id, $result): void {
 		$url = add_query_arg(
-			["page" => "projectpress", "group" => "projects", "project_id" => absint($project_id), "tab" => "tasks"],
+			[
+				"page" => "projectpress", 
+				"group" => "project-manager", 
+				"tab" => "projects", 
+				"id" => absint($project_id), 
+				"p" => "tasks"
+			],
 			admin_url("admin.php"),
 		);
 		$url = is_wp_error($result)

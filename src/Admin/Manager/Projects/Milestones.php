@@ -298,8 +298,9 @@ final class Milestones {
 			[
 				"page" => "projectpress",
 				"group" => "projects",
-				"project_id" => absint($project_id),
-				"tab" => "milestones",
+				"id" => absint($project_id),
+				"tab" => "projects",
+				"p" => "milestones",
 			],
 			admin_url("admin.php"),
 		);

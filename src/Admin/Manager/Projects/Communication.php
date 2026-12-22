@@ -26,7 +26,7 @@ if (!defined("ABSPATH")) {
 /**
  * Renders and handles timesheet and notification records.
  */
-final class PeopleCommunication {
+final class Communication {
 	/**
 	 * Domain project manager.
 	 *
@@ -63,7 +63,7 @@ final class PeopleCommunication {
 		$notes = new NotificationRepository()->for_project($project->get_id());
 		$can = $this->permissions->can_edit($project);
 		?>
-		<section class="ppw-page" data-ppw-page="people-communication" data-ppw-default-view="list">
+		<section class="ppw-page" data-ppw-page="communication" data-ppw-default-view="list">
 			<div class="ppw-heading">
 				<div>
 					<h2><?php esc_html_e("People & Communication", "projectpress"); ?></h2>
@@ -329,8 +329,9 @@ final class PeopleCommunication {
 			[
 				"page" => "projectpress",
 				"group" => "projects",
-				"project_id" => absint($id),
-				"tab" => "people-communication",
+				"id" => absint($id),
+				"tab" => "projects",
+				"p" => "communication",
 			],
 			admin_url("admin.php"),
 		);

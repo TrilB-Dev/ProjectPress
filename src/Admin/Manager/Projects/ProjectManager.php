@@ -22,6 +22,8 @@ use ProjectPress\Includes\Project\Integration\ProjectExtensionRegistry;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Project\Tracking\ActivityRepository;
 use ProjectPress\Includes\Settings\Settings;
+use ProjectPress\Admin\Manager\Projects\Communication;
+use ProjectPress\Admin\Manager\Projects\ProjectWorkspaceHeader;
 
 if (!defined("ABSPATH")) {
 	exit();
@@ -70,6 +72,7 @@ final class ProjectManager extends Manager {
 	 * @since 1.0.0
 	 */
 	private Project $global_projects;
+	private ProjectWizard $project_wizard;
 
 	/**
 	 * Global category handler.
@@ -206,10 +209,10 @@ final class ProjectManager extends Manager {
 	private Delivery $delivery;
 
 	/**
-	 * @var PeopleCommunication
+	 * @var Communication
 	 * @since 1.0.0
 	 */
-	private PeopleCommunication $people_communication;
+	private Communication $communication;
 
 	/**
 	 * @var Reporting
@@ -230,27 +233,20 @@ final class ProjectManager extends Manager {
 	 * @since 1.0.0
 	 */
 	private array $tabs = [
-		'planning'=>'Planning',
-		'governance'=>'Governance',
-		'quality'=>'Quality',
-		'delivery'=>'Delivery',
-		'people-communication'=>'People & Communication',
-		'reporting'=>'Reporting',
-		'composition'=>'Composition',
 		"overview" => "Overview",
-		"members" => "Members",
-		"requirements" => "Requirements",
-		"features" => "Features",
-		"user-stories" => "User Stories",
-		"backlog" => "Backlog",
 		"tasks" => "Tasks",
 		"milestones" => "Milestones",
-		"documents" => "Documents",
+		"planning" => "Planning",
+		"backlog" => "Backlog",
 		"discussions" => "Discussions",
 		"notes" => "Notes",
 		"files" => "Files",
-		"activity" => "Activity",
+		"documents" => "Documents",
+		"members" => "Members",
+		"governance" => "Governance",
+		"reporting" => "Reporting",
 		"settings" => "Settings",
+		"communication" => "Communication",
 	];
 
 	/**
@@ -302,6 +298,12 @@ final class ProjectManager extends Manager {
 		 * @since 1.0.0
 		 */
 		$this->global_projects = new Project($this->projects, $permissions);
+		/**
+		 * Initialize the project wizard
+		 * 
+		 * @since 1.0.0
+		 */
+		$this->project_wizard = new ProjectWizard($this->global_projects);
 		/**
 		 * Initialize the global teams manager
 		 * 
@@ -421,7 +423,7 @@ final class ProjectManager extends Manager {
 		 * 
 		 * @since 1.0.0
 		 */
-		$this->people_communication = new PeopleCommunication($this->projects, $permissions);
+		$this->communication = new Communication($this->projects, $permissions);
 		/**
 		 * Initialize the reporting manager
 		 * 
@@ -441,8 +443,8 @@ final class ProjectManager extends Manager {
 		 */
 		$this->register_datatables();
 
-		add_action("admin_post_projectpress_project_save", [$this->global_projects, "handle_global_save"]);
-		add_action("admin_post_projectpress_project_wizard_save", [$this->global_projects, "handle_wizard_save"]);
+		add_action("admin_post_projectpress_project_save", [$this->project_wizard, "handle_global_save"]);
+		add_action("admin_post_projectpress_project_wizard_save", [$this->project_wizard, "handle_save"]);
 		add_action("admin_post_projectpress_project_archive", [$this->global_projects, "handle_global_archive"]);
 		add_action("admin_post_projectpress_project_restore", [$this->global_projects, "handle_global_restore"]);
 		add_action("admin_post_projectpress_project_delete", [$this->global_projects, "handle_global_delete"]);
@@ -473,8 +475,8 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_workspace_quality_delete", [$this->quality, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_delivery_save", [$this->delivery, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_delivery_delete", [$this->delivery, "handle_delete"]);
-		add_action("admin_post_projectpress_workspace_people_save", [$this->people_communication, "handle_save"]);
-		add_action("admin_post_projectpress_workspace_people_delete", [$this->people_communication, "handle_delete"]);
+		add_action("admin_post_projectpress_workspace_people_save", [$this->communication, "handle_save"]);
+		add_action("admin_post_projectpress_workspace_people_delete", [$this->communication, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_composition_save", [$this->composition, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_composition_delete", [$this->composition, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_milestone_save", [$this->milestones, "handle_save"]);
@@ -569,6 +571,14 @@ final class ProjectManager extends Manager {
 		switch ($tab) {
 			case "projects":
 				$project_page = RequestHelper::get_key("p", "");
+				$project_id = RequestHelper::get_integer(
+					"id",
+					RequestHelper::get_integer("project_id", 0),
+				);
+				if ("" !== $project_page && $project_id > 0 && "overview" !== $project_page) {
+					$this->render_workspace($project_page, "");
+					break;
+				}
 				if ("overview" === $project_page) {
 					$this->global_projects->render_project_overview(
 						RequestHelper::get_integer("id", RequestHelper::get_integer("project_id", 0)),
@@ -576,11 +586,11 @@ final class ProjectManager extends Manager {
 					break;
 				}
 				if ("new" === $wizard) {
-					$this->global_projects->render_project_wizard(0);
+					$this->project_wizard->render(0);
 					break;
 				}
 				if ("continue" === $wizard) {
-					$this->global_projects->render_project_wizard(
+					$this->project_wizard->render(
 						RequestHelper::get_integer("id", 0),
 					);
 					break;
@@ -632,7 +642,10 @@ final class ProjectManager extends Manager {
 	public function render_workspace(string $tab = "", string $form = ""): void {
 		$identifier = RequestHelper::get_text("project", "");
 		if ("" === $identifier) {
-			$identifier = (string) RequestHelper::get_integer("project_id", 0);
+			$identifier = (string) RequestHelper::get_integer(
+				"id",
+				RequestHelper::get_integer("project_id", 0),
+			);
 		}
 		$resolved = $this->projects->resolve($identifier);
 		if (is_wp_error($resolved)) {
@@ -645,7 +658,7 @@ final class ProjectManager extends Manager {
 			"" !== $tab
 				? $tab
 				: RequestHelper::get_key(
-					"tab",
+					"p",
 					SanitizationHelper::key(
 						(string) (Settings::get_group("projects", [])["project_default_workspace_tab"] ?? "overview"),
 						"overview",
@@ -657,7 +670,7 @@ final class ProjectManager extends Manager {
 		$this->tabs = $tabs;
 		$this->header($this->project->get_name());
 		echo '<div class="projectpress-projects-panel">';
-		$this->render_workspace_header($tab);
+		ProjectWorkspaceHeader::render($this->project, $tab);
 		$this->render_tab($tab);
 		echo "</div>";
 		$this->footer();
@@ -763,8 +776,8 @@ final class ProjectManager extends Manager {
 			case "delivery":
 				$this->delivery->render($this->project);
 				break;
-			case "people-communication":
-				$this->people_communication->render($this->project);
+			case "communication":
+				$this->communication->render($this->project);
 				break;
 			case "reporting":
 				$this->reporting->render($this->project);
@@ -914,9 +927,10 @@ final class ProjectManager extends Manager {
 		return add_query_arg(
 			[
 				"page" => "projectpress",
-				"group" => "projects",
-				"project_id" => $this->project->get_id(),
-				"tab" => $tab,
+				"group" => "project-manager",
+				"tab" => "projects",
+				"id" => $this->project->get_id(),
+				"p" => $tab,
 			],
 			admin_url("admin.php"),
 		);

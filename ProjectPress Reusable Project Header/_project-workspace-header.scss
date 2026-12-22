@@ -1,0 +1,26 @@
+.projectpress-admin .pp-project-header {
+  --pp-header-blue:#1461c2;
+  --pp-header-border:#d8e1ed;
+  background:#fff;
+  border:1px solid var(--pp-header-border);
+  border-radius:.875rem;
+  box-shadow:0 4px 18px rgba(16,42,67,.06);
+  margin-bottom:1.5rem;
+  min-width:0;
+  .pp-project-header-main {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem;padding:1.5rem;}
+  .pp-project-header-identity {display:flex;align-items:flex-start;gap:1rem;min-width:0;flex:1 1 400px;}
+  .pp-project-header-mark {width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:.8rem;background:linear-gradient(135deg,#1461c2,#0aa4df);color:#fff;font-size:1.5rem;}
+  .pp-project-header-copy {min-width:0;h2 {font-size:1.6rem;font-weight:750;color:#182d4c;line-height:1.25;margin:.4rem 0;}p {font-size:.9rem;line-height:1.5;color:#64748b;margin:0;max-width:70ch;} }
+  .pp-project-header-badges {display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:.72rem;font-weight:700;span {border-radius:999px;padding:.25rem .6rem;background:#eaf1fb;color:#245488;} .pp-project-header-status {background:#e6f5eb;color:#207a46;} .pp-project-header-priority {background:#fff1dc;color:#91570c;} }
+  .pp-project-header-owner {display:flex;align-items:center;gap:.4rem;color:#60738d;font-size:.8rem;margin-top:.7rem;}
+  .pp-project-header-aside {display:flex;flex-direction:column;align-items:flex-end;gap:.8rem;flex:0 1 260px;}
+  .pp-project-header-progress {width:100%;min-width:190px;}
+  .pp-project-header-progress-label {display:flex;justify-content:space-between;gap:.8rem;color:#42536d;font-size:.8rem;margin-bottom:.45rem;strong {color:#143e7a;} }
+  .progress {height:9px;border-radius:999px;background:#dce7f7;}
+  .progress-bar {background:linear-gradient(90deg,#0cb3e8,#1461c2);border-radius:999px;}
+  .pp-project-header-nav {display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding:.55rem 1rem;border-top:1px solid var(--pp-header-border);background:#f5f8fd;border-radius:0 0 .875rem .875rem;}
+  .pp-project-header-nav-link {display:inline-flex;align-items:center;gap:.4rem;border:0;border-radius:.45rem;background:transparent;color:#334963;text-decoration:none;font-size:.88rem;font-weight:650;padding:.65rem 1rem;cursor:pointer;&:hover,&:focus-visible,&.active {background:var(--pp-header-blue);color:#fff;} }
+  .dropdown-menu {z-index:50;}
+  @media(max-width:767.98px) {.pp-project-header-main {padding:1rem;} .pp-project-header-mark {width:42px;height:42px;flex-basis:42px;font-size:1.2rem;} .pp-project-header-copy h2 {font-size:1.3rem;} .pp-project-header-aside {align-items:stretch;flex:1 1 100%;} .pp-project-header-nav {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;} .pp-project-header-nav-link {white-space:nowrap;} }
+  @media(prefers-reduced-motion:reduce) {.progress-bar {transition:none;} }
+}

@@ -347,8 +347,9 @@ final class Teams {
 			[
 				"page" => "projectpress",
 				"group" => "projects",
-				"project_id" => absint($project_id),
-				"tab" => "members",
+				"id" => absint($project_id),
+				"tab" => "projects",
+				"p" => "members",
 			],
 			admin_url("admin.php"),
 		);
