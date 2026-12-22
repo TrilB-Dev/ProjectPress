@@ -496,6 +496,7 @@ final class ProjectManager extends Manager {
     public function register_assets( Assets $assets ): void {
         $projects_assets = $this->assets("projects");
         $assets->register_group("project-manager", $projects_assets);
+        $assets->register_group("projects", $projects_assets);
         DataTablesHelper::register_assets( $assets, 'group', 'project-manager' );
     }
 	/**

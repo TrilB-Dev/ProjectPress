@@ -1,0 +1,20 @@
+ProjectPress overview integration (additive, no existing project files overwritten)
+
+1. Place ProjectOverview.php in src/Admin/Manager/Projects/ and ensure your Composer/PSR-4 autoloader resolves ProjectPress\Admin\Manager\Projects\ProjectOverview.
+2. In the existing Project.php overview rendering branch, replace only the old overview BODY with:
+   (new \ProjectPress\Admin\Manager\Projects\ProjectOverview())->render($project_id, $project_name);
+   Use the actual project title variable from the existing method. Keep the existing project header, navigation and routing until their separate redesign is integrated.
+3. Move _project-overview.scss into your admin SCSS partials and import it in the entry stylesheet with @use 'project-overview'; (adjust path).
+4. Place project-overview.js in your admin assets and enqueue on the project overview screen, after Chart.js. Chart.js must be registered/enqueued separately.
+5. Supply live data with the WordPress filter 'projectpress_overview_data'. Filter receives ($data, $project_id) and should return only verified values. Example:
+   add_filter('projectpress_overview_data', function ($data, $project_id) {
+       // Populate from your task/milestone/cost repositories here.
+       return $data;
+   }, 10, 2);
+   Supported scalar fields: progress, tasks_total, tasks_done, tasks_review, milestones_total, milestones_done, overdue, budget, spent, currency.
+   Chart fields: task_status, milestone_status, budget_comparison, progress_history, cost_breakdown, each shaped ['labels'=>['A','B'], 'values'=>[1,2]].
+   Lists: deadlines and activity, each an array of ['title'=>'...', 'date'=>'...'] or ['title'=>'...', 'detail'=>'...'].
+6. Dashboard layout customisation currently uses browser localStorage, keyed by project and browser, not WordPress user meta. This is a frontend starting point, not synced across devices.
+7. The 99% cap is applied to displayed progress until verification. The provider must distinguish verified project completion to show 100% in a later iteration.
+
+This package does NOT replace Project.php or implement grouped navigation; those require surgical integration against the full current controller. It does not create costs or infer values.

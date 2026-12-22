@@ -63,6 +63,24 @@ final class PeopleCommunication {
 		$notes = new NotificationRepository()->for_project($project->get_id());
 		$can = $this->permissions->can_edit($project);
 		?>
+		<section class="ppw-page" data-ppw-page="people-communication" data-ppw-default-view="list">
+			<div class="ppw-heading">
+				<div>
+					<h2><?php esc_html_e("People & Communication", "projectpress"); ?></h2>
+					<p><?php esc_html_e("Timesheets and project notifications", "projectpress"); ?></p>
+				</div>
+			</div>
+			<div class="ppw-toolbar">
+				<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
+					<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
+					<button type="button" class="ppw-view-button" data-ppw-switch="cards" aria-pressed="false"><?php esc_html_e("Cards", "projectpress"); ?></button>
+				</div>
+				<label class="ppw-search">
+					<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
+					<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
+				</label>
+			</div>
+			<div class="ppw-panel" data-ppw-panel="list">
 		<div class="row g-4">
 			<div class="col-xl-6">
 				<div class="card card-body">
@@ -71,7 +89,7 @@ final class PeopleCommunication {
 					</h2>
 
 					<?php foreach ($times as $item): ?>
-						<div class="border rounded p-2 mb-2">
+						<div class="border rounded p-2 mb-2" data-ppw-record>
 							<strong>
 								<?php
 								echo esc_html(
@@ -125,7 +143,7 @@ final class PeopleCommunication {
 					</h2>
 
 					<?php foreach ($notes as $item): ?>
-						<div class="border rounded p-2 mb-2">
+						<div class="border rounded p-2 mb-2" data-ppw-record>
 							<strong>
 								<?php echo esc_html(sprintf(__("User %d", "projectpress"), $item->get_recipient_id())); ?>
 							</strong>
@@ -161,6 +179,33 @@ final class PeopleCommunication {
 				</div>
 			</div>
 		</div>
+			</div>
+			<div class="ppw-panel" data-ppw-panel="cards" hidden>
+				<div class="ppw-cards">
+					<?php foreach ($times as $item): ?>
+						<article class="ppw-record-card" data-ppw-record>
+							<div class="ppw-record-icon"><i class="fa-regular fa-clock" aria-hidden="true"></i></div>
+							<div>
+								<h3><?php echo esc_html(sprintf(__("User %d", "projectpress"), $item->get_user_id())); ?></h3>
+								<p><?php echo esc_html(sprintf(__("%d minutes", "projectpress"), $item->get_minutes())); ?></p>
+							</div>
+						</article>
+					<?php endforeach; ?>
+					<?php foreach ($notes as $item): ?>
+						<article class="ppw-record-card" data-ppw-record>
+							<div class="ppw-record-icon"><i class="fa-regular fa-bell" aria-hidden="true"></i></div>
+							<div>
+								<h3><?php echo esc_html(sprintf(__("User %d", "projectpress"), $item->get_recipient_id())); ?></h3>
+								<p><?php echo esc_html($item->get_message()); ?></p>
+							</div>
+						</article>
+					<?php endforeach; ?>
+					<?php if (empty($times) && empty($notes)): ?>
+						<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+		</section>
 		<?php
 	}
 

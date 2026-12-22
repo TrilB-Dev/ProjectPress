@@ -15,6 +15,7 @@ use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Project\Work\TaskRepository;
 use ProjectPress\Includes\Project\Work\TaskService;
+use ProjectPress\Includes\Project\Work\MilestoneRepository;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -75,7 +76,51 @@ final class Tasks {
 	public function render(Project $project): void {
 		$tasks = $this->repository->for_project($project->get_id());
 		$can_edit = $this->permissions->can_edit($project);
+		$milestones = (new MilestoneRepository())->for_project($project->get_id());
+		$milestone_names = [];
+		foreach ($milestones as $milestone) {
+			$milestone_names[$milestone->get_id()] = $milestone->get_title();
+		}
+		$task_rows = [];
+		foreach ($tasks as $task) {
+			$assignee = $task->get_assignee_id() ? get_user_by("id", $task->get_assignee_id()) : false;
+			$task_rows[] = [
+				"url" => "",
+				"title" => $task->get_title(),
+				"description" => $task->get_description(),
+				"milestone" => $milestone_names[$task->get_milestone_id() ?? 0] ?? "",
+				"assignee" => $assignee ? $assignee->display_name : __("Unassigned", "projectpress"),
+				"priority" => $this->humanise($task->get_priority()),
+				"due_date" => $task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "",
+				"progress" => "done" === $task->get_status() ? 100 : ("in_progress" === $task->get_status() ? 50 : 0),
+				"status" => $this->humanise($task->get_status()),
+				"status_raw" => $task->get_status(),
+			];
+		}
 		?>
+		<section class="ppw-page" data-ppw-page="tasks" data-ppw-default-view="list">
+			<div class="ppw-heading">
+				<div>
+					<h2><?php esc_html_e("Tasks", "projectpress"); ?></h2>
+					<p><?php esc_html_e("Manage project work", "projectpress"); ?></p>
+				</div>
+				<?php if (!$can_edit): ?>
+					<span class="badge text-bg-secondary"><?php esc_html_e("Read only", "projectpress"); ?></span>
+				<?php endif; ?>
+			</div>
+			<div class="ppw-toolbar">
+				<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
+					<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
+					<button type="button" class="ppw-view-button" data-ppw-switch="board" aria-pressed="false"><?php esc_html_e("Board", "projectpress"); ?></button>
+					<button type="button" class="ppw-view-button" data-ppw-switch="timeline" aria-pressed="false"><?php esc_html_e("Timeline", "projectpress"); ?></button>
+				</div>
+				<label class="ppw-search">
+					<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
+					<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
+				</label>
+			</div>
+
+			<div class="ppw-panel" data-ppw-panel="list">
 		<div class="row g-4">
 			<div class="col-xl-8">
 				<div class="card card-body">
@@ -102,7 +147,7 @@ final class Tasks {
 							? get_user_by("id", $task->get_assignee_id())
 							: false;
 						?>
-						<div class="border rounded p-3 mb-3">
+						<div class="border rounded p-3 mb-3" data-ppw-record>
 							<div class="d-flex flex-wrap justify-content-between gap-2">
 								<div>
 									<strong><?php echo esc_html($task->get_title()); ?></strong>
@@ -217,6 +262,51 @@ final class Tasks {
 				</div>
 			</div>
 		</div>
+			</div>
+
+			<div class="ppw-panel" data-ppw-panel="board" hidden>
+				<div class="ppw-board">
+					<?php foreach (["todo" => __("To Do", "projectpress"), "in_progress" => __("In Progress", "projectpress"), "in_review" => __("In Review", "projectpress"), "done" => __("Done", "projectpress")] as $status_key => $status_label): ?>
+						<div class="ppw-board-column">
+							<h3><?php echo esc_html($status_label); ?></h3>
+							<?php foreach ($task_rows as $row): ?>
+								<?php if (sanitize_key($row["status_raw"]) !== sanitize_key($status_key)) continue; ?>
+								<article class="ppw-task-card" data-ppw-record>
+									<strong><?php echo esc_html($row["title"]); ?></strong>
+									<small><?php echo esc_html($row["milestone"] ?: __("No milestone", "projectpress")); ?></small>
+									<div class="ppw-task-meta">
+										<span><?php echo esc_html($row["priority"]); ?></span>
+										<span><?php echo esc_html($row["due_date"] ?: "—"); ?></span>
+									</div>
+								</article>
+							<?php endforeach; ?>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			</div>
+
+			<div class="ppw-panel" data-ppw-panel="timeline" hidden>
+				<div class="ppw-timeline">
+					<div class="ppw-timeline-header">
+						<strong><?php esc_html_e("Task", "projectpress"); ?></strong>
+						<span><?php esc_html_e("Start", "projectpress"); ?></span>
+						<span><?php esc_html_e("Due", "projectpress"); ?></span>
+						<span><?php esc_html_e("Progress", "projectpress"); ?></span>
+					</div>
+					<?php foreach ($task_rows as $row): ?>
+						<div class="ppw-timeline-row" data-ppw-record>
+							<strong><?php echo esc_html($row["title"]); ?></strong>
+							<time>—</time>
+							<time><?php echo esc_html($row["due_date"] ?: "—"); ?></time>
+							<div class="ppw-timeline-track">
+								<span class="ppw-timeline-bar" style="--ppw-progress:<?php echo esc_attr((string) absint($row["progress"])); ?>%"></span>
+							</div>
+						</div>
+					<?php endforeach; ?>
+					<?php if (empty($task_rows)): ?><p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p><?php endif; ?>
+				</div>
+			</div>
+		</section>
 		<?php
 	}
 

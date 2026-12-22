@@ -111,6 +111,36 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('const collapseId = `wizard-milestone-${number}`', $javascript_source);
     }
 
+    public function testWorkspaceViewComponentsAreIntegrated(): void {
+        $tasks_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Tasks.php');
+        $milestones_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Milestones.php');
+        $teams_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Teams.php');
+        $people_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/PeopleCommunication.php');
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $scss_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/scss/_workspace-views.scss');
+        $this->assertStringContainsString('data-ppw-page="tasks"', $tasks_source);
+        $this->assertStringContainsString('data-ppw-page="milestones"', $milestones_source);
+        $this->assertStringContainsString('data-ppw-page="team"', $teams_source);
+        $this->assertStringContainsString('data-ppw-page="people-communication"', $people_source);
+        $this->assertStringContainsString('initWorkspaceViews', $javascript_source);
+        $this->assertStringContainsString('.ppw-board', $scss_source);
+    }
+
+    public function testWorkspaceViewsAreIntegratedInExistingControllers(): void {
+        $project_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Tasks.php');
+        $milestone_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Milestones.php');
+        $team_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Teams.php');
+        $people_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/PeopleCommunication.php');
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $scss_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/scss/_workspace-views.scss');
+        $this->assertStringContainsString('data-ppw-page="tasks"', $project_source);
+        $this->assertStringContainsString('data-ppw-page="milestones"', $milestone_source);
+        $this->assertStringContainsString('data-ppw-page="team"', $team_source);
+        $this->assertStringContainsString('data-ppw-page="people-communication"', $people_source);
+        $this->assertStringContainsString('initWorkspaceViews', $javascript_source);
+        $this->assertStringContainsString('.ppw-board', $scss_source);
+    }
+
     public function testBootstrapSelectMenusUseBodyContainer(): void {
         $helper_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Functions/Helpers/FormFieldHelper.php');
         $this->assertStringContainsString("\$options['container']", $helper_source);

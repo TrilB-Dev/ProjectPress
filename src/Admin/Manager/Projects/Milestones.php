@@ -79,7 +79,41 @@ final class Milestones {
 	public function render(Project $project): void {
 		$rows = $this->milestones->for_project($project->get_id());
 		$can_edit = $this->permissions->can_edit($project);
+		$milestone_rows = [];
+		foreach ($rows as $milestone) {
+			$milestone_rows[] = [
+				"url" => "",
+				"title" => $milestone->get_title(),
+				"target_date" => $milestone->get_target_date() ? substr($milestone->get_target_date(), 0, 10) : "",
+				"completion" => "completed" === $milestone->get_status() ? 100 : ("in_progress" === $milestone->get_status() ? 50 : 0),
+				"verification" => "completed" === $milestone->get_status() ? __("Verified", "projectpress") : __("Pending", "projectpress"),
+				"status" => ucwords(str_replace("_", " ", $milestone->get_status())),
+				"start_date" => "",
+			];
+		}
 		?>
+		<section class="ppw-page" data-ppw-page="milestones" data-ppw-default-view="list">
+			<div class="ppw-heading">
+				<div>
+					<h2><?php esc_html_e("Milestones", "projectpress"); ?></h2>
+					<p><?php esc_html_e("Track deliverables and verification", "projectpress"); ?></p>
+				</div>
+				<?php if (!$can_edit): ?>
+					<span class="badge text-bg-secondary"><?php esc_html_e("Read only", "projectpress"); ?></span>
+				<?php endif; ?>
+			</div>
+			<div class="ppw-toolbar">
+				<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
+					<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
+					<button type="button" class="ppw-view-button" data-ppw-switch="timeline" aria-pressed="false"><?php esc_html_e("Timeline", "projectpress"); ?></button>
+				</div>
+				<label class="ppw-search">
+					<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
+					<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
+				</label>
+			</div>
+
+			<div class="ppw-panel" data-ppw-panel="list">
 		<div class="row g-4">
 			<div class="col-xl-8">
 				<div class="card card-body">
@@ -94,7 +128,7 @@ final class Milestones {
 					<?php endif; ?>
 
 					<?php foreach ($rows as $milestone): ?>
-						<div class="border rounded p-3 mb-3">
+						<div class="border rounded p-3 mb-3" data-ppw-record>
 							<strong><?php echo esc_html($milestone->get_title()); ?></strong>
 							<div class="text-secondary small mt-1">
 								<?php echo esc_html(ucwords(str_replace("_", " ", $milestone->get_status()))); ?>
@@ -130,6 +164,32 @@ final class Milestones {
 				</div>
 			</div>
 		</div>
+			</div>
+
+			<div class="ppw-panel" data-ppw-panel="timeline" hidden>
+				<div class="ppw-timeline">
+					<div class="ppw-timeline-header">
+						<strong><?php esc_html_e("Milestone", "projectpress"); ?></strong>
+						<span><?php esc_html_e("Start", "projectpress"); ?></span>
+						<span><?php esc_html_e("Target", "projectpress"); ?></span>
+						<span><?php esc_html_e("Progress", "projectpress"); ?></span>
+					</div>
+					<?php foreach ($milestone_rows as $row): ?>
+						<div class="ppw-timeline-row" data-ppw-record>
+							<strong><?php echo esc_html($row["title"]); ?></strong>
+							<time>—</time>
+							<time><?php echo esc_html($row["target_date"] ?: "—"); ?></time>
+							<div class="ppw-timeline-track">
+								<span class="ppw-timeline-bar" style="--ppw-progress:<?php echo esc_attr((string) absint($row["completion"])); ?>%"></span>
+							</div>
+						</div>
+					<?php endforeach; ?>
+					<?php if (empty($milestone_rows)): ?>
+						<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+		</section>
 		<?php
 	}
 

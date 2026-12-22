@@ -1,0 +1,122 @@
+.projectpress-admin .pp-overview {
+    --pp-overview-border: #d8e1ed;
+
+    .pp-overview-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin: 0 0 1.25rem;
+        flex-wrap: wrap;
+    }
+    .pp-overview-picker {
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--pp-overview-border);
+        border-radius: 0.75rem;
+        background: #f5f8fd;
+    }
+    .pp-overview-options {
+        display: flex;
+        gap: 0.75rem 1.25rem;
+        flex-wrap: wrap;
+        margin: 0.75rem 0;
+        label {
+            display: inline-flex;
+            gap: 0.35rem;
+            align-items: center;
+        }
+    }
+    .pp-overview-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 1rem;
+    }
+    .pp-overview-card {
+        grid-column: span 3;
+        min-width: 0;
+        min-height: 145px;
+        padding: 1.1rem;
+        border: 1px solid var(--pp-overview-border);
+        border-radius: 0.8rem;
+        background: #fff;
+        box-shadow: 0 3px 12px rgba(16, 42, 67, 0.05);
+    }
+    .pp-overview-card[data-width="4"] {
+        grid-column: span 4;
+    }
+    .pp-overview-card[data-width="6"] {
+        grid-column: span 6;
+    }
+    .pp-overview-card[data-width="12"] {
+        grid-column: span 12;
+    }
+    .pp-overview-card-head {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    .pp-overview-card-tools {
+        display: flex;
+        gap: 0.2rem;
+        button {
+            border: 1px solid #c9d6e8;
+            background: #f5f8fc;
+            border-radius: 0.3rem;
+            min-width: 26px;
+            min-height: 26px;
+            cursor: pointer;
+        }
+    }
+    .pp-overview-number {
+        font-size: clamp(1.65rem, 2.5vw, 2.4rem);
+        line-height: 1.2;
+        font-weight: 750;
+        color: #143e7a;
+        margin-bottom: 0.5rem;
+    }
+    .pp-overview-chart {
+        position: relative;
+        min-height: 220px;
+        canvas {
+            display: none;
+            width: 100% !important;
+            max-height: 240px;
+        }
+    }
+    .pp-overview-list {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        li {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.8rem;
+            padding: 0.65rem 0;
+            border-bottom: 1px solid #edf1f7;
+        }
+        small {
+            color: #66758c;
+        }
+    }
+    @media (max-width: 1199.98px) {
+        .pp-overview-card,
+        .pp-overview-card[data-width] {
+            grid-column: span 6;
+        }
+    }
+    @media (max-width: 767.98px) {
+        .pp-overview-card,
+        .pp-overview-card[data-width] {
+            grid-column: span 12;
+        }
+        .pp-overview-toolbar {
+            align-items: stretch;
+        }
+    }
+}
+.projectpress-admin .pp-overview [hidden] {
+    display: none !important;
+}

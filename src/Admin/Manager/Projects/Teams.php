@@ -84,6 +84,24 @@ final class Teams {
 		$can_manage = $this->can_manage($project);
 		$available_teams = $can_manage ? $this->teams->all() : [];
 		?>
+		<section class="ppw-page" data-ppw-page="team" data-ppw-default-view="list">
+			<div class="ppw-heading">
+				<div>
+					<h2><?php esc_html_e("Team", "projectpress"); ?></h2>
+					<p><?php esc_html_e("Project members and responsibilities", "projectpress"); ?></p>
+				</div>
+			</div>
+			<div class="ppw-toolbar">
+				<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
+					<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
+					<button type="button" class="ppw-view-button" data-ppw-switch="cards" aria-pressed="false"><?php esc_html_e("Cards", "projectpress"); ?></button>
+				</div>
+				<label class="ppw-search">
+					<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
+					<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
+				</label>
+			</div>
+			<div class="ppw-panel" data-ppw-panel="list">
 		<div class="row g-4">
 			<div class="col-xl-8">
 				<div class="card card-body">
@@ -113,7 +131,7 @@ final class Teams {
 						}
 						$members = $this->teams->members($team_id);
 						?>
-						<div class="border rounded p-3 mb-3">
+						<div class="border rounded p-3 mb-3" data-ppw-record>
 							<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
 								<div>
 									<strong><?php echo esc_html($team["team_name"]); ?></strong>
@@ -219,6 +237,30 @@ final class Teams {
 				</div>
 			</div>
 		</div>
+			</div>
+			<div class="ppw-panel" data-ppw-panel="cards" hidden>
+				<div class="ppw-cards">
+					<?php foreach ($assignments as $assignment): ?>
+						<?php
+						$team = $this->teams->find((int) $assignment["team_id"]);
+						if (!$team) continue;
+						$members = $this->teams->members((int) $assignment["team_id"]);
+						?>
+						<article class="ppw-record-card" data-ppw-record>
+							<div class="ppw-record-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
+							<div>
+								<h3><?php echo esc_html($team["team_name"]); ?></h3>
+								<p><?php echo esc_html($team["team_description"]); ?></p>
+								<small><?php echo esc_html(count($members)); ?> <?php esc_html_e("members", "projectpress"); ?> · <?php echo esc_html($this->humanise((string) $assignment["team_role"])); ?></small>
+							</div>
+						</article>
+					<?php endforeach; ?>
+					<?php if (empty($assignments)): ?>
+						<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+		</section>
 		<?php
 	}
 
@@ -347,6 +389,24 @@ final class Teams {
             ];
         }
         ?>
+		<section class="ppw-page" data-ppw-page="teams" data-ppw-default-view="list">
+			<div class="ppw-heading">
+				<div>
+					<h2><?php esc_html_e("Teams", "projectpress"); ?></h2>
+					<p><?php esc_html_e("Manage project teams and members", "projectpress"); ?></p>
+				</div>
+			</div>
+			<div class="ppw-toolbar">
+				<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
+					<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
+					<button type="button" class="ppw-view-button" data-ppw-switch="cards" aria-pressed="false"><?php esc_html_e("Cards", "projectpress"); ?></button>
+				</div>
+				<label class="ppw-search">
+					<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
+					<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
+				</label>
+			</div>
+			<div class="ppw-panel" data-ppw-panel="list">
 		<div class="card border-0 shadow-sm">
 			<div class="card-body p-4">
 				<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
@@ -418,6 +478,26 @@ final class Teams {
 				</div>
 			</div>
 		</div>
+			</div>
+			<div class="ppw-panel" data-ppw-panel="cards" hidden>
+				<div class="ppw-cards">
+					<?php foreach ($teams as $team): ?>
+						<?php $members = $this->teams->members((int) $team["id"]); ?>
+						<article class="ppw-record-card" data-ppw-record>
+							<div class="ppw-record-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
+							<div>
+								<h3><?php echo esc_html($team["team_name"]); ?></h3>
+								<p><?php echo esc_html($team["team_description"]); ?></p>
+								<small><?php echo esc_html(count($members)); ?> <?php esc_html_e("members", "projectpress"); ?> · <?php echo esc_html($this->humanise((string) ($team["status"] ?? "active"))); ?></small>
+							</div>
+						</article>
+					<?php endforeach; ?>
+					<?php if (empty($teams)): ?>
+						<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+		</section>
 		<?php
 		$this->render_team_modal();
 		foreach ($teams as $team) {
