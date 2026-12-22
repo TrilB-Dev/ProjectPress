@@ -20,10 +20,9 @@ final class Footer {
     public static function render(): void {
         $version = defined('PROJECTPRESS_VERSION') ? (string) PROJECTPRESS_VERSION : '';
         ?>
-                </section>
-            </div>
-        </div>
-        </main>
+                        </section>
+                    </div>
+                </main>
         <footer class="projectpress-footer">
             <div class="container-fluid px-3 px-lg-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div class="projectpress-footer-identity d-flex flex-wrap align-items-center gap-3">
@@ -40,6 +39,8 @@ final class Footer {
                 </nav>
             </div>
         </footer>
+            </div>
+        </div>
         <?php
     }
 }

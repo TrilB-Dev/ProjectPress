@@ -1,103 +1,150 @@
-// ProjectPress admin shell, Option B header and footer.
+// Add these styles to the existing _ui.scss, inside or after the ProjectPress admin styles.
 .projectpress-admin {
-    min-height: 100vh;
-    background: var(--projectpress-paper);
-    color: var(--projectpress-ink);
-    display: flex;
-    flex-direction: column;
-    &.wrap { box-sizing: border-box; max-width: none; margin: 0; width: auto; }
-    .projectpress-shell { width: 100%; max-width: none; margin-inline: 0; position: relative; }
-    .projectpress-admin-main { flex: 1 0 auto; min-height: calc(100vh - 10rem); }
-    .projectpress-admin-main .projectpress-shell { padding-top: 0 !important; }
-    .projectpress-page-heading { border-bottom: 1px solid var(--projectpress-line); padding-bottom: 1rem; }
-
+    .projectpress-app-layout {
+        display: flex;
+        align-items: stretch;
+        min-height: 100vh;
+        width: 100%;
+    }
+    .projectpress-sidebar-column {
+        flex: 0 0 225px;
+        width: 225px;
+        max-width: 225px;
+        min-width: 0;
+        background: #192130;
+    }
+    .projectpress-sidebar {
+        background: #192130;
+        color: #e9edf5;
+        min-height: 100%;
+        border-radius: 0;
+    }
+    .projectpress-app-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .projectpress-admin-main {
+        flex: 1 0 auto;
+        min-width: 0;
+    }
     .projectpress-header {
-        background: linear-gradient(110deg, #153b79 0%, #1461c2 62%, #0969da 100%);
+        min-height: 0;
+        background: linear-gradient(110deg, #153b79, #1461c2 62%, #0969da);
         color: #fff;
-        box-shadow: 0 0.25rem 1rem rgba(16, 42, 67, .16);
-        position: relative;
-        z-index: 10;
-        .navbar { min-height: 76px; padding: .75rem 0; }
-        .projectpress-header-context { min-width: 0; }
-        .projectpress-header-icon { font-size: 1.9rem; color: #fff; flex-shrink: 0; }
-        .projectpress-header-copy {
-            display: flex; flex-direction: column; min-width: 0;
-            strong { font-size: 1.125rem; line-height: 1.25; }
-            small { color: rgba(255,255,255,.86); font-size: .8rem; line-height: 1.4; }
+        box-shadow: 0 0.25rem 1rem rgba(16, 42, 67, 0.16);
+        .navbar {
+            min-height: 76px;
+            align-items: center;
+            padding: 0.75rem 0;
         }
-        .projectpress-header-actions { gap: .65rem; }
-        .projectpress-header-create {
-            color: #fff; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.7);
-            border-radius: .45rem; font-size: .875rem; padding: .5rem .8rem;
-            &:hover, &:focus-visible { color: #153b79; background: #fff; }
+        .navbar-collapse {
+            align-self: center;
+            align-items: center;
+        }
+        .projectpress-header-copy {
+            display: flex;
+            flex-direction: column;
+            color: #fff;
+            strong {
+                font-size: 1.1rem;
+            }
+            small {
+                color: rgba(255, 255, 255, 0.85);
+            }
+        }
+        .projectpress-header-icon {
+            color: #fff;
+            font-size: 1.8rem;
         }
         .projectpress-header-action {
-            color: #fff; display: inline-flex; align-items: center; justify-content: center;
-            width: 38px; height: 38px; border-radius: .4rem; text-decoration: none;
-            font-size: 1.1rem;
-            &:hover, &:focus-visible { color: #fff; background: rgba(255,255,255,.18); }
+            color: #fff;
+            display: inline-grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 0.4rem;
+            text-decoration: none;
+            &:hover,
+            &:focus-visible {
+                color: #fff;
+                background: rgba(255, 255, 255, 0.18);
+            }
         }
-        .navbar-toggler { border-color: rgba(255,255,255,.65); color: #fff; }
-        .navbar-toggler-icon { filter: brightness(0) invert(1); }
-        a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-    }
-
-    // Existing dynamic sidebar classes retained.
-    .projectpress-sidebar-column { flex: 0 0 225px; max-width: 225px; min-width: 0; }
-    .projectpress-sidebar {
-        background: #192130; color: #e9edf5; border: 0; border-radius: 0;
-        box-shadow: none; overflow: visible; min-height: 100%; padding: 20px 0; position: relative; z-index: 1;
-        &.position-sticky { top: 32px; }
-        .pp-sidebar-brand { display: flex; align-items: center; padding: 0 16px 24px; }
-        .pp-brand-icon { display: block; width: 100%; max-width: 195px; height: auto; object-fit: contain; }
-        .pp-sidebar-nav { display: flex; flex-direction: column; }
-        .pp-nav-link { width: 100%; display: flex; align-items: center; gap: 14px; padding: 13px 18px; border: 0; border-radius: 0; background: transparent; color: #e9edf5; text-decoration: none; text-align: left; font-size: 16px; cursor: pointer;
-            &:hover, &:focus-visible { background: #2c3b52; color: #fff; }
-            &.active { background: linear-gradient(90deg,#0878eb,#1260cb); color: #fff; }
+        .projectpress-header-create {
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            background: rgba(255, 255, 255, 0.1);
+            &:hover,
+            &:focus-visible {
+                color: #153b79;
+                background: #fff;
+            }
         }
-        .pp-nav-icon { display: inline-flex; width: 24px; flex: 0 0 24px; justify-content: center; align-items: center; font-size: 19px;
-            img { max-width: 22px; max-height: 22px; object-fit: contain; }
+        .projectpress-header-user {
+            color: #fff;
+            text-decoration: none;
+            padding: 0.3rem 0.55rem;
+            border-radius: 0.4rem;
+            white-space: nowrap;
+            &:hover,
+            &:focus-visible {
+                color: #fff;
+                background: rgba(255, 255, 255, 0.18);
+            }
+            .fa-chevron-down {
+                font-size: 0.65rem;
+            }
         }
-        .pp-group-chevron { margin-left: auto; font-size: 11px; transition: transform .2s; }
-        .pp-nav-group-toggle[aria-expanded="true"] .pp-group-chevron { transform: rotate(180deg); }
-        .pp-subnav { display: flex; flex-direction: column; padding: 8px 14px 10px; }
-        .pp-subnav-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; color: #d5dce9; text-decoration: none; font-size: 14px;
-            &:hover, &:focus-visible, &.active { background: #39475e; color: #fff; }
-            .pp-nav-icon { width: 18px; flex-basis: 18px; font-size: 14px; }
+        .navbar-toggler {
+            border-color: rgba(255, 255, 255, 0.7);
         }
-        a:focus-visible, button:focus-visible { outline: 2px solid #8fc5ff; outline-offset: -2px; }
+        .navbar-toggler-icon {
+            filter: brightness(0) invert(1);
+        }
     }
-
-    .accordion { --bs-accordion-border-width: 0; --bs-accordion-btn-focus-box-shadow: none; --bs-accordion-btn-padding-x: .75rem; --bs-accordion-btn-padding-y: .7rem; }
-    .accordion-button { background: transparent; box-shadow: none; color: var(--projectpress-ink); font-weight: 600;
-        &:not(.collapsed) { background: #f0f5f8; box-shadow: none; color: var(--projectpress-navy); }
-    }
-    .accordion-body { padding-inline: .5rem; }
-    .accordion-body .nav-link { border-left: 2px solid transparent; color: var(--bs-secondary-color); font-size: .8125rem; padding: .55rem .75rem;
-        &:hover, &:focus-visible, &.active { background: #e8f0ff; border-left-color: var(--projectpress-blue); color: var(--projectpress-blue); }
-    }
-    .card, .projectpress-inline-form, .projectpress-content-toolbar { border-color: var(--projectpress-line); max-width: 100%; }
-
     .projectpress-footer {
-        background: #1b2d50; color: #f5f8ff; border-top: 1px solid rgba(255,255,255,.12);
-        font-size: .8rem;
-        .projectpress-footer-identity { min-width: 0; }
-        .projectpress-footer-mark { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: #0866d9; font-weight: 700; font-size: 1rem; }
-        .projectpress-footer-version, .projectpress-footer-copyright { color: #d4e0f5; }
-        .projectpress-footer-links a { color: #e7efff; text-decoration: none;
-            &:hover, &:focus-visible { color: #fff; text-decoration: underline; }
+        background: #1b2d50;
+        color: #f5f8ff;
+        margin-top: auto;
+        a {
+            color: #e7efff;
+            &:hover {
+                color: #fff;
+            }
         }
-        a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        .projectpress-footer-mark {
+            background: #0866d9;
+            color: #fff;
+            border-radius: 6px;
+            display: inline-grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+        }
+        .projectpress-footer-copyright,
+        .projectpress-footer-version {
+            color: #d4e0f5;
+        }
     }
 }
 @media (max-width: 991.98px) {
     .projectpress-admin {
-        .projectpress-sidebar { position: static !important; }
-        .projectpress-sidebar-column { flex-basis: 100%; max-width: 100%; }
-        .projectpress-header .navbar-collapse { padding-top: .8rem; }
+        .projectpress-app-layout {
+            flex-direction: column;
+        }
+        .projectpress-sidebar-column {
+            width: 100%;
+            max-width: 100%;
+            flex: none;
+        }
+        .projectpress-sidebar {
+            position: static !important;
+            min-height: 0;
+        }
+        .projectpress-header .navbar-collapse {
+            padding-top: 0.75rem;
+        }
     }
-}
-@media (prefers-reduced-motion: reduce) {
-    .projectpress-admin .projectpress-sidebar .pp-nav-link,
-    .projectpress-admin .projectpress-sidebar .pp-group-chevron { transition: none; }
 }

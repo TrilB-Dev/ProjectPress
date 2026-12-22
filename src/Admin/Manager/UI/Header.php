@@ -58,6 +58,10 @@ final class Header {
             admin_url('admin.php')
         );
         $documentation_url = 'https://trilb.dev/collection/web-extension/wordpress/projectpress';
+        $user = wp_get_current_user();
+        $profile_url = get_edit_profile_url($user->ID);
+        $calendar_url = add_query_arg(['page'=>'projectpress','group'=>'project-manager','tab'=>'calendar'], admin_url('admin.php'));
+        $reports_url = add_query_arg(['page'=>'projectpress','group'=>'reports'], admin_url('admin.php'));
         ?>
 
         <header class="projectpress-header">
@@ -76,11 +80,18 @@ final class Header {
                             <a class="btn projectpress-header-create" href="<?php echo esc_url($new_project_url); ?>">
                                 <i class="fa-solid fa-plus" aria-hidden="true"></i> <?php esc_html_e('New Project', 'projectpress'); ?>
                             </a>
+                            <a class="projectpress-header-action" href="<?php echo esc_url($calendar_url); ?>" aria-label="<?php esc_attr_e('Calendar', 'projectpress'); ?>" title="<?php esc_attr_e('Calendar', 'projectpress'); ?>"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i></a>
+                            <a class="projectpress-header-action" href="<?php echo esc_url($reports_url); ?>" aria-label="<?php esc_attr_e('Reports', 'projectpress'); ?>" title="<?php esc_attr_e('Reports', 'projectpress'); ?>"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></a>
                             <a class="projectpress-header-action" href="<?php echo esc_url($documentation_url); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php esc_attr_e('Documentation (opens in new tab)', 'projectpress'); ?>" title="<?php esc_attr_e('Documentation', 'projectpress'); ?>">
                                 <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
                             </a>
                             <a class="projectpress-header-action" href="<?php echo esc_url('https://trilb.dev/support'); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php esc_attr_e('Support (opens in new tab)', 'projectpress'); ?>" title="<?php esc_attr_e('Support', 'projectpress'); ?>">
                                 <i class="fa-solid fa-life-ring" aria-hidden="true"></i>
+                            </a>
+                            <a class="projectpress-header-user d-inline-flex align-items-center gap-2" href="<?php echo esc_url($profile_url); ?>" aria-label="<?php esc_attr_e('Edit profile', 'projectpress'); ?>">
+                                <?php echo get_avatar($user->ID, 30, '', '', ['class' => 'rounded-circle']); ?>
+                                <span><?php echo esc_html($user->display_name); ?></span>
+                                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>

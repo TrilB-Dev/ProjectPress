@@ -184,18 +184,20 @@ abstract class Manager {
      */
     protected function header(): void {
         echo '<div class="wrap projectpress-admin">';
-        Header::render();
         ?>
-		<main class="projectpress-admin-main">
-			<div class="container-fluid projectpress-shell px-lg-1 py-4">
-				<div class="row g-4">
-					<?php Sidebar::render(); ?>
-					<section class="col-12 col-lg flex-grow-1" aria-labelledby="projectpress-page-title">
-						<div class="projectpress-page-heading d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
-							<h1 class="h1 mb-0" id="projectpress-page-title"></h1>
-						</div>
-		<?php
+        <div class="projectpress-app-layout">
+            <?php Sidebar::render(); ?>
+            <div class="projectpress-app-content">
+                <?php Header::render(); ?>
+                <main class="projectpress-admin-main">
+                    <div class="container-fluid projectpress-shell px-3 px-lg-4 py-4">
+                        <section aria-labelledby="projectpress-page-title">
+                            <div class="projectpress-page-heading d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+                                <h1 class="h1 mb-0" id="projectpress-page-title"></h1>
+                            </div>
+        <?php
     }
+
     /**
      * Render the shared admin page footer.
      *
