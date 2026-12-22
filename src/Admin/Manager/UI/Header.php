@@ -1,74 +1,92 @@
 <?php
 /**
- * Header UI component for ProjectPress admin pages.
+ * ProjectPress contextual administration header.
  *
  * @package ProjectPress
- * @subpackage Admin\Manager\UI
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\UI;
 
-use ProjectPress\Assets\Assets;
-
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
+if (!defined('ABSPATH')) { 
+    exit; 
 }
 
 final class Header {
-	/**
-	 * Renders the header for ProjectPress admin pages.
-	 *
-	 * @return void
-	 */
-	public static function render(): void {
-		$links = [
-					[ 
-					'label' => __( 'Documentation', 'projectpress' ), 
-					'url' => 'https://trilb.dev/collection/web-extension/wordpress/projectpress' 
-					],
-					[ 
-					'label' => __( 'Community', 'projectpress' ), 
-					'url' => 'https://trilb.dev/community' 
-					],
-					[ 
-					'label' => __( 'Extensions', 'projectpress' ), 
-					'url' => 'https://trilb.dev/extensions' 
-					],
-					[ 
-					'label' => __( 'Support', 'projectpress' ), 
-					'url' => 'https://trilb.dev/support' 
-					],
-					[ 
-					'label' => __( 'Roadmap', 'projectpress' ), 
-					'url' => 'https://trilb.dev/roadmap' 
-					],
-					[ 
-					'label' => __( 'Account', 'projectpress' ), 
-					'url' => 'https://trilb.dev/account' 
-					],
-			];
-		?>
-		<header class="projectpress-header border-bottom">
-			<nav class="navbar navbar-expand-lg" aria-label="<?php esc_attr_e( 'ProjectPress header navigation', 'projectpress' ); ?>">
-				<div class="container-fluid projectpress-shell px-3 px-lg-4">
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=projectpress' ) ); ?>">
-						<img class="navbar-brand d-flex align-items-center gap-2" src="<?php echo esc_url( Assets::get_image( 'logo/ProjectPress-Logo.svg' ) ); ?>" alt="" />
-					</a>
-					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#projectpress-header-menu" aria-controls="projectpress-header-menu" aria-expanded="false" aria-label="<?php esc_attr_e( 'Toggle header navigation', 'projectpress' ); ?>">
-						<span class="navbar-toggler-icon"></span>
-					</button>
-					<div class="collapse navbar-collapse" id="projectpress-header-menu">
-						<ul class="navbar-nav ms-auto align-items-lg-start gap-lg-1">
-							<?php foreach ( $links as $link ) : ?>
-								<li class="nav-item"><a class="nav-link" href="<?php echo esc_url( $link['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $link['label'] ); ?></a></li>
-							<?php endforeach; ?>
-						</ul>
-					</div>
-				</div>
-			</nav>
-		</header>
-		<?php
-	}
+    /**
+     * Render the contextual administration header.
+     *
+     * @since 1.0.0
+     */
+    public static function render(): void {
+
+        $group = isset($_GET['group']) ? sanitize_key(wp_unslash($_GET['group'])) : '';
+        $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : '';
+        $id = isset($_GET['id']) ? absint($_GET['id']) : 0;
+        $wizard = isset($_GET['wizard']) ? sanitize_key(wp_unslash($_GET['wizard'])) : '';
+        $title = __('Dashboard', 'projectpress');
+        $subtitle = __('Your project management workspace.', 'projectpress');
+        $icon = 'fa-gauge-high';
+
+        if ('project-manager' === $group || 'projects' === $tab) {
+
+            $title = 'new' === $wizard ? __('Create Project', 'projectpress') : ($id ? __('Project Workspace', 'projectpress') : __('Projects', 'projectpress'));
+            $subtitle = 'new' === $wizard ? __('Set up your project step by step.', 'projectpress') : __('Manage projects, milestones, tasks and schedules.', 'projectpress');
+            $icon = 'fa-folder-open';
+
+        } elseif ('settings' === $group) {
+
+            $title = __('Settings', 'projectpress');
+            $subtitle = __('Configure ProjectPress.', 'projectpress');
+            $icon = 'fa-gear';
+
+        } elseif ('tools' === $group) {
+
+            $title = __('Tools', 'projectpress');
+            $subtitle = __('ProjectPress utilities.', 'projectpress');
+            $icon = 'fa-screwdriver-wrench';
+
+        }
+
+        $new_project_url = add_query_arg(
+            [
+            'page'=>'projectpress',
+            'group'=>'project-manager',
+            'tab'=>'projects',
+            'wizard'=>'new'
+            ], 
+            admin_url('admin.php')
+        );
+        $documentation_url = 'https://trilb.dev/collection/web-extension/wordpress/projectpress';
+        ?>
+
+        <header class="projectpress-header">
+            <nav class="navbar navbar-expand-lg" aria-label="<?php esc_attr_e('ProjectPress header navigation', 'projectpress'); ?>">
+                <div class="container-fluid projectpress-shell px-3 px-lg-4">
+                    <div class="projectpress-header-context d-flex align-items-center gap-3">
+                        <span class="projectpress-header-icon" aria-hidden="true"><i class="fa-solid <?php echo esc_attr($icon); ?>"></i></span>
+                        <div class="projectpress-header-copy">
+                            <strong><?php echo esc_html($title); ?></strong>
+                            <small><?php echo esc_html($subtitle); ?></small>
+                        </div>
+                    </div>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#projectpress-header-menu" aria-controls="projectpress-header-menu" aria-expanded="false" aria-label="<?php esc_attr_e('Toggle header actions', 'projectpress'); ?>"><span class="navbar-toggler-icon"></span></button>
+                    <div class="collapse navbar-collapse" id="projectpress-header-menu">
+                        <div class="projectpress-header-actions ms-auto d-flex flex-wrap align-items-center gap-2">
+                            <a class="btn projectpress-header-create" href="<?php echo esc_url($new_project_url); ?>">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> <?php esc_html_e('New Project', 'projectpress'); ?>
+                            </a>
+                            <a class="projectpress-header-action" href="<?php echo esc_url($documentation_url); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php esc_attr_e('Documentation (opens in new tab)', 'projectpress'); ?>" title="<?php esc_attr_e('Documentation', 'projectpress'); ?>">
+                                <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+                            </a>
+                            <a class="projectpress-header-action" href="<?php echo esc_url('https://trilb.dev/support'); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php esc_attr_e('Support (opens in new tab)', 'projectpress'); ?>" title="<?php esc_attr_e('Support', 'projectpress'); ?>">
+                                <i class="fa-solid fa-life-ring" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        <?php
+    }
 }
-
-
