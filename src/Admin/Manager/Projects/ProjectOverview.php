@@ -90,27 +90,35 @@ final class ProjectOverview {
                     $value = null;
                     if ($key === 'progress') { 
                         $value = is_numeric(
-                            $data['progress']) ? min(
-                                99, 
-                                max(
-                                    0, 
-                                    (float) $data['progress']
-                                )
-                            ) . '%' : null; 
-                        }
+                            $data['progress']
+                        ) ? min(
+                            99, 
+                            max(
+                                0, 
+                                (float) $data['progress']
+                            )
+                        ) . '%' : null; 
+                    }
                     if ($key === 'tasks') { 
                         $value = $data['tasks_total']; 
                     }
-                    if ($key === 'milestones') { 
-                        $value = $data['milestones_total']; }
-                    if ($key === 'deadlines_count') { 
-                        $value = $data['overdue']; 
+                    if ($key === 'milestones') {
+
+                        $value = $data['milestones_total']; 
+
                     }
-                    if ($key === 'budget' && is_numeric($data['budget'])) { 
+                    if ($key === 'deadlines_count') { 
+
+                        $value = $data['overdue']; 
+
+                    }
+                    if ($key === 'budget' && is_numeric($data['budget'])) {
+
                         $value = $this->money(
                             (float) $data['budget'], 
                             (string) $data['currency']
                         ); 
+                        
                     }
                     $link = in_array(
                         $key, 

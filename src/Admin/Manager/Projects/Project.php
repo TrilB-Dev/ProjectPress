@@ -545,25 +545,79 @@ final class Project {
 		<div class="d-flex gap-1 flex-wrap">
 			<?php if ($archived): ?>
 				<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-					<?php echo FormFieldHelper::input( "action", "projectpress_project_restore", [ "type" => "hidden" ] ); ?>
-					<?php echo FormFieldHelper::input( "project_id", (string) $project->get_id(), [ "type" => "hidden" ] ); ?>
+					<?php echo FormFieldHelper::input( 
+						"action", 
+						"projectpress_project_restore", 
+						[ 
+							"type" => "hidden" 
+						] 
+					); ?>
+					<?php echo FormFieldHelper::input( 
+						"project_id", 
+						(string) $project->get_id(), 
+						[ 
+							"type" => "hidden" 
+						] 
+					); ?>
 					<?php wp_nonce_field("projectpress_project_restore"); ?>
-					<?php echo FormFieldHelper::button( __( "Restore", "projectpress" ), [ "type" => "submit", "class" => "btn-sm btn-outline-primary" ] ); ?>
+					<?php echo FormFieldHelper::button( 
+						__( "Restore", "projectpress" ), 
+						[ 
+							"type" => "submit", 
+							"class" => "btn-sm btn-outline-primary" 
+							] 
+						); ?>
 				</form>
 				<?php if (current_user_can("projectpress_projects_delete") || current_user_can("manage_options")): ?>
 					<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-						<?php echo FormFieldHelper::input( "action", "projectpress_project_delete", [ "type" => "hidden" ] ); ?>
-						<?php echo FormFieldHelper::input( "project_id", (string) $project->get_id(), [ "type" => "hidden" ] ); ?>
+						<?php echo FormFieldHelper::input( 
+							"action", 
+							"projectpress_project_delete", 
+							[ 
+								"type" => "hidden" 
+							] 
+						); ?>
+						<?php echo FormFieldHelper::input( 
+							"project_id", 
+							(string) $project->get_id(), 
+							[ 
+								"type" => "hidden" 
+							] 
+						); ?>
 						<?php wp_nonce_field("projectpress_project_delete"); ?>
-						<?php echo FormFieldHelper::button( __( "Delete Permanently", "projectpress" ), [ "type" => "submit", "class" => "btn-sm btn-outline-danger" ] ); ?>
+						<?php echo FormFieldHelper::button( 
+							__( "Delete Permanently", "projectpress" ), 
+							[ 
+								"type" => "submit", 
+								"class" => "btn-sm btn-outline-danger" 
+							] 
+						); ?>
 					</form>
 				<?php endif; ?>
 			<?php else: ?>
 				<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-					<?php echo FormFieldHelper::input( "action", "projectpress_project_archive", [ "type" => "hidden" ] ); ?>
-					<?php echo FormFieldHelper::input( "project_id", (string) $project->get_id(), [ "type" => "hidden" ] ); ?>
+					<?php echo FormFieldHelper::input( 
+						"action", 
+						"projectpress_project_archive", 
+						[ 
+							"type" => "hidden" 
+						] 
+					); ?>
+					<?php echo FormFieldHelper::input( 
+						"project_id", 
+						(string) $project->get_id(), 
+						[ 
+							"type" => "hidden" 
+						] 
+					); ?>
 					<?php wp_nonce_field("projectpress_project_archive"); ?>
-					<?php echo FormFieldHelper::button( __( "Archive", "projectpress" ), [ "type" => "submit", "class" => "btn-sm btn-outline-secondary" ] ); ?>
+					<?php echo FormFieldHelper::button( 
+						__( "Archive", "projectpress" ), 
+						[ 
+							"type" => "submit", 
+							"class" => "btn-sm btn-outline-secondary" 
+						] 
+					); ?>
 				</form>
 			<?php endif; ?>
 		</div>

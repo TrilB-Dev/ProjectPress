@@ -570,6 +570,21 @@ final class ProjectManager extends Manager {
 			"",
 		);
 
+		$project_id = RequestHelper::get_integer(
+			"id",
+			RequestHelper::get_integer("project_id", 0),
+		);
+		$project_page = RequestHelper::get_key("p", "");
+		if (
+			in_array($tab, ["projects", "overview"], true) &&
+			$project_id > 0 &&
+			"" === $wizard &&
+			("" !== $project_page || "overview" === $tab)
+		) {
+			$this->render_workspace("" !== $project_page ? $project_page : "overview", "");
+			return;
+		}
+
 		$this->header();
 		echo '<div class="projectpress-projects-panel">';
 
@@ -705,54 +720,6 @@ final class ProjectManager extends Manager {
 			$tabs[$key] = (string) $definition["label"];
 		}
 		return apply_filters("projectpress_project_workspace_tabs", $tabs, $this->project);
-	}
-
-	/**
-	 * Render the workspace project header and tab navigation.
-	 *
-	 * @param string $active Active tab.
-	 * @return void
-	 */
-	private function render_workspace_header(string $active): void {
-		?>
-		<div class="card card-body mb-4 <?php echo !empty(\ProjectPress\Includes\Settings\Settings::get_group("layout", [])["workspace_compact_header"]) ? "p-2" : ""; ?>">
-			<div class="d-flex flex-wrap justify-content-between gap-3">
-				<div>
-					<div class="d-flex gap-2 mb-2">
-						<span class="badge text-bg-secondary">
-							<?php echo esc_html($this->project->get_key()); ?>
-						</span>
-						<span class="badge text-bg-light">
-							<?php echo esc_html($this->humanise($this->project->get_status())); ?>
-						</span>
-						<span class="badge text-bg-light">
-							<?php echo esc_html($this->humanise($this->project->get_priority())); ?>
-						</span>
-					</div>
-					<p class="text-secondary mb-0">
-						<?php echo esc_html($this->project->get_description()); ?>
-					</p>
-				</div>
-				<a
-					class="btn btn-outline-secondary"
-					href="<?php echo esc_url(admin_url("admin.php?page=projectpress&group=project-manager&tab=projects")); ?>"
-				>
-					<?php esc_html_e("Back to Projects", "projectpress"); ?>
-				</a>
-			</div>
-		</div>
-
-		<nav class="nav nav-tabs flex-nowrap overflow-auto mb-4">
-			<?php foreach ($this->tabs as $key => $label): ?>
-				<a
-					class="nav-link <?php echo $key === $active ? "active" : ""; ?>"
-					href="<?php echo esc_url($this->workspace_url($key)); ?>"
-				>
-					<?php echo esc_html($label); ?>
-				</a>
-			<?php endforeach; ?>
-		</nav>
-		<?php
 	}
 
 	/**
