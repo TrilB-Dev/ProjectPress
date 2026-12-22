@@ -623,6 +623,7 @@ final class FormFieldHelper {
 
 		$options['dropup_auto'] = $options['dropup_auto'] ?? true;
 		$options['width']        = $options['width'] ?? '100%';
+		$options['container']    = $options['container'] ?? 'body';
 
 		$explicit_data = array(
 			'icons_base'                => 'data-icons-base',

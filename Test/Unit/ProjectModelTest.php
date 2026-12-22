@@ -110,4 +110,11 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('const collapseId = `wizard-task-${number}`', $javascript_source);
         $this->assertStringContainsString('const collapseId = `wizard-milestone-${number}`', $javascript_source);
     }
+
+    public function testBootstrapSelectMenusUseBodyContainer(): void {
+        $helper_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Functions/Helpers/FormFieldHelper.php');
+        $this->assertStringContainsString("\$options['container']", $helper_source);
+        $this->assertStringContainsString("'body'", $helper_source);
+        $this->assertStringContainsString("'container'                 => 'data-container'", $helper_source);
+    }
 }

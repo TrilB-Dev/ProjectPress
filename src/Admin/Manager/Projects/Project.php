@@ -1979,7 +1979,8 @@ final class Project {
 																					"data" => $user_choices,
 																					"selected" => (string) ($task->get_assignee_id() ?? ""),
 																					"live_search" => true,
-																					"class" => "w-100"
+																					"class" => "w-100",
+																					"container" => "body"
 																				]
 																			); ?>
 																		</div>
@@ -2010,7 +2011,8 @@ final class Project {
 																					"data" => $milestone_choices,
 																					"selected" => (string) ($task->get_milestone_id() ?? ""),
 																					"live_search" => true,
-																					"class" => "w-100"
+																					"class" => "w-100",
+																					"container" => "body"
 																				]
 																			); ?>
 																		</div>
@@ -2026,7 +2028,8 @@ final class Project {
 																					"data" => $task_parent_choices,
 																					"selected" => (string) ($task->get_parent_task_id() ?? ""),
 																					"live_search" => true,
-																					"class" => "w-100"
+																					"class" => "w-100",
+																					"container" => "body"
 																				]
 																			); ?>
 																		</div>
@@ -2135,6 +2138,7 @@ final class Project {
 																				"live_search" => true,
 																				"class" => "w-100",
 																				"data-projectpress-field-key" => "assignee_id",
+																				"container" => "body",
 																			]
 																		);
 																	?>
@@ -2176,6 +2180,7 @@ final class Project {
 																				"live_search" => true,
 																				"class" => "w-100",
 																				"data-projectpress-field-key" => "milestone_id",
+																				"container" => "body",
 																			]
 																		);
 																	?>
@@ -2200,6 +2205,7 @@ final class Project {
 																				"class" => "w-100",
 																				"data-projectpress-task-parent" => "true",
 																				"data-projectpress-field-key" => "parent_task_key",
+																				"container" => "body",
 																			]
 																		);
 																	?>
