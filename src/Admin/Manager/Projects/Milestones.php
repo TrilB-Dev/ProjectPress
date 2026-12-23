@@ -115,7 +115,7 @@ final class Milestones {
 
 			<div class="ppw-panel" data-ppw-panel="list">
 		<div class="row g-4">
-			<div class="col-xl-8">
+			<div class="col-12">
 				<div class="card card-body" id="milestone-create-panel">
 					<h2 class="h4">
 						<?php esc_html_e("Milestones", "projectpress"); ?>
@@ -148,35 +148,30 @@ final class Milestones {
 					<?php endforeach; ?>
 				</div>
 			</div>
-
-			<div class="col-xl-4">
-				<div class="card card-body">
-					<h2 class="h4">
-						<?php esc_html_e("Add Milestone", "projectpress"); ?>
-					</h2>
-					<?php if (!$can_edit): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("This section is read only.", "projectpress"); ?>
-						</p>
-					<?php else:
-						$this->render_form($project);
-					endif; ?>
-				</div>
-			</div>
 		</div>
 			</div>
 
 			<div class="ppw-panel" data-ppw-panel="timeline" hidden>
 				<div class="ppw-timeline">
 					<div class="ppw-timeline-header">
-						<strong><?php esc_html_e("Milestone", "projectpress"); ?></strong>
-						<span><?php esc_html_e("Start", "projectpress"); ?></span>
-						<span><?php esc_html_e("Target", "projectpress"); ?></span>
-						<span><?php esc_html_e("Progress", "projectpress"); ?></span>
+						<strong>
+							<?php esc_html_e("Milestone", "projectpress"); ?>
+						</strong>
+						<span>
+							<?php esc_html_e("Start", "projectpress"); ?>
+						</span>
+						<span>
+							<?php esc_html_e("Target", "projectpress"); ?>
+						</span>
+						<span>
+							<?php esc_html_e("Progress", "projectpress"); ?>
+						</span>
 					</div>
 					<?php foreach ($milestone_rows as $row): ?>
 						<div class="ppw-timeline-row" data-ppw-record>
-							<strong><?php echo esc_html($row["title"]); ?></strong>
+							<strong>
+								<?php echo esc_html($row["title"]); ?>
+							</strong>
 							<time>—</time>
 							<time><?php echo esc_html($row["target_date"] ?: "—"); ?></time>
 							<div class="ppw-timeline-track">
@@ -243,12 +238,36 @@ final class Milestones {
 			method="post"
 			action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
 		>
-			<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_milestone_delete', array( 'type' => 'hidden' ) ); ?>
-			<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-			<?php echo FormFieldHelper::input( 'record_id', (string) $id, array( 'type' => 'hidden' ) ); ?>
+			<?php echo FormFieldHelper::input( 
+				'action', 
+				'projectpress_workspace_milestone_delete', 
+				array( 
+					'type' => 'hidden' 
+				) 
+			); ?>
+			<?php echo FormFieldHelper::input( 
+				'project_id', 
+				(string) $project->get_id(), 
+				array( 
+					'type' => 'hidden' 
+				) 
+			); ?>
+			<?php echo FormFieldHelper::input( 
+				'record_id', 
+				(string) $id, 
+				array( 
+					'type' => 'hidden' 
+				) 
+			); ?>
 			<?php wp_nonce_field("projectpress_workspace_milestone_delete"); ?>
 
-			<?php echo FormFieldHelper::button( __( "Delete", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
+			<?php echo FormFieldHelper::button( 
+				__( "Delete", "projectpress" ), 
+				array( 
+					'type' => 'submit', 
+					'class' => 'btn-sm btn-outline-danger' 
+				) 
+			); ?>
 		</form>
 		<?php
 	}
@@ -319,4 +338,56 @@ final class Milestones {
 		wp_safe_redirect($url);
 		exit();
 	}
+	/**
+     * Render the actions modal for a wiki or wiki page.
+     *
+     * @param string $action_type The type of action (e.g., 'delete-wiki').
+     * @param array $milestone The milestone data.
+     * @return void
+     * @since 1.0.0
+     */
+    private function render_actions_modal(): void {
+        ?>
+
+		<div class="modal fade" id="projectpress-actions-modal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" data-actions-modal-title><?php esc_html_e("Confirm Action", "projectpress"); ?></h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<form id="projectpress-actions-form" method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
+						<input type="hidden" name="projectpress_milestone_nonce" value="" />
+						<input type="hidden" name="action" value="" />
+						<input type="hidden" name="projectpress_milestone_id" value="0" />
+						<div class="modal-body">
+							<h5 data-actions-modal-body>
+								<?php esc_html_e("Are you sure you want to delete this Milestone?", "projectpress"); ?>
+							</h5>
+
+						</div>
+						<div class="modal-footer">
+							<?php echo FormFieldHelper::button(
+                                __("Cancel", "projectpress"),
+                                [
+                                    "type" => "button",
+                                    "class" => "btn btn-outline-secondary",
+                                    "data-bs-dismiss" => "modal",
+                                ]
+                            ); ?>
+							<?php echo FormFieldHelper::button(
+                                __("Delete", "projectpress"),
+                                [
+                                    "type" => "submit",
+                                    "class" => "btn btn-outline-danger",
+                                    "data-actions-modal-submit" => "",
+                                ]
+                            ); ?>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+    }
 }

@@ -109,7 +109,10 @@ final class Tasks {
 					<?php wp_nonce_field("projectpress_workspace_task_delete"); ?>
 					<?php echo FormFieldHelper::button(
 						__("Delete", "projectpress"),
-						["type" => "submit", "class" => "btn-sm btn-outline-danger"]
+						[
+							"type" => "submit", 
+							"class" => "btn-sm btn-outline-danger"
+						]
 					); ?>
 				</form>
 				<?php
@@ -134,21 +137,35 @@ final class Tasks {
 		<section class="ppw-page" data-ppw-page="tasks" data-ppw-default-view="list">
 			<div class="ppw-heading">
 				<div>
-					<h2><?php esc_html_e("Tasks", "projectpress"); ?></h2>
-					<p><?php esc_html_e("Manage project work", "projectpress"); ?></p>
+					<h2>
+						<?php esc_html_e("Tasks", "projectpress"); ?>
+					</h2>
+					<p>
+						<?php esc_html_e("Manage project work", "projectpress"); ?>
+					</p>
 				</div>
 				<?php if (!$can_edit): ?>
-					<span class="badge text-bg-secondary"><?php esc_html_e("Read only", "projectpress"); ?></span>
+					<span class="badge text-bg-secondary">
+						<?php esc_html_e("Read only", "projectpress"); ?>
+					</span>
 				<?php endif; ?>
 			</div>
 			<div class="ppw-toolbar">
 				<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
-					<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
-					<button type="button" class="ppw-view-button" data-ppw-switch="board" aria-pressed="false"><?php esc_html_e("Board", "projectpress"); ?></button>
-					<button type="button" class="ppw-view-button" data-ppw-switch="timeline" aria-pressed="false"><?php esc_html_e("Timeline", "projectpress"); ?></button>
+					<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true">
+						<?php esc_html_e("List", "projectpress"); ?>
+					</button>
+					<button type="button" class="ppw-view-button" data-ppw-switch="board" aria-pressed="false">
+						<?php esc_html_e("Board", "projectpress"); ?>
+					</button>
+					<button type="button" class="ppw-view-button" data-ppw-switch="timeline" aria-pressed="false">
+						<?php esc_html_e("Timeline", "projectpress"); ?>
+					</button>
 				</div>
 				<label class="ppw-search">
-					<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
+					<span class="screen-reader-text">
+						<?php esc_html_e("Search records", "projectpress"); ?>
+					</span>
 					<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
 				</label>
 			</div>
@@ -175,35 +192,62 @@ final class Tasks {
 							<?php else: ?>
 								<div class="table-responsive">
 									<?php
-									$task_columns = [
-										["field" => "title", "title" => __("Task", "projectpress"), "escape" => false, "defaultContent" => ""],
-										["field" => "status", "title" => __("Status", "projectpress"), "escape" => false, "defaultContent" => ""],
-										["field" => "priority", "title" => __("Priority", "projectpress"), "escape" => false, "defaultContent" => ""],
-										["field" => "milestone", "title" => __("Milestone", "projectpress"), "defaultContent" => "—"],
-										["field" => "assignee", "title" => __("Assignee", "projectpress"), "defaultContent" => __("Unassigned", "projectpress")],
-										["field" => "due_date", "title" => __("Due", "projectpress"), "defaultContent" => "—"],
-									];
-									if ($can_edit) {
-										$task_columns[] = [
-											"field" => "actions",
-											"title" => __("Actions", "projectpress"),
-											"searchable" => false,
-											"orderable" => false,
-											"escape" => false,
-											"className" => "text-end",
-											"defaultContent" => "",
+										$task_columns = [
+											[
+												"field" => "title", 
+												"title" => __("Task", "projectpress"), 
+												"escape" => false, 
+												"defaultContent" => ""
+											],
+											[
+												"field" => "status", 
+												"title" => __("Status", "projectpress"), 
+												"escape" => false, 
+												"defaultContent" => ""
+											],
+											[
+												"field" => "priority", 
+												"title" => __("Priority", "projectpress"), 
+												"escape" => false, 
+												"defaultContent" => ""
+											],
+											[
+												"field" => "milestone", 
+												"title" => __("Milestone", "projectpress"), 
+												"defaultContent" => "—"
+											],
+											[
+												"field" => "assignee", 
+												"title" => __("Assignee", "projectpress"), 
+												"defaultContent" => __("Unassigned", "projectpress")
+											],
+											[
+												"field" => "due_date", 
+												"title" => __("Due", "projectpress"), 
+												"defaultContent" => "—"
+											],
 										];
-									}
-									echo DataTablesHelper::table(
-										"projectpress-project-tasks-table",
-										$task_columns,
-										$datatable_rows,
-										[
-											"class" => "table align-middle mb-0",
-											"pageLength" => 25,
-											"responsive" => true,
-										]
-									);
+										if ($can_edit) {
+											$task_columns[] = [
+												"field" => "actions",
+												"title" => __("Actions", "projectpress"),
+												"searchable" => false,
+												"orderable" => false,
+												"escape" => false,
+												"className" => "text-end",
+												"defaultContent" => "",
+											];
+										}
+										echo DataTablesHelper::table(
+											"projectpress-project-tasks-table",
+											$task_columns,
+											$datatable_rows,
+											[
+												"class" => "table align-middle mb-0",
+												"pageLength" => 25,
+												"responsive" => true,
+											]
+										);
 									?>
 								</div>
 							<?php endif; ?>
@@ -251,7 +295,11 @@ final class Tasks {
 							</div>
 						</div>
 					<?php endforeach; ?>
-					<?php if (empty($task_rows)): ?><p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p><?php endif; ?>
+					<?php if (empty($task_rows)): ?>
+						<p class="ppw-empty">
+							<?php esc_html_e("No records to display yet.", "projectpress"); ?>
+						</p>
+					<?php endif; ?>
 				</div>
 			</div>
 		</section>
@@ -329,4 +377,56 @@ final class Tasks {
 	private function humanise(string $v): string {
 		return ucwords(str_replace("_", " ", $v));
 	}
+	/**
+     * Render the actions modal for a wiki or wiki page.
+     *
+     * @param string $action_type The type of action (e.g., 'delete-wiki').
+     * @param array $task The task data.
+     * @return void
+     * @since 1.0.0
+     */
+    private function render_actions_modal(): void {
+        ?>
+
+		<div class="modal fade" id="projectpress-actions-modal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" data-actions-modal-title><?php esc_html_e("Confirm Action", "projectpress"); ?></h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<form id="projectpress-actions-form" method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
+						<input type="hidden" name="projectpress_task_nonce" value="" />
+						<input type="hidden" name="action" value="" />
+						<input type="hidden" name="projectpress_task_id" value="0" />
+						<div class="modal-body">
+							<h5 data-actions-modal-body>
+								<?php esc_html_e("Are you sure you want to delete this task?", "projectpress"); ?>
+							</h5>
+
+						</div>
+						<div class="modal-footer">
+							<?php echo FormFieldHelper::button(
+                                __("Cancel", "projectpress"),
+                                [
+                                    "type" => "button",
+                                    "class" => "btn btn-outline-secondary",
+                                    "data-bs-dismiss" => "modal",
+                                ]
+                            ); ?>
+							<?php echo FormFieldHelper::button(
+                                __("Delete", "projectpress"),
+                                [
+                                    "type" => "submit",
+                                    "class" => "btn btn-outline-danger",
+                                    "data-actions-modal-submit" => "",
+                                ]
+                            ); ?>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+    }
 }

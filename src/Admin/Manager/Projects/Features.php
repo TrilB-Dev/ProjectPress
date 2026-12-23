@@ -75,7 +75,7 @@ final class Features {
 		$can_edit = $this->permissions->can_edit($project);
 		?>
 		<div class="row g-4">
-			<div class="col-xl-8">
+			<div class="col-12">
 				<div class="card card-body">
 					<h2 class="h4">
 						<?php esc_html_e("Features", "projectpress"); ?>
@@ -116,41 +116,6 @@ final class Features {
 				</div>
 			</div>
 
-			<div class="col-xl-4">
-				<div class="card card-body">
-					<h2 class="h4">
-						<?php esc_html_e("Create Feature", "projectpress"); ?>
-					</h2>
-
-					<?php if ($can_edit): ?>
-						<form
-							method="post"
-							action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
-						>
-							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_feature_save', array( 'type' => 'hidden' ) ); ?>
-							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-							<?php wp_nonce_field("projectpress_workspace_feature_save"); ?>
-
-							<?php echo FormFieldHelper::label( 'feature-title', __( "Title", "projectpress" ) ); ?>
-							<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'feature-title', 'required' => true ) ); ?>
-
-							<?php echo FormFieldHelper::label( 'feature-description', __( "Description", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-							<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'feature-description', 'rows' => 4 ) ); ?>
-
-							<?php echo FormFieldHelper::label( 'feature-status', __( "Status", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-							<?php
-							$status_options = array();
-							foreach ( FeatureService::statuses() as $status ) {
-								$status_options[ $status ] = $this->humanise( $status );
-							}
-							echo FormFieldHelper::select( 'status', $status_options, '', array( 'id' => 'feature-status' ) );
-							?>
-
-							<?php echo FormFieldHelper::button( __( "Create Feature", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
-						</form>
-					<?php endif; ?>
-				</div>
-			</div>
 		</div>
 		<?php
 	}

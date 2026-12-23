@@ -77,7 +77,7 @@ final class Collaboration {
 		$can_edit = $this->permissions->can_edit($project);
 		?>
 		<div class="row g-4">
-			<div class="col-xl-8">
+			<div class="col-12">
 				<div class="card card-body">
 					<h2 class="h4">
 						<?php esc_html_e("Documents", "projectpress"); ?>
@@ -109,21 +109,6 @@ final class Collaboration {
 				</div>
 			</div>
 
-			<div class="col-xl-4">
-				<div class="card card-body">
-					<h2 class="h4">
-						<?php esc_html_e("Add Document", "projectpress"); ?>
-					</h2>
-
-					<?php if (!$can_edit): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("This section is read only.", "projectpress"); ?>
-						</p>
-					<?php else: ?>
-						<?php $this->document_form($project); ?>
-					<?php endif; ?>
-				</div>
-			</div>
 		</div>
 		<?php
 	}
@@ -139,7 +124,7 @@ final class Collaboration {
 		$can_edit = $this->permissions->can_edit($project);
 		?>
 		<div class="row g-4">
-			<div class="col-xl-8">
+			<div class="col-12">
 				<div class="card card-body">
 					<h2 class="h4">
 						<?php esc_html_e("Files", "projectpress"); ?>
@@ -168,21 +153,6 @@ final class Collaboration {
 				</div>
 			</div>
 
-			<div class="col-xl-4">
-				<div class="card card-body">
-					<h2 class="h4">
-						<?php esc_html_e("Attach File", "projectpress"); ?>
-					</h2>
-
-					<?php if (!$can_edit): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("This section is read only.", "projectpress"); ?>
-						</p>
-					<?php else: ?>
-						<?php $this->file_form($project); ?>
-					<?php endif; ?>
-				</div>
-			</div>
 		</div>
 		<?php
 	}

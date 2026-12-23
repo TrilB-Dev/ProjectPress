@@ -108,31 +108,6 @@ final class Communication {
 						</div>
 					<?php endforeach; ?>
 
-					<?php if ($can): ?>
-						<form
-							method="post"
-							action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
-						>
-							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_people_save', array( 'type' => 'hidden' ) ); ?>
-							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-							<?php echo FormFieldHelper::input( 'type', 'timesheet', array( 'type' => 'hidden' ) ); ?>
-							<?php wp_nonce_field("projectpress_workspace_people_save"); ?>
-
-							<?php echo FormFieldHelper::label( 'timesheet-user-id', __( "User ID", "projectpress" ) ); ?>
-							<?php echo FormFieldHelper::input( 'user_id', '', array( 'id' => 'timesheet-user-id', 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
-
-							<?php echo FormFieldHelper::label( 'timesheet-minutes', __( "Minutes", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-							<?php echo FormFieldHelper::input( 'minutes', '', array( 'id' => 'timesheet-minutes', 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
-
-							<?php echo FormFieldHelper::label( 'timesheet-work-date', __( "Work date", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-							<?php echo FormFieldHelper::input( 'work_date', '', array( 'id' => 'timesheet-work-date', 'type' => 'date' ) ); ?>
-
-							<?php echo FormFieldHelper::label( 'timesheet-description', __( "Description", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-							<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'timesheet-description', 'rows' => 4 ) ); ?>
-
-							<?php echo FormFieldHelper::button( __( "Add Time", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
-						</form>
-					<?php endif; ?>
 				</div>
 			</div>
 
@@ -157,25 +132,6 @@ final class Communication {
 						</div>
 					<?php endforeach; ?>
 
-					<?php if ($can): ?>
-						<form
-							method="post"
-							action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
-						>
-							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_people_save', array( 'type' => 'hidden' ) ); ?>
-							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-							<?php echo FormFieldHelper::input( 'type', 'notification', array( 'type' => 'hidden' ) ); ?>
-							<?php wp_nonce_field("projectpress_workspace_people_save"); ?>
-
-							<?php echo FormFieldHelper::label( 'notification-recipient-id', __( "Recipient User ID", "projectpress" ) ); ?>
-							<?php echo FormFieldHelper::input( 'recipient_id', '', array( 'id' => 'notification-recipient-id', 'type' => 'number', 'min' => 1, 'required' => true ) ); ?>
-
-							<?php echo FormFieldHelper::label( 'notification-message', __( "Message", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-							<?php echo FormFieldHelper::textarea( 'message', '', array( 'id' => 'notification-message', 'rows' => 4, 'required' => true ) ); ?>
-
-							<?php echo FormFieldHelper::button( __( "Add Notification", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
-						</form>
-					<?php endif; ?>
 				</div>
 			</div>
 		</div>

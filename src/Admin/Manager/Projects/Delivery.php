@@ -116,53 +116,6 @@ final class Delivery {
 							</div>
 						<?php endforeach; ?>
 
-						<?php if ($can): ?>
-							<form
-								class="mt-3"
-								method="post"
-								action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
-							>
-								<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_delivery_save', array( 'type' => 'hidden' ) ); ?>
-								<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-								<?php echo FormFieldHelper::input( 'type', (string) $type, array( 'type' => 'hidden' ) ); ?>
-								<?php wp_nonce_field("projectpress_workspace_delivery_save"); ?>
-
-								<?php echo FormFieldHelper::label( 'delivery-name-' . $type, __( "Name", "projectpress" ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'name', '', array( 'id' => 'delivery-name-' . $type, 'required' => true ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'delivery-description-' . $type, __( "Description", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'delivery-description-' . $type, 'rows' => 4 ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'delivery-status-' . $type, __( "Status", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'status', 'planned', array( 'id' => 'delivery-status-' . $type ) ); ?>
-
-								<?php if ("release" === $type): ?>
-									<?php echo FormFieldHelper::label( 'delivery-version-' . $type, __( "Version", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-									<?php echo FormFieldHelper::text_input( 'version', '', array( 'id' => 'delivery-version-' . $type ) ); ?>
-								<?php endif; ?>
-
-								<?php if ("sprint" === $type): ?>
-									<?php echo FormFieldHelper::label( 'delivery-start-' . $type, __( "Start date", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-									<?php echo FormFieldHelper::input( 'start_date', '', array( 'id' => 'delivery-start-' . $type, 'type' => 'date' ) ); ?>
-
-									<?php echo FormFieldHelper::label( 'delivery-end-' . $type, __( "End date", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-									<?php echo FormFieldHelper::input( 'end_date', '', array( 'id' => 'delivery-end-' . $type, 'type' => 'date' ) ); ?>
-								<?php endif; ?>
-
-								<?php if ("deployment" === $type): ?>
-									<?php echo FormFieldHelper::label( 'delivery-environment-' . $type, __( "Environment ID", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-									<?php echo FormFieldHelper::input( 'environment_id', '0', array( 'id' => 'delivery-environment-' . $type, 'type' => 'number', 'min' => 0 ) ); ?>
-								<?php endif; ?>
-
-								<?php echo FormFieldHelper::label( 'delivery-target-type-' . $type, __( "Related record type", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'target_type', '', array( 'id' => 'delivery-target-type-' . $type ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'delivery-target-id-' . $type, __( "Related record ID", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::input( 'target_id', '0', array( 'id' => 'delivery-target-id-' . $type, 'type' => 'number', 'min' => 0 ) ); ?>
-
-								<?php echo FormFieldHelper::button( sprintf( __( "Add %s", "projectpress" ), rtrim( $label, "s" ) ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
-							</form>
-						<?php endif; ?>
 					</div>
 				</div>
 			<?php endforeach; ?>

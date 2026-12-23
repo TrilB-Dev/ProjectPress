@@ -141,50 +141,6 @@ final class Composition {
 							</div>
 						<?php endforeach; ?>
 
-						<?php if ($can): ?>
-							<form
-								class="mt-3"
-								method="post"
-								action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
-							>
-								<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_composition_save', array( 'type' => 'hidden' ) ); ?>
-								<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-								<?php echo FormFieldHelper::input( 'type', (string) $type, array( 'type' => 'hidden' ) ); ?>
-								<?php wp_nonce_field("projectpress_workspace_composition_save"); ?>
-
-								<?php echo FormFieldHelper::label( 'composition-name-' . $type, __( "Name", "projectpress" ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'name', '', array( 'id' => 'composition-name-' . $type ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'composition-version-' . $type, __( "Version", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'version', '', array( 'id' => 'composition-version-' . $type ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'composition-identifier-' . $type, __( "Identifier", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'identifier', '', array( 'id' => 'composition-identifier-' . $type ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'composition-license-' . $type, __( "Licence", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'licence', '', array( 'id' => 'composition-license-' . $type ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'composition-relationship-' . $type, __( "Relationship type", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'relationship_type', '', array( 'id' => 'composition-relationship-' . $type ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'composition-source-type-' . $type, __( "Source type / ID", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::input_group(
-									FormFieldHelper::text_input( 'source_type', '', array( 'id' => 'composition-source-type-' . $type ) ) .
-									FormFieldHelper::input( 'source_id', '0', array( 'type' => 'number', 'min' => 0 ) )
-								); ?>
-
-								<?php echo FormFieldHelper::label( 'composition-target-type-' . $type, __( "Target type / ID", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::input_group(
-									FormFieldHelper::text_input( 'target_type', '', array( 'id' => 'composition-target-type-' . $type ) ) .
-									FormFieldHelper::input( 'target_id', '0', array( 'type' => 'number', 'min' => 0 ) )
-								); ?>
-
-								<?php echo FormFieldHelper::label( 'composition-format-' . $type, __( "Format", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'format', 'generic', array( 'id' => 'composition-format-' . $type ) ); ?>
-
-								<?php echo FormFieldHelper::button( __( "Add Record", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
-							</form>
-						<?php endif; ?>
 					</div>
 				</div>
 			<?php endforeach; ?>

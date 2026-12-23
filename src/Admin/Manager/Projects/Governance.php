@@ -117,43 +117,6 @@ final class Governance {
 							</div>
 						<?php endforeach; ?>
 
-						<?php if ($can_edit): ?>
-							<form
-								class="mt-3"
-								method="post"
-								action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
-							>
-								<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_governance_save', array( 'type' => 'hidden' ) ); ?>
-								<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-								<?php echo FormFieldHelper::input( 'type', (string) $type, array( 'type' => 'hidden' ) ); ?>
-								<?php wp_nonce_field("projectpress_workspace_governance_save"); ?>
-
-								<?php echo FormFieldHelper::label( 'governance-' . $type . '-title', __( "Title", "projectpress" ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'governance-' . $type . '-title', 'required' => true ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'governance-' . $type . '-description', __( "Description", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'governance-' . $type . '-description', 'rows' => 4 ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'governance-' . $type . '-status', __( "Status", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'status', 'open', array( 'id' => 'governance-' . $type . '-status' ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'governance-' . $type . '-target-type', __( "Related record type", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::text_input( 'target_type', '', array( 'id' => 'governance-' . $type . '-target-type' ) ); ?>
-
-								<?php echo FormFieldHelper::label( 'governance-' . $type . '-target-id', __( "Related record ID", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-								<?php echo FormFieldHelper::input( 'target_id', '0', array( 'id' => 'governance-' . $type . '-target-id', 'type' => 'number', 'min' => 0 ) ); ?>
-
-								<?php if ("risk" === $type): ?>
-									<?php echo FormFieldHelper::label( 'governance-risk-probability', __( "Probability", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-									<?php echo FormFieldHelper::text_input( 'probability', '', array( 'id' => 'governance-risk-probability' ) ); ?>
-
-									<?php echo FormFieldHelper::label( 'governance-risk-impact', __( "Impact", "projectpress" ), array( 'class' => 'mt-2' ) ); ?>
-									<?php echo FormFieldHelper::text_input( 'impact', '', array( 'id' => 'governance-risk-impact' ) ); ?>
-								<?php endif; ?>
-
-								<?php echo FormFieldHelper::button( sprintf( __( "Add %s", "projectpress" ), rtrim( $label, "s" ) ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
-							</form>
-						<?php endif; ?>
 					</div>
 				</div>
 			<?php endforeach; ?>
