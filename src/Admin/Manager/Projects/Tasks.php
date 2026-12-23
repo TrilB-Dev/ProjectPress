@@ -10,6 +10,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
+use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -82,6 +83,7 @@ final class Tasks {
 			$milestone_names[$milestone->get_id()] = $milestone->get_title();
 		}
 		$task_rows = [];
+		$datatable_rows = [];
 		foreach ($tasks as $task) {
 			$assignee = $task->get_assignee_id() ? get_user_by("id", $task->get_assignee_id()) : false;
 			$task_rows[] = [
@@ -95,6 +97,37 @@ final class Tasks {
 				"progress" => "done" === $task->get_status() ? 100 : ("in_progress" === $task->get_status() ? 50 : 0),
 				"status" => $this->humanise($task->get_status()),
 				"status_raw" => $task->get_status(),
+			];
+			$actions = "";
+			if ($can_edit) {
+				ob_start();
+				?>
+				<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>" class="d-inline">
+					<?php echo FormFieldHelper::input("action", "projectpress_workspace_task_delete", ["type" => "hidden"]); ?>
+					<?php echo FormFieldHelper::input("project_id", (string) $project->get_id(), ["type" => "hidden"]); ?>
+					<?php echo FormFieldHelper::input("task_id", (string) $task->get_id(), ["type" => "hidden"]); ?>
+					<?php wp_nonce_field("projectpress_workspace_task_delete"); ?>
+					<?php echo FormFieldHelper::button(
+						__("Delete", "projectpress"),
+						["type" => "submit", "class" => "btn-sm btn-outline-danger"]
+					); ?>
+				</form>
+				<?php
+				$actions = ob_get_clean();
+			}
+			$title = '<strong>' . esc_html($task->get_title()) . '</strong>';
+			if ("" !== $task->get_description()) {
+				$title .= '<div class="text-secondary small text-truncate" style="max-width:280px;">'
+					. esc_html($task->get_description()) . '</div>';
+			}
+			$datatable_rows[] = [
+				"title" => $title,
+				"status" => '<span class="badge text-bg-light">' . esc_html($this->humanise($task->get_status())) . '</span>',
+				"priority" => '<span class="badge text-bg-light">' . esc_html($this->humanise($task->get_priority())) . '</span>',
+				"milestone" => $milestone_names[$task->get_milestone_id() ?? 0] ?? "—",
+				"assignee" => $assignee ? $assignee->display_name : __("Unassigned", "projectpress"),
+				"due_date" => $task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "—",
+				"actions" => $actions,
 			];
 		}
 		?>
@@ -121,147 +154,117 @@ final class Tasks {
 			</div>
 
 			<div class="ppw-panel" data-ppw-panel="list">
-		<div class="row g-4">
-			<div class="col-xl-8">
-				<div class="card card-body">
-					<div class="d-flex justify-content-between align-items-center mb-3">
-						<h2 class="h4 mb-0">
-							<?php esc_html_e("Tasks", "projectpress"); ?>
-						</h2>
-						<?php if (!$can_edit): ?>
-							<span class="badge text-bg-secondary">
-								<?php esc_html_e("Read only", "projectpress"); ?>
-							</span>
-						<?php endif; ?>
+				<div class="row g-4">
+					<div class="col-xl-8">
+						<div class="card card-body" id="task-create-panel">
+							<div class="d-flex justify-content-between align-items-center mb-3">
+								<h2 class="h4 mb-0">
+									<?php esc_html_e("Tasks", "projectpress"); ?>
+								</h2>
+								<?php if (!$can_edit): ?>
+									<span class="badge text-bg-secondary">
+										<?php esc_html_e("Read only", "projectpress"); ?>
+									</span>
+								<?php endif; ?>
+							</div>
+
+							<?php if (empty($tasks)): ?>
+								<p class="text-secondary mb-0">
+									<?php esc_html_e("No tasks have been created for this project.", "projectpress"); ?>
+								</p>
+							<?php else: ?>
+								<div class="table-responsive">
+									<?php
+									$task_columns = [
+										["field" => "title", "title" => __("Task", "projectpress"), "escape" => false, "defaultContent" => ""],
+										["field" => "status", "title" => __("Status", "projectpress"), "escape" => false, "defaultContent" => ""],
+										["field" => "priority", "title" => __("Priority", "projectpress"), "escape" => false, "defaultContent" => ""],
+										["field" => "milestone", "title" => __("Milestone", "projectpress"), "defaultContent" => "—"],
+										["field" => "assignee", "title" => __("Assignee", "projectpress"), "defaultContent" => __("Unassigned", "projectpress")],
+										["field" => "due_date", "title" => __("Due", "projectpress"), "defaultContent" => "—"],
+									];
+									if ($can_edit) {
+										$task_columns[] = [
+											"field" => "actions",
+											"title" => __("Actions", "projectpress"),
+											"searchable" => false,
+											"orderable" => false,
+											"escape" => false,
+											"className" => "text-end",
+											"defaultContent" => "",
+										];
+									}
+									echo DataTablesHelper::table(
+										"projectpress-project-tasks-table",
+										$task_columns,
+										$datatable_rows,
+										[
+											"class" => "table align-middle mb-0",
+											"pageLength" => 25,
+											"responsive" => true,
+										]
+									);
+									?>
+								</div>
+							<?php endif; ?>
+						</div>
 					</div>
 
-					<?php if (empty($tasks)): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("No tasks have been created for this project.", "projectpress"); ?>
-						</p>
-					<?php endif; ?>
+					<div class="col-xl-4">
+						<div class="card card-body">
+							<h2 class="h4">
+								<?php esc_html_e("Create Task", "projectpress"); ?>
+							</h2>
 
-					<?php foreach ($tasks as $task): ?>
-						<?php
-						$assignee = $task->get_assignee_id()
-							? get_user_by("id", $task->get_assignee_id())
-							: false;
-						?>
-						<div class="border rounded p-3 mb-3" data-ppw-record>
-							<div class="d-flex flex-wrap justify-content-between gap-2">
-								<div>
-									<strong><?php echo esc_html($task->get_title()); ?></strong>
-									<?php if ("" !== $task->get_description()): ?>
-										<div class="text-secondary small">
-											<?php echo esc_html($task->get_description()); ?>
-										</div>
-									<?php endif; ?>
-								</div>
-								<div>
-									<span class="badge text-bg-light">
-										<?php echo esc_html($this->humanise($task->get_status())); ?>
-									</span>
-									<span class="badge text-bg-light">
-										<?php echo esc_html($this->humanise($task->get_priority())); ?>
-									</span>
-								</div>
-							</div>
-
-							<div class="small text-secondary mt-2">
-								<?php
-								echo esc_html(
-									$assignee
-										? sprintf(__("Assigned to %s", "projectpress"), $assignee->display_name)
-										: __("Unassigned", "projectpress"),
-								);
-								if ($task->get_due_date()):
-									?>
-									·
-									<?php
-									echo esc_html(
-										sprintf(__("Due %s", "projectpress"), substr($task->get_due_date(), 0, 10)),
-									);
-								endif;
-								?>
-							</div>
-
-							<?php if ($can_edit): ?>
-								<form
-									class="mt-2"
-									method="post"
-									action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
-								>
-									<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_task_delete', array( 'type' => 'hidden' ) ); ?>
+							<?php if (!$can_edit): ?>
+								<p class="text-secondary mb-0">
+									<?php esc_html_e("You do not have permission to create tasks in this project.", "projectpress"); ?>
+								</p>
+							<?php else: ?>
+								<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
+									<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_task_save', array( 'type' => 'hidden' ) ); ?>
 									<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-									<?php echo FormFieldHelper::input( 'task_id', (string) $task->get_id(), array( 'type' => 'hidden' ) ); ?>
-									<?php wp_nonce_field("projectpress_workspace_task_delete"); ?>
+									<?php wp_nonce_field("projectpress_workspace_task_save"); ?>
+
+									<?php echo FormFieldHelper::label( 'task-title', __( "Title", "projectpress" ) ); ?>
+									<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'task-title', 'required' => true ) ); ?>
+
+									<?php echo FormFieldHelper::label( 'task-description', __( "Description", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+									<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'task-description', 'rows' => 4 ) ); ?>
+
+									<?php echo FormFieldHelper::label( 'task-status', __( "Status", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+									<?php
+									$status_options = array();
+									foreach ( TaskService::statuses() as $value ) {
+										$status_options[ $value ] = $this->humanise( $value );
+									}
+									echo FormFieldHelper::select( 'status', $status_options, '', array( 'id' => 'task-status' ) );
+									?>
+
+									<?php echo FormFieldHelper::label( 'task-priority', __( "Priority", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+									<?php
+									$priority_options = array();
+									foreach ( TaskService::priorities() as $value ) {
+										$priority_options[ $value ] = $this->humanise( $value );
+									}
+									echo FormFieldHelper::select( 'priority', $priority_options, '', array( 'id' => 'task-priority' ) );
+									?>
+
+									<?php echo FormFieldHelper::label( 'task-assignee', __( "Assignee User ID", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+									<?php echo FormFieldHelper::input( 'assignee_id', '', array( 'id' => 'task-assignee', 'type' => 'number', 'min' => 1 ) ); ?>
+
+									<?php echo FormFieldHelper::label( 'task-due', __( "Due date", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
+									<?php echo FormFieldHelper::input( 'due_date', '', array( 'id' => 'task-due', 'type' => 'date' ) ); ?>
 
 									<?php echo FormFieldHelper::button(
-										__( "Delete", "projectpress" ),
-										array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' )
+										__( "Create Task", "projectpress" ),
+										array( 'type' => 'submit', 'class' => 'btn-primary mt-3' )
 									); ?>
 								</form>
 							<?php endif; ?>
 						</div>
-					<?php endforeach; ?>
+					</div>
 				</div>
-			</div>
-
-			<div class="col-xl-4">
-				<div class="card card-body">
-					<h2 class="h4">
-						<?php esc_html_e("Create Task", "projectpress"); ?>
-					</h2>
-
-					<?php if (!$can_edit): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("You do not have permission to create tasks in this project.", "projectpress"); ?>
-						</p>
-					<?php else: ?>
-						<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_task_save', array( 'type' => 'hidden' ) ); ?>
-							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-							<?php wp_nonce_field("projectpress_workspace_task_save"); ?>
-
-							<?php echo FormFieldHelper::label( 'task-title', __( "Title", "projectpress" ) ); ?>
-							<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'task-title', 'required' => true ) ); ?>
-
-							<?php echo FormFieldHelper::label( 'task-description', __( "Description", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-							<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'task-description', 'rows' => 4 ) ); ?>
-
-							<?php echo FormFieldHelper::label( 'task-status', __( "Status", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-							<?php
-							$status_options = array();
-							foreach ( TaskService::statuses() as $value ) {
-								$status_options[ $value ] = $this->humanise( $value );
-							}
-							echo FormFieldHelper::select( 'status', $status_options, '', array( 'id' => 'task-status' ) );
-							?>
-
-							<?php echo FormFieldHelper::label( 'task-priority', __( "Priority", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-							<?php
-							$priority_options = array();
-							foreach ( TaskService::priorities() as $value ) {
-								$priority_options[ $value ] = $this->humanise( $value );
-							}
-							echo FormFieldHelper::select( 'priority', $priority_options, '', array( 'id' => 'task-priority' ) );
-							?>
-
-							<?php echo FormFieldHelper::label( 'task-assignee', __( "Assignee User ID", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-							<?php echo FormFieldHelper::input( 'assignee_id', '', array( 'id' => 'task-assignee', 'type' => 'number', 'min' => 1 ) ); ?>
-
-							<?php echo FormFieldHelper::label( 'task-due', __( "Due date", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-							<?php echo FormFieldHelper::input( 'due_date', '', array( 'id' => 'task-due', 'type' => 'date' ) ); ?>
-
-							<?php echo FormFieldHelper::button(
-								__( "Create Task", "projectpress" ),
-								array( 'type' => 'submit', 'class' => 'btn-primary mt-3' )
-							); ?>
-						</form>
-					<?php endif; ?>
-				</div>
-			</div>
-		</div>
 			</div>
 
 			<div class="ppw-panel" data-ppw-panel="board" hidden>

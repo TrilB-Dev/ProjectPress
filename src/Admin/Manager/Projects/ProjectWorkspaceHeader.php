@@ -7,6 +7,7 @@
  */
 //prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
+use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 
 if (!defined('ABSPATH')) { 
     exit; 
@@ -34,25 +35,35 @@ final class ProjectWorkspaceHeader {
         if (null !== $progress && empty($options['verified'])) { $progress = min(99, $progress); }
         $groups = [
             'Work' => [
-                'tasks' => 'Tasks', 
-                'milestones' => 'Milestones', 
-                'planning' => 'Timeline', 
-                'backlog' => 'Backlog'
+                'tasks' => ['label' => 'Tasks', 'icon' => 'list-check'],
+                'milestones' => ['label' => 'Milestones', 'icon' => 'flag'],
+                'planning' => ['label' => 'Timeline', 'icon' => 'timeline'],
+                'backlog' => ['label' => 'Backlog', 'icon' => 'layer-group'],
             ],
             'Collaboration' => [
-                'discussions' => 'Discussions', 
-                'notes' => 'Notes', 
-                'files' => 'Files', 
-                'documents' => 'Documents', 
-                'members' => 'Team'
+                'discussions' => ['label' => 'Discussions', 'icon' => 'comments'],
+                'notes' => ['label' => 'Notes', 'icon' => 'note-sticky'],
+                'files' => ['label' => 'Files', 'icon' => 'folder-open'],
+                'documents' => ['label' => 'Documents', 'icon' => 'file-lines'],
+                'members' => ['label' => 'Team', 'icon' => 'people-group'],
             ],
             'Management' => [
-                'governance' => 'Issues & Risks', 
-                'reporting' => 'Reports', 
-                'settings' => 'Settings'
+                'governance' => ['label' => 'Issues & Risks', 'icon' => 'shield-halved'],
+                'reporting' => ['label' => 'Reports', 'icon' => 'chart-line'],
+            ],
+        ];
+        $actions = [
+            'activity' => [
+                'label' => __('Activity', 'projectpress'),
+                'icon' => 'clock-rotate-left',
+            ],
+            'settings' => [
+                'label' => __('Settings', 'projectpress'),
+                'icon' => 'gear',
             ],
         ];
         $groups = apply_filters('projectpress_workspace_header_groups', $groups, $project);
+        $actions = apply_filters('projectpress_workspace_header_actions', $actions, $project);
         $base = admin_url('admin.php');
         $url = static function (string $section) use ($id, $base): string {
             return add_query_arg([
@@ -78,25 +89,7 @@ final class ProjectWorkspaceHeader {
                                     </span>
                                 <?php endif; ?>
                             </h2>
-                            <div class="pp-project-header-badges">
-                                <span class="pp-project-header-status">
-                                    <?php echo esc_html(self::humanise($status)); ?>
-                                </span>
-                                <span class="pp-project-header-priority">
-                                    <?php echo esc_html(self::humanise($priority)); ?>
-                                </span>
-                            </div>
-                            <?php if (null !== $progress): ?>
-                                <div class="pp-project-header-progress" aria-label="<?php esc_attr_e('Project progress', 'projectpress'); ?>">
-                                    <span class="pp-project-header-progress-label">
-                                        <?php esc_html_e('Overall Progress', 'projectpress'); ?>
-                                    </span>
-                                    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr((string) $progress); ?>">
-                                        <div class="progress-bar" style="width:<?php echo esc_attr((string) $progress); ?>%"></div>
-                                    </div>
-                                    <strong><?php echo esc_html(number_format_i18n($progress, 0)); ?>%</strong>
-                                </div>
-                            <?php endif; ?>
+                            
                         </div>
                         <?php if ($description): ?>
                             <p>
@@ -118,36 +111,91 @@ final class ProjectWorkspaceHeader {
                     </div>
                 </div>
                 <div class="pp-project-header-aside">
-                    <?php if (!empty($options['can_edit']) && !empty($options['edit_url'])): ?>
-                        <a class="btn btn-outline-primary btn-sm" href="<?php echo esc_url($options['edit_url']); ?>">
-                            <i class="fa-solid fa-gear" aria-hidden="true"></i> <?php esc_html_e('Project Settings', 'projectpress'); ?>
-                        </a>
-                    <?php endif; ?>
+                    <div class="pp-project-header-badges">
+                        <span class="pp-project-header-status">
+                            <?php echo esc_html(self::humanise($status)); ?>
+                        </span>
+                        <span class="pp-project-header-priority">
+                            <?php echo esc_html(self::humanise($priority)); ?>
+                        </span>
+                    </div>
+                    <div class="pp-project-header-progress" aria-label="<?php esc_attr_e('Project progress', 'projectpress'); ?>">
+                        <span class="pp-project-header-progress-label">
+                            <?php esc_html_e('Overall Progress', 'projectpress'); ?>
+                        </span>
+                        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr((string) $progress); ?>">
+                            <div class="progress-bar" style="width:<?php echo esc_attr((string) $progress); ?>%"></div>
+                        </div>
+                        <strong><?php echo esc_html(number_format_i18n($progress, 0)); ?>%</strong>
+                    </div>
                 </div>
             </div>
             <nav class="pp-project-header-nav" aria-label="<?php esc_attr_e('Project workspace sections', 'projectpress'); ?>">
                 <a class="pp-project-header-nav-link <?php echo 'overview' === $active ? 'active' : ''; ?>" <?php echo 'overview' === $active ? 'aria-current="page"' : ''; ?> href="<?php echo esc_url($url('overview')); ?>">
+                    <?php echo FAHelper::icon('house', ['class' => 'pp-project-header-nav-icon']); ?>
                     <?php esc_html_e('Overview', 'projectpress'); ?>
                 </a>
                 <?php foreach ($groups as $group => $items): if (!is_array($items)) { continue; } ?>
                     <div class="dropdown">
                         <button type="button" class="pp-project-header-nav-link dropdown-toggle <?php echo isset($items[$active]) ? 'active' : ''; ?>" data-bs-toggle="dropdown" aria-expanded="false">
+                            <?php
+                            $group_icon = 'Work' === $group ? 'diagram-project' : ('Collaboration' === $group ? 'users' : ('Management' === $group ? 'gear' : 'folder'));
+                            echo FAHelper::icon($group_icon, ['class' => 'pp-project-header-nav-icon']);
+                            ?>
                             <?php echo esc_html((string) $group); ?>
                         </button>
                         <ul class="dropdown-menu">
                             <?php foreach ($items as $slug => $label): ?>
+                                <?php
+                                $item = is_array($label) ? $label : [
+                                    'label' => $label,
+                                    'icon' => 'circle',
+                                ];
+                                $item_label = (string) ($item['label'] ?? $slug);
+                                $item_icon = (string) ($item['icon'] ?? 'circle');
+                                ?>
                                 <li>
                                     <a class="dropdown-item <?php echo $active === $slug ? 'active' : ''; ?>" <?php echo $active === $slug ? 'aria-current="page"' : ''; ?> href="<?php echo esc_url($url((string) $slug)); ?>">
-                                        <?php echo esc_html((string) $label); ?>
+                                        <?php echo FAHelper::icon($item_icon, ['class' => 'me-2']); ?>
+                                        <?php echo esc_html($item_label); ?>
                                     </a>
                                 </li>
                             <?php endforeach; ?>
                         </ul>
                     </div>
                 <?php endforeach; ?>
-                <a class="pp-project-header-nav-link <?php echo 'activity' === $active ? 'active' : ''; ?>" <?php echo 'activity' === $active ? 'aria-current="page"' : ''; ?> href="<?php echo esc_url($url('activity')); ?>">
-                    <?php esc_html_e('Activity', 'projectpress'); ?>
-                </a>
+                <div class="pp-project-header-actions">
+                    <a class="pp-project-header-nav-link" href="<?php echo esc_url($url('tasks') . '#task-title'); ?>">
+                        <?php echo FAHelper::icon('plus', ['class' => 'pp-project-header-nav-icon']); ?>
+                        <?php esc_html_e('New Task', 'projectpress'); ?>
+                    </a>
+                    <a class="pp-project-header-nav-link" href="<?php echo esc_url($url('milestones') . '#milestone-title'); ?>">
+                        <?php echo FAHelper::icon('plus', ['class' => 'pp-project-header-nav-icon']); ?>
+                        <?php esc_html_e('New Milestone', 'projectpress'); ?>
+                    </a>
+                    <div class="dropdown">
+                        <button type="button" class="pp-project-header-nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <?php echo FAHelper::icon('ellipsis', ['class' => 'pp-project-header-nav-icon']); ?>
+                            <?php esc_html_e('Actions', 'projectpress'); ?>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <?php foreach ($actions as $slug => $label): ?>
+                                <li>
+                                    <?php
+                                    $definition = is_array($label) ? $label : ['label' => $label, 'icon' => 'circle'];
+                                    $action_label = (string) ($definition['label'] ?? $slug);
+                                    $action_icon = (string) ($definition['icon'] ?? 'circle');
+                                    $action_url = !empty($definition['url']) ? (string) $definition['url'] : $url((string) $slug);
+                                    ?>
+                                    <a class="dropdown-item <?php echo $active === $slug ? 'active' : ''; ?>" <?php echo $active === $slug ? 'aria-current="page"' : ''; ?> href="<?php echo esc_url($action_url); ?>">
+                                        <?php echo FAHelper::icon($action_icon, ['class' => 'me-2']); ?>
+                                        <?php echo esc_html($action_label); ?>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                </div>
             </nav>
         </section>
         <?php

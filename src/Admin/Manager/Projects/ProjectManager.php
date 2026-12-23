@@ -257,6 +257,7 @@ final class ProjectManager extends Manager {
 	 */
 	private array $tabs = [
 		"overview" => "Overview",
+		"activity" => "Activity",
 		"tasks" => "Tasks",
 		"milestones" => "Milestones",
 		"planning" => "Planning",

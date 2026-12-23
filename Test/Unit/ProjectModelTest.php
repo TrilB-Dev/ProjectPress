@@ -149,4 +149,10 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString("'body'", $helper_source);
         $this->assertStringContainsString("'container'                 => 'data-container'", $helper_source);
     }
+
+    public function testProjectTaskListUsesDataTablesHelper(): void {
+        $tasks_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Tasks.php');
+        $this->assertStringContainsString('DataTablesHelper::table', $tasks_source);
+        $this->assertStringContainsString('projectpress-project-tasks-table', $tasks_source);
+    }
 }

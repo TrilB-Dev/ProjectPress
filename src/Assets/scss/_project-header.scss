@@ -170,6 +170,21 @@
     .dropdown-menu {
         z-index: 50;
     }
+    .pp-project-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin-left: auto;
+
+        .dropdown-menu {
+            left: auto;
+            right: 0;
+        }
+    }
+    .pp-project-header-nav-icon {
+        width: 1em;
+        text-align: center;
+    }
     @media (max-width: 767.98px) {
         .pp-project-header-main {
             padding: 1rem;
@@ -201,6 +216,9 @@
         }
         .pp-project-header-nav-link {
             white-space: nowrap;
+        }
+        .pp-project-header-actions {
+            margin-left: 0;
         }
     }
     @media (prefers-reduced-motion: reduce) {

@@ -116,7 +116,7 @@ final class Milestones {
 			<div class="ppw-panel" data-ppw-panel="list">
 		<div class="row g-4">
 			<div class="col-xl-8">
-				<div class="card card-body">
+				<div class="card card-body" id="milestone-create-panel">
 					<h2 class="h4">
 						<?php esc_html_e("Milestones", "projectpress"); ?>
 					</h2>
