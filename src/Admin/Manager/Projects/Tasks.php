@@ -155,7 +155,7 @@ final class Tasks {
 
 			<div class="ppw-panel" data-ppw-panel="list">
 				<div class="row g-4">
-					<div class="col-xl-8">
+					<div class="col-xl-12">
 						<div class="card card-body" id="task-create-panel">
 							<div class="d-flex justify-content-between align-items-center mb-3">
 								<h2 class="h4 mb-0">
@@ -206,61 +206,6 @@ final class Tasks {
 									);
 									?>
 								</div>
-							<?php endif; ?>
-						</div>
-					</div>
-
-					<div class="col-xl-4">
-						<div class="card card-body">
-							<h2 class="h4">
-								<?php esc_html_e("Create Task", "projectpress"); ?>
-							</h2>
-
-							<?php if (!$can_edit): ?>
-								<p class="text-secondary mb-0">
-									<?php esc_html_e("You do not have permission to create tasks in this project.", "projectpress"); ?>
-								</p>
-							<?php else: ?>
-								<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-									<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_task_save', array( 'type' => 'hidden' ) ); ?>
-									<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-									<?php wp_nonce_field("projectpress_workspace_task_save"); ?>
-
-									<?php echo FormFieldHelper::label( 'task-title', __( "Title", "projectpress" ) ); ?>
-									<?php echo FormFieldHelper::text_input( 'title', '', array( 'id' => 'task-title', 'required' => true ) ); ?>
-
-									<?php echo FormFieldHelper::label( 'task-description', __( "Description", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-									<?php echo FormFieldHelper::textarea( 'description', '', array( 'id' => 'task-description', 'rows' => 4 ) ); ?>
-
-									<?php echo FormFieldHelper::label( 'task-status', __( "Status", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-									<?php
-									$status_options = array();
-									foreach ( TaskService::statuses() as $value ) {
-										$status_options[ $value ] = $this->humanise( $value );
-									}
-									echo FormFieldHelper::select( 'status', $status_options, '', array( 'id' => 'task-status' ) );
-									?>
-
-									<?php echo FormFieldHelper::label( 'task-priority', __( "Priority", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-									<?php
-									$priority_options = array();
-									foreach ( TaskService::priorities() as $value ) {
-										$priority_options[ $value ] = $this->humanise( $value );
-									}
-									echo FormFieldHelper::select( 'priority', $priority_options, '', array( 'id' => 'task-priority' ) );
-									?>
-
-									<?php echo FormFieldHelper::label( 'task-assignee', __( "Assignee User ID", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-									<?php echo FormFieldHelper::input( 'assignee_id', '', array( 'id' => 'task-assignee', 'type' => 'number', 'min' => 1 ) ); ?>
-
-									<?php echo FormFieldHelper::label( 'task-due', __( "Due date", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-									<?php echo FormFieldHelper::input( 'due_date', '', array( 'id' => 'task-due', 'type' => 'date' ) ); ?>
-
-									<?php echo FormFieldHelper::button(
-										__( "Create Task", "projectpress" ),
-										array( 'type' => 'submit', 'class' => 'btn-primary mt-3' )
-									); ?>
-								</form>
 							<?php endif; ?>
 						</div>
 					</div>
