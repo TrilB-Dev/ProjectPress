@@ -69,20 +69,35 @@ final class ProjectWorkspaceHeader {
                 <div class="pp-project-header-identity">
                     <div class="pp-project-header-mark" aria-hidden="true"><i class="fa-solid fa-folder-open"></i></div>
                     <div class="pp-project-header-copy">
-                        <div class="pp-project-header-badges">
-                            <?php if ($key): ?>
-                                <span class="pp-project-header-key">
-                                    <?php echo esc_html($key); ?>
+                        <div class="pp-project-header-title-row">
+                            <h2>
+                                <?php echo esc_html($name); ?>
+                                <?php if ($key): ?>
+                                    <span class="pp-project-header-key">
+                                        <?php echo esc_html($key); ?>
+                                    </span>
+                                <?php endif; ?>
+                            </h2>
+                            <div class="pp-project-header-badges">
+                                <span class="pp-project-header-status">
+                                    <?php echo esc_html(self::humanise($status)); ?>
                                 </span>
+                                <span class="pp-project-header-priority">
+                                    <?php echo esc_html(self::humanise($priority)); ?>
+                                </span>
+                            </div>
+                            <?php if (null !== $progress): ?>
+                                <div class="pp-project-header-progress" aria-label="<?php esc_attr_e('Project progress', 'projectpress'); ?>">
+                                    <span class="pp-project-header-progress-label">
+                                        <?php esc_html_e('Overall Progress', 'projectpress'); ?>
+                                    </span>
+                                    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr((string) $progress); ?>">
+                                        <div class="progress-bar" style="width:<?php echo esc_attr((string) $progress); ?>%"></div>
+                                    </div>
+                                    <strong><?php echo esc_html(number_format_i18n($progress, 0)); ?>%</strong>
+                                </div>
                             <?php endif; ?>
-                            <span class="pp-project-header-status">
-                                <?php echo esc_html(self::humanise($status)); ?>
-                            </span>
-                            <span class="pp-project-header-priority">
-                                <?php echo esc_html(self::humanise($priority)); ?>
-                            </span>
                         </div>
-                        <h2><?php echo esc_html($name); ?></h2>
                         <?php if ($description): ?>
                             <p>
                                 <?php echo esc_html($description); ?>
@@ -103,19 +118,6 @@ final class ProjectWorkspaceHeader {
                     </div>
                 </div>
                 <div class="pp-project-header-aside">
-                    <?php if (null !== $progress): ?>
-                        <div class="pp-project-header-progress">
-                            <div class="pp-project-header-progress-label">
-                                <span>
-                                    <?php esc_html_e('Project progress', 'projectpress'); ?>
-                                </span>
-                                <strong><?php echo esc_html(number_format_i18n($progress, 0)); ?>%</strong>
-                            </div>
-                            <div class="progress" role="progressbar" aria-label="<?php esc_attr_e('Project progress', 'projectpress'); ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr((string) $progress); ?>">
-                                <div class="progress-bar" style="width:<?php echo esc_attr((string) $progress); ?>%"></div>
-                            </div>
-                        </div>
-                    <?php endif; ?>
                     <?php if (!empty($options['can_edit']) && !empty($options['edit_url'])): ?>
                         <a class="btn btn-outline-primary btn-sm" href="<?php echo esc_url($options['edit_url']); ?>">
                             <i class="fa-solid fa-gear" aria-hidden="true"></i> <?php esc_html_e('Project Settings', 'projectpress'); ?>

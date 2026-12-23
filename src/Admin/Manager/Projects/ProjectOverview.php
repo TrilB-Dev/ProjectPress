@@ -10,6 +10,11 @@
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\ChartJSHelper;
+use ProjectPress\Includes\Project\Financial\FinancialRepository;
+use ProjectPress\Includes\Project\Financial\FinancialService;
+use ProjectPress\Includes\Project\Tracking\ActivityRepository;
+use ProjectPress\Includes\Project\Work\MilestoneRepository;
+use ProjectPress\Includes\Project\Work\TaskRepository;
 
 if (!defined('ABSPATH')) { 
     exit; 
@@ -43,8 +48,9 @@ final class ProjectOverview {
             'activity' => [],
             'currency' => 'GBP',
         ];
-        $provided = apply_filters('projectpress_overview_data', [], $project_id);
-        $data = array_merge($defaults, is_array($provided) ? $provided : []);
+        $connected = $this->build_connected_data($project_id);
+        $provided = apply_filters('projectpress_overview_data', $connected, $project_id);
+        $data = array_merge($defaults, is_array($provided) ? $provided : $connected);
         $widgets = [
             'progress' => ['Overall progress', 'stat', 3],
             'tasks' => ['Tasks', 'stat', 3],
@@ -143,13 +149,39 @@ final class ProjectOverview {
                             </div>
                         </header>
                         <?php if ($type === 'stat'): ?>
-                            <div class="pp-overview-number"><?php echo $value === null ? '—' : esc_html((string) $value); ?></div>
-                            <?php if ($key === 'progress'): ?><p class="small text-secondary mb-0"><?php esc_html_e('Awaiting verification before 100%', 'projectpress'); ?></p><?php endif; ?>
-                            <?php if ($key === 'tasks' && is_numeric($data['tasks_done'])): ?><p class="small text-secondary mb-0"><?php echo esc_html((string) $data['tasks_done']); ?> completed · <?php echo esc_html((string) ($data['tasks_review'] ?? 0)); ?> in review</p><?php endif; ?>
-                            <?php if ($key === 'milestones' && is_numeric($data['milestones_done'])): ?><p class="small text-secondary mb-0"><?php echo esc_html((string) $data['milestones_done']); ?> achieved</p><?php endif; ?>
-                            <?php if ($key === 'budget' && is_numeric($data['spent'])): ?><p class="small text-secondary mb-0"><?php echo esc_html($this->money((float) $data['spent'], (string) $data['currency'])); ?> spent</p><?php endif; ?>
-                            <?php if ($value === null): ?><p class="small text-secondary mb-0"><?php esc_html_e('No data connected', 'projectpress'); ?></p><?php endif; ?>
-                            <?php if ($link !== 'overview'): ?><a class="small" href="<?php echo esc_url($url($link)); ?>"><?php esc_html_e('View details', 'projectpress'); ?></a><?php endif; ?>
+                            <div class="pp-overview-number">
+                                <?php echo $value === null ? '—' : esc_html((string) $value); ?>
+                            </div>
+                            <?php if ($key === 'progress'): ?>
+                                <p class="small text-secondary mb-0">
+                                    <?php esc_html_e('Awaiting verification before 100%', 'projectpress'); ?>
+                                </p>
+                            <?php endif; ?>
+                            <?php if ($key === 'tasks' && is_numeric($data['tasks_done'])): ?>
+                                <p class="small text-secondary mb-0">
+                                    <?php echo esc_html((string) $data['tasks_done']); ?> completed · <?php echo esc_html((string) ($data['tasks_review'] ?? 0)); ?> in review
+                                </p>
+                            <?php endif; ?>
+                            <?php if ($key === 'milestones' && is_numeric($data['milestones_done'])): ?>
+                                <p class="small text-secondary mb-0">
+                                    <?php echo esc_html((string) $data['milestones_done']); ?> achieved
+                                </p>
+                            <?php endif; ?>
+                            <?php if ($key === 'budget' && is_numeric($data['spent'])): ?>
+                                <p class="small text-secondary mb-0">
+                                    <?php echo esc_html($this->money((float) $data['spent'], (string) $data['currency'])); ?> spent
+                                </p>
+                            <?php endif; ?>
+                            <?php if ($value === null): ?>
+                                <p class="small text-secondary mb-0">
+                                    <?php esc_html_e('No data connected', 'projectpress'); ?>
+                                </p>
+                            <?php endif; ?>
+                            <?php if ($link !== 'overview'): ?>
+                                <a class="small" href="<?php echo esc_url($url($link)); ?>">
+                                    <?php esc_html_e('View details', 'projectpress'); ?>
+                                </a>
+                            <?php endif; ?>
                         <?php elseif ($type === 'chart'): ?>
                             <div class="pp-overview-chart" data-pp-chart="<?php echo esc_attr($key); ?>">
                                 <?php
@@ -192,7 +224,10 @@ final class ProjectOverview {
                             <ul class="pp-overview-list">
                                 <?php $rows = is_array($data[$key]) ? array_slice($data[$key], 0, 6) : []; ?>
                                 <?php foreach ($rows as $row): if (!is_array($row)) { continue; } ?>
-                                    <li><strong><?php echo esc_html((string) ($row['title'] ?? '')); ?></strong><small><?php echo esc_html((string) ($row['date'] ?? $row['detail'] ?? '')); ?></small></li>
+                                    <li>
+                                        <strong><?php echo esc_html((string) ($row['title'] ?? '')); ?></strong>
+                                        <small><?php echo esc_html((string) ($row['date'] ?? $row['detail'] ?? '')); ?></small>
+                                    </li>
                                 <?php endforeach; ?>
                                 <?php if (!$rows): ?><li class="text-secondary"><?php esc_html_e('Nothing to show yet', 'projectpress'); ?></li><?php endif; ?>
                             </ul>
@@ -202,6 +237,171 @@ final class ProjectOverview {
             </div>
         </section>
         <?php
+    }
+
+    /**
+     * Build dashboard data from canonical ProjectPress repositories.
+     *
+     * @param int $project_id Project ID.
+     * @return array
+     */
+    private function build_connected_data(int $project_id): array {
+        $tasks = (new TaskRepository())->for_project($project_id);
+        $milestones = (new MilestoneRepository())->for_project($project_id);
+        $financial = (new FinancialRepository())->find_by_project($project_id);
+        $activity = (new ActivityRepository())->for_project($project_id, 6);
+
+        $task_statuses = [];
+        $tasks_done = 0;
+        $tasks_review = 0;
+        $progress_total = 0;
+        $overdue = 0;
+        $today = wp_date('Y-m-d');
+        $deadlines = [];
+
+        foreach ($tasks as $task) {
+            $status = $task->get_status();
+            $task_statuses[$status] = ($task_statuses[$status] ?? 0) + 1;
+            if (in_array($status, ['done', 'completed'], true)) {
+                ++$tasks_done;
+                $progress_total += 100;
+            } elseif ('in_review' === $status || 'in_progress' === $status) {
+                $tasks_review += 'in_review' === $status ? 1 : 0;
+                $progress_total += 'in_review' === $status ? 75 : 50;
+            } else {
+                $progress_total += 0;
+            }
+
+            $due_date = $task->get_due_date();
+            if ($due_date && $due_date < $today && !in_array($status, ['done', 'completed'], true)) {
+                ++$overdue;
+                $deadlines[] = [
+                    'title' => $task->get_title(),
+                    'date' => sprintf(__('Due %s', 'projectpress'), mysql2date(get_option('date_format'), $due_date)),
+                    'detail' => __('Overdue task', 'projectpress'),
+                ];
+            } elseif ($due_date) {
+                $deadlines[] = [
+                    'title' => $task->get_title(),
+                    'date' => sprintf(__('Due %s', 'projectpress'), mysql2date(get_option('date_format'), $due_date)),
+                    'detail' => $this->human_status($status),
+                ];
+            }
+        }
+
+        $milestone_statuses = [];
+        $milestones_done = 0;
+        foreach ($milestones as $milestone) {
+            $status = $milestone->get_status();
+            $milestone_statuses[$status] = ($milestone_statuses[$status] ?? 0) + 1;
+            if (in_array($status, ['done', 'completed', 'achieved'], true)) {
+                ++$milestones_done;
+            }
+            $target_date = $milestone->get_target_date();
+            if ($target_date) {
+                $deadlines[] = [
+                    'title' => $milestone->get_title(),
+                    'date' => sprintf(__('Due %s', 'projectpress'), mysql2date(get_option('date_format'), $target_date)),
+                    'detail' => $this->human_status($status),
+                ];
+            }
+        }
+
+        usort($deadlines, static function (array $left, array $right): int {
+            return strcmp((string) ($left['date'] ?? ''), (string) ($right['date'] ?? ''));
+        });
+
+        $activity_rows = [];
+        foreach ($activity as $row) {
+            $summary = (string) ($row['activity_summary'] ?? '');
+            $activity_rows[] = [
+                'title' => '' !== $summary ? $summary : $this->human_status((string) ($row['action'] ?? 'activity')),
+                'date' => isset($row['created_at']) ? mysql2date(get_option('date_format'), (string) $row['created_at']) : '',
+                'detail' => isset($row['entity_type']) ? $this->human_status((string) $row['entity_type']) : '',
+            ];
+        }
+
+        $budget = null;
+        $spent = null;
+        $currency = 'GBP';
+        if ($financial) {
+            $currency = $financial->get_currency();
+            $budget = $financial->get_budget() / 100;
+            $spent = $financial->get_cost() / 100;
+        }
+
+        $task_labels = [];
+        $task_values = [];
+        foreach ($task_statuses as $status => $count) {
+            $task_labels[] = $this->human_status($status);
+            $task_values[] = $count;
+        }
+
+        $milestone_labels = [];
+        $milestone_values = [];
+        foreach ($milestone_statuses as $status => $count) {
+            $milestone_labels[] = $this->human_status($status);
+            $milestone_values[] = $count;
+        }
+
+        $expense_cost = [
+            __('Billable', 'projectpress') => 0,
+            __('Reimbursable', 'projectpress') => 0,
+            __('Other', 'projectpress') => 0,
+        ];
+        $expenses = (new FinancialService())->get_expenses($project_id);
+        foreach ($expenses as $expense) {
+            $amount = $expense->get_amount() / 100;
+            if ($expense->is_billable()) {
+                $expense_cost[__('Billable', 'projectpress')] += $amount;
+            } elseif ($expense->is_reimbursable()) {
+                $expense_cost[__('Reimbursable', 'projectpress')] += $amount;
+            } else {
+                $expense_cost[__('Other', 'projectpress')] += $amount;
+            }
+        }
+        $cost_labels = [];
+        $cost_values = [];
+        foreach ($expense_cost as $label => $amount) {
+            if ($amount > 0) {
+                $cost_labels[] = $label;
+                $cost_values[] = $amount;
+            }
+        }
+
+        return [
+            'progress' => count($tasks) > 0 ? (int) round($progress_total / count($tasks)) : 0,
+            'tasks_total' => count($tasks),
+            'tasks_done' => $tasks_done,
+            'tasks_review' => $tasks_review,
+            'milestones_total' => count($milestones),
+            'milestones_done' => $milestones_done,
+            'overdue' => $overdue,
+            'budget' => $budget,
+            'spent' => $spent,
+            'task_status' => ['labels' => $task_labels, 'values' => $task_values],
+            'milestone_status' => ['labels' => $milestone_labels, 'values' => $milestone_values],
+            'budget_comparison' => $financial ? [
+                'labels' => [__('Budget', 'projectpress'), __('Actual cost', 'projectpress')],
+                'values' => [$budget, $spent],
+            ] : [],
+            'progress_history' => [],
+            'cost_breakdown' => empty($cost_labels) ? [] : [
+                'labels' => $cost_labels,
+                'values' => $cost_values,
+            ],
+            'deadlines' => $deadlines,
+            'activity' => $activity_rows,
+            'currency' => $currency,
+        ];
+    }
+
+    /**
+     * Convert machine labels into display labels.
+     */
+    private function human_status(string $value): string {
+        $value = trim(str_replace(['_', '-'], ' ', $value));
+        return '' !== $value ? ucwords($value) : __('Not set', 'projectpress');
     }
     /**
      * Format money with currency symbol.

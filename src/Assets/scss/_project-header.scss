@@ -37,6 +37,7 @@
     }
     .pp-project-header-copy {
         min-width: 0;
+        flex: 1;
         h2 {
             font-size: 1.6rem;
             font-weight: 750;
@@ -51,6 +52,24 @@
             margin: 0;
             max-width: 70ch;
         }
+    }
+    .pp-project-header-title-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.55rem 0.75rem;
+    }
+    .pp-project-header-key {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 0.35rem;
+        background: #edf2f8;
+        color: #52657d;
+        font-size: 0.72rem;
+        font-weight: 750;
+        line-height: 1;
+        padding: 0.35rem 0.45rem;
+        vertical-align: 0.15rem;
     }
     .pp-project-header-badges {
         display: flex;
@@ -90,19 +109,24 @@
         flex: 0 1 260px;
     }
     .pp-project-header-progress {
-        width: 100%;
-        min-width: 190px;
-    }
-    .pp-project-header-progress-label {
         display: flex;
-        justify-content: space-between;
-        gap: 0.8rem;
+        align-items: center;
+        gap: 0.55rem;
+        width: min(220px, 100%);
         color: #42536d;
         font-size: 0.8rem;
-        margin-bottom: 0.45rem;
+        margin-left: auto;
         strong {
             color: #143e7a;
+            white-space: nowrap;
         }
+        .progress {
+            flex: 1 1 110px;
+            min-width: 110px;
+        }
+    }
+    .pp-project-header-progress-label {
+        white-space: nowrap;
     }
     .progress {
         height: 9px;
@@ -158,6 +182,13 @@
         }
         .pp-project-header-copy h2 {
             font-size: 1.3rem;
+        }
+        .pp-project-header-title-row {
+            align-items: flex-start;
+        }
+        .pp-project-header-progress {
+            margin-left: 0;
+            width: 100%;
         }
         .pp-project-header-aside {
             align-items: stretch;
