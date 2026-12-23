@@ -85,6 +85,7 @@ final class Teams {
 		$available_teams = $can_manage ? $this->teams->all() : [];
 		?>
 		<section class="ppw-page" data-ppw-page="team" data-ppw-default-view="list">
+			<div class="card card-body">
 			<div class="ppw-heading">
 				<div>
 					<h2><?php esc_html_e("Team", "projectpress"); ?></h2>
@@ -103,8 +104,7 @@ final class Teams {
 			</div>
 			<div class="ppw-panel" data-ppw-panel="list">
 		<div class="row g-4">
-			<div class="col-xl-8">
-				<div class="card card-body">
+			<div class="col-12">
 					<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
 						<h2 class="h4 mb-0">
 							<?php esc_html_e("Project Members", "projectpress"); ?>
@@ -186,55 +186,6 @@ final class Teams {
 							<?php endif; ?>
 						</div>
 					<?php endforeach; ?>
-				</div>
-			</div>
-
-			<div class="col-xl-4">
-				<div class="card card-body">
-					<h2 class="h4">
-						<?php esc_html_e("Assign Team", "projectpress"); ?>
-					</h2>
-
-					<?php if (!$can_manage): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("You can view project members but cannot change project team assignments.", "projectpress"); ?>
-						</p>
-					<?php elseif (empty($available_teams)): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("No teams are available to assign.", "projectpress"); ?>
-						</p>
-					<?php else: ?>
-						<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
-							<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_project_team_assign', array( 'type' => 'hidden' ) ); ?>
-							<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-							<?php wp_nonce_field("projectpress_workspace_project_team_assign"); ?>
-
-							<?php echo FormFieldHelper::label( 'project-member-team', __( "Team", "projectpress" ) ); ?>
-							<?php
-							$team_options = array( '' => __( "Select a team", "projectpress" ) );
-							foreach ( $available_teams as $team ) {
-								$team_options[ (string) $team['id'] ] = $team['team_name'];
-							}
-							echo FormFieldHelper::select( 'team_id', $team_options, '', array( 'id' => 'project-member-team', 'required' => true ) );
-							?>
-
-							<?php echo FormFieldHelper::label( 'project-member-role', __( "Project role", "projectpress" ), array( 'class' => 'mt-3' ) ); ?>
-							<?php echo FormFieldHelper::select(
-								'team_role',
-								array(
-									'contributor' => __( "Contributor", "projectpress" ),
-									'manager' => __( "Manager", "projectpress" ),
-									'viewer' => __( "Viewer", "projectpress" ),
-									'owner' => __( "Owner", "projectpress" ),
-								),
-								'contributor',
-								array( 'id' => 'project-member-role' )
-							); ?>
-
-							<?php echo FormFieldHelper::button( __( "Assign Team", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-primary mt-3' ) ); ?>
-						</form>
-					<?php endif; ?>
-				</div>
 			</div>
 		</div>
 			</div>
@@ -259,6 +210,7 @@ final class Teams {
 						<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
 					<?php endif; ?>
 				</div>
+			</div>
 			</div>
 		</section>
 		<?php
@@ -391,6 +343,7 @@ final class Teams {
         }
         ?>
 		<section class="ppw-page" data-ppw-page="teams" data-ppw-default-view="list">
+			<div class="card card-body">
 			<div class="ppw-heading">
 				<div>
 					<h2><?php esc_html_e("Teams", "projectpress"); ?></h2>
@@ -408,8 +361,6 @@ final class Teams {
 				</label>
 			</div>
 			<div class="ppw-panel" data-ppw-panel="list">
-		<div class="card border-0 shadow-sm">
-			<div class="card-body p-4">
 				<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
 					<h2 class="h4 mb-0"><?php esc_html_e("Teams", "projectpress"); ?></h2>
 					<?php echo FormFieldHelper::button(
@@ -478,8 +429,6 @@ final class Teams {
 					); ?>
 				</div>
 			</div>
-		</div>
-			</div>
 			<div class="ppw-panel" data-ppw-panel="cards" hidden>
 				<div class="ppw-cards">
 					<?php foreach ($teams as $team): ?>
@@ -497,6 +446,7 @@ final class Teams {
 						<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
 					<?php endif; ?>
 				</div>
+			</div>
 			</div>
 		</section>
 		<?php

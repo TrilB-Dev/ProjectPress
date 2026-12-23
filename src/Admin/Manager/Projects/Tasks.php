@@ -135,104 +135,98 @@ final class Tasks {
 		}
 		?>
 		<section class="ppw-page" data-ppw-page="tasks" data-ppw-default-view="list">
-			<div class="ppw-heading">
-				<div>
-					<h2><?php esc_html_e("Tasks", "projectpress"); ?></h2>
-					<p><?php esc_html_e("Manage project work", "projectpress"); ?></p>
-				</div>
-				<?php if (!$can_edit): ?>
-					<span class="badge text-bg-secondary"><?php esc_html_e("Read only", "projectpress"); ?></span>
-				<?php endif; ?>
-			</div>
-			<div class="ppw-toolbar">
-				<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
-					<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
-					<button type="button" class="ppw-view-button" data-ppw-switch="board" aria-pressed="false"><?php esc_html_e("Board", "projectpress"); ?></button>
-					<button type="button" class="ppw-view-button" data-ppw-switch="timeline" aria-pressed="false"><?php esc_html_e("Timeline", "projectpress"); ?></button>
-				</div>
-				<label class="ppw-search">
-					<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
-					<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
-				</label>
-			</div>
-
-			<div class="ppw-panel" data-ppw-panel="list">
-				<div class="row g-4">
-					<div class="col-xl-12">
-						<div class="card card-body">
-							<?php if (empty($tasks)): ?>
-								<p class="text-secondary mb-0">
-									<?php esc_html_e("No tasks have been created for this project.", "projectpress"); ?>
-								</p>
-							<?php else: ?>
-								<div class="table-responsive">
-									<?php
-										$task_columns = [
-											[
-												"field" => "title", 
-												"title" => __("Task", "projectpress"), 
-												"escape" => false, 
-												"defaultContent" => ""
-											],
-											[
-												"field" => "status", 
-												"title" => __("Status", "projectpress"), 
-												"escape" => false, 
-												"defaultContent" => ""
-											],
-											[
-												"field" => "priority", 
-												"title" => __("Priority", "projectpress"), 
-												"escape" => false, 
-												"defaultContent" => ""
-											],
-											[
-												"field" => "milestone", 
-												"title" => __("Milestone", "projectpress"), 
-												"defaultContent" => "—"
-											],
-											[
-												"field" => "assignee", 
-												"title" => __("Assignee", "projectpress"), 
-												"defaultContent" => __("Unassigned", "projectpress")
-											],
-											[
-												"field" => "due_date", 
-												"title" => __("Due", "projectpress"), 
-												"defaultContent" => "—"
-											],
-										];
-										if ($can_edit) {
-											$task_columns[] = [
-												"field" => "actions",
-												"title" => __("Actions", "projectpress"),
-												"searchable" => false,
-												"orderable" => false,
-												"escape" => false,
-												"className" => "text-end",
-												"defaultContent" => "",
-											];
-										}
-										echo DataTablesHelper::table(
-											"projectpress-project-tasks-table",
-											$task_columns,
-											$datatable_rows,
-											[
-												"class" => "table align-middle mb-0",
-												"pageLength" => 25,
-												"responsive" => true,
-											]
-										);
-									?>
-								</div>
-							<?php endif; ?>
-						</div>
+			<div class="card card-body">
+				<div class="ppw-heading">
+					<div>
+						<h2><?php esc_html_e("Tasks", "projectpress"); ?></h2>
+						<p><?php esc_html_e("Manage project work", "projectpress"); ?></p>
 					</div>
+					<?php if (!$can_edit): ?>
+						<span class="badge text-bg-secondary"><?php esc_html_e("Read only", "projectpress"); ?></span>
+					<?php endif; ?>
 				</div>
-			</div>
+				<div class="ppw-toolbar">
+					<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
+						<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
+						<button type="button" class="ppw-view-button" data-ppw-switch="board" aria-pressed="false"><?php esc_html_e("Board", "projectpress"); ?></button>
+						<button type="button" class="ppw-view-button" data-ppw-switch="timeline" aria-pressed="false"><?php esc_html_e("Timeline", "projectpress"); ?></button>
+					</div>
+					<label class="ppw-search">
+						<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
+						<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
+					</label>
+				</div>
 
-			<div class="ppw-panel" data-ppw-panel="board" hidden>
-				<div class="card card-body">
+				<div class="ppw-panel" data-ppw-panel="list">
+					<?php if (empty($tasks)): ?>
+						<p class="text-secondary mb-0">
+							<?php esc_html_e("No tasks have been created for this project.", "projectpress"); ?>
+						</p>
+					<?php else: ?>
+						<div class="table-responsive">
+							<?php
+								$task_columns = [
+									[
+										"field" => "title", 
+										"title" => __("Task", "projectpress"), 
+										"escape" => false, 
+										"defaultContent" => ""
+									],
+									[
+										"field" => "status", 
+										"title" => __("Status", "projectpress"), 
+										"escape" => false, 
+										"defaultContent" => ""
+									],
+									[
+										"field" => "priority", 
+										"title" => __("Priority", "projectpress"), 
+										"escape" => false, 
+										"defaultContent" => ""
+									],
+									[
+										"field" => "milestone", 
+										"title" => __("Milestone", "projectpress"), 
+										"defaultContent" => "—"
+									],
+									[
+										"field" => "assignee", 
+										"title" => __("Assignee", "projectpress"), 
+										"defaultContent" => __("Unassigned", "projectpress")
+									],
+									[
+										"field" => "due_date", 
+										"title" => __("Due", "projectpress"), 
+										"defaultContent" => "—"
+									],
+								];
+								if ($can_edit) {
+									$task_columns[] = [
+										"field" => "actions",
+										"title" => __("Actions", "projectpress"),
+										"searchable" => false,
+										"orderable" => false,
+										"escape" => false,
+										"className" => "text-end",
+										"defaultContent" => "",
+									];
+								}
+								echo DataTablesHelper::table(
+									"projectpress-project-tasks-table",
+									$task_columns,
+									$datatable_rows,
+									[
+										"class" => "table align-middle mb-0",
+										"pageLength" => 25,
+										"responsive" => true,
+									]
+								);
+							?>
+						</div>
+					<?php endif; ?>
+				</div>
+
+				<div class="ppw-panel" data-ppw-panel="board" hidden>
 					<div class="ppw-board">
 						<?php foreach (["todo" => __("To Do", "projectpress"), "in_progress" => __("In Progress", "projectpress"), "in_review" => __("In Review", "projectpress"), "done" => __("Done", "projectpress")] as $status_key => $status_label): ?>
 							<div class="ppw-board-column">
@@ -252,10 +246,8 @@ final class Tasks {
 						<?php endforeach; ?>
 					</div>
 				</div>
-			</div>
 
-			<div class="ppw-panel" data-ppw-panel="timeline" hidden>
-				<div class="card card-body">
+				<div class="ppw-panel" data-ppw-panel="timeline" hidden>
 					<div class="ppw-timeline">
 						<div class="ppw-timeline-header">
 							<strong><?php esc_html_e("Task", "projectpress"); ?></strong>

@@ -64,6 +64,7 @@ final class Communication {
 		$can = $this->permissions->can_edit($project);
 		?>
 		<section class="ppw-page" data-ppw-page="communication" data-ppw-default-view="list">
+			<div class="card card-body">
 			<div class="ppw-heading">
 				<div>
 					<h2><?php esc_html_e("People & Communication", "projectpress"); ?></h2>
@@ -83,7 +84,6 @@ final class Communication {
 			<div class="ppw-panel" data-ppw-panel="list">
 		<div class="row g-4">
 			<div class="col-xl-6">
-				<div class="card card-body">
 					<h2 class="h4">
 						<?php esc_html_e("Timesheets", "projectpress"); ?>
 					</h2>
@@ -107,12 +107,9 @@ final class Communication {
 							<?php endif; ?>
 						</div>
 					<?php endforeach; ?>
-
-				</div>
 			</div>
 
 			<div class="col-xl-6">
-				<div class="card card-body">
 					<h2 class="h4">
 						<?php esc_html_e("Project Notifications", "projectpress"); ?>
 					</h2>
@@ -131,8 +128,6 @@ final class Communication {
 							<?php endif; ?>
 						</div>
 					<?php endforeach; ?>
-
-				</div>
 			</div>
 		</div>
 			</div>
@@ -160,6 +155,7 @@ final class Communication {
 						<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
 					<?php endif; ?>
 				</div>
+			</div>
 			</div>
 		</section>
 		<?php
