@@ -155,4 +155,10 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('DataTablesHelper::table', $tasks_source);
         $this->assertStringContainsString('projectpress-project-tasks-table', $tasks_source);
     }
+
+    public function testProjectMilestoneListUsesDataTablesHelper(): void {
+        $milestones_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Milestones.php');
+        $this->assertStringContainsString('DataTablesHelper::table', $milestones_source);
+        $this->assertStringContainsString('projectpress-project-milestones-table', $milestones_source);
+    }
 }

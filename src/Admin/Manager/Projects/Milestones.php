@@ -10,6 +10,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
+use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -80,6 +81,7 @@ final class Milestones {
 		$rows = $this->milestones->for_project($project->get_id());
 		$can_edit = $this->permissions->can_edit($project);
 		$milestone_rows = [];
+		$datatable_rows = [];
 		foreach ($rows as $milestone) {
 			$milestone_rows[] = [
 				"url" => "",
@@ -90,69 +92,106 @@ final class Milestones {
 				"status" => ucwords(str_replace("_", " ", $milestone->get_status())),
 				"start_date" => "",
 			];
+			$actions = "";
+			if ($can_edit) {
+				ob_start();
+				?>
+				<form
+					method="post"
+					action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
+					class="d-inline"
+				>
+					<?php echo FormFieldHelper::input("action", "projectpress_workspace_milestone_delete", ["type" => "hidden"]); ?>
+					<?php echo FormFieldHelper::input("project_id", (string) $project->get_id(), ["type" => "hidden"]); ?>
+					<?php echo FormFieldHelper::input("record_id", (string) $milestone->get_id(), ["type" => "hidden"]); ?>
+					<?php wp_nonce_field("projectpress_workspace_milestone_delete"); ?>
+					<?php echo FormFieldHelper::button(
+						__("Delete", "projectpress"),
+						["type" => "submit", "class" => "btn-sm btn-outline-danger"]
+					); ?>
+				</form>
+				<?php
+				$actions = ob_get_clean();
+			}
+			$datatable_rows[] = [
+				"title" => '<strong>' . esc_html($milestone->get_title()) . '</strong>',
+				"status" => '<span class="badge text-bg-light">' . esc_html(ucwords(str_replace("_", " ", $milestone->get_status()))) . '</span>',
+				"target_date" => $milestone->get_target_date() ? substr($milestone->get_target_date(), 0, 10) : "—",
+				"verification" => "completed" === $milestone->get_status() ? __("Verified", "projectpress") : __("Pending", "projectpress"),
+				"completion" => "completed" === $milestone->get_status() ? 100 : ("in_progress" === $milestone->get_status() ? 50 : 0),
+				"actions" => $actions,
+			];
 		}
 		?>
 		<section class="ppw-page" data-ppw-page="milestones" data-ppw-default-view="list">
-			<div class="ppw-heading">
-				<div>
-					<h2><?php esc_html_e("Milestones", "projectpress"); ?></h2>
-					<p><?php esc_html_e("Track deliverables and verification", "projectpress"); ?></p>
-				</div>
-				<?php if (!$can_edit): ?>
-					<span class="badge text-bg-secondary"><?php esc_html_e("Read only", "projectpress"); ?></span>
-				<?php endif; ?>
-			</div>
-			<div class="ppw-toolbar">
-				<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
-					<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
-					<button type="button" class="ppw-view-button" data-ppw-switch="timeline" aria-pressed="false"><?php esc_html_e("Timeline", "projectpress"); ?></button>
-				</div>
-				<label class="ppw-search">
-					<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
-					<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
-				</label>
-			</div>
-
-			<div class="ppw-panel" data-ppw-panel="list">
-		<div class="row g-4">
-			<div class="col-12">
-				<div class="card card-body" id="milestone-create-panel">
-					<h2 class="h4">
-						<?php esc_html_e("Milestones", "projectpress"); ?>
-					</h2>
-
-					<?php if (empty($rows)): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("No milestones have been added yet.", "projectpress"); ?>
-						</p>
+			<div class="card card-body">
+				<div class="ppw-heading">
+					<div>
+						<h2><?php esc_html_e("Milestones", "projectpress"); ?></h2>
+						<p><?php esc_html_e("Track deliverables and verification", "projectpress"); ?></p>
+					</div>
+					<?php if (!$can_edit): ?>
+						<span class="badge text-bg-secondary"><?php esc_html_e("Read only", "projectpress"); ?></span>
 					<?php endif; ?>
-
-					<?php foreach ($rows as $milestone): ?>
-						<div class="border rounded p-3 mb-3" data-ppw-record>
-							<strong><?php echo esc_html($milestone->get_title()); ?></strong>
-							<div class="text-secondary small mt-1">
-								<?php echo esc_html(ucwords(str_replace("_", " ", $milestone->get_status()))); ?>
-								<?php if ($milestone->get_target_date()):
-									?>
-									·
-									<?php
-									echo esc_html(
-										sprintf(__("Target %s", "projectpress"), substr($milestone->get_target_date(), 0, 10)),
-									);
-								endif; ?>
-							</div>
-							<?php if ($can_edit):
-								$this->delete_form($project, $milestone->get_id());
-							endif; ?>
-						</div>
-					<?php endforeach; ?>
 				</div>
-			</div>
-		</div>
-			</div>
+				<div class="ppw-toolbar">
+					<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
+						<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
+						<button type="button" class="ppw-view-button" data-ppw-switch="timeline" aria-pressed="false"><?php esc_html_e("Timeline", "projectpress"); ?></button>
+					</div>
+					<label class="ppw-search">
+						<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
+						<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
+					</label>
+				</div>
 
-			<div class="ppw-panel" data-ppw-panel="timeline" hidden>
-				<div class="ppw-timeline">
+				<div class="ppw-panel" data-ppw-panel="list">
+					<div class="row g-4">
+						<div class="col-12">
+							<?php if (empty($rows)): ?>
+								<p class="text-secondary mb-0">
+									<?php esc_html_e("No milestones have been added yet.", "projectpress"); ?>
+								</p>
+							<?php else: ?>
+								<div class="table-responsive">
+									<?php
+									$milestone_columns = [
+										["field" => "title", "title" => __("Milestone", "projectpress"), "escape" => false, "defaultContent" => ""],
+										["field" => "status", "title" => __("Status", "projectpress"), "escape" => false, "defaultContent" => ""],
+										["field" => "target_date", "title" => __("Target Date", "projectpress"), "defaultContent" => "—"],
+										["field" => "verification", "title" => __("Verification", "projectpress"), "defaultContent" => ""],
+										["field" => "completion", "title" => __("Completion", "projectpress"), "defaultContent" => "0"],
+									];
+									if ($can_edit) {
+										$milestone_columns[] = [
+											"field" => "actions",
+											"title" => __("Actions", "projectpress"),
+											"searchable" => false,
+											"orderable" => false,
+											"escape" => false,
+											"className" => "text-end",
+											"defaultContent" => "",
+										];
+									}
+									echo DataTablesHelper::table(
+										"projectpress-project-milestones-table",
+										$milestone_columns,
+										$datatable_rows,
+										[
+											"class" => "table align-middle mb-0",
+											"pageLength" => 25,
+											"responsive" => true,
+										]
+									);
+									?>
+								</div>
+							<?php endif; ?>
+						</div>
+					</div>
+				</div>
+
+				<div class="ppw-panel" data-ppw-panel="timeline" hidden>
+					<div class="ppw-timeline">
 					<div class="ppw-timeline-header">
 						<strong>
 							<?php esc_html_e("Milestone", "projectpress"); ?>
@@ -182,6 +221,7 @@ final class Milestones {
 					<?php if (empty($milestone_rows)): ?>
 						<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
 					<?php endif; ?>
+					</div>
 				</div>
 			</div>
 		</section>
