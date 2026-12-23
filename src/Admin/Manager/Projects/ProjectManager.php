@@ -13,6 +13,7 @@ use DateTimeInterface;
 use ProjectPress\Admin\Manager\Manager;
 use ProjectPress\Assets\Assets;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
+use ProjectPress\Includes\Functions\Helpers\ChartJSHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Project\Core\Project as DomainProject;
@@ -25,6 +26,7 @@ use ProjectPress\Includes\Settings\Settings;
 use ProjectPress\Admin\Manager\Projects\Communication;
 use ProjectPress\Admin\Manager\Projects\ProjectOverview;
 use ProjectPress\Admin\Manager\Projects\ProjectWorkspaceHeader;
+
 
 if (!defined("ABSPATH")) {
 	exit();
@@ -41,6 +43,12 @@ final class ProjectManager extends Manager {
 	 * @since 1.0.0
 	 */
 	private DomainProjectManager $projects;
+	/**
+	 * Project permissions handler.
+	 *
+	 * @var ProjectPermissions
+	 * @since 1.0.0
+	 */
 	private ProjectPermissions $permissions;
 
 	/**
@@ -74,7 +82,19 @@ final class ProjectManager extends Manager {
 	 * @since 1.0.0
 	 */
 	private Project $global_projects;
+	/**
+	 * Project wizard handler.
+	 *
+	 * @var ProjectWizard
+	 * @since 1.0.0
+	 */
 	private ProjectWizard $project_wizard;
+	/**
+	 * Project overview handler.
+	 *
+	 * @var ProjectOverview
+	 * @since 1.0.0
+	 */
 	private ProjectOverview $overview;
 
 	/**
@@ -277,6 +297,11 @@ final class ProjectManager extends Manager {
 		 * @since 1.0.0
 		 */
 		$permissions = new ProjectPermissions();
+		/**
+		 * Initialize the project permissions handler
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->permissions = $permissions;
 		/**
 		 * Initialize the repositories and managers
@@ -308,6 +333,11 @@ final class ProjectManager extends Manager {
 		 * @since 1.0.0
 		 */
 		$this->project_wizard = new ProjectWizard($this->projects, $permissions);
+		/**
+		 * Initialize the project overview handler
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->overview = new ProjectOverview();
 		/**
 		 * Initialize the global teams manager
@@ -523,6 +553,8 @@ final class ProjectManager extends Manager {
 		$assets->register_project("overview", $overview_assets);
         $assets->register_tab("wizard", $wizard_assets);
         DataTablesHelper::register_assets( $assets, 'group', 'project-manager' );
+		ChartJSHelper::register_assets($assets, 'p', 'overview');
+
     }
 	/**
 	 * Register datatables AJAX endpoint.

@@ -387,6 +387,12 @@ final class ChartJSHelper {
             $assets->register_tab($key, $bundle);
         } elseif ("group" === $scope) {
             $assets->register_group($key, $bundle);
+        } elseif ("p" === $scope) {
+            $assets->register_project($key, $bundle);
+        } elseif ("o" === $scope) {
+            $assets->register_overview($key, $bundle);
+        } elseif ("g" === $scope) {
+            $assets->register_governance($key, $bundle);
         } else {
             $assets->register_page($key, $bundle);
         }
