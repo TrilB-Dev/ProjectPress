@@ -502,8 +502,26 @@ final class ProjectManager extends Manager {
      */
     public function register_assets( Assets $assets ): void {
         $projects_assets = $this->assets("projects");
+		$task_assets = $this->assets("tasks");
+		$milestone_assets = $this->assets("milestones");
+		$client_assets = $this->assets("clients");
+		$label_assets = $this->assets("labels");
+		$team_assets = $this->assets("teams");
+		$wizard_assets = $this->assets("wizard");
+		$overview_assets = $this->assets("overviews");
         $assets->register_group("project-manager", $projects_assets);
-        $assets->register_group("projects", $projects_assets);
+        $assets->register_tab("projects", $projects_assets);
+        $assets->register_tab("projects", $wizard_assets);
+        $assets->register_tab("projects", $task_assets);
+        $assets->register_tab("projects", $milestone_assets);
+		$assets->register_tab("clients", $client_assets);
+		$assets->register_tab("labels", $label_assets);
+		$assets->register_tab("teams", $team_assets);
+		$assets->register_project("tasks", $task_assets);
+		$assets->register_project("milestones", $milestone_assets);
+		$assets->register_project("members", $team_assets);
+		$assets->register_project("overview", $overview_assets);
+        $assets->register_tab("wizard", $wizard_assets);
         DataTablesHelper::register_assets( $assets, 'group', 'project-manager' );
     }
 	/**

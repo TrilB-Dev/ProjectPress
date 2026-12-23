@@ -1,0 +1,196 @@
+/**
+ * admin.project.tasks.js
+ * @package ProjectPress
+ * @since 1.0.0
+ */
+(() => {
+/**
+	 * Repeat wizard task accordion items and update parent-task choices.
+	 * 
+	 * @param {HTMLElement} taskRepeater The task repeater container.
+	 * @since 1.0.0
+	 */
+	const taskRepeater = document.querySelector('[data-projectpress-task-repeater]');
+	if (taskRepeater) {
+		const firstParentSelect = taskRepeater.querySelector('[data-projectpress-task-parent]');
+		const savedParentOptions = firstParentSelect
+			? Array.from(firstParentSelect.options).map((option) => ({
+				value: option.value,
+				label: option.textContent,
+			})).filter((option) => option.value !== '')
+			: [];
+		const firstAssigneeSelect = taskRepeater.querySelector('[data-projectpress-field-key="assignee_id"]');
+		const savedAssigneeOptions = firstAssigneeSelect
+			? Array.from(firstAssigneeSelect.options).map((option) => ({
+				value: option.value,
+				label: option.textContent,
+			}))
+			: [];
+		const firstMilestoneSelect = taskRepeater.querySelector('[data-projectpress-field-key="milestone_id"]');
+		const savedMilestoneOptions = firstMilestoneSelect
+			? Array.from(firstMilestoneSelect.options).map((option) => ({
+				value: option.value,
+				label: option.textContent,
+			}))
+			: [];
+
+		const refreshSelect = (select) => {
+			if (window.jQuery && window.jQuery(select).hasClass('selectpicker')) {
+				window.jQuery(select).selectpicker('refresh');
+			}
+		};
+
+		const renumberTasks = () => {
+			const items = Array.from(taskRepeater.querySelectorAll('[data-projectpress-task-item]'));
+			items.forEach((item, index) => {
+				const number = index + 1;
+				const collapse = item.querySelector('.accordion-collapse');
+				const button = item.querySelector('.accordion-button');
+				const collapseId = `wizard-task-${number}`;
+				collapse.id = collapseId;
+				item.dataset.projectpressRepeaterId = collapseId;
+				button.dataset.bsTarget = `#${collapseId}`;
+				button.setAttribute('aria-controls', collapseId);
+				const titleInput = item.querySelector('[data-projectpress-task-title]');
+				const unsavedLabel = titleInput?.value.trim() || `Task ${number}`;
+				button.textContent = unsavedLabel;
+
+				item.querySelectorAll('input, textarea, select').forEach((field) => {
+					const name = field.getAttribute('name');
+					if (name) {
+						field.name = name.replace(/wizard_tasks\[\d+\]/, `wizard_tasks[${index}]`);
+						if (field.type !== 'hidden') {
+							const oldId = field.id;
+							const key = field.dataset.projectpressFieldKey
+								|| name.match(/wizard_tasks\[\d+\]\[([^\]]+)\]$/)?.[1]
+								|| 'field';
+							field.id = `wizard-task-${number}-${key}`;
+							const label = item.querySelector(`label[for="${CSS.escape(oldId)}"]`);
+							label?.setAttribute('for', field.id);
+							field.closest('.bootstrap-select')
+								?.querySelector('.dropdown-toggle')
+								?.setAttribute('data-id', field.id);
+						}
+					}
+				});
+
+				const assigneeSelect = item.querySelector('[data-projectpress-field-key="assignee_id"]');
+				if (assigneeSelect) {
+					const selected = assigneeSelect.value;
+					assigneeSelect.replaceChildren();
+					savedAssigneeOptions.forEach((option) => {
+						assigneeSelect.add(new Option(option.label, option.value));
+					});
+					assigneeSelect.value = Array.from(assigneeSelect.options).some((option) => option.value === selected)
+						? selected
+						: '';
+					refreshSelect(assigneeSelect);
+				}
+
+				const milestoneSelect = item.querySelector('[data-projectpress-field-key="milestone_id"]');
+				if (milestoneSelect) {
+					const selected = milestoneSelect.value;
+					milestoneSelect.replaceChildren();
+					savedMilestoneOptions.forEach((option) => {
+						milestoneSelect.add(new Option(option.label, option.value));
+					});
+					milestoneSelect.value = Array.from(milestoneSelect.options).some((option) => option.value === selected)
+						? selected
+						: '';
+					refreshSelect(milestoneSelect);
+				}
+
+				const parentSelect = item.querySelector('[data-projectpress-task-parent]');
+				if (parentSelect) {
+					const selected = parentSelect.value;
+					parentSelect.replaceChildren();
+					const none = new Option('No parent task', '');
+					parentSelect.add(none);
+					savedParentOptions.forEach((option) => parentSelect.add(new Option(option.label, option.value)));
+					items.slice(0, index).forEach((parentItem, parentIndex) => {
+						const parentTitle = parentItem.querySelector('[data-projectpress-task-title]');
+						const label = parentTitle?.value.trim() || `Task ${parentIndex + 1}`;
+						parentSelect.add(new Option(label, `new:${parentIndex}`));
+					});
+					parentSelect.value = Array.from(parentSelect.options).some((option) => option.value === selected)
+						? selected
+						: '';
+					refreshSelect(parentSelect);
+				}
+			});
+		};
+
+		document.querySelector('[data-projectpress-task-add]')?.addEventListener('click', () => {
+			const items = taskRepeater.querySelectorAll('[data-projectpress-task-item]');
+			const first = items[0];
+			if (!first) {
+				return;
+			}
+			const clone = first.cloneNode(true);
+			const cloneNumber = items.length + 1;
+			const cloneCollapseId = `wizard-task-${cloneNumber}`;
+			clone.querySelectorAll('input, textarea').forEach((field) => {
+				field.value = '';
+				field.checked = false;
+			});
+			clone.querySelectorAll('select').forEach((select) => {
+				select.value = '';
+			});
+			const collapse = clone.querySelector('.accordion-collapse');
+			collapse.classList.remove('show');
+			collapse.classList.add('collapse');
+			collapse.id = cloneCollapseId;
+			const button = clone.querySelector('.accordion-button');
+			button.classList.add('collapsed');
+			button.setAttribute('aria-expanded', 'false');
+			button.setAttribute('aria-controls', cloneCollapseId);
+			button.dataset.bsTarget = `#${cloneCollapseId}`;
+			taskRepeater.appendChild(clone);
+			renumberTasks();
+			window.requestAnimationFrame(renumberTasks);
+		});
+
+		taskRepeater.addEventListener('input', (event) => {
+			if (event.target.matches('[data-projectpress-task-title]')) {
+				const item = event.target.closest('[data-projectpress-task-item]');
+				const button = item?.querySelector(':scope > .accordion-header > .accordion-button');
+				const number = Array.from(taskRepeater.querySelectorAll('[data-projectpress-task-item]')).indexOf(item) + 1;
+				if (button) {
+					button.textContent = event.target.value.trim() || `Task ${number > 0 ? number : 1}`;
+				}
+				renumberTasks();
+			}
+		});
+
+		taskRepeater.addEventListener('change', (event) => {
+			if (event.target.matches('[data-projectpress-task-title]')) {
+				const item = event.target.closest('[data-projectpress-task-item]');
+				const button = item?.querySelector(':scope > .accordion-header > .accordion-button');
+				const number = Array.from(taskRepeater.querySelectorAll('[data-projectpress-task-item]')).indexOf(item) + 1;
+				if (button) {
+					button.textContent = event.target.value.trim() || `Task ${number > 0 ? number : 1}`;
+				}
+				renumberTasks();
+			}
+		});
+
+		taskRepeater.addEventListener('click', (event) => {
+			const remove = event.target.closest('[data-projectpress-task-remove]');
+			if (!remove) {
+				return;
+			}
+			const items = taskRepeater.querySelectorAll('[data-projectpress-task-item]');
+			if (items.length <= 1) {
+				const item = remove.closest('[data-projectpress-task-item]');
+				item?.querySelectorAll('input, textarea').forEach((field) => {
+					field.value = '';
+				});
+				return;
+			}
+			remove.closest('[data-projectpress-task-item]')?.remove();
+			renumberTasks();
+		});
+
+		renumberTasks();
+	}
+})();

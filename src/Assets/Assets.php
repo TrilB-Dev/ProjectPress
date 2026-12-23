@@ -40,6 +40,27 @@ class Assets {
      */
     private array $tabs = [];
     /**
+     * Array to hold registered project assets.
+     *
+     * @var array
+     * @since 1.0.0
+     */
+    private array $projects = [];
+    /**
+     * Array to hold registered overview assets.
+     *
+     * @var array
+     * @since 1.0.0
+     */
+    private array $overviews = [];
+    /**
+     * Array to hold registered governance assets.
+     *
+     * @var array
+     * @since 1.0.0
+     */
+    private array $governances = [];
+    /**
      * Registers the default assets for the plugin.
      *
      * @return void
@@ -107,6 +128,48 @@ class Assets {
         $this->tabs[$tab] = [
             "styles" => array_merge($this->tabs[$tab]["styles"] ?? [], $assets["styles"] ?? []),
             "scripts" => array_merge($this->tabs[$tab]["scripts"] ?? [], $assets["scripts"] ?? []),
+        ];
+    }
+    /**
+     * Registers assets for a specific project.
+     *
+     * @param string $project The project identifier.
+     * @param array  $assets The assets to register for the project.
+     * @return void
+     */
+    public function register_project(string $project, array $assets): void {
+        $project = SanitizationHelper::key($project);
+        $this->projects[$project] = [
+            "styles" => array_merge($this->projects[$project]["styles"] ?? [], $assets["styles"] ?? []),
+            "scripts" => array_merge($this->projects[$project]["scripts"] ?? [], $assets["scripts"] ?? []),
+        ];
+    }
+    /**
+     * Registers assets for a specific overview.
+     *
+     * @param string $overview The overview identifier.
+     * @param array  $assets The assets to register for the overview.
+     * @return void
+     */
+    public function register_overview(string $overview, array $assets): void {
+        $overview = SanitizationHelper::key($overview);
+        $this->overviews[$overview] = [
+            "styles" => array_merge($this->overviews[$overview]["styles"] ?? [], $assets["styles"] ?? []),
+            "scripts" => array_merge($this->overviews[$overview]["scripts"] ?? [], $assets["scripts"] ?? []),
+        ];
+    }
+    /**
+     * Registers assets for a specific governance.
+     *
+     * @param string $governance The governance identifier.
+     * @param array  $assets The assets to register for the governance.
+     * @return void
+     */
+    public function register_governance(string $governance, array $assets): void {
+        $governance = SanitizationHelper::key($governance);
+        $this->governances[$governance] = [
+            "styles" => array_merge($this->governances[$governance]["styles"] ?? [], $assets["styles"] ?? []),
+            "scripts" => array_merge($this->governances[$governance]["scripts"] ?? [], $assets["scripts"] ?? []),
         ];
     }
     /**
@@ -228,6 +291,9 @@ class Assets {
         $page = RequestHelper::get_key("page", "projectpress");
         $group = RequestHelper::get_key("group", "");
         $tab = RequestHelper::get_key("tab", "");
+        $project = RequestHelper::get_key("p", "");
+        $overview = RequestHelper::get_key("o", "");
+        $governance = RequestHelper::get_key("g", "");
         $registered = [];
         $registered = $this->merge_registered_assets($registered, $this->pages[$page] ?? []);
         if ("" !== $group) {
@@ -235,6 +301,15 @@ class Assets {
         }
         if ("" !== $tab) {
             $registered = $this->merge_registered_assets($registered, $this->tabs[$tab] ?? []);
+        }
+        if ("" !== $project) {
+            $registered = $this->merge_registered_assets($registered, $this->projects[$project] ?? []);
+        }
+        if ("" !== $overview) {
+            $registered = $this->merge_registered_assets($registered, $this->overviews[$overview] ?? []);
+        }
+        if ("" !== $governance) {
+            $registered = $this->merge_registered_assets($registered, $this->governances[$governance] ?? []);
         }
         $base = apply_filters("projectpress_base_assets", [], "admin");
         $this->enqueue_registered("admin", [

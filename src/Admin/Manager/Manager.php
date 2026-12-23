@@ -151,7 +151,14 @@ abstract class Manager {
 
         $mapping = [
             "dashboard" => "admin.dashboard",
-            "projects" => "admin.projects",
+            "projects" => "admin.project.projects",
+            "clients" => "admin.project.clients",
+            "labels" => "admin.project.labels",
+            "milestones" => "admin.project.milestones",
+            "tasks" => "admin.project.tasks",
+            "teams" => "admin.project.teams",
+            "wizard" => "admin.project.wizard",
+            "overviews" => "admin.project.overview",
             "settings" => "admin.settings",
             "tools" => "admin.tools",
             "plugins" => "admin.plugins",

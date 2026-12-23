@@ -48,7 +48,7 @@ final class ProjectModelTest extends TestCase {
 
     public function testWizardMilestoneRepeaterAndSaveHookExist(): void {
         $project_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Project.php');
-        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.project.milestones.js');
         $this->assertStringContainsString('data-projectpress-milestone-repeater', $project_source);
         $this->assertStringContainsString('wizard_milestones', $project_source);
         $this->assertStringContainsString('data-projectpress-milestone-add', $javascript_source);
@@ -64,7 +64,7 @@ final class ProjectModelTest extends TestCase {
 
     public function testWizardTaskRepeaterIncludesParentRelationships(): void {
         $project_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Project.php');
-        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.project.tasks.js');
         $task_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Work/Task.php');
         $schema_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Core/Schema.php');
         $this->assertStringContainsString('data-projectpress-task-repeater', $project_source);
@@ -92,23 +92,25 @@ final class ProjectModelTest extends TestCase {
     }
 
     public function testExistingAccordionTitlesTargetNearestItem(): void {
-        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.project.wizard.js');
         $this->assertStringContainsString("titleInput.closest('.accordion-item')", $javascript_source);
         $this->assertStringContainsString(":scope > .accordion-header > .accordion-button", $javascript_source);
     }
 
     public function testRepeaterFieldsUseUniqueAccordionIds(): void {
-        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
-        $this->assertStringContainsString('`wizard-task-${number}-${key}`', $javascript_source);
-        $this->assertStringContainsString('`wizard-milestone-${number}-${key}`', $javascript_source);
-        $this->assertStringContainsString('projectpressFieldKey', $javascript_source);
+        $task_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.project.tasks.js');
+        $milestone_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.project.milestones.js');
+        $this->assertStringContainsString('`wizard-task-${number}-${key}`', $task_source);
+        $this->assertStringContainsString('`wizard-milestone-${number}-${key}`', $milestone_source);
+        $this->assertStringContainsString('projectpressFieldKey', $task_source . $milestone_source);
     }
 
     public function testRepeaterItemsExposeSequentialBaseIds(): void {
-        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
-        $this->assertStringContainsString('item.dataset.projectpressRepeaterId = collapseId', $javascript_source);
-        $this->assertStringContainsString('const collapseId = `wizard-task-${number}`', $javascript_source);
-        $this->assertStringContainsString('const collapseId = `wizard-milestone-${number}`', $javascript_source);
+        $task_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.project.tasks.js');
+        $milestone_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.project.milestones.js');
+        $this->assertStringContainsString('item.dataset.projectpressRepeaterId = collapseId', $task_source . $milestone_source);
+        $this->assertStringContainsString('const collapseId = `wizard-task-${number}`', $task_source);
+        $this->assertStringContainsString('const collapseId = `wizard-milestone-${number}`', $milestone_source);
     }
 
     public function testWorkspaceViewComponentsAreIntegrated(): void {
@@ -116,7 +118,7 @@ final class ProjectModelTest extends TestCase {
         $milestones_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Milestones.php');
         $teams_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Teams.php');
         $people_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/PeopleCommunication.php');
-        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.project.projects.js');
         $scss_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/scss/_workspace-views.scss');
         $this->assertStringContainsString('data-ppw-page="tasks"', $tasks_source);
         $this->assertStringContainsString('data-ppw-page="milestones"', $milestones_source);
@@ -131,7 +133,7 @@ final class ProjectModelTest extends TestCase {
         $milestone_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Milestones.php');
         $team_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Teams.php');
         $people_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/PeopleCommunication.php');
-        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.projects.js');
+        $javascript_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.project.projects.js');
         $scss_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/scss/_workspace-views.scss');
         $this->assertStringContainsString('data-ppw-page="tasks"', $project_source);
         $this->assertStringContainsString('data-ppw-page="milestones"', $milestone_source);

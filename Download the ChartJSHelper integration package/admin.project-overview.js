@@ -39,19 +39,5 @@
       persist(); apply();
     });
     apply();
-    const dataEl = document.getElementById(root.id + '-data');
-    let data = {}; try { data = JSON.parse(dataEl.textContent); } catch (_) { return; }
-    if (typeof Chart === 'undefined') return;
-    const specs = {
-      task_status: 'doughnut', milestone_status: 'bar', budget_comparison: 'bar',
-      progress_history: 'line', cost_breakdown: 'doughnut'
-    };
-    Object.entries(specs).forEach(([id, type]) => {
-      const item = data[id];
-      if (!item || !Array.isArray(item.labels) || !Array.isArray(item.values) || !item.labels.length || item.labels.length !== item.values.length || !item.values.every(Number.isFinite)) return;
-      const holder = root.querySelector(`[data-pp-chart="${id}"]`); if (!holder) return;
-      const canvas = holder.querySelector('canvas'); canvas.style.display = 'block'; holder.querySelector('.pp-chart-empty').hidden = true;
-      new Chart(canvas, { type, data: { labels: item.labels, datasets: [{ label: id.replaceAll('_', ' '), data: item.values, backgroundColor: ['#1461c2', '#0ca9dc', '#1caa79', '#f2b34d', '#e16a78'], borderColor: '#1461c2', tension: .3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: type === 'doughnut' } }, scales: type === 'doughnut' ? {} : { y: { beginAtZero: true } } } });
-    });
   });
 })();
