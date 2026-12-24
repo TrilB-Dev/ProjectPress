@@ -1,0 +1,159 @@
+/**
+ * Reusable ProjectPress Kanban behavior.
+ *
+ * @package ProjectPress
+ * @since 1.0.0
+ */
+(() => {
+	'use strict';
+
+	document.querySelectorAll('[data-pp-kanban]').forEach((board) => {
+		const editable = board.dataset.canEdit === '1';
+		const endpoint = board.dataset.updateUrl;
+		const action = board.dataset.action || 'projectpress_kanban_move';
+		const message = board.querySelector('[data-kanban-message]');
+		let dragged = null;
+		let busy = false;
+
+		const say = (text) => {
+			if (message) {
+				message.textContent = text;
+			}
+		};
+
+		const counts = () => {
+			board.querySelectorAll('.pp-kanban-column').forEach((column) => {
+				const count = column.querySelector('[data-count]');
+				if (count) {
+					count.textContent = String(column.querySelectorAll('[data-task-id]').length);
+				}
+			});
+		};
+
+		const persistMove = async (card, zone) => {
+			if (!editable || busy || !endpoint || !card || !zone) {
+				return;
+			}
+
+			const oldZone = card.closest('[data-dropzone]');
+			const oldNext = card.nextElementSibling;
+			const status = zone.closest('[data-status]')?.dataset.status;
+			if (!status) {
+				return;
+			}
+
+			const position = Array.from(zone.querySelectorAll('[data-task-id]')).indexOf(card);
+			busy = true;
+			say('Saving item status…');
+
+			try {
+				const body = new URLSearchParams({
+					action,
+					project_id: board.dataset.projectId,
+					task_id: card.dataset.taskId,
+					status,
+					position: String(position < 0 ? 0 : position),
+					_wpnonce: board.dataset.nonce
+				});
+				const response = await fetch(endpoint, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+					body
+				});
+				const result = await response.json();
+				if (!response.ok || !result.success) {
+					throw new Error(result?.data?.message || 'Unable to save item status.');
+				}
+				say('Item updated.');
+			} catch (error) {
+				if (oldZone) {
+					if (oldNext && oldNext.parentElement === oldZone) {
+						oldZone.insertBefore(card, oldNext);
+					} else {
+						oldZone.append(card);
+					}
+				}
+				counts();
+				say(error.message || 'Unable to save item status.');
+			} finally {
+				busy = false;
+			}
+		};
+
+		board.addEventListener('dragstart', (event) => {
+			const card = event.target.closest('[data-task-id]');
+			if (!editable || busy || !card) {
+				event.preventDefault();
+				return;
+			}
+			dragged = card;
+			card.classList.add('is-dragging');
+			event.dataTransfer.effectAllowed = 'move';
+			event.dataTransfer.setData('text/plain', card.dataset.taskId);
+		});
+
+		board.addEventListener('dragend', () => {
+			dragged?.classList.remove('is-dragging');
+			dragged = null;
+			board.querySelectorAll('.is-over').forEach((zone) => zone.classList.remove('is-over'));
+		});
+
+		board.addEventListener('dragover', (event) => {
+			const zone = event.target.closest('[data-dropzone]');
+			if (!editable || busy || !dragged || !zone) {
+				return;
+			}
+			event.preventDefault();
+			event.dataTransfer.dropEffect = 'move';
+			zone.classList.add('is-over');
+		});
+
+		board.addEventListener('dragleave', (event) => {
+			const zone = event.target.closest('[data-dropzone]');
+			if (zone && !zone.contains(event.relatedTarget)) {
+				zone.classList.remove('is-over');
+			}
+		});
+
+		board.addEventListener('drop', (event) => {
+			const zone = event.target.closest('[data-dropzone]');
+			if (!editable || busy || !zone || !dragged) {
+				return;
+			}
+			event.preventDefault();
+			zone.classList.remove('is-over');
+
+			const targetCard = event.target.closest('[data-task-id]');
+			if (targetCard && targetCard !== dragged && targetCard.parentElement === zone) {
+				const cards = Array.from(zone.querySelectorAll('[data-task-id]'));
+				const targetIndex = cards.indexOf(targetCard);
+				if (targetIndex >= 0) {
+					const draggedIndex = cards.indexOf(dragged);
+					zone.insertBefore(dragged, draggedIndex < targetIndex ? targetCard.nextElementSibling : targetCard);
+				}
+			} else if (dragged.parentElement !== zone) {
+				zone.append(dragged);
+			}
+			counts();
+			void persistMove(dragged, zone);
+		});
+
+		board.addEventListener('change', (event) => {
+			const select = event.target.closest('[data-move-select]');
+			if (!select?.value) {
+				return;
+			}
+			const zone = board.querySelector(`[data-status="${CSS.escape(select.value)}"] [data-dropzone]`);
+			const card = select.closest('[data-task-id]');
+			if (zone && card) {
+				zone.append(card);
+				counts();
+				void persistMove(card, zone);
+			}
+			select.value = '';
+		});
+
+		counts();
+	});
+})();

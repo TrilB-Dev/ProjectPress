@@ -13,8 +13,7 @@ use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Planning\GanttChart;
 use ProjectPress\Includes\Project\Planning\RoadMap;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
-use ProjectPress\Includes\Project\Workflow\Kanban;
-use ProjectPress\Includes\Project\Workflow\Workflow;
+use ProjectPress\Includes\Functions\Helpers\KanbanHelper;
 
 if (!defined("ABSPATH")) {
 	exit();
@@ -61,53 +60,42 @@ final class Planning {
 		$items = $plan->planning_items();
 		$roadmap = RoadMap::group_by_status($items);
 		$timeline = GanttChart::rows($items);
-		$kanban = Kanban::columns($items);
-		$workflow = Workflow::project_work();
+		$kanban_items = [];
+		foreach ($items as $position => $item) {
+			$row = is_object($item) && method_exists($item, "to_array")
+				? (array) $item->to_array()
+				: (array) $item;
+			$row["id"] = absint($row["id"] ?? 0);
+			if ($row["id"] < 1) {
+				continue;
+			}
+			$row["title"] = $this->title($row);
+			$row["status"] = sanitize_key((string) ($row["status"] ?? "todo"));
+			$row["meta"] = $this->humanise((string) ($row["planning_type"] ?? "item"));
+			$row["position"] = (int) $position;
+			$kanban_items[] = $row;
+		}
 		?>
 		<div class="card card-body mb-4">
 			<h2 class="h4">
 				<?php esc_html_e("Workflow", "projectpress"); ?>
 			</h2>
-
-			<div class="row g-3">
-				<?php foreach ($kanban as $status => $rows): ?>
-					<div class="col-md-6 col-xl-3">
-						<div class="border rounded p-3 h-100">
-							<h3 class="h6">
-								<?php echo esc_html($this->humanise((string) $status)); ?>
-								<span class="badge text-bg-secondary">
-									<?php echo esc_html((string) count($rows)); ?>
-								</span>
-							</h3>
-
-							<?php foreach ($rows as $row): ?>
-								<div class="card card-body p-2 mb-2">
-									<strong>
-										<?php echo esc_html($this->title($row)); ?>
-									</strong>
-									<small class="text-secondary">
-										<?php echo esc_html($this->humanise((string) ($row["planning_type"] ?? "item"))); ?>
-									</small>
-								</div>
-							<?php endforeach; ?>
-
-							<small class="text-secondary">
-								<?php
-								$next = $workflow->transitions_from((string) $status);
-								echo esc_html(
-									$next
-										? sprintf(
-											__("Next: %s", "projectpress"),
-											implode(", ", array_map([$this, "humanise"], $next)),
-										)
-										: __("Terminal state", "projectpress"),
-								);
-								?>
-							</small>
-						</div>
-					</div>
-				<?php endforeach; ?>
-			</div>
+			<?php
+			KanbanHelper::render(
+				$kanban_items,
+				[
+					"todo" => __("To Do", "projectpress"),
+					"in_progress" => __("In Progress", "projectpress"),
+					"in_review" => __("In Review", "projectpress"),
+					"done" => __("Done", "projectpress"),
+				],
+				[
+					"project_id" => $project->get_id(),
+					"can_edit" => false,
+					"id" => "pp-kanban-project-" . absint($project->get_id()) . "-planning",
+				],
+			);
+			?>
 		</div>
 
 		<div class="row g-4">

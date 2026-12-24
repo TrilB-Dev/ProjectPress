@@ -14,6 +14,7 @@ use ProjectPress\Admin\Manager\Manager;
 use ProjectPress\Assets\Assets;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\ChartJSHelper;
+use ProjectPress\Includes\Functions\Helpers\KanbanHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
 use ProjectPress\Includes\Project\Core\Project as DomainProject;
@@ -499,6 +500,7 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_workspace_project_team_remove", [$this->members, "handle_remove"]);
 		add_action("admin_post_projectpress_workspace_task_save", [$this->tasks, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_task_delete", [$this->tasks, "handle_delete"]);
+		add_action("wp_ajax_projectpress_kanban_move", [$this->tasks, "handle_kanban_move"]);
 		add_action("admin_post_projectpress_workspace_requirement_save", [$this->requirements, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_requirement_delete", [$this->requirements, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_feature_save", [$this->features, "handle_save"]);
@@ -548,11 +550,13 @@ final class ProjectManager extends Manager {
 		$assets->register_tab("clients", $client_assets);
 		$assets->register_tab("labels", $label_assets);
 		$assets->register_tab("teams", $team_assets);
+        $assets->register_tab("wizard", $wizard_assets);
 		$assets->register_project("tasks", $task_assets);
 		$assets->register_project("milestones", $milestone_assets);
 		$assets->register_project("members", $team_assets);
 		$assets->register_project("overview", $overview_assets);
-        $assets->register_tab("wizard", $wizard_assets);
+		KanbanHelper::register_assets($assets, "p", "tasks");
+		KanbanHelper::register_assets($assets, "p", "planning");
         DataTablesHelper::register_assets( $assets, 'group', 'project-manager' );
 		ChartJSHelper::register_assets($assets, 'p', 'overview');
 

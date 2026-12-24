@@ -11,6 +11,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
+use ProjectPress\Includes\Functions\Helpers\KanbanHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -84,9 +85,11 @@ final class Tasks {
 		}
 		$task_rows = [];
 		$datatable_rows = [];
+		$task_position = 0;
 		foreach ($tasks as $task) {
 			$assignee = $task->get_assignee_id() ? get_user_by("id", $task->get_assignee_id()) : false;
 			$task_rows[] = [
+				"id" => $task->get_id(),
 				"url" => "",
 				"title" => $task->get_title(),
 				"description" => $task->get_description(),
@@ -97,15 +100,34 @@ final class Tasks {
 				"progress" => "done" === $task->get_status() ? 100 : ("in_progress" === $task->get_status() ? 50 : 0),
 				"status" => $this->humanise($task->get_status()),
 				"status_raw" => $task->get_status(),
+				"position" => $task_position++,
 			];
 			$actions = "";
 			if ($can_edit) {
 				ob_start();
 				?>
 				<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>" class="d-inline">
-					<?php echo FormFieldHelper::input("action", "projectpress_workspace_task_delete", ["type" => "hidden"]); ?>
-					<?php echo FormFieldHelper::input("project_id", (string) $project->get_id(), ["type" => "hidden"]); ?>
-					<?php echo FormFieldHelper::input("task_id", (string) $task->get_id(), ["type" => "hidden"]); ?>
+					<?php echo FormFieldHelper::input(
+						"action", 
+						"projectpress_workspace_task_delete", 
+						[
+							"type" => "hidden"
+						]
+					); ?>
+					<?php echo FormFieldHelper::input(
+						"project_id", 
+						(string) $project->get_id(), 
+						[
+							"type" => "hidden"
+						]
+					); ?>
+					<?php echo FormFieldHelper::input(
+						"task_id", 
+						(string) $task->get_id(), 
+						[
+							"type" => "hidden"
+						]
+					); ?>
 					<?php wp_nonce_field("projectpress_workspace_task_delete"); ?>
 					<?php echo FormFieldHelper::button(
 						__("Delete", "projectpress"),
@@ -147,9 +169,33 @@ final class Tasks {
 				</div>
 				<div class="ppw-toolbar">
 					<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
-						<button type="button" class="ppw-view-button is-active" data-ppw-switch="list" aria-pressed="true"><?php esc_html_e("List", "projectpress"); ?></button>
-						<button type="button" class="ppw-view-button" data-ppw-switch="board" aria-pressed="false"><?php esc_html_e("Board", "projectpress"); ?></button>
-						<button type="button" class="ppw-view-button" data-ppw-switch="timeline" aria-pressed="false"><?php esc_html_e("Timeline", "projectpress"); ?></button>
+						<?php echo FormFieldHelper::button(
+							__("List", "projectpress"),
+							[
+								"type" => "button",
+								"class" => "ppw-view-button is-active",
+								"data-ppw-switch" => "list",
+								"aria-pressed" => "true"
+							]
+						); ?>
+						<?php echo FormFieldHelper::button(
+							__("Board", "projectpress"),
+							[
+								"type" => "button",
+								"class" => "ppw-view-button",
+								"data-ppw-switch" => "board",
+								"aria-pressed" => "false"
+							]
+						); ?>
+						<?php echo FormFieldHelper::button(
+							__("Timeline", "projectpress"),
+							[
+								"type" => "button",
+								"class" => "ppw-view-button",
+								"data-ppw-switch" => "timeline",
+								"aria-pressed" => "false"
+							]
+						); ?>
 					</div>
 					<label class="ppw-search">
 						<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
@@ -227,24 +273,25 @@ final class Tasks {
 				</div>
 
 				<div class="ppw-panel" data-ppw-panel="board" hidden>
-					<div class="ppw-board">
-						<?php foreach (["todo" => __("To Do", "projectpress"), "in_progress" => __("In Progress", "projectpress"), "in_review" => __("In Review", "projectpress"), "done" => __("Done", "projectpress")] as $status_key => $status_label): ?>
-							<div class="ppw-board-column">
-								<h3><?php echo esc_html($status_label); ?></h3>
-								<?php foreach ($task_rows as $row): ?>
-									<?php if (sanitize_key($row["status_raw"]) !== sanitize_key($status_key)) continue; ?>
-									<article class="ppw-task-card" data-ppw-record>
-										<strong><?php echo esc_html($row["title"]); ?></strong>
-										<small><?php echo esc_html($row["milestone"] ?: __("No milestone", "projectpress")); ?></small>
-										<div class="ppw-task-meta">
-											<span><?php echo esc_html($row["priority"]); ?></span>
-											<span><?php echo esc_html($row["due_date"] ?: "—"); ?></span>
-										</div>
-									</article>
-								<?php endforeach; ?>
-							</div>
-						<?php endforeach; ?>
-					</div>
+					<?php
+					KanbanHelper::render(
+						$task_rows,
+						[
+							"todo" => __("To Do", "projectpress"),
+							"in_progress" => __("In Progress", "projectpress"),
+							"in_review" => __("In Review", "projectpress"),
+							"done" => __("Done", "projectpress"),
+						],
+						[
+							"project_id" => $project->get_id(),
+							"can_edit" => $can_edit,
+							"update_url" => admin_url("admin-ajax.php"),
+							"nonce" => wp_create_nonce("projectpress_kanban_move"),
+							"action" => "projectpress_kanban_move",
+							"id" => "pp-kanban-project-" . absint($project->get_id()),
+						],
+					);
+					?>
 				</div>
 
 				<div class="ppw-panel" data-ppw-panel="timeline" hidden>
@@ -266,13 +313,49 @@ final class Tasks {
 							</div>
 						<?php endforeach; ?>
 						<?php if (empty($task_rows)): ?>
-							<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
+							<p class="ppw-empty">
+								<?php esc_html_e("No records to display yet.", "projectpress"); ?>
+							</p>
 						<?php endif; ?>
 					</div>
 				</div>
 			</div>
 		</section>
 		<?php
+	}
+
+	/**
+	 * Handle a Kanban task move request.
+	 *
+	 * @return void
+	 */
+	public function handle_kanban_move(): void {
+		check_ajax_referer("projectpress_kanban_move", "_wpnonce");
+
+		$project_id = RequestHelper::integer($_POST, "project_id", 0);
+		$task_id = RequestHelper::integer($_POST, "task_id", 0);
+		$status = RequestHelper::key($_POST, "status", "");
+		$position = RequestHelper::integer($_POST, "position", 0);
+
+		$task = $this->repository->find($task_id);
+		if (!$task || $task->get_project_id() !== $project_id) {
+			wp_send_json_error(["message" => __("Task not found.", "projectpress")], 404);
+		}
+		if (!in_array($status, TaskService::statuses(), true)) {
+			wp_send_json_error(["message" => __("The task status is invalid.", "projectpress")], 422);
+		}
+
+		$result = $this->service->update($task, ["status" => $status]);
+		if (is_wp_error($result)) {
+			wp_send_json_error(["message" => $result->get_error_message()], 403);
+		}
+
+		$this->repository->update($task_id, [
+			"sort_order" => max(0, $position),
+			"updated_by" => get_current_user_id(),
+			"updated_at" => current_time("mysql", true),
+		]);
+		wp_send_json_success(["status" => $status, "position" => $position]);
 	}
 
 	/**

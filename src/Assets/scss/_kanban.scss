@@ -1,0 +1,125 @@
+.projectpress-admin .pp-kanban {
+    --pp-k-border: #d7e1ee;
+    --pp-k-blue: #1461c2;
+    min-width: 0;
+    .pp-kanban-scroller {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding-bottom: 0.75rem;
+    }
+    .pp-kanban-columns {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(255px, 1fr));
+        gap: 1rem;
+        min-width: 1080px;
+        align-items: start;
+    }
+    .pp-kanban-column {
+        background: #f2f6fb;
+        border: 1px solid var(--pp-k-border);
+        border-radius: 0.75rem;
+        min-height: 360px;
+        overflow: hidden;
+    }
+    .pp-kanban-column-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid var(--pp-k-border);
+        h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin: 0;
+            color: #203b61;
+        }
+    }
+    .pp-kanban-dropzone {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 0.8rem;
+        min-height: 280px;
+    }
+    .pp-kanban-dropzone.is-over {
+        background: #e1efff;
+        outline: 2px dashed var(--pp-k-blue);
+        outline-offset: -4px;
+    }
+    .pp-kanban-task {
+        border: 1px solid var(--pp-k-border);
+        border-left: 3px solid var(--pp-k-blue);
+        border-radius: 0.55rem;
+        box-shadow: 0 2px 8px rgba(16, 42, 67, 0.06);
+        cursor: grab;
+        &:focus-visible {
+            outline: 2px solid var(--pp-k-blue);
+            outline-offset: 2px;
+        }
+        &.is-dragging {
+            opacity: 0.5;
+        }
+        .card-body {
+            padding: 0.9rem;
+        }
+        h4 {
+            font-weight: 700;
+            line-height: 1.4;
+            a {
+                text-decoration: none;
+                color: #1c385d;
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
+        }
+    }
+    .pp-kanban-priority {
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.2rem 0.5rem;
+        border-radius: 999px;
+        background: #eaf1fc;
+        color: #18539b;
+        &[data-priority="high"],
+        &[data-priority="critical"] {
+            background: #ffe6e6;
+            color: #a12b35;
+        }
+        &[data-priority="medium"] {
+            background: #fff1d6;
+            color: #925e08;
+        }
+        &[data-priority="low"] {
+            background: #e5f5e9;
+            color: #267245;
+        }
+    }
+    .pp-kanban-task-foot {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        color: #64748b;
+        font-size: 0.75rem;
+    }
+    .pp-kanban-move-label {
+        display: block;
+        margin-top: 0.75rem;
+        color: #64748b;
+        font-size: 0.72rem;
+        select {
+            margin-top: 0.25rem;
+        }
+    }
+    @media (max-width: 767.98px) {
+        .pp-kanban-columns {
+            grid-template-columns: repeat(4, minmax(245px, 1fr));
+            min-width: 1040px;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pp-kanban-task {
+            transition: none;
+        }
+    }
+}
