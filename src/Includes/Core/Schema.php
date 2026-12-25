@@ -443,6 +443,7 @@ final class Schema {
                 "status varchar(32) NOT NULL DEFAULT 'todo',\n" .
                 "priority varchar(32) NOT NULL DEFAULT 'normal',\n" .
                 "assignee_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "start_date datetime DEFAULT NULL,\n" .
                 "due_date datetime DEFAULT NULL,\n" .
                 "milestone_id bigint(20) unsigned DEFAULT NULL,\n" .
                 "parent_task_id bigint(20) unsigned DEFAULT NULL,\n" .
@@ -454,6 +455,7 @@ final class Schema {
                 "PRIMARY KEY (id),\n" .
                 "KEY project_status (project_id,status),\n" .
                 "KEY assignee_id (assignee_id),\n" .
+                "KEY start_date (start_date),\n" .
                 "KEY due_date (due_date),\n" .
                 "KEY milestone_id (milestone_id),\n" .
                 "KEY parent_task_id (parent_task_id)\n" .

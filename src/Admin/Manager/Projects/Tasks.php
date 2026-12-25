@@ -96,6 +96,9 @@ final class Tasks {
 				"milestone" => $milestone_names[$task->get_milestone_id() ?? 0] ?? "",
 				"assignee" => $assignee ? $assignee->display_name : __("Unassigned", "projectpress"),
 				"priority" => $this->humanise($task->get_priority()),
+				"start_date" => $task->get_start_date()
+					? substr($task->get_start_date(), 0, 10)
+					: "",
 				"due_date" => $task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "",
 				"progress" => "done" === $task->get_status() ? 100 : ("in_progress" === $task->get_status() ? 50 : 0),
 				"status" => $this->humanise($task->get_status()),
@@ -151,6 +154,7 @@ final class Tasks {
 				"priority" => '<span class="badge text-bg-light">' . esc_html($this->humanise($task->get_priority())) . '</span>',
 				"milestone" => $milestone_names[$task->get_milestone_id() ?? 0] ?? "—",
 				"assignee" => $assignee ? $assignee->display_name : __("Unassigned", "projectpress"),
+				"start_date" => $task->get_start_date() ? substr($task->get_start_date(), 0, 10) : "—",
 				"due_date" => $task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "—",
 				"actions" => $actions,
 			];
@@ -241,6 +245,11 @@ final class Tasks {
 										"defaultContent" => __("Unassigned", "projectpress")
 									],
 									[
+										"field" => "start_date",
+										"title" => __("Start", "projectpress"),
+										"defaultContent" => "—",
+									],
+									[
 										"field" => "due_date", 
 										"title" => __("Due", "projectpress"), 
 										"defaultContent" => "—"
@@ -305,8 +314,12 @@ final class Tasks {
 						<?php foreach ($task_rows as $row): ?>
 							<div class="ppw-timeline-row" data-ppw-record>
 								<strong><?php echo esc_html($row["title"]); ?></strong>
-								<time>—</time>
-								<time><?php echo esc_html($row["due_date"] ?: "—"); ?></time>
+								<time>
+									<?php echo esc_html( $row["start_date"] ?: "—" ); ?>
+								</time>
+								<time>
+									<?php echo esc_html($row["due_date"] ?: "—"); ?>
+								</time>
 								<div class="ppw-timeline-track">
 									<span class="ppw-timeline-bar" style="--ppw-progress:<?php echo esc_attr((string) absint($row["progress"])); ?>%"></span>
 								</div>
@@ -372,6 +385,7 @@ final class Tasks {
 			"status" => RequestHelper::key($_POST, "status", "todo"),
 			"priority" => RequestHelper::key($_POST, "priority", "normal"),
 			"assignee_id" => RequestHelper::integer($_POST, "assignee_id", 0),
+			"start_date" => RequestHelper::text( $_POST, "start_date", "" ),
 			"due_date" => RequestHelper::text($_POST, "due_date", ""),
 		]);
 		$this->redirect($project_id, $result);

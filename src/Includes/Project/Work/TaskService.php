@@ -100,6 +100,11 @@ final class TaskService {
         if (is_wp_error($data)) {
             return $data;
         }
+        $date_validation = $this->validate_date_range($data);
+
+        if (is_wp_error($date_validation)) {
+            return $date_validation;
+        }
         $data["project_id"] = $project_id;
         $data["created_by"] = get_current_user_id();
         $data["created_at"] = current_time("mysql", true);
@@ -129,6 +134,19 @@ final class TaskService {
         $data = $this->validate($input, true);
         if (is_wp_error($data)) {
             return $data;
+        }
+        $date_validation = $this->validate_date_range(
+            array_merge(
+                [
+                    "start_date" => $task->get_start_date(),
+                    "due_date" => $task->get_due_date(),
+                ],
+                $data,
+            ),
+        );
+
+        if (is_wp_error($date_validation)) {
+            return $date_validation;
         }
         $data["updated_by"] = get_current_user_id();
         $data["updated_at"] = current_time("mysql", true);
@@ -180,7 +198,9 @@ final class TaskService {
         }
         foreach (["status" => self::statuses(), "priority" => self::priorities()] as $key => $allowed) {
             if (!$partial || array_key_exists($key, $input)) {
-                $value = sanitize_key($input[$key] ?? $defaults["default_task_" . $key] ?? ("status" === $key ? "todo" : "normal"));
+                $value = sanitize_key(
+                    $input[$key] ?? ($defaults["default_task_" . $key] ?? ("status" === $key ? "todo" : "normal")),
+                );
                 if (!in_array($value, $allowed, true)) {
                     return new WP_Error(
                         "projectpress_task_" . $key . "_invalid",
@@ -199,6 +219,21 @@ final class TaskService {
                 );
             }
             $data["assignee_id"] = $id ?: null;
+        }
+        /**
+         * Validate the task start date.
+         */
+        if (array_key_exists("start_date", $input)) {
+            $value = sanitize_text_field($input["start_date"]);
+
+            if ("" !== $value && false === strtotime($value)) {
+                return new WP_Error(
+                    "projectpress_task_start_invalid",
+                    __("The task start date is invalid.", "projectpress"),
+                );
+            }
+
+            $data["start_date"] = "" === $value ? null : gmdate("Y-m-d H:i:s", strtotime($value));
         }
         if (array_key_exists("due_date", $input)) {
             $value = sanitize_text_field($input["due_date"]);
@@ -219,5 +254,24 @@ final class TaskService {
             $data["parent_task_id"] = $id ?: null;
         }
         return $data;
+    }
+    /**
+     * Validate the task scheduling range.
+     *
+     * @param array $data Task data.
+     * @return true|WP_Error
+     */
+    private function validate_date_range(array $data) {
+        $start = $data["start_date"] ?? null;
+        $due = $data["due_date"] ?? null;
+
+        if (null !== $start && null !== $due && strtotime($start) > strtotime($due)) {
+            return new WP_Error(
+                "projectpress_task_date_range_invalid",
+                __("The task start date cannot be after its due date.", "projectpress"),
+            );
+        }
+
+        return true;
     }
 }

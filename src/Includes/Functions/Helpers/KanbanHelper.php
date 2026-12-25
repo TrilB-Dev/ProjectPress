@@ -190,13 +190,13 @@ final class KanbanHelper {
 		ob_start();
 		?>
 		<article
-			class="pp-kanban-task card"
+			class="pp-kanban-task card p-1"
 			data-task-id="<?php echo esc_attr((string) $id); ?>"
 			draggable="<?php echo $can_edit ? "true" : "false"; ?>"
 			tabindex="0"
 		>
 			<div class="card-body">
-				<div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+				<div class="d-flex align-items-start justify-content-between gap-2 mb-1">
 					<span class="small text-secondary">#<?php echo esc_html((string) $id); ?></span>
 					<?php if (!empty($item["priority"])): ?>
 						<span class="pp-kanban-priority" data-priority="<?php echo esc_attr(sanitize_key((string) $item["priority"])); ?>">
@@ -204,7 +204,7 @@ final class KanbanHelper {
 						</span>
 					<?php endif; ?>
 				</div>
-				<h4 class="h6 mb-2">
+				<h4 class="h6 mb-1">
 					<?php if (!empty($item["url"])): ?>
 						<a href="<?php echo esc_url((string) $item["url"]); ?>">
 							<?php echo esc_html((string) ($item["title"] ?? "")); ?>
@@ -214,25 +214,14 @@ final class KanbanHelper {
 					<?php endif; ?>
 				</h4>
 				<?php if (!empty($item["milestone"])): ?>
-					<p class="small text-secondary mb-2"><?php echo esc_html((string) $item["milestone"]); ?></p>
+					<p class="small text-secondary mb-1"><?php echo esc_html((string) $item["milestone"]); ?></p>
 				<?php elseif (!empty($item["meta"])): ?>
-					<p class="small text-secondary mb-2"><?php echo esc_html((string) $item["meta"]); ?></p>
+					<p class="small text-secondary mb-1"><?php echo esc_html((string) $item["meta"]); ?></p>
 				<?php endif; ?>
 				<div class="pp-kanban-task-foot">
 					<span><?php echo esc_html((string) ($item["assignee"] ?? "")); ?></span>
 					<time><?php echo esc_html((string) ($item["due_date"] ?? "")); ?></time>
 				</div>
-				<?php if ($can_edit): ?>
-					<label class="pp-kanban-move-label">
-						<?php esc_html_e("Move to", "projectpress"); ?>
-						<select class="form-select form-select-sm" data-move-select aria-label="<?php esc_attr_e("Move item to status", "projectpress"); ?>">
-							<option value=""><?php esc_html_e("Choose status", "projectpress"); ?></option>
-							<?php foreach ($statuses as $key => $name): ?>
-								<option value="<?php echo esc_attr((string) $key); ?>"><?php echo esc_html((string) $name); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</label>
-				<?php endif; ?>
 			</div>
 		</article>
 		<?php

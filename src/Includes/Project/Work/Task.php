@@ -93,6 +93,17 @@ final class Task {
         return $id ?: null;
     }
     /**
+     * Get the task start date.
+     *
+     * @return ?string
+     * @since 1.0.0
+     */
+    public function get_start_date(): ?string {
+        $value = (string) ($this->data["start_date"] ?? "");
+
+        return "" === $value ? null : $value;
+    }
+    /**
      * Get due date.
      *
      * @return ?string

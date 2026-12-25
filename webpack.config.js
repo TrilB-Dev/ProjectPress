@@ -59,6 +59,10 @@ const entries = {
     './src/Assets/js/admin.datatables.js',
     './src/Assets/scss/admin.datatables.scss',
   ],
+  'admin.roadmap': [
+    './src/Assets/js/admin.roadmap.js',
+    './src/Assets/scss/admin.roadmap.scss'
+  ],
 
   'wpoverride': './src/Assets/scss/wpoverride.scss'
 };
