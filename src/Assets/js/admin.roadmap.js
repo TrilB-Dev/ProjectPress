@@ -215,6 +215,16 @@
 			this.table.rows({ page: 'current' }).nodes().forEach((row) => {
 				if (row.dataset.roadmapId) visibleIds.add(row.dataset.roadmapId);
 			});
+			// During initialization or a responsive redraw, DataTables may briefly
+			// return no nodes. Keep timeline tracks visible in that indeterminate
+			// state rather than erasing the timeline.
+			if (visibleIds.size === 0) {
+				this.body.querySelectorAll('.roadmap-track').forEach((track) => {
+					track.hidden = false;
+				});
+				requestAnimationFrame(() => this.drawDependencies());
+				return;
+			}
 			this.body.querySelectorAll('.roadmap-track').forEach((track) => {
 				track.hidden = track.dataset.roadmapId ? !visibleIds.has(track.dataset.roadmapId) : false;
 			});

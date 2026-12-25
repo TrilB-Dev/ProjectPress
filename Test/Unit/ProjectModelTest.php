@@ -180,5 +180,6 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('roadmap-dependency-overlay', $helper_source);
         $this->assertStringContainsString('drawDependencies', $js_source);
         $this->assertStringContainsString('paging', $js_source);
+        $this->assertStringContainsString('visibleIds.size === 0', $js_source);
     }
 }
