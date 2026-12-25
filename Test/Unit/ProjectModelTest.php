@@ -175,11 +175,13 @@ final class ProjectModelTest extends TestCase {
         $planning_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Planning.php');
         $helper_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Functions/Helpers/RoadmapHelper.php');
         $js_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.roadmap.js');
+        $manager_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/ProjectManager.php');
         $this->assertStringContainsString('PlanningItemAdapter::from_plan', $planning_source);
         $this->assertStringContainsString('projectpress_roadmap_save', $planning_source);
         $this->assertStringContainsString('roadmap-dependency-overlay', $helper_source);
         $this->assertStringContainsString('drawDependencies', $js_source);
         $this->assertStringContainsString('paging', $js_source);
         $this->assertStringContainsString('visibleIds.size === 0', $js_source);
+        $this->assertStringContainsString('register_assets($assets, "group", "project-manager")', $manager_source);
     }
 }

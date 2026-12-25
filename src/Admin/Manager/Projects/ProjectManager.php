@@ -544,6 +544,7 @@ final class ProjectManager extends Manager {
 		$wizard_assets = $this->assets("wizard");
 		$overview_assets = $this->assets("overviews");
         $assets->register_group("project-manager", $projects_assets);
+		RoadmapHelper::register_assets($assets, "group", "project-manager");
         $assets->register_tab("projects", $projects_assets);
         $assets->register_tab("projects", $wizard_assets);
         $assets->register_tab("projects", $task_assets);

@@ -269,7 +269,9 @@ final class RoadmapHelper {
                 [ 
                     'handle' => 'projectpress-admin-roadmap', 
                     'src' => PROJECTPRESS_ASSETS_URL . '/dist/js/admin.roadmap.js', 
-                    'deps' => ['projectpress-admin-datatables', 'projectpress-admin-chart', 'projectpress-bootstrap'], 
+                    'deps' => [
+                        'projectpress-bootstrap'
+                    ], 
                     'in_footer' => true 
                 ]
             ],
