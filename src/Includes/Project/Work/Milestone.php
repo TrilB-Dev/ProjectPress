@@ -39,6 +39,16 @@ final class Milestone extends ProjectRecord {
         return (string) $this->get("status", "planned");
     }
     /**
+     * Get milestone start date.
+     *
+     * @return ?string
+     * @since 1.0.0
+     */
+    public function get_start_date(): ?string {
+        $value = $this->get("start_date");
+        return null === $value || "" === $value ? null : (string) $value;
+    }
+    /**
      * Get target date.
      *
      * @return ?string

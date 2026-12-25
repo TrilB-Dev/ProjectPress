@@ -33,8 +33,8 @@ final class GanttChart {
             $items,
         );
         usort($rows, static function (array $a, array $b): int {
-            $ad = (string) ($a["target_date"] ?? ($a["due_date"] ?? ($a["target_end_date"] ?? "9999-12-31")));
-            $bd = (string) ($b["target_date"] ?? ($b["due_date"] ?? ($b["target_end_date"] ?? "9999-12-31")));
+            $ad = (string) ($a["start_date"] ?? ($a["target_date"] ?? ($a["due_date"] ?? ($a["target_end_date"] ?? "9999-12-31"))));
+            $bd = (string) ($b["start_date"] ?? ($b["target_date"] ?? ($b["due_date"] ?? ($b["target_end_date"] ?? "9999-12-31"))));
             return strcmp($ad, $bd);
         });
         return array_values($rows);

@@ -32,11 +32,12 @@ final class PlanningItemAdapter {
         }
         foreach ($plan->milestones() as $milestone) {
             if (!$milestone instanceof Milestone) { continue; }
-            $d = self::date($milestone->get_target_date());
+            $start = self::date($milestone->get_start_date());
+            $end = self::date($milestone->get_target_date());
             $rows[] = ['id' => 'milestone:' . $milestone->get_id(), 'entity_type' => 'milestone', 'entity_id' => $milestone->get_id(), 'type' => 'milestone', 'title' => $milestone->get_title(),
-                'project_id' => $milestone->get_project_id(), 'parent_id' => '', 'start' => $d, 'end' => $d,
+                'project_id' => $milestone->get_project_id(), 'parent_id' => '', 'start' => $start ?: $end, 'end' => $end,
                 'status' => $milestone->get_status(), 'group' => 'Milestones', 'progress' => 0,
-                'colour' => '#f59e0b', 'scheduled' => (bool) $d, 'editable' => true, 'dependencies' => []];
+                'colour' => '#f59e0b', 'scheduled' => (bool) ($start ?: $end), 'editable' => true, 'dependencies' => []];
         }
         foreach ($plan->requirements() as $requirement) {
             if (!$requirement instanceof Requirement) { continue; }

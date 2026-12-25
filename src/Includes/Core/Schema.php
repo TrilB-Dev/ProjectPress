@@ -480,6 +480,7 @@ final class Schema {
                 "title varchar(191) NOT NULL,\n" .
                 "description longtext DEFAULT NULL,\n" .
                 "status varchar(32) NOT NULL DEFAULT 'planned',\n" .
+                "start_date datetime DEFAULT NULL,\n" .
                 "target_date datetime DEFAULT NULL,\n" .
                 "created_by bigint(20) unsigned DEFAULT NULL,\n" .
                 "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
@@ -1654,5 +1655,4 @@ final class Schema {
         });
         return "task_dependencies";
     }
-
 }

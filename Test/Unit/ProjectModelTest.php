@@ -168,6 +168,20 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('projectpress-milestone-edit-modal-', $milestones_source);
         $this->assertStringContainsString('projectpress-milestone-delete-modal', $milestones_source);
         $this->assertStringContainsString('milestone_id', $milestones_source);
+        $this->assertStringContainsString('Start date', $milestones_source);
+        $this->assertStringContainsString('start_date', $milestones_source);
+    }
+
+    public function testMilestoneModelAndServiceIncludeStartDates(): void {
+        $model_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Work/Milestone.php');
+        $service_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Work/MilestoneService.php');
+        $adapter_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Planning/PlanningItemAdapter.php');
+        $schema_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Core/Schema.php');
+        $this->assertStringContainsString('get_start_date', $model_source);
+        $this->assertStringContainsString('start_date', $service_source);
+        $this->assertStringContainsString('target date must be on or after', strtolower($service_source));
+        $this->assertStringContainsString('get_start_date', $adapter_source);
+        $this->assertStringContainsString('start_date datetime DEFAULT NULL', $schema_source);
     }
 
     public function testPlanningAdapterIncludesDependenciesAndUnscheduledRecords(): void {

@@ -87,11 +87,11 @@ final class Milestones {
 			$milestone_rows[] = [
 				"url" => "",
 				"title" => $milestone->get_title(),
+				"start_date" => $milestone->get_start_date() ? substr($milestone->get_start_date(), 0, 10) : "",
 				"target_date" => $milestone->get_target_date() ? substr($milestone->get_target_date(), 0, 10) : "",
 				"completion" => "completed" === $milestone->get_status() ? 100 : ("in_progress" === $milestone->get_status() ? 50 : 0),
 				"verification" => "completed" === $milestone->get_status() ? __("Verified", "projectpress") : __("Pending", "projectpress"),
 				"status" => ucwords(str_replace("_", " ", $milestone->get_status())),
-				"start_date" => "",
 			];
 			$actions = "";
 			if ($can_edit) {
@@ -114,6 +114,7 @@ final class Milestones {
 			$datatable_rows[] = [
 				"title" => '<strong>' . esc_html($milestone->get_title()) . '</strong>',
 				"status" => '<span class="badge text-bg-light">' . esc_html(ucwords(str_replace("_", " ", $milestone->get_status()))) . '</span>',
+				"start_date" => $milestone->get_start_date() ? substr($milestone->get_start_date(), 0, 10) : "—",
 				"target_date" => $milestone->get_target_date() ? substr($milestone->get_target_date(), 0, 10) : "—",
 				"verification" => "completed" === $milestone->get_status() ? __("Verified", "projectpress") : __("Pending", "projectpress"),
 				"completion" => "completed" === $milestone->get_status() ? 100 : ("in_progress" === $milestone->get_status() ? 50 : 0),
@@ -144,10 +145,6 @@ final class Milestones {
 						<button type="button" class="ppw-view-button" data-ppw-switch="timeline" aria-pressed="false"><?php esc_html_e("Timeline", "projectpress"); ?></button>
 					</div>
 					<div class="d-flex align-items-center gap-2 ms-auto">
-						<label class="ppw-search">
-							<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
-							<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
-						</label>
 						<?php if ($can_edit): ?>
 							<?php echo FormFieldHelper::button(
 								__("New Milestone", "projectpress"),
@@ -172,34 +169,61 @@ final class Milestones {
 							<?php else: ?>
 								<div class="table-responsive">
 									<?php
-									$milestone_columns = [
-										["field" => "title", "title" => __("Milestone", "projectpress"), "escape" => false, "defaultContent" => ""],
-										["field" => "status", "title" => __("Status", "projectpress"), "escape" => false, "defaultContent" => ""],
-										["field" => "target_date", "title" => __("Target Date", "projectpress"), "defaultContent" => "—"],
-										["field" => "verification", "title" => __("Verification", "projectpress"), "defaultContent" => ""],
-										["field" => "completion", "title" => __("Completion", "projectpress"), "defaultContent" => "0"],
-									];
-									if ($can_edit) {
-										$milestone_columns[] = [
-											"field" => "actions",
-											"title" => __("Actions", "projectpress"),
-											"searchable" => false,
-											"orderable" => false,
-											"escape" => false,
-											"className" => "text-end",
-											"defaultContent" => "",
+										$milestone_columns = [
+											[
+												"field" => "title", 
+												"title" => __("Milestone", "projectpress"), 
+												"escape" => false, 
+												"defaultContent" => ""
+											],
+											[
+												"field" => "status", 
+												"title" => __("Status", "projectpress"), 
+												"escape" => false, 
+												"defaultContent" => ""
+											],
+											[
+												"field" => "start_date",
+												"title" => __("Start Date", "projectpress"),
+												"defaultContent" => "—"
+											],
+											[
+												"field" => "target_date", 
+												"title" => __("Target Date", "projectpress"), 
+												"defaultContent" => "—"
+											],
+											[
+												"field" => "verification", 
+												"title" => __("Verification", "projectpress"), 
+												"defaultContent" => ""
+											],
+											[
+												"field" => "completion", 
+												"title" => __("Completion", "projectpress"), 
+												"defaultContent" => "0"
+											],
 										];
-									}
-									echo DataTablesHelper::table(
-										"projectpress-project-milestones-table",
-										$milestone_columns,
-										$datatable_rows,
-										[
-											"class" => "table align-middle mb-0",
-											"pageLength" => 25,
-											"responsive" => true,
-										]
-									);
+										if ($can_edit) {
+											$milestone_columns[] = [
+												"field" => "actions",
+												"title" => __("Actions", "projectpress"),
+												"searchable" => false,
+												"orderable" => false,
+												"escape" => false,
+												"className" => "text-end",
+												"defaultContent" => "",
+											];
+										}
+										echo DataTablesHelper::table(
+											"projectpress-project-milestones-table",
+											$milestone_columns,
+											$datatable_rows,
+											[
+												"class" => "table align-middle mb-0",
+												"pageLength" => 25,
+												"responsive" => true,
+											]
+										);
 									?>
 								</div>
 							<?php endif; ?>
@@ -214,12 +238,15 @@ final class Milestones {
 						$date = $milestone->get_target_date()
 							? substr($milestone->get_target_date(), 0, 10)
 							: "";
+						$start_date = $milestone->get_start_date()
+							? substr($milestone->get_start_date(), 0, 10)
+							: "";
 						$roadmap_items[] = [
 							"id" => "milestone:" . $milestone->get_id(),
 							"entity_type" => "milestone",
 							"entity_id" => $milestone->get_id(),
 							"title" => $milestone->get_title(),
-							"start" => $date,
+							"start" => $start_date ?: $date,
 							"end" => $date,
 							"status" => $milestone->get_status(),
 							"group" => "Milestones",
@@ -257,7 +284,10 @@ final class Milestones {
 									\ProjectPress\Includes\Project\ProjectManager::get_instance()->repository(),
 									$permissions,
 								);
-								$result = $service->update($milestone, ["target_date" => $start]);
+								$result = $service->update($milestone, [
+									"start_date" => $start,
+									"target_date" => $end,
+								]);
 								return is_wp_error($result) ? $result : true;
 							},
 						],
@@ -346,6 +376,15 @@ final class Milestones {
 							);
 							?>
 
+							<?php echo FormFieldHelper::label($modal_id . "-start-date", __("Start date", "projectpress"), ["class" => "mt-3"]); ?>
+							<?php echo FormFieldHelper::input(
+								"start_date",
+								$milestone && $milestone->get_start_date()
+									? substr($milestone->get_start_date(), 0, 10)
+									: "",
+								["id" => $modal_id . "-start-date", "type" => "date"]
+							); ?>
+
 							<?php echo FormFieldHelper::label($modal_id . "-target-date", __("Target date", "projectpress"), ["class" => "mt-3"]); ?>
 							<?php echo FormFieldHelper::input(
 								"target_date",
@@ -426,6 +465,7 @@ final class Milestones {
 			"title" => RequestHelper::text($_POST, "title", ""),
 			"description" => RequestHelper::text($_POST, "content", ""),
 			"status" => RequestHelper::key($_POST, "status", "planned"),
+			"start_date" => RequestHelper::text($_POST, "start_date", ""),
 			"target_date" => RequestHelper::text($_POST, "target_date", ""),
 		];
 		if ($milestone_id > 0) {

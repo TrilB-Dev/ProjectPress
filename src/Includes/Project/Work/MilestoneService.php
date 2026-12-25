@@ -159,6 +159,12 @@ final class MilestoneService {
                 __("You do not have permission to edit milestones in this project.", "projectpress"),
             );
         }
+        if (!array_key_exists("start_date", $input)) {
+            $input["start_date"] = $milestone->get_start_date();
+        }
+        if (!array_key_exists("target_date", $input)) {
+            $input["target_date"] = $milestone->get_target_date();
+        }
         $data = $this->validate($input, true);
         if (is_wp_error($data)) {
             return $data;
@@ -214,6 +220,26 @@ final class MilestoneService {
                 );
             }
             $data["target_date"] = "" === $target ? null : gmdate("Y-m-d H:i:s", strtotime($target));
+        }
+
+        if (!$partial || array_key_exists("start_date", $input)) {
+            $start = sanitize_text_field($input["start_date"] ?? "");
+            if ("" !== $start && false === strtotime($start)) {
+                return new WP_Error(
+                    "projectpress_milestone_start_date_invalid",
+                    __("The milestone start date is invalid.", "projectpress"),
+                );
+            }
+            $data["start_date"] = "" === $start ? null : gmdate("Y-m-d H:i:s", strtotime($start));
+        }
+
+        $start_date = isset($data["start_date"]) ? $data["start_date"] : null;
+        $target_date = isset($data["target_date"]) ? $data["target_date"] : null;
+        if ($start_date && $target_date && strtotime($target_date) < strtotime($start_date)) {
+            return new WP_Error(
+                "projectpress_milestone_date_range_invalid",
+                __("The milestone target date must be on or after the start date.", "projectpress"),
+            );
         }
 
         return $data;

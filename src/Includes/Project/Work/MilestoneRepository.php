@@ -41,7 +41,7 @@ final class MilestoneRepository {
                 "milestones",
                 ["project_id" => absint($project_id)],
                 "*",
-                "created_at ASC",
+                "start_date ASC, target_date ASC, created_at ASC",
             ),
         );
     }
