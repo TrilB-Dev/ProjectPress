@@ -91,7 +91,10 @@ const gitHubEntries = {
 
 const jsDirectory = path.resolve(__dirname, 'src/Assets/js');
 fs.readdirSync(jsDirectory)
-  .filter((file) => /^admin\.[^.]+\.js$/.test(file) && file !== 'admin.ui.js' && file !== 'admin.datatables.js')
+  .filter((file) => /^admin\.[^.]+\.js$/.test(file)
+    && file !== 'admin.ui.js'
+    && file !== 'admin.datatables.js'
+    && file !== 'admin.roadmap.js')
   .forEach((file) => {
     const page = file.match(/^admin\.([^.]+)\.js$/)[1];
     const entry = [`./src/Assets/js/${file}`];
