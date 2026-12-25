@@ -12,6 +12,7 @@ use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\KanbanHelper;
+use ProjectPress\Includes\Functions\Helpers\RoadmapHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -304,33 +305,60 @@ final class Tasks {
 				</div>
 
 				<div class="ppw-panel" data-ppw-panel="timeline" hidden>
-					<div class="ppw-timeline">
-						<div class="ppw-timeline-header">
-							<strong><?php esc_html_e("Task", "projectpress"); ?></strong>
-							<span><?php esc_html_e("Start", "projectpress"); ?></span>
-							<span><?php esc_html_e("Due", "projectpress"); ?></span>
-							<span><?php esc_html_e("Progress", "projectpress"); ?></span>
-						</div>
-						<?php foreach ($task_rows as $row): ?>
-							<div class="ppw-timeline-row" data-ppw-record>
-								<strong><?php echo esc_html($row["title"]); ?></strong>
-								<time>
-									<?php echo esc_html( $row["start_date"] ?: "—" ); ?>
-								</time>
-								<time>
-									<?php echo esc_html($row["due_date"] ?: "—"); ?>
-								</time>
-								<div class="ppw-timeline-track">
-									<span class="ppw-timeline-bar" style="--ppw-progress:<?php echo esc_attr((string) absint($row["progress"])); ?>%"></span>
-								</div>
-							</div>
-						<?php endforeach; ?>
-						<?php if (empty($task_rows)): ?>
-							<p class="ppw-empty">
-								<?php esc_html_e("No records to display yet.", "projectpress"); ?>
-							</p>
-						<?php endif; ?>
-					</div>
+					<?php
+					$roadmap_items = [];
+					foreach ($tasks as $task) {
+						$start = $task->get_start_date() ? substr($task->get_start_date(), 0, 10) : "";
+						$end = $task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "";
+						$roadmap_items[] = [
+							"id" => "task:" . $task->get_id(),
+							"entity_type" => "task",
+							"entity_id" => $task->get_id(),
+							"title" => $task->get_title(),
+							"start" => $start,
+							"end" => $end,
+							"status" => $task->get_status(),
+							"group" => $this->humanise($task->get_status()),
+							"assignee" => $task->get_assignee_id() ? (string) get_the_author_meta("display_name", $task->get_assignee_id()) : __("Unassigned", "projectpress"),
+							"progress" => "done" === $task->get_status() ? 100 : ("in_progress" === $task->get_status() ? 50 : 0),
+							"colour" => "#1461c2",
+							"scheduled" => "" !== $start && "" !== $end,
+							"editable" => $can_edit,
+							"type" => "task",
+						];
+					}
+					echo RoadmapHelper::render(
+						"projectpress-tasks-roadmap-" . absint($project->get_id()),
+						$roadmap_items,
+						[
+							"title" => __("Task Timeline", "projectpress"),
+							"editable" => $can_edit,
+							"zoom" => "month",
+							"group_by" => "group",
+							"save_action" => "projectpress_roadmap_save",
+							"nonce_action" => "projectpress_roadmap_save",
+							"save_callback" => static function (string $id, string $start, string $end) use ($project): bool|\WP_Error {
+								$parts = explode(":", $id, 2);
+								if (2 !== count($parts) || "task" !== $parts[0]) {
+									return new \WP_Error("projectpress_task_timeline_invalid", __("Invalid task.", "projectpress"));
+								}
+								$repository = new TaskRepository();
+								$task = $repository->find(absint($parts[1]));
+								if (!$task || $task->get_project_id() !== $project->get_id()) {
+									return new \WP_Error("projectpress_task_timeline_not_found", __("Task not found.", "projectpress"));
+								}
+								$permissions = new ProjectPermissions();
+								$service = new TaskService(
+									$repository,
+									\ProjectPress\Includes\Project\ProjectManager::get_instance()->repository(),
+									$permissions,
+								);
+								$result = $service->update($task, ["start_date" => $start, "due_date" => $end]);
+								return is_wp_error($result) ? $result : true;
+							},
+						],
+					);
+					?>
 				</div>
 			</div>
 		</section>

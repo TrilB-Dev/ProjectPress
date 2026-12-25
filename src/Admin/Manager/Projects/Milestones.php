@@ -11,6 +11,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
+use ProjectPress\Includes\Functions\Helpers\RoadmapHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -191,37 +192,61 @@ final class Milestones {
 				</div>
 
 				<div class="ppw-panel" data-ppw-panel="timeline" hidden>
-					<div class="ppw-timeline">
-					<div class="ppw-timeline-header">
-						<strong>
-							<?php esc_html_e("Milestone", "projectpress"); ?>
-						</strong>
-						<span>
-							<?php esc_html_e("Start", "projectpress"); ?>
-						</span>
-						<span>
-							<?php esc_html_e("Target", "projectpress"); ?>
-						</span>
-						<span>
-							<?php esc_html_e("Progress", "projectpress"); ?>
-						</span>
-					</div>
-					<?php foreach ($milestone_rows as $row): ?>
-						<div class="ppw-timeline-row" data-ppw-record>
-							<strong>
-								<?php echo esc_html($row["title"]); ?>
-							</strong>
-							<time>—</time>
-							<time><?php echo esc_html($row["target_date"] ?: "—"); ?></time>
-							<div class="ppw-timeline-track">
-								<span class="ppw-timeline-bar" style="--ppw-progress:<?php echo esc_attr((string) absint($row["completion"])); ?>%"></span>
-							</div>
-						</div>
-					<?php endforeach; ?>
-					<?php if (empty($milestone_rows)): ?>
-						<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
-					<?php endif; ?>
-					</div>
+					<?php
+					$roadmap_items = [];
+					foreach ($rows as $milestone) {
+						$date = $milestone->get_target_date()
+							? substr($milestone->get_target_date(), 0, 10)
+							: "";
+						$roadmap_items[] = [
+							"id" => "milestone:" . $milestone->get_id(),
+							"entity_type" => "milestone",
+							"entity_id" => $milestone->get_id(),
+							"title" => $milestone->get_title(),
+							"start" => $date,
+							"end" => $date,
+							"status" => $milestone->get_status(),
+							"group" => "Milestones",
+							"assignee" => "",
+							"progress" => "completed" === $milestone->get_status() ? 100 : ("in_progress" === $milestone->get_status() ? 50 : 0),
+							"colour" => "#f59e0b",
+							"scheduled" => "" !== $date,
+							"editable" => $can_edit,
+							"type" => "milestone",
+						];
+					}
+					echo RoadmapHelper::render(
+						"projectpress-milestones-roadmap-" . absint($project->get_id()),
+						$roadmap_items,
+						[
+							"title" => __("Milestone Timeline", "projectpress"),
+							"editable" => $can_edit,
+							"zoom" => "month",
+							"group_by" => "group",
+							"save_action" => "projectpress_roadmap_save",
+							"nonce_action" => "projectpress_roadmap_save",
+							"save_callback" => static function (string $id, string $start, string $end) use ($project): bool|\WP_Error {
+								$parts = explode(":", $id, 2);
+								if (2 !== count($parts) || "milestone" !== $parts[0]) {
+									return new \WP_Error("projectpress_milestone_timeline_invalid", __("Invalid milestone.", "projectpress"));
+								}
+								$repository = new MilestoneRepository();
+								$milestone = $repository->find(absint($parts[1]));
+								if (!$milestone || $milestone->get_project_id() !== $project->get_id()) {
+									return new \WP_Error("projectpress_milestone_timeline_not_found", __("Milestone not found.", "projectpress"));
+								}
+								$permissions = new ProjectPermissions();
+								$service = new MilestoneService(
+									$repository,
+									\ProjectPress\Includes\Project\ProjectManager::get_instance()->repository(),
+									$permissions,
+								);
+								$result = $service->update($milestone, ["target_date" => $start]);
+								return is_wp_error($result) ? $result : true;
+							},
+						],
+					);
+					?>
 				</div>
 			</div>
 		</section>

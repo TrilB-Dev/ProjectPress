@@ -559,6 +559,8 @@ final class ProjectManager extends Manager {
 		KanbanHelper::register_assets($assets, "p", "tasks");
 		KanbanHelper::register_assets($assets, "p", "planning");
 		RoadmapHelper::register_assets($assets, "p", "planning");
+		RoadmapHelper::register_assets($assets, "p", "tasks");
+		RoadmapHelper::register_assets($assets, "p", "milestones");
         DataTablesHelper::register_assets( $assets, 'group', 'project-manager' );
 		ChartJSHelper::register_assets($assets, 'p', 'overview');
 		ChartJSHelper::register_assets($assets, 'p', 'planning');
