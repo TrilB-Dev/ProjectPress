@@ -162,6 +162,14 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('projectpress-project-milestones-table', $milestones_source);
     }
 
+    public function testMilestonePageUsesCreateEditDeleteModals(): void {
+        $milestones_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Milestones.php');
+        $this->assertStringContainsString('projectpress-milestone-create-modal', $milestones_source);
+        $this->assertStringContainsString('projectpress-milestone-edit-modal-', $milestones_source);
+        $this->assertStringContainsString('projectpress-milestone-delete-modal', $milestones_source);
+        $this->assertStringContainsString('milestone_id', $milestones_source);
+    }
+
     public function testPlanningAdapterIncludesDependenciesAndUnscheduledRecords(): void {
         $adapter_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Planning/PlanningItemAdapter.php');
         $this->assertStringContainsString("'dependencies' => " . '$links', $adapter_source);

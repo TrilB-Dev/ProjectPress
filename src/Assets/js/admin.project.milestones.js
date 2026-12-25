@@ -4,6 +4,26 @@
  * @since 1.0.0
  */
 (() => {
+	document.addEventListener("click", (event) => {
+		const trigger = event.target.closest("[data-milestone-id][data-milestone-name]");
+		if (!trigger) {
+			return;
+		}
+		const modal = document.querySelector("#projectpress-milestone-delete-modal");
+		if (!modal) {
+			return;
+		}
+		const idInput = modal.querySelector("#projectpress-milestone-delete-id");
+		const message = modal.querySelector("[data-milestone-delete-message]");
+		if (idInput) {
+			idInput.value = trigger.dataset.milestoneId || "0";
+		}
+		if (message) {
+			message.textContent = trigger.dataset.milestoneName
+				? `Are you sure you want to delete ${trigger.dataset.milestoneName}?`
+				: "Are you sure you want to delete this milestone?";
+		}
+	});
 /**
 	 * Repeat wizard milestone accordion items.
 	 * 
