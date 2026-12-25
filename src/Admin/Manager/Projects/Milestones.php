@@ -484,6 +484,7 @@ final class Milestones {
 	 * Handle a milestone deletion request.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function handle_delete(): void {
 		check_admin_referer("projectpress_workspace_milestone_delete");
