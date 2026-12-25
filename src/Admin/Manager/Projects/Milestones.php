@@ -222,7 +222,7 @@ final class Milestones {
 							"title" => __("Milestone Timeline", "projectpress"),
 							"editable" => $can_edit,
 							"zoom" => "month",
-							"group_by" => "group",
+							"group_by" => "none",
 							"save_action" => "projectpress_roadmap_save",
 							"nonce_action" => "projectpress_roadmap_save",
 							"save_callback" => static function (string $id, string $start, string $end) use ($project): bool|\WP_Error {

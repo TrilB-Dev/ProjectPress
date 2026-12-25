@@ -1,279 +1,179 @@
 <?php
-/**
- * Reusable interactive roadmap renderer for ProjectPress.
- *
- * @package ProjectPress
- * @subpackage Includes\Functions\Helpers
- * @since 1.0.0
- */
-//prettier-ignore
+/** Split-panel planning helper, backed by DataTablesHelper. */
 namespace ProjectPress\Includes\Functions\Helpers;
-
 use ProjectPress\Assets\Assets;
-
 if (!defined('ABSPATH')) { exit; }
-
 final class RoadmapHelper {
-    /**
-     * Registered AJAX actions.
-     *
-     * @var array
-     * @since 1.0.0
-     */
     private static array $actions = [];
-
-    /**
-     * Items: id, title, start (Y-m-d), end (Y-m-d, inclusive), status,
-     * group, type (task|milestone), progress (0-100), assignee, colour.
-     * Ajax saving is opt-in through $options['save_callback'].
-     * 
-     * @param string $id Roadmap container ID.
-     * @param array $items Roadmap items.
-     * @param array $options Rendering options.
-     * @return string Rendered roadmap HTML.
-     * @since 1.0.0
-     */
     public static function render(string $id, array $items = [], array $options = []): string {
         $id = sanitize_html_class($id) ?: 'projectpress-roadmap-' . wp_unique_id();
-        $defaults = [
-            'title' => __('Roadmap', 'projectpress'),
-            'zoom' => 'month', 'group_by' => 'group', 'editable' => false,
-            'start' => '', 'end' => '', 'markers' => [], 'show_chart' => true,
-            'save_action' => 'projectpress_roadmap_save',
-            'nonce_action' => 'projectpress_roadmap_save',
-            'capability' => 'edit_posts', 'save_callback' => null,
-            'ajax_url' => admin_url('admin-ajax.php'),
-        ];
-        $options = array_merge($defaults, $options);
+        $options = array_merge([
+            'title' => __('Roadmap', 'projectpress'), 'zoom' => 'month', 'group_by' => 'none',
+            'editable' => false, 'show_chart' => true, 'dependencies' => [], 'markers' => [],
+            'save_action' => 'projectpress_roadmap_save', 'nonce_action' => 'projectpress_roadmap_save',
+            'capability' => 'edit_posts', 'save_callback' => null, 'ajax_url' => admin_url('admin-ajax.php'),
+        ], $options);
         if (is_callable($options['save_callback'])) {
-            self::register_ajax((string) $options['save_action'], $options['save_callback'], [
-                'nonce_action' => (string) $options['nonce_action'],
-                'capability' => (string) $options['capability'],
-            ]);
+            self::register_ajax((string) $options['save_action'], $options['save_callback'], $options);
+        }
+        $items = self::normalize_items($items);
+        $by_parent = [];
+        $known = array_fill_keys(array_column($items, 'id'), true);
+        foreach ($items as $item) {
+            $parent = $item['parent_id'];
+            if (!$parent || !isset($known[$parent]) || $parent === $item['id']) { $parent = ''; }
+            $by_parent[$parent][] = $item;
+        }
+        $ordered = []; $visited = [];
+        $visit = static function (array $item) use (&$visit, &$ordered, &$visited, $by_parent): void {
+            if (isset($visited[$item['id']])) { return; }
+            $visited[$item['id']] = true;
+            $ordered[] = $item;
+            foreach ($by_parent[$item['id']] ?? [] as $child) { $visit($child); }
+        };
+        foreach ($by_parent[''] ?? [] as $item) { $visit($item); }
+        foreach ($items as $item) { $visit($item); }
+        $items = $ordered;
+        $rows = [];
+        foreach ($items as $i => $item) {
+            $rows[] = array_merge($item, ['dt_id' => 'pp-roadmap-' . $id . '-' . $i, 'position' => $i]);
         }
         $config = [
-            'items' => self::normalize_items($items),
-            'zoom' => in_array($options['zoom'], ['month', 'quarter', 'year'], true) ? $options['zoom'] : 'month',
-            'groupBy' => in_array($options['group_by'], ['group', 'status', 'assignee', 'none'], true) ? $options['group_by'] : 'group',
+            'items' => $items,
+            'groupBy' => in_array($options['group_by'], ['none', 'group', 'status', 'assignee'], true) ? $options['group_by'] : 'none',
+            'dependencies' => array_values((array) $options['dependencies']),
+            'markers' => array_values((array) $options['markers']),
+            'zoom' => in_array($options['zoom'], ['month','quarter','year'], true) ? $options['zoom'] : 'month',
             'editable' => (bool) $options['editable'] && is_callable($options['save_callback']),
-            'start' => self::date((string) $options['start']),
-            'end' => self::date((string) $options['end']),
-            'markers' => is_array($options['markers']) ? array_values($options['markers']) : [],
-            'dependencies' => is_array($options['dependencies'] ?? null) ? array_values($options['dependencies']) : [],
-            'showChart' => (bool) $options['show_chart'],
             'save' => [
-                'url' => esc_url_raw((string) $options['ajax_url']),
-                'action' => sanitize_key((string) $options['save_action']),
-                'nonce' => wp_create_nonce((string) $options['nonce_action']),
+                'url' => esc_url_raw($options['ajax_url']),
+                'action' => sanitize_key($options['save_action']),
+                'nonce' => wp_create_nonce($options['nonce_action']),
             ],
         ];
-        $json = wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        $columns = [
+            ['field' => 'title', 'title' => __('Work item', 'projectpress')],
+            ['field' => 'status', 'title' => __('Status', 'projectpress')],
+            ['field' => 'start', 'title' => __('Start', 'projectpress')],
+            ['field' => 'end', 'title' => __('Due', 'projectpress')],
+            ['field' => 'group', 'title' => __('Group', 'projectpress'), 'visible' => false],
+            ['field' => 'assignee', 'title' => __('Assignee', 'projectpress'), 'visible' => false],
+            ['field' => 'position', 'title' => __('Position', 'projectpress'), 'visible' => false, 'searchable' => false],
+        ];
+        $table = DataTablesHelper::table($id . '-table', $columns, $rows, [
+            'class' => 'table table-sm table-hover roadmap-table w-100',
+            'rowId' => 'dt_id', 'order' => [], 'paging' => true, 'pageLength' => 25,
+            'searching' => true, 'ordering' => false, 'info' => true,
+            'autoWidth' => false, 'responsive' => false,
+            'layout' => ['topStart' => null, 'topEnd' => null, 'bottomStart' => 'info', 'bottomEnd' => 'paging'],
+        ]);
         ob_start(); ?>
-        <section id="<?php echo esc_attr($id); ?>" class="projectpress-roadmap card" data-projectpress-roadmap="true" data-roadmap-config="<?php echo esc_attr($json); ?>">
+        <section id="<?php echo esc_attr($id); ?>" class="projectpress-roadmap card" data-projectpress-roadmap="true" data-roadmap-config="<?php echo esc_attr(wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)); ?>">
             <div class="card-header d-flex flex-wrap align-items-center gap-2">
-                <strong class="me-auto"><?php echo esc_html((string) $options['title']); ?></strong>
-                <label class="visually-hidden" for="<?php echo esc_attr($id); ?>-search"><?php esc_html_e('Search roadmap', 'projectpress'); ?></label>
-                <input id="<?php echo esc_attr($id); ?>-search" type="search" class="form-control form-control-sm roadmap-search" placeholder="<?php esc_attr_e('Search items', 'projectpress'); ?>">
-                <select class="form-select form-select-sm roadmap-status" aria-label="<?php esc_attr_e('Filter by status', 'projectpress'); ?>"><option value=""><?php esc_html_e('All statuses', 'projectpress'); ?></option></select>
-                <select class="form-select form-select-sm roadmap-group" aria-label="<?php esc_attr_e('Group by', 'projectpress'); ?>">
-                    <option value="group"><?php esc_html_e('Group', 'projectpress'); ?></option><option value="status"><?php esc_html_e('Status', 'projectpress'); ?></option><option value="assignee"><?php esc_html_e('Assignee', 'projectpress'); ?></option><option value="none"><?php esc_html_e('No grouping', 'projectpress'); ?></option>
-                </select>
-                <select class="form-select form-select-sm roadmap-zoom" aria-label="<?php esc_attr_e('Timeline zoom', 'projectpress'); ?>">
-                    <option value="month"><?php esc_html_e('Month', 'projectpress'); ?></option><option value="quarter"><?php esc_html_e('Quarter', 'projectpress'); ?></option><option value="year"><?php esc_html_e('Year', 'projectpress'); ?></option>
-                </select>
+                <strong class="me-auto"><?php echo esc_html($options['title']); ?></strong>
+                <input type="search" class="form-control form-control-sm roadmap-search" aria-label="<?php esc_attr_e('Search roadmap', 'projectpress'); ?>" placeholder="<?php esc_attr_e('Search items', 'projectpress'); ?>">
+                <select class="form-select form-select-sm roadmap-status" aria-label="<?php esc_attr_e('Filter status', 'projectpress'); ?>"><option value=""><?php esc_html_e('All statuses', 'projectpress'); ?></option></select>
+                <select class="form-select form-select-sm roadmap-group" aria-label="<?php esc_attr_e('Group roadmap', 'projectpress'); ?>"><option value="none">Hierarchy</option><option value="group">Group</option><option value="status">Status</option><option value="assignee">Assignee</option></select>
+                <select class="form-select form-select-sm roadmap-zoom" aria-label="<?php esc_attr_e('Zoom', 'projectpress'); ?>"><option value="month">Month</option><option value="quarter">Quarter</option><option value="year">Year</option></select>
                 <button type="button" class="btn btn-outline-secondary btn-sm roadmap-today"><?php esc_html_e('Today', 'projectpress'); ?></button>
             </div>
             <div class="roadmap-workspace">
-                <div class="roadmap-list-pane">
-                    <div class="roadmap-pane-heading"><?php esc_html_e('Work items', 'projectpress'); ?></div>
-                    <table class="table table-hover table-sm roadmap-table w-100"><thead><tr><th><?php esc_html_e('Item', 'projectpress'); ?></th><th><?php esc_html_e('Status', 'projectpress'); ?></th></tr></thead><tbody></tbody></table>
-                </div>
-                <div class="roadmap-timeline-pane" tabindex="0" aria-label="<?php esc_attr_e('Scrollable roadmap timeline', 'projectpress'); ?>">
-                    <div class="roadmap-timeline-content"><svg class="roadmap-dependency-overlay" aria-hidden="true"></svg><div class="roadmap-timeline-header"></div><div class="roadmap-timeline-body"></div></div>
+                <div class="roadmap-list-pane"><?php echo $table; ?></div>
+                <div class="roadmap-divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="<?php esc_attr_e('Resize roadmap panels', 'projectpress'); ?>"></div>
+                <div class="roadmap-timeline-pane" tabindex="0" aria-label="<?php esc_attr_e('Scrollable timeline', 'projectpress'); ?>">
+                    <div class="roadmap-timeline-content"><div class="roadmap-timeline-header"></div><div class="roadmap-timeline-body"></div><svg class="roadmap-dependency-overlay" aria-hidden="true"></svg></div>
                 </div>
             </div>
             <div class="card-footer"><span class="roadmap-feedback" role="status" aria-live="polite"></span></div>
-            <?php if ($config['showChart']) : ?><div class="roadmap-chart-panel border-top p-3"><h6><?php esc_html_e('Status overview', 'projectpress'); ?></h6><div class="roadmap-chart-wrap"><canvas class="roadmap-chart" aria-label="<?php esc_attr_e('Status overview chart', 'projectpress'); ?>" role="img"></canvas></div></div><?php endif; ?>
-            <div class="offcanvas offcanvas-end roadmap-editor" tabindex="-1" aria-label="<?php esc_attr_e('Edit roadmap item', 'projectpress'); ?>">
-                <div class="offcanvas-header"><h5 class="offcanvas-title"><?php esc_html_e('Roadmap item', 'projectpress'); ?></h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="<?php esc_attr_e('Close', 'projectpress'); ?>"></button></div>
-                <div class="offcanvas-body"><form class="roadmap-edit-form"><input type="hidden" name="id"><label class="form-label"><?php esc_html_e('Title', 'projectpress'); ?></label><input class="form-control mb-3" name="title" readonly><label class="form-label"><?php esc_html_e('Start date', 'projectpress'); ?></label><input class="form-control mb-3" type="date" name="start" required><label class="form-label"><?php esc_html_e('End date', 'projectpress'); ?></label><input class="form-control mb-3" type="date" name="end" required><button class="btn btn-primary roadmap-submit" type="submit"><?php esc_html_e('Save dates', 'projectpress'); ?></button></form></div>
-            </div>
+            <?php if ($options['show_chart']) : ?>
+                <div class="roadmap-chart-panel border-top p-3">
+                    <h6><?php esc_html_e('Project status overview', 'projectpress'); ?></h6>
+                    <?php
+                    $counts = [];
+                    foreach ($items as $item) { $status = $item['status']; $counts[$status] = ($counts[$status] ?? 0) + 1; }
+                    ksort($counts);
+                    echo ChartJSHelper::canvas($id . '-status-chart', [
+                        'type' => 'doughnut',
+                        'data' => ['labels' => array_keys($counts), 'datasets' => [[
+                            'label' => __('Work items', 'projectpress'),
+                            'data' => array_values($counts),
+                            'backgroundColor' => ['#6366f1','#159b79','#2775d1','#d97706','#dc3545','#64748b'],
+                        ]]],
+                        'options' => ['responsive' => true, 'maintainAspectRatio' => false, 'plugins' => ['legend' => ['position' => 'bottom']]],
+                    ], ['height' => '190px', 'class' => 'roadmap-chart']);
+                    ?>
+                </div>
+            <?php endif; ?>
+            <div class="offcanvas offcanvas-end roadmap-editor" tabindex="-1"><div class="offcanvas-header"><h5 class="offcanvas-title"><?php esc_html_e('Edit dates', 'projectpress'); ?></h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button></div><div class="offcanvas-body"><form class="roadmap-edit-form"><input type="hidden" name="id"><label class="form-label"><?php esc_html_e('Start', 'projectpress'); ?></label><input class="form-control mb-3" type="date" name="start" required><label class="form-label"><?php esc_html_e('End', 'projectpress'); ?></label><input class="form-control mb-3" type="date" name="end" required><button class="btn btn-primary" type="submit"><?php esc_html_e('Save', 'projectpress'); ?></button></form></div></div>
         </section>
         <?php return (string) ob_get_clean();
     }
-    /**
-     * Normalize roadmap items.
-     *
-     * @param array $items Raw roadmap items.
-     * @return array Normalized roadmap items.
-     * @since 1.0.0
-     */
     public static function normalize_items(array $items): array {
-        $result = []; $ids = [];
+        $out = []; $seen = [];
         foreach ($items as $item) {
             if (!is_array($item)) { continue; }
             $id = sanitize_text_field((string) ($item['id'] ?? ''));
+            if (!$id || isset($seen[$id])) { continue; }
+            $seen[$id] = true;
             $start = self::date((string) ($item['start'] ?? ''));
             $end = self::date((string) ($item['end'] ?? ''));
-            if ($id === '' || isset($ids[$id])) { continue; }
-            $scheduled = !empty($item['scheduled']) || ('' !== $start && '' !== $end);
-            if ($scheduled && (!$start || !$end || $end < $start)) { continue; }
-            $ids[$id] = true;
-            $type = ($item['type'] ?? '') === 'milestone' ? 'milestone' : 'task';
-            $result[] = [
+            $out[] = [
                 'id' => $id, 'title' => sanitize_text_field((string) ($item['title'] ?? $id)),
-                'start' => $start, 'end' => $end,
                 'status' => sanitize_text_field((string) ($item['status'] ?? 'Backlog')),
                 'group' => sanitize_text_field((string) ($item['group'] ?? 'Ungrouped')),
-                'assignee' => sanitize_text_field((string) ($item['assignee'] ?? 'Unassigned')),
-                'type' => $type, 'progress' => min(100, max(0, (int) ($item['progress'] ?? 0))),
+                'assignee' => sanitize_text_field((string) ($item['assignee'] ?? '')),
+                'start' => $start, 'end' => $end, 'type' => ($item['type'] ?? '') === 'milestone' ? 'milestone' : 'task',
+                'progress' => max(0, min(100, (int) ($item['progress'] ?? 0))),
                 'colour' => sanitize_hex_color((string) ($item['colour'] ?? '')) ?: '#6366f1',
-                'scheduled' => $scheduled,
                 'editable' => array_key_exists('editable', $item) ? (bool) $item['editable'] : true,
-                'entity_type' => sanitize_key((string) ($item['entity_type'] ?? $type)),
-                'entity_id' => absint($item['entity_id'] ?? 0),
+                'parent_id' => sanitize_text_field((string) ($item['parent_id'] ?? '')),
             ];
         }
-        return $result;
+        return $out;
     }
-    /**
-     * Validate and normalize a date string.
-     *
-     * @param string $date Date string in Y-m-d format.
-     * @return string Normalized date string or empty if invalid.
-     * @since 1.0.0
-     */
     private static function date(string $date): string {
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) { 
-            return ''; 
-        }
+        $date = substr($date, 0, 10);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) { return ''; }
         $dt = \DateTimeImmutable::createFromFormat('!Y-m-d', $date, new \DateTimeZone('UTC'));
-
         return $dt && $dt->format('Y-m-d') === $date ? $date : '';
     }
-
-    /**
-     * Register an AJAX handler for roadmap updates.
-     *
-     * @param string $action AJAX action name.
-     * @param callable $callback Callback receives ($id, $start, $end, $request); return true or WP_Error.
-     * @param array $permissions Permissions array with 'nonce_action' and 'capability'.
-     * @return void
-     * @since 1.0.0
-     */
-    public static function register_ajax(string $action, callable $callback, array $permissions = []): void {
+    public static function register_ajax(string $action, callable $callback, array $options = []): void {
         $action = sanitize_key($action);
-        if (!$action || isset(self::$actions[$action])) { 
-            return; 
-        }
+        if (!$action || isset(self::$actions[$action])) { return; }
         self::$actions[$action] = true;
-
-        add_action('wp_ajax_' . $action, static function () use ($callback, $permissions): void {
-
-            $nonce_action = (string) ($permissions['nonce_action'] ?? 'projectpress_roadmap_save');
-
-            if (!check_ajax_referer($nonce_action, 'nonce', false)) { 
-                wp_send_json_error(
-                    [
-                        'message' => __('Security validation failed.', 'projectpress')
-                    ], 
-                    403
-                ); 
+        add_action('wp_ajax_' . $action, static function () use ($callback, $options): void {
+            if (!check_ajax_referer((string) ($options['nonce_action'] ?? 'projectpress_roadmap_save'), 'nonce', false)) {
+                wp_send_json_error(['message' => __('Invalid nonce.', 'projectpress')], 403);
             }
-            $capability = (string) ($permissions['capability'] ?? 'edit_posts');
-
-            if ($capability && !current_user_can($capability)) { 
-                wp_send_json_error(
-                    [
-                        'message' => __('Not authorised.', 'projectpress')
-                    ], 
-                    403
-                ); 
-            }
+            $capability = (string) ($options['capability'] ?? 'edit_posts');
+            if ($capability && !current_user_can($capability)) { wp_send_json_error(['message' => __('Forbidden.', 'projectpress')], 403); }
             $id = sanitize_text_field(wp_unslash((string) ($_POST['id'] ?? '')));
-
             $start = self::date(sanitize_text_field(wp_unslash((string) ($_POST['start'] ?? ''))));
-
             $end = self::date(sanitize_text_field(wp_unslash((string) ($_POST['end'] ?? ''))));
-
-            if (!$id || !$start || !$end || $end < $start) { 
-                wp_send_json_error(
-                    ['message' => __('Invalid dates or item.', 'projectpress')],
-                    400
-                ); 
-            }
+            if (!$id || !$start || !$end || $end < $start) { wp_send_json_error(['message' => __('Invalid date range.', 'projectpress')], 400); }
             $result = call_user_func($callback, $id, $start, $end, $_POST);
-            if (is_wp_error($result)) { 
-                wp_send_json_error(
-                    ['message' => $result->get_error_message()],
-                    400
-                ); 
-            }
-            if ($result !== true) { 
-                wp_send_json_error(
-                    ['message' => __('Update was not confirmed.', 'projectpress')],
-                    400
-                ); 
-            }
-            wp_send_json_success(
-                [
-                    'id' => $id, 
-                    'start' => $start, 
-                    'end' => $end
-                ]
-            );
+            if (is_wp_error($result)) { wp_send_json_error(['message' => $result->get_error_message()], 400); }
+            if ($result !== true) { wp_send_json_error(['message' => __('Save was not confirmed.', 'projectpress')], 400); }
+            wp_send_json_success(['id' => $id, 'start' => $start, 'end' => $end]);
         });
     }
-    /**
-     * Register roadmap assets.
-     *
-     * @param Assets $assets Assets registry.
-     * @param string $scope Scope of the assets (page|group|tab|p).
-     * @param string $key Registry key.
-     * @return void
-     * @since 1.0.0
-     */
     public static function register_assets(Assets $assets, string $scope = 'page', string $key = 'projectpress'): void {
         $bundle = self::asset_bundle();
-        if ($scope === 'tab') { 
-            $assets->register_tab($key, $bundle); 
-        }
-        elseif ($scope === 'group') { 
-            $assets->register_group($key, $bundle); 
-        }
-        elseif ($scope === 'p') { 
-            $assets->register_project($key, $bundle); 
-        }
-        else { 
-            $assets->register_page($key, $bundle); 
-        }
+        if ($scope === 'tab') { $assets->register_tab($key, $bundle); }
+        elseif ($scope === 'group') { $assets->register_group($key, $bundle); }
+        elseif ($scope === 'p') { $assets->register_project($key, $bundle); }
+        else { $assets->register_page($key, $bundle); }
     }
-    /**
-     * Get the asset bundle for the roadmap.
-     *
-     * @return array Asset bundle array with 'styles' and 'scripts'.
-     * @since 1.0.0
-     */
     public static function asset_bundle(): array {
         return [
             'styles' => [
-                [ 
-                    'handle' => 'projectpress-admin-roadmap', 
-                    'src' => PROJECTPRESS_ASSETS_URL . '/dist/css/admin.roadmap.css', 
-                    'deps' => [
-                        'projectpress-admin-ui'
-                    ] 
-                ]
+                ['handle' => 'projectpress-admin-datatables', 'src' => PROJECTPRESS_ASSETS_URL . '/dist/css/admin.datatables.css', 'deps' => ['projectpress-admin-ui']],
+                ['handle' => 'projectpress-admin-roadmap', 'src' => PROJECTPRESS_ASSETS_URL . '/dist/css/admin.roadmap.css', 'deps' => ['projectpress-admin-datatables']],
             ],
             'scripts' => [
-                [ 
-                    'handle' => 'projectpress-admin-roadmap', 
-                    'src' => PROJECTPRESS_ASSETS_URL . '/dist/js/admin.roadmap.js', 
-                    'deps' => [
-                        'projectpress-bootstrap'
-                    ], 
-                    'in_footer' => true 
-                ]
+                ['handle' => 'projectpress-admin-datatables', 'src' => PROJECTPRESS_ASSETS_URL . '/dist/js/admin.datatables.js', 'deps' => ['projectpress-admin-ui', 'projectpress-bootstrap'], 'in_footer' => true],
+                ['handle' => 'projectpress-admin-chart', 'src' => PROJECTPRESS_ASSETS_URL . '/dist/js/admin.chart.js', 'deps' => [], 'in_footer' => true],
+                ['handle' => 'projectpress-admin-roadmap', 'src' => PROJECTPRESS_ASSETS_URL . '/dist/js/admin.roadmap.js', 'deps' => ['projectpress-admin-datatables', 'projectpress-admin-chart', 'projectpress-bootstrap'], 'in_footer' => true],
             ],
         ];
     }

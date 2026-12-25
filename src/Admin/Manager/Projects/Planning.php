@@ -120,7 +120,7 @@ final class Planning {
 						"title" => __("Roadmap, Timeline & Gantt", "projectpress"),
 						"editable" => $can_edit,
 						"zoom" => "month",
-						"group_by" => "group",
+						"group_by" => "none",
 						"dependencies" => $dependencies,
 						"save_action" => "projectpress_roadmap_save",
 						"nonce_action" => "projectpress_roadmap_save",
