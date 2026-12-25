@@ -14,6 +14,13 @@ use ProjectPress\Includes\Project\Planning\GanttChart;
 use ProjectPress\Includes\Project\Planning\RoadMap;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Functions\Helpers\KanbanHelper;
+use ProjectPress\Includes\Functions\Helpers\RoadmapHelper;
+use ProjectPress\Includes\Project\Planning\PlanningItemAdapter;
+use ProjectPress\Includes\Project\Core\ProjectPermissions;
+use ProjectPress\Includes\Project\Work\TaskRepository;
+use ProjectPress\Includes\Project\Work\TaskService;
+use ProjectPress\Includes\Project\Work\MilestoneRepository;
+use ProjectPress\Includes\Project\Work\MilestoneService;
 
 if (!defined("ABSPATH")) {
 	exit();
@@ -75,6 +82,11 @@ final class Planning {
 			$row["position"] = (int) $position;
 			$kanban_items[] = $row;
 		}
+
+		$planning_data = PlanningItemAdapter::from_plan($plan);
+		$roadmap_items = $planning_data["items"] ?? [];
+		$dependencies = $planning_data["dependencies"] ?? [];
+		$can_edit = (new ProjectPermissions())->can_edit($project);
 		?>
 		<div class="card card-body mb-4">
 			<h2 class="h4">
@@ -99,63 +111,56 @@ final class Planning {
 		</div>
 
 		<div class="row g-4">
-			<div class="col-xl-7">
-				<div class="card card-body h-100">
-					<h2 class="h4">
-						<?php esc_html_e("Roadmap", "projectpress"); ?>
-					</h2>
-
-					<?php if (empty($roadmap)): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("No planned work has been added yet.", "projectpress"); ?>
-						</p>
-					<?php endif; ?>
-
-					<?php foreach ($roadmap as $status => $rows): ?>
-						<div class="mb-3">
-							<h3 class="h6">
-								<?php echo esc_html($this->humanise((string) $status)); ?>
-							</h3>
-
-							<?php foreach ($rows as $row): ?>
-								<div class="border rounded p-2 mb-2">
-									<?php echo esc_html($this->title($row)); ?>
-								</div>
-							<?php endforeach; ?>
-						</div>
-					<?php endforeach; ?>
-				</div>
-			</div>
-
-			<div class="col-xl-5">
-				<div class="card card-body h-100">
-					<h2 class="h4">
-						<?php esc_html_e("Gantt Timeline", "projectpress"); ?>
-					</h2>
-
-					<?php if (empty($timeline)): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("No timeline items are available yet.", "projectpress"); ?>
-						</p>
-					<?php endif; ?>
-
-					<?php foreach ($timeline as $row): ?>
-						<div class="border-bottom py-2">
-							<strong>
-								<?php echo esc_html($this->title($row)); ?>
-							</strong>
-
-							<?php
-							$date = $this->date($row);
-							if ($date):
-								?>
-								<small class="d-block text-secondary">
-									<?php echo esc_html(substr($date, 0, 10)); ?>
-								</small>
-							<?php endif; ?>
-						</div>
-					<?php endforeach; ?>
-				</div>
+			<div class="col-12">
+				<?php
+				echo RoadmapHelper::render(
+					"projectpress-roadmap-" . absint($project->get_id()),
+					$roadmap_items,
+					[
+						"title" => __("Roadmap, Timeline & Gantt", "projectpress"),
+						"editable" => $can_edit,
+						"zoom" => "month",
+						"group_by" => "group",
+						"dependencies" => $dependencies,
+						"save_action" => "projectpress_roadmap_save",
+						"nonce_action" => "projectpress_roadmap_save",
+						"capability" => "",
+						"save_callback" => static function (string $id, string $start, string $end) use ($project): bool|\WP_Error {
+							$parts = explode(":", $id, 2);
+							if (count($parts) !== 2) {
+								return new \WP_Error("projectpress_planning_invalid_id", __("Invalid planning item.", "projectpress"));
+							}
+							[$type, $entity_id] = $parts;
+							$entity_id = absint($entity_id);
+							$permissions = new ProjectPermissions();
+							if (!$permissions->can_edit($project)) {
+								return new \WP_Error("projectpress_planning_forbidden", __("Not authorised.", "projectpress"));
+							}
+							if ("task" === $type) {
+								$repository = new TaskRepository();
+								$task = $repository->find($entity_id);
+								if (!$task || $task->get_project_id() !== $project->get_id()) {
+									return new \WP_Error("projectpress_planning_task_not_found", __("Task not found.", "projectpress"));
+								}
+								$service = new TaskService($repository, \ProjectPress\Includes\Project\ProjectManager::get_instance()->repository(), $permissions);
+								$result = $service->update($task, ["start_date" => $start, "due_date" => $end]);
+								return is_wp_error($result) ? $result : true;
+							}
+							if ("milestone" === $type) {
+								$repository = new MilestoneRepository();
+								$milestone = $repository->find($entity_id);
+								if (!$milestone || $milestone->get_project_id() !== $project->get_id()) {
+									return new \WP_Error("projectpress_planning_milestone_not_found", __("Milestone not found.", "projectpress"));
+								}
+								$service = new MilestoneService($repository, \ProjectPress\Includes\Project\ProjectManager::get_instance()->repository(), $permissions);
+								$result = $service->update($milestone, ["target_date" => $start]);
+								return is_wp_error($result) ? $result : true;
+							}
+							return new \WP_Error("projectpress_planning_not_editable", __("This planning item is not editable.", "projectpress"));
+						},
+					],
+				);
+				?>
 			</div>
 		</div>
 		<?php

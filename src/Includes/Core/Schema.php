@@ -42,6 +42,7 @@ final class Schema {
         self::risks_table();
         self::issues_table();
         self::dependencies_table();
+        self::task_dependencies_table();
         self::decisions_table();
         self::bugs_table();
         self::test_cases_table();
@@ -1633,4 +1634,25 @@ final class Schema {
         });
         return "payments";
     }
+    /** Task-to-task scheduling relationships; separate from general project dependencies. */
+    public static function task_dependencies_table(): string {
+        Database::register_core_table("task_dependencies", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "project_id bigint(20) unsigned NOT NULL,\n" .
+                "predecessor_task_id bigint(20) unsigned NOT NULL,\n" .
+                "successor_task_id bigint(20) unsigned NOT NULL,\n" .
+                "dependency_type varchar(2) NOT NULL DEFAULT 'FS',\n" .
+                "lag_minutes int(11) NOT NULL DEFAULT 0,\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "UNIQUE KEY task_dependency (predecessor_task_id,successor_task_id),\n" .
+                "KEY project_id (project_id),\n" .
+                "KEY successor_task_id (successor_task_id)\n" .
+                ") {$charset};";
+        });
+        return "task_dependencies";
+    }
+
 }

@@ -74,6 +74,28 @@
         min-width: 100%;
         position: relative;
     }
+    .roadmap-dependency-overlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 4;
+        overflow: visible;
+    }
+    .roadmap-dependency-path {
+        fill: none;
+        stroke: #64748b;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+    }
+    .roadmap-unscheduled {
+        position: absolute;
+        left: 8px;
+        top: 11px;
+        color: #94a3b8;
+        font-size: 12px;
+    }
     .roadmap-timeline-header {
         position: relative;
         height: 47px;

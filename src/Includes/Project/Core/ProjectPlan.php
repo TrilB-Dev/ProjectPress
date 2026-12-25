@@ -41,6 +41,7 @@ final class ProjectPlan {
      * @since 1.0.0
      */
     private array $work_items;
+    private array $dependencies = [];
 
     /**
      * Requirements.
@@ -84,6 +85,7 @@ final class ProjectPlan {
         array $requirements = [],
         array $features = [],
         array $user_stories = [],
+        array $dependencies = [],
     ) {
         /*
          * Initialise the project plan properties.
@@ -121,6 +123,7 @@ final class ProjectPlan {
          * @since 1.0.0
          */
         $this->user_stories = array_values($user_stories);
+        $this->dependencies = array_values($dependencies);
     }
 
     /**
@@ -189,6 +192,9 @@ final class ProjectPlan {
      * @return array
      * @since 1.0.0
      */
+    /** @return array Task dependency records for this project. */
+    public function dependencies(): array { return $this->dependencies; }
+
     public function planning_items(): array {
         return array_merge(
             $this->milestones,
@@ -237,6 +243,7 @@ final class ProjectPlan {
             "requirements" => array_map([self::class, "normalise"], $this->requirements),
             "features" => array_map([self::class, "normalise"], $this->features),
             "user_stories" => array_map([self::class, "normalise"], $this->user_stories),
+            "dependencies" => $this->dependencies,
         ];
     }
 

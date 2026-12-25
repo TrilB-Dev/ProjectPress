@@ -1,128 +1,119 @@
 ---
-applyTo: "src/Admin/Manager/Projects/**,src/Includes/Project/**,src/Includes/Functions/Helpers/**,src/Assets/**,assets/**"
+applyTo: "src/Admin/Manager/Projects/**,src/Includes/Project/**,src/Includes/Functions/Helpers/**,src/Includes/Core/**,src/Assets/**,webpack.config.js,package.json,composer.json,Test/**"
 ---
 
-# ProjectPress: Roadmap, Timeline and Gantt Integration
+# ProjectPress: Complete Roadmap, Timeline and Gantt Integration
 
-## Objective
-Integrate the supplied `ProjectPress-RoadmapHelper.zip` into ProjectPress as a reusable planning presentation layer for **Roadmap**, **Timeline** and **Gantt** views. Preserve the existing ProjectPress architecture, database ownership, navigation, task hierarchy, milestone model, permission rules and asset pipeline. The GitHub Projects roadmap is a UX reference, not a requirement to integrate with GitHub.
+## Mission
+Finish the existing ProjectPress Roadmap, Timeline and Gantt functionality using Bootstrap 5.3, DataTables, Chart.js and the current ProjectPress domain architecture. Implement the missing Gantt dependency arrows, advanced DataTables integration, reliable drag/resize persistence, asset registration, schema upgrade and automated tests. **Make actual code changes and test them. Do not stop after an audit or produce only a plan.**
 
-This is an implementation instruction, not authorisation to redesign unrelated screens or invent a new persistence system.
+This file supersedes earlier instructions for this feature, but all general `.github/instructions/*.instructions.md` remain authoritative. Follow repository rules on architecture, naming, database ownership, security, assets and tests. Do not invoke a cloud coding agent or create a Copilot-agent PR as part of this work; work in the current checkout.
 
-## Repository-specific starting points
-Inspect these files and their current callers **before editing**:
+## Current state: do not rebuild what already exists
+The latest supplied ProjectPress files confirm:
 
-- `src/Admin/Manager/Projects/Planning.php`: existing planning screen. It currently gets `$plan = $this->projects->plan($project->get_id())`, then `$plan->planning_items()`, and renders Kanban, a status-grouped roadmap and a simple Gantt list.
-- `src/Includes/Project/Planning/RoadMap.php` and `GanttChart.php`: existing domain planning transformations. Keep their responsibilities separate from the new UI helper.
-- `src/Admin/Manager/Projects/Tasks.php` and `Milestones.php`: existing task/milestone UX and data access patterns.
-- `src/Admin/Manager/Projects/Project.php`, `ProjectManager.php`, `WorkspaceContent.php`, `ProjectWorkspaceHeader.php`: workspace routing and page registration.
-- `src/Includes/Functions/Helpers/KanbanHelper.php`, `DataTablesHelper.php`, `ChartJSHelper.php`, `AjaxHelper.php`, `PermissionHelper.php`, `SanitizationHelper.php`: existing helper conventions.
-- `src/Includes/Core/WP/Database.php`, `src/Includes/Core/Schema.php`, `src/Includes/Core/Defaults.php`: authoritative database architecture.
-- Asset registry, build scripts, Composer autoloading, existing tests, and `.github/instructions/*.instructions.md`.
+- `src/Includes/Project/Work/Task.php` exposes `get_start_date()`, `get_due_date()`, `get_parent_task_id()` and `get_milestone_id()`.
+- `TaskService.php` validates `start_date` and `due_date`, including their range, and uses the existing permission-checked update path.
+- `TaskDependency.php`, `TaskDependencyRepository.php`, `TaskDependencyService.php` exist. The service handles same-project links, FS/SS/FF/SF types, duplicate prevention and cycle checks.
+- `ProjectPlan.php` exposes `dependencies()`; `ProjectPlanService.php` loads dependency records.
+- `src/Includes/Project/Planning/PlanningItemAdapter.php` returns `['items' => ..., 'dependencies' => ...]` with composite IDs such as `task:123` and `milestone:45`.
+- `RoadMap.php` and `GanttChart.php` now exist as basic grouping/sorting transformations. They are **not** interactive UI renderers.
+- `src/Admin/Manager/Projects/Planning.php` currently renders Kanban and simple roadmap/Gantt sections from `$this->projects->plan($project->get_id())`.
+- A prototype `RoadmapHelper.php` and `admin.roadmap.js`/`.scss` have been supplied previously; these are starting points, not proven production integrations.
 
-**Priority:** Follow existing repository instructions when they conflict with the package prototype. Report conflicts rather than silently overriding them.
+**Verify all these facts against the CURRENT checkout before editing.** The checkout may have moved on since the supplied snapshots. Do not overwrite newer work with earlier uploaded files. Do not duplicate classes, schemas, helpers or Ajax endpoints.
 
-## Source package
-The supplied archive contains:
+## Files to inspect first
+1. All `.github/instructions/*.instructions.md`, especially database, storage, permissions, assets and validation rules.
+2. `src/Includes/Core/Schema.php`, `src/Includes/Core/WP/Database.php`, `src/Includes/Core/Defaults.php`, `src/Plugin.php` and the existing schema-version/upgrade trigger.
+3. `src/Includes/Project/Core/ProjectPlan.php`, `ProjectPlanService.php`, `ProjectPermissions.php`.
+4. `src/Includes/Project/Work/Task.php`, `TaskRepository.php`, `TaskService.php`, `Milestone.php`, `MilestoneService.php`, `TaskDependency.php`, `TaskDependencyRepository.php`, `TaskDependencyService.php`.
+5. `src/Includes/Project/Planning/PlanningItemAdapter.php`, `RoadMap.php`, `GanttChart.php`.
+6. `src/Includes/Functions/Helpers/RoadmapHelper.php`, `DataTablesHelper.php`, `ChartJSHelper.php`, `AjaxHelper.php`, `KanbanHelper.php` and relevant security/sanitisation helpers.
+7. `src/Admin/Manager/Projects/Planning.php`, `Tasks.php`, `Milestones.php`, `ProjectManager.php`, `ProjectWorkspaceHeader.php`, `WorkspaceContent.php`.
+8. Actual `src/Assets` source/dist directories, asset registry, `webpack.config.js`, `package.json`, `composer.json`, `Test/` and existing JS/PHP tests.
 
-1. `src/Includes/Functions/Helpers/RoadmapHelper.php`
-2. `assets/src/js/admin.roadmap.js`
-3. `assets/src/scss/admin.roadmap.scss`
-4. `examples/ProjectRoadmapExample.php`
-5. `README.md`
+## Phase 1: Verify and finish the core safely
+- Check whether `tasks.start_date` and `task_dependencies` are registered in `Schema.php` and physically applied by the existing upgrade mechanism. If not, update **only** the authoritative `Schema.php` / `Database.php` / `Defaults.php` workflow and version/migration as required. Do not create a second installer or execute ad-hoc SQL from a controller.
+- Preserve nullable start dates; never invent dates from `created_at`. Use task `start_date` and `due_date` as the canonical scheduled interval; milestones use `target_date` as a point.
+- Check the dependency table's real columns and DBHelper table registration. Retain the general project `dependencies` table for its existing purpose; do not confuse it with task-to-task scheduling links.
+- Review `TaskDependencyService` for cross-project validation, self-links, duplicates, cycle prevention, and concurrent inserts. Add missing validation/tests. Do not automatically reschedule successors unless a scheduling policy is explicitly approved.
+- Preserve current ProjectPlan constructor compatibility and project access checks. Ensure dependency records are returned only for the authorised project.
+- Treat all user-supplied identifiers as untrusted; resolve project and task membership server-side.
 
-Treat the archive as a **prototype**, not production-ready code. Compare its paths with the actual repository asset tree. Do not copy its example fake task data or placeholder save callback into production. Do not assume its `asset_bundle()` dependencies or Ajax lifecycle are correct for this repository.
+## Phase 2: Canonical planning data adapter
+- Use `PlanningItemAdapter::from_plan($plan)` as the sole normalisation boundary for all three views. Keep SQL and repository access out of `RoadmapHelper`.
+- Define and document one stable DTO: `id`, `entity_type`, `entity_id`, `project_id`, `parent_id`, `title`, `start`, `end`, `status`, `group`, `assignee`, `progress`, `colour`, `scheduled`, `editable`.
+- Define dependency DTO: `from`, `to`, `type` (FS/SS/FF/SF), `lag_minutes`.
+- Use ISO `Y-m-d` calendar dates in the browser, with an **inclusive** end date. Avoid local-time DST shifts in pixel/date calculations.
+- Preserve unscheduled tasks in the item list and allow authorised users to assign dates using an accessible editor.
+- Preserve parent/child task hierarchy. Detect missing parents and cyclic hierarchy defensively; never recurse indefinitely.
+- Progress should come from an authoritative model if one exists. If it does not, label status-derived percentages as estimates; do not invent persisted progress.
+- Do not silently drop requirements, features or user stories from a view that is intended to include them. Define their display/scheduling behaviour based on real fields; show unscheduled entries where appropriate.
 
-## Architectural contract
+## Phase 3: Full RoadmapHelper and UI integration
+- Keep a single reusable `RoadmapHelper` and shared JS date/timeline engine, configured by `roadmap`, `timeline` or `gantt` view mode. Avoid three duplicate implementations.
+- Roadmap: groupable work items, milestone diamonds, status/assignee filters, Today marker, date markers, Month/Quarter/Year zoom, drag and resize.
+- Timeline: chronological item view using the same dates and editing pipeline.
+- Gantt: nested task rows, expandable subtasks, duration bars, progress and task dependencies.
+- Render with Bootstrap 5.3. Use Chart.js for auxiliary status/progress/workload charts, **not** as the interactive timeline surface.
+- Use real ProjectPress data. No hard-coded example tasks in production.
+- Wire the planning workspace to existing `p=planning` navigation and project ID routing. Do not invent unrelated route parameters or break Kanban.
+- Register assets through the existing `Assets` registry, using actual `src/Assets` paths and build pipeline. Ensure required Bootstrap, DataTables and Chart.js dependencies are loaded once and in the correct order.
+- Support multiple helper instances on a page, repeat initialisation safely and destroy old Chart.js/DataTables instances/listeners when re-rendering.
 
-### One canonical planning data source
-- Reuse the existing project plan, tasks, child tasks, milestones, statuses, assignments and dates. Never create separate copies of task dates for each view.
-- Build a dedicated adapter/service that transforms existing domain objects into a stable, view-independent item DTO. Keep SQL and repository access out of `RoadmapHelper`.
-- Suggested DTO: `id`, `entity_type`, `project_id`, `parent_id`, `title`, `start`, `end`, `status`, `group`, `assignee`, `progress`, `colour`, `dependencies`, `editable`.
-- Preserve IDs across entity types. Use stable composite keys (`task:123`, `milestone:45`) if IDs can overlap, and resolve them securely server-side.
-- Use ISO `Y-m-d` calendar dates. Define inclusive/exclusive end-date semantics consistently in PHP, JS, REST/Ajax and database mappings.
-- Do not invent start dates when an item only has a due date. Render unscheduled items in a separate list or show a clear scheduling action. Milestones with one date render as diamonds.
-- Respect child-task hierarchy and project boundaries. Parent roll-ups and milestone completion must follow existing business rules; never mutate children automatically without an approved rule.
+## Phase 4: Advanced DataTables, correctly synchronised
+**Do not replace DataTables with a plain HTML table or disable all its features as a permanent shortcut.**
 
-### Distinct views, shared engine
-- **Roadmap:** high-level grouped work, milestones, status, progress, zoom and date markers.
-- **Timeline:** chronological work-item scheduling, optionally filtered to a team, phase or assignee.
-- **Gantt:** task hierarchy, parent/child expansion, duration bars, progress and dependency indicators; include dependency arrows only when an authoritative dependency model exists.
-- All three use the same data adapter and date/pointer interaction utilities, with view-specific configuration and presentation. Avoid three independent persistence implementations.
-- Keep the existing Kanban functionality and do not overwrite it.
+- Use the installed DataTables version and existing `DataTablesHelper` conventions.
+- Maintain a single row-ID keyed view model that drives both the DataTables list and the right-hand timeline.
+- On DataTables `draw`, `search`, `order`, page changes and relevant extension events, obtain the actual displayed row IDs and re-render timeline tracks in the same order.
+- Keep the left/right row heights identical, including wrapping, responsive rows and expanded hierarchy. Use a shared row-height strategy and measure after draws/resizes.
+- Support search, column sorting, status/assignee filters, column visibility and sensible grouping. Use existing DataTables extensions only when installed.
+- Pagination must operate on the **same visible subset** in both panes; if hierarchy makes paging ambiguous, implement an explicit, tested parent/child policy and document it.
+- Preserve task hierarchy in Gantt mode even when sorting/filtering; make parent inclusion and orphan handling deterministic.
+- Avoid mutating the underlying task order when users merely sort the table.
+- Verify 0 rows, one row, 100+ rows, expanded groups, horizontal scrolling, resize and zoom.
 
-### Presentation libraries
-- Bootstrap 5.3: responsive layout, controls, offcanvas, dropdowns and accessible feedback.
-- DataTables: left-side item table and data operations. Synchronise its **display order and visibility** with timeline rows; do not allow DataTables paging, sorting, RowGroup or Responsive expansion to silently misalign the timeline. Either implement a reliable shared row model or deliberately disable conflicting extensions with an explanation.
-- Chart.js: auxiliary status/progress/workload charts only, not the editable timeline surface.
-- Custom DOM/CSS timeline: bars, handles, markers, header and drag interactions. Use Pointer Events and pointer capture for mouse, pen and touch; support keyboard date adjustments or an accessible date editor.
-- Reuse existing asset loading and compiled bundles. Do not introduce duplicate Bootstrap, DataTables or Chart.js instances.
+## Phase 5: Gantt dependency arrows and scheduling conflicts
+- Draw dependency connectors for the existing `task_dependencies` records using a dedicated overlay (SVG paths over the timeline is appropriate). The overlay is a UI element, not a generated background image.
+- Resolve connector endpoints from the actual DOM positions of visible task bars, accounting for scroll, zoom, row height, left-pane width and filtered/paged rows.
+- Handle FS, SS, FF and SF endpoint selection correctly. Use different styling or tooltips for type and lag; do not treat `lag_minutes` as calendar days without an approved working-calendar rule.
+- Hide connectors when either endpoint is not visible; redraw after search, sort, page, collapse, zoom, resize and successful edits.
+- Provide accessible textual dependency information in the task details panel as an alternative to arrows.
+- Identify scheduling violations without silently changing other tasks. Show a warning for inconsistent dates; preserve the original dates until the user explicitly edits them.
+- Test chained dependencies, shared predecessors, missing/unscheduled tasks, multiple links, cycles rejected by the service, and filtered endpoints.
 
-## Integration sequence
+## Phase 6: Secure drag/resize persistence
+- Drag shifts both start and due dates by the same number of whole calendar days; left/right resize changes only one boundary; milestone date edits change only `target_date`.
+- Use Pointer Events with pointer capture and a keyboard-accessible date editor. Do not trigger save on a click without movement.
+- Use one authenticated, nonce-checked Ajax/REST endpoint registered during normal plugin bootstrap, including requests that do not render the planning page.
+- Parse composite IDs securely, look up the entity in its repository and verify project membership and `ProjectPermissions` before invoking `TaskService::update()` or `MilestoneService::update()`.
+- Validate exact date formats, `start <= end`, hierarchy/dependency constraints and editable state. Use canonical server-returned values.
+- Prevent concurrent saves for the same item, show pending state, roll back failed changes and refresh all affected views/charts on success.
+- Reuse the existing activity/audit mechanisms if present. Never accept client-supplied capabilities or table names as authoritative.
 
-### Phase 1: Audit and map
-1. Read existing `.github/instructions` in numeric order, including database, permissions, assets and validation rules.
-2. Trace project workspace navigation and the existing `Planning::render()` call chain.
-3. Trace `$plan->planning_items()` and the real task/milestone fields, repository writes and permissions.
-4. Document the mapping from actual database/domain fields to the shared DTO; identify missing start dates, end dates, dependencies and hierarchy support.
-5. Inspect actual asset paths and bundler before placing files. Confirm namespace and autoload conventions.
-6. Produce a short audit with **confirmed**, **missing** and **requires decision** sections. Do not guess absent fields.
+## Phase 7: Tests and completion
+- Add PHPUnit tests for DTO mapping, nullable dates, milestone dates, hierarchy, dependency validation, permission checks and update paths.
+- Add JS tests or Playwright coverage for DataTables/timeline alignment, sort/search/paging, drag/resize, dependency arrows, zoom, collapse, keyboard editing and rollback.
+- Verify schema migration on both clean install and existing database; no duplicate table registration or destructive migration.
+- Run `composer lint`, `composer test`, `npm run build` and applicable browser tests using the repository's real scripts. Report any unavailable tool or failing test truthfully.
+- Check WordPress admin for console errors, missing assets, XSS, nonce failures, cross-project leakage and existing Kanban regressions.
+- Update relevant documentation with API, assets, setup, test instructions and known limitations.
 
-### Phase 2: Harden and register helper
-1. Add `RoadmapHelper.php` under the existing helpers namespace and match local coding conventions.
-2. Move prototype JS/SCSS to the repository's real source asset locations and compile using existing scripts.
-3. Ensure multiple roadmap instances can coexist without ID, chart or event conflicts.
-4. Register assets at the appropriate project workspace route, only when required.
-5. Make empty data, invalid dates, no permissions and failed asset loading safe and readable.
-6. Resolve prototype issues before enabling editing: server-side Ajax registration on every relevant request, request-level authorisation, double-submit/race prevention, DataTables row alignment, offcanvas behaviour, date clamping, very large date ranges and JS teardown/reinitialisation.
-
-### Phase 3: Read-only ProjectPress integration
-1. Implement the domain-to-DTO adapter using the existing planning service and repository methods.
-2. Replace the static Roadmap and Gantt lists in `src/Admin/Manager/Projects/Planning.php` with read-only interactive views. Preserve Kanban and existing page navigation.
-3. Offer Roadmap / Timeline / Gantt view selection using the current project workspace routing convention. Confirm exact route keys in the repository; do not invent new URL parameters.
-4. Implement grouping, filtering, expand/collapse, Today, Month/Quarter/Year zoom, milestones and progress.
-5. Verify each view displays exactly the items the user may see and does not leak cross-project records.
-
-### Phase 4: Editing and persistence
-1. Locate and reuse the existing task/milestone update service. Do not write directly from a view helper.
-2. Register a single authenticated endpoint through the established Ajax or REST architecture. Avoid registering the endpoint only while rendering a page.
-3. Validate nonce, project membership, entity type, item ownership, user capability and per-item edit rights **server-side**. Never accept client-supplied table names, SQL filters, capabilities or project IDs as authoritative.
-4. Validate start <= end, valid calendar dates, immutable/completed states, parent/child constraints and any dependency rules.
-5. Dragging shifts dates by the same number of days; resizing adjusts only the chosen boundary. Snap to calendar days and preserve inclusive duration.
-6. Persist atomically through existing domain/repository APIs, return canonical saved values, then refresh all relevant views and charts.
-7. Optimistically preview changes; on failure revert and show the server error. Prevent duplicate concurrent saves for the same item.
-8. Record existing audit/activity events if the domain already supports them.
-
-### Phase 5: Gantt-specific enhancement
-1. Show nested tasks and subtasks with indentation and expansion; retain stable ordering.
-2. Show task durations, percentage complete, milestone diamonds and parent roll-ups.
-3. Show dependency links and conflict warnings only after confirming a real dependency model.
-4. Do not auto-reschedule dependent tasks without an explicitly approved scheduling policy.
-5. Keep scrolling, row heights, filtering and horizontal headers aligned at all zoom levels.
-
-### Phase 6: Verification
-- PHP lint and repository PHP coding standards.
-- JS lint/build and SCSS compilation through existing scripts.
-- WordPress admin load with no missing scripts, duplicate libraries or PHP warnings.
-- Empty, single-item, long-duration, missing-date, milestone, parent/child and cross-year cases.
-- Drag and left/right resize by mouse, touch and keyboard/date form.
-- Search/filter/group/zoom without row desynchronisation.
-- Saving and rollback; malformed dates; unauthorised and cross-project edits; nonce failures; concurrent edits.
-- Verify database remains unchanged in read-only mode.
-- Confirm no unrelated pages or existing Kanban features regress.
+## Working behaviour and delivery
+1. Start with a concise inspection report: confirmed implementation, conflicts, missing pieces and files to modify.
+2. Then **implement** in small verified stages. Do not stop after describing what could be done.
+3. When an ambiguity materially affects data integrity (e.g. automatic successor rescheduling), ask a focused question rather than guessing. Default to **no automatic rescheduling**.
+4. Follow existing helpers under `src/Includes/Functions/Helpers/` and established domain services. Do not duplicate existing logic.
+5. While ProjectPress is under development, do not add backward-compatibility shims solely for hypothetical legacy versions; preserve existing live data and explicit interfaces.
+6. If blocked in an error loop for about two minutes, stop and report the error, attempted steps and a distinct remedy.
+7. At each stage report changed files, tests run, results and remaining blockers. Never claim a repository modification or successful test that did not occur.
 
 ## Definition of done
-- Roadmap, Timeline and Gantt are accessible through the existing project workspace and show live ProjectPress data.
-- Shared date model and persistence; no duplicate planning tables or hard-coded demo data.
-- Drag/resize works for authorised editable items; invalid changes are rejected and reverted.
-- Tasks, child tasks and milestones display consistently across views.
-- Bootstrap 5.3, DataTables and Chart.js are loaded through existing asset infrastructure.
-- Tests and build pass, with integration notes and known limitations documented.
-
-## Copilot working rules
-- Work in small, verifiable increments and report exactly which files changed.
-- Inspect before modifying; reuse helpers and existing domain services.
-- Do not introduce new tables, routes, packages or major UI redesigns without evidence and approval.
-- If an important data mapping or business rule is unclear, ask before implementation.
-- If blocked by an error loop, stop and report the blocker rather than repeatedly retrying.
-- Do not claim completion without build/tests and a list of remaining limitations.
+- Roadmap, Timeline and Gantt use the same canonical planning data and work in the existing project workspace.
+- Gantt displays correct dependency arrows and conflict indicators from the real dependency records.
+- DataTables sorting, searching, filtering, grouping and paging remain synchronised with timeline rows.
+- Drag/resize and date editing persist securely and roll back on failure.
+- Task hierarchy, milestones, unscheduled items and permission boundaries are preserved.
+- Schema upgrades, asset builds and relevant automated tests pass, with no Kanban regression.

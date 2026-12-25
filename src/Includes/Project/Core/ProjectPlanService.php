@@ -12,6 +12,7 @@ use ProjectPress\Includes\Project\Requirements\RequirementRepository;
 use ProjectPress\Includes\Project\Work\FeatureRepository;
 use ProjectPress\Includes\Project\Work\MilestoneRepository;
 use ProjectPress\Includes\Project\Work\TaskRepository;
+use ProjectPress\Includes\Project\Work\TaskDependencyRepository;
 use ProjectPress\Includes\Project\Work\UserStoryRepository;
 
 if (!defined("ABSPATH")) {
@@ -55,6 +56,7 @@ final class ProjectPlanService {
      * @since 1.0.0
      */
     private TaskRepository $tasks;
+    private TaskDependencyRepository $task_dependencies;
 
     /**
      * Requirement repository.
@@ -100,6 +102,7 @@ final class ProjectPlanService {
         ?RequirementRepository $requirements = null,
         ?FeatureRepository $features = null,
         ?UserStoryRepository $stories = null,
+        ?TaskDependencyRepository $task_dependencies = null,
     ) {
         /*
          * Initialise the project plan service properties.
@@ -143,6 +146,7 @@ final class ProjectPlanService {
          * @since 1.0.0
          */
         $this->stories = $stories ?? new UserStoryRepository();
+        $this->task_dependencies = $task_dependencies ?? new TaskDependencyRepository();
     }
 
     /**
@@ -166,6 +170,7 @@ final class ProjectPlanService {
             $this->requirements->for_project($id),
             $this->features->for_project($id),
             $this->stories->for_project($id),
+            $this->task_dependencies->for_project($id),
         );
     }
 }

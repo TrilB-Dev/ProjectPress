@@ -59,6 +59,7 @@ final class RoadmapHelper {
             'start' => self::date((string) $options['start']),
             'end' => self::date((string) $options['end']),
             'markers' => is_array($options['markers']) ? array_values($options['markers']) : [],
+            'dependencies' => is_array($options['dependencies'] ?? null) ? array_values($options['dependencies']) : [],
             'showChart' => (bool) $options['show_chart'],
             'save' => [
                 'url' => esc_url_raw((string) $options['ajax_url']),
@@ -88,7 +89,7 @@ final class RoadmapHelper {
                     <table class="table table-hover table-sm roadmap-table w-100"><thead><tr><th><?php esc_html_e('Item', 'projectpress'); ?></th><th><?php esc_html_e('Status', 'projectpress'); ?></th></tr></thead><tbody></tbody></table>
                 </div>
                 <div class="roadmap-timeline-pane" tabindex="0" aria-label="<?php esc_attr_e('Scrollable roadmap timeline', 'projectpress'); ?>">
-                    <div class="roadmap-timeline-content"><div class="roadmap-timeline-header"></div><div class="roadmap-timeline-body"></div></div>
+                    <div class="roadmap-timeline-content"><svg class="roadmap-dependency-overlay" aria-hidden="true"></svg><div class="roadmap-timeline-header"></div><div class="roadmap-timeline-body"></div></div>
                 </div>
             </div>
             <div class="card-footer"><span class="roadmap-feedback" role="status" aria-live="polite"></span></div>
@@ -114,7 +115,9 @@ final class RoadmapHelper {
             $id = sanitize_text_field((string) ($item['id'] ?? ''));
             $start = self::date((string) ($item['start'] ?? ''));
             $end = self::date((string) ($item['end'] ?? ''));
-            if ($id === '' || isset($ids[$id]) || !$start || !$end || $end < $start) { continue; }
+            if ($id === '' || isset($ids[$id])) { continue; }
+            $scheduled = !empty($item['scheduled']) || ('' !== $start && '' !== $end);
+            if ($scheduled && (!$start || !$end || $end < $start)) { continue; }
             $ids[$id] = true;
             $type = ($item['type'] ?? '') === 'milestone' ? 'milestone' : 'task';
             $result[] = [
@@ -125,6 +128,10 @@ final class RoadmapHelper {
                 'assignee' => sanitize_text_field((string) ($item['assignee'] ?? 'Unassigned')),
                 'type' => $type, 'progress' => min(100, max(0, (int) ($item['progress'] ?? 0))),
                 'colour' => sanitize_hex_color((string) ($item['colour'] ?? '')) ?: '#6366f1',
+                'scheduled' => $scheduled,
+                'editable' => array_key_exists('editable', $item) ? (bool) $item['editable'] : true,
+                'entity_type' => sanitize_key((string) ($item['entity_type'] ?? $type)),
+                'entity_id' => absint($item['entity_id'] ?? 0),
             ];
         }
         return $result;
@@ -262,7 +269,7 @@ final class RoadmapHelper {
                 [ 
                     'handle' => 'projectpress-admin-roadmap', 
                     'src' => PROJECTPRESS_ASSETS_URL . '/dist/js/admin.roadmap.js', 
-                    'deps' => ['projectpress-admin-datatables', 'projectpress-bootstrap'], 
+                    'deps' => ['projectpress-admin-datatables', 'projectpress-admin-chart', 'projectpress-bootstrap'], 
                     'in_footer' => true 
                 ]
             ],

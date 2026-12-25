@@ -161,4 +161,24 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('DataTablesHelper::table', $milestones_source);
         $this->assertStringContainsString('projectpress-project-milestones-table', $milestones_source);
     }
+
+    public function testPlanningAdapterIncludesDependenciesAndUnscheduledRecords(): void {
+        $adapter_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Project/Planning/PlanningItemAdapter.php');
+        $this->assertStringContainsString("'dependencies' => " . '$links', $adapter_source);
+        $this->assertStringContainsString("'scheduled' => false", $adapter_source);
+        $this->assertStringContainsString("'requirement:'", $adapter_source);
+        $this->assertStringContainsString("'feature:'", $adapter_source);
+        $this->assertStringContainsString("'user-story:'", $adapter_source);
+    }
+
+    public function testPlanningRoadmapAndSaveIntegrationExist(): void {
+        $planning_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Planning.php');
+        $helper_source = file_get_contents(dirname(__DIR__, 2) . '/src/Includes/Functions/Helpers/RoadmapHelper.php');
+        $js_source = file_get_contents(dirname(__DIR__, 2) . '/src/Assets/js/admin.roadmap.js');
+        $this->assertStringContainsString('PlanningItemAdapter::from_plan', $planning_source);
+        $this->assertStringContainsString('projectpress_roadmap_save', $planning_source);
+        $this->assertStringContainsString('roadmap-dependency-overlay', $helper_source);
+        $this->assertStringContainsString('drawDependencies', $js_source);
+        $this->assertStringContainsString('paging', $js_source);
+    }
 }
