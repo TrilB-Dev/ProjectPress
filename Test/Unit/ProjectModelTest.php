@@ -162,6 +162,17 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('projectpress-project-milestones-table', $milestones_source);
     }
 
+    public function testTaskAndMilestoneRedirectsUseCanonicalProjectRoutes(): void {
+        $tasks_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Tasks.php');
+        $milestones_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Milestones.php');
+        $this->assertStringContainsString('"group" => "project-manager"', $tasks_source);
+        $this->assertStringContainsString('"tab" => "projects"', $tasks_source);
+        $this->assertStringContainsString('"p" => "tasks"', $tasks_source);
+        $this->assertStringContainsString('"group" => "project-manager"', $milestones_source);
+        $this->assertStringContainsString('"tab" => "projects"', $milestones_source);
+        $this->assertStringContainsString('"p" => "milestones"', $milestones_source);
+    }
+
     public function testMilestonePageUsesCreateEditDeleteModals(): void {
         $milestones_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Milestones.php');
         $this->assertStringContainsString('projectpress-milestone-create-modal', $milestones_source);

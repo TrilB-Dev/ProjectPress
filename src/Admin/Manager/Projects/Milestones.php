@@ -508,9 +508,9 @@ final class Milestones {
 		$url = add_query_arg(
 			[
 				"page" => "projectpress",
-				"group" => "projects",
-				"id" => absint($project_id),
+				"group" => "project-manager",
 				"tab" => "projects",
+				"id" => absint($project_id),
 				"p" => "milestones",
 			],
 			admin_url("admin.php"),

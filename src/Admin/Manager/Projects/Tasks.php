@@ -450,11 +450,11 @@ final class Tasks {
 	private function redirect(int $project_id, $result): void {
 		$url = add_query_arg(
 			[
-				"page" => "projectpress", 
-				"group" => "project-manager", 
-				"tab" => "projects", 
-				"id" => absint($project_id), 
-				"p" => "tasks"
+				"page" => "projectpress",
+				"group" => "project-manager",
+				"tab" => "projects",
+				"id" => absint($project_id),
+				"p" => "tasks",
 			],
 			admin_url("admin.php"),
 		);
