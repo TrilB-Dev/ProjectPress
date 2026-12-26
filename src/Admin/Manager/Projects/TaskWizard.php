@@ -192,15 +192,6 @@ final class TaskWizard {
 			$priority_choices[$priority] = ucwords(str_replace("_", " ", $priority));
 		}
 		?>
-		<?php echo FormFieldHelper::button(
-			__("New Task", "projectpress"),
-			[
-				"type" => "button",
-				"class" => "btn btn-primary",
-				"data-bs-toggle" => "modal",
-				"data-bs-target" => "#" . $modal_id,
-			]
-		); ?>
 		<div class="modal fade pp-task-wizard" id="<?php echo esc_attr($modal_id); ?>" tabindex="-1" aria-hidden="true" data-pp-task-wizard>
 			<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
 				<div class="modal-content">

@@ -135,24 +135,29 @@ final class ProjectWorkspaceHeader {
                     <?php echo FAHelper::icon('house', ['class' => 'pp-project-header-nav-icon']); ?>
                     <?php esc_html_e('Overview', 'projectpress'); ?>
                 </a>
-                <?php foreach ($groups as $group => $items): if (!is_array($items)) { continue; } ?>
+                <?php 
+                    foreach ($groups as $group => $items): 
+                        if (!is_array($items)) { 
+                            continue; 
+                        } 
+                ?>
                     <div class="dropdown">
                         <button type="button" class="pp-project-header-nav-link dropdown-toggle <?php echo isset($items[$active]) ? 'active' : ''; ?>" data-bs-toggle="dropdown" aria-expanded="false">
                             <?php
-                            $group_icon = 'Work' === $group ? 'diagram-project' : ('Collaboration' === $group ? 'users' : ('Management' === $group ? 'gear' : 'folder'));
-                            echo FAHelper::icon($group_icon, ['class' => 'pp-project-header-nav-icon']);
+                                $group_icon = 'Work' === $group ? 'diagram-project' : ('Collaboration' === $group ? 'users' : ('Management' === $group ? 'gear' : 'folder'));
+                                echo FAHelper::icon($group_icon, ['class' => 'pp-project-header-nav-icon']);
                             ?>
                             <?php echo esc_html((string) $group); ?>
                         </button>
                         <ul class="dropdown-menu">
                             <?php foreach ($items as $slug => $label): ?>
                                 <?php
-                                $item = is_array($label) ? $label : [
-                                    'label' => $label,
-                                    'icon' => 'circle',
-                                ];
-                                $item_label = (string) ($item['label'] ?? $slug);
-                                $item_icon = (string) ($item['icon'] ?? 'circle');
+                                    $item = is_array($label) ? $label : [
+                                        'label' => $label,
+                                        'icon' => 'circle',
+                                    ];
+                                    $item_label = (string) ($item['label'] ?? $slug);
+                                    $item_icon = (string) ($item['icon'] ?? 'circle');
                                 ?>
                                 <li>
                                     <a class="dropdown-item <?php echo $active === $slug ? 'active' : ''; ?>" <?php echo $active === $slug ? 'aria-current="page"' : ''; ?> href="<?php echo esc_url($url((string) $slug)); ?>">
