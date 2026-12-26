@@ -233,6 +233,7 @@ final class Schema {
                 "PRIMARY KEY (id),\n" .
                 "UNIQUE KEY team_slug (team_slug),\n" .
                 "KEY owner_id (owner_id),\n" .
+                "KEY parent_id (parent_id),\n" .
                 "KEY status (status)\n" .
                 ") {$charset};";
         });

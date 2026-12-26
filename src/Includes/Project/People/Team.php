@@ -38,4 +38,13 @@ final class Team extends ProjectRecord {
     public function get_owner_id(): int {
         return absint($this->get("owner_id", 0));
     }
+    /**
+     * Get parent team ID.
+     *
+     * @return int
+     * @since 1.0.0
+     */
+    public function get_parent_id(): int {
+        return absint($this->get("parent_id", 0));
+    }
 }

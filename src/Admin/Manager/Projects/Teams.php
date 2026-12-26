@@ -83,6 +83,7 @@ final class Teams {
 		$assignments = $this->teams->for_project($project->get_id());
 		$can_manage = $this->can_manage($project);
 		$available_teams = $can_manage ? $this->teams->all() : [];
+		$parent_choices = $this->teams->hierarchy_choices();
 		?>
 		<section class="ppw-page" data-ppw-page="team" data-ppw-default-view="list">
 			<div class="card card-body">
@@ -103,91 +104,193 @@ final class Teams {
 				</label>
 			</div>
 			<div class="ppw-panel" data-ppw-panel="list">
-		<div class="row g-4">
-			<div class="col-12">
-					<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-						<h2 class="h4 mb-0">
-							<?php esc_html_e("Project Members", "projectpress"); ?>
-						</h2>
-						<?php if (!$can_manage): ?>
-							<span class="badge text-bg-secondary">
-								<?php esc_html_e("Read only", "projectpress"); ?>
-							</span>
-						<?php endif; ?>
-					</div>
-
-					<?php if (empty($assignments)): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("No teams are assigned to this project.", "projectpress"); ?>
-						</p>
-					<?php endif; ?>
-
-					<?php foreach ($assignments as $assignment): ?>
-						<?php
-						$team_id = (int) $assignment["team_id"];
-						$team = $this->teams->find($team_id);
-						if (!$team) {
-							continue;
-						}
-						$members = $this->teams->members($team_id);
-						?>
-						<div class="border rounded p-3 mb-3" data-ppw-record>
-							<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-								<div>
-									<strong><?php echo esc_html($team["team_name"]); ?></strong>
-									<div class="small text-secondary">
-										<?php echo esc_html($team["team_description"]); ?>
-									</div>
-								</div>
-								<span class="badge text-bg-light">
-									<?php echo esc_html($this->humanise((string) $assignment["team_role"])); ?>
-								</span>
+				<div class="row g-4">
+					<div class="col-12">
+							<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+								<h2 class="h4 mb-0">
+									<?php esc_html_e("Project Members", "projectpress"); ?>
+								</h2>
+								<?php if (!$can_manage): ?>
+									<span class="badge text-bg-secondary">
+										<?php esc_html_e("Read only", "projectpress"); ?>
+									</span>
+								<?php endif; ?>
 							</div>
-
-							<?php if (empty($members)): ?>
-								<div class="text-secondary small">
-									<?php esc_html_e("This team has no members.", "projectpress"); ?>
+							<?php if ($can_manage): ?>
+								<div class="border rounded p-3 mb-3">
+									<div class="row g-3">
+										<div class="col-lg-6">
+											<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
+												<?php echo FormFieldHelper::input("action", "projectpress_workspace_project_team_assign", ["type" => "hidden"]); ?>
+												<?php echo FormFieldHelper::input("project_id", (string) $project->get_id(), ["type" => "hidden"]); ?>
+												<?php wp_nonce_field("projectpress_workspace_project_team_assign"); ?>
+												<h3 class="h6"><?php esc_html_e("Assign Existing Team", "projectpress"); ?></h3>
+												<?php
+												$assignment_choices = ["" => __("Select a team", "projectpress")];
+												foreach ($available_teams as $available_team) {
+													$assignment_choices[(string) $available_team["id"]] = (string) $available_team["team_name"];
+												}
+												echo FormFieldHelper::bootstrap_select("team_id", [
+													"id" => "project-team-assignment",
+													"data" => $assignment_choices,
+													"selected" => "",
+													"live_search" => true,
+													"width" => "100%",
+												]);
+												echo FormFieldHelper::bootstrap_select("team_role", [
+													"id" => "project-team-role",
+													"data" => [
+														"contributor" => __("Contributor", "projectpress"),
+														"manager" => __("Manager", "projectpress"),
+														"viewer" => __("Viewer", "projectpress"),
+													],
+													"selected" => "contributor",
+													"width" => "100%",
+												]);
+												?>
+												<?php echo FormFieldHelper::button(__("Assign Team", "projectpress"), ["type" => "submit", "class" => "btn btn-primary mt-3"]); ?>
+											</form>
+										</div>
+										<div class="col-lg-6">
+											<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
+												<?php echo FormFieldHelper::input(
+													"action", 
+													"projectpress_workspace_project_team_create", 
+													[
+														"type" => "hidden"
+													]
+												); ?>
+												<?php echo FormFieldHelper::input(
+													"project_id", 
+													(string) $project->get_id(), 
+													[
+														"type" => "hidden"
+													]
+												); ?>
+												<?php wp_nonce_field("projectpress_workspace_project_team_create"); ?>
+												<h3 class="h6">
+													<?php esc_html_e("Create and Assign Team", "projectpress"); ?>
+												</h3>
+												<?php echo FormFieldHelper::text_input(
+													"name", 
+													"", 
+													[
+														"id" => "project-team-create-name", 
+														"required" => true, 
+														"placeholder" => __("Team name", "projectpress"), 
+														"class" => "w-100"
+													]
+												); ?>
+												<div class="mt-3">
+													<?php echo FormFieldHelper::label(
+														"project-team-create-parent", 
+														__("Parent team", "projectpress")
+													); ?>
+													<?php echo FormFieldHelper::bootstrap_select(
+														"parent_id", 
+														[
+															"id" => "project-team-create-parent",
+															"data" => $parent_choices,
+															"selected" => "",
+															"live_search" => true,
+															"width" => "100%",
+														]
+													); ?>
+												</div>
+												<?php echo FormFieldHelper::button(
+													__("Create Team", "projectpress"), 
+													[
+														"type" => "submit", 
+														"class" => "btn btn-primary mt-3"
+													]
+												); ?>
+											</form>
+										</div>
+									</div>
 								</div>
 							<?php endif; ?>
 
-							<?php foreach ($members as $member): ?>
+							<?php if (empty($assignments)): ?>
+								<p class="text-secondary mb-0">
+									<?php esc_html_e("No teams are assigned to this project.", "projectpress"); ?>
+								</p>
+							<?php endif; ?>
+
+							<div class="accordion" id="<?php echo esc_attr("projectpress-project-teams-" . $project->get_id()); ?>">
+							<?php foreach ($assignments as $assignment_index => $assignment): ?>
 								<?php
-								$user = get_user_by("id", (int) $member["user_id"]);
-								if (!$user) {
+								$team_id = (int) $assignment["team_id"];
+								$team = $this->teams->find($team_id);
+								if (!$team) {
 									continue;
 								}
+								$members = $this->teams->members($team_id);
+								$collapse_id = "projectpress-project-team-" . $project->get_id() . "-" . $team_id;
 								?>
-								<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top py-2">
-									<div>
-										<strong><?php echo esc_html($user->display_name); ?></strong>
-										<small class="d-block text-secondary">
-											<?php echo esc_html($user->user_email); ?>
-										</small>
+								<div class="accordion-item" data-ppw-record>
+									<h3 class="accordion-header">
+										<button class="accordion-button <?php echo $assignment_index > 0 ? "collapsed" : ""; ?>" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo esc_attr($collapse_id); ?>" aria-expanded="<?php echo $assignment_index === 0 ? "true" : "false"; ?>" aria-controls="<?php echo esc_attr($collapse_id); ?>">
+											<span class="me-2"><?php echo esc_html($team["team_name"]); ?></span>
+											<span class="badge text-bg-light"><?php echo esc_html($this->humanise((string) $assignment["team_role"])); ?></span>
+										</button>
+									</h3>
+									<div id="<?php echo esc_attr($collapse_id); ?>" class="accordion-collapse collapse <?php echo $assignment_index === 0 ? "show" : ""; ?>" data-bs-parent="#<?php echo esc_attr("projectpress-project-teams-" . $project->get_id()); ?>">
+										<div class="accordion-body">
+											<div class="small text-secondary mb-3"><?php echo esc_html($team["team_description"]); ?></div>
+
+									<?php if (empty($members)): ?>
+										<div class="text-secondary small">
+											<?php esc_html_e("This team has no members.", "projectpress"); ?>
+										</div>
+									<?php endif; ?>
+
+									<?php foreach ($members as $member): ?>
+										<?php
+										$user = get_user_by("id", (int) $member["user_id"]);
+										if (!$user) {
+											continue;
+										}
+										?>
+										<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top py-2">
+											<div>
+												<strong><?php echo esc_html($user->display_name); ?></strong>
+												<small class="d-block text-secondary">
+													<?php echo esc_html($user->user_email); ?>
+												</small>
+											</div>
+											<span class="badge text-bg-light">
+												<?php echo esc_html($this->humanise((string) $member["member_role"])); ?>
+											</span>
+										</div>
+									<?php endforeach; ?>
+
+									<?php if ($can_manage): ?>
+										<form
+											class="mt-2"
+											method="post"
+											action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
+										>
+											<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_project_team_remove', array( 'type' => 'hidden' ) ); ?>
+											<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
+											<?php echo FormFieldHelper::input( 'team_id', (string) $team_id, array( 'type' => 'hidden' ) ); ?>
+											<?php wp_nonce_field("projectpress_workspace_project_team_remove"); ?>
+
+											<?php echo FormFieldHelper::button( 
+												__( "Remove Team", "projectpress" ), 
+												array( 
+													'type' => 'submit', 
+													'class' => 'btn-sm btn-outline-danger' 
+												) 
+											); ?>
+										</form>
+									<?php endif; ?>
+										</div>
 									</div>
-									<span class="badge text-bg-light">
-										<?php echo esc_html($this->humanise((string) $member["member_role"])); ?>
-									</span>
 								</div>
 							<?php endforeach; ?>
-
-							<?php if ($can_manage): ?>
-								<form
-									class="mt-2"
-									method="post"
-									action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
-								>
-									<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_project_team_remove', array( 'type' => 'hidden' ) ); ?>
-									<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-									<?php echo FormFieldHelper::input( 'team_id', (string) $team_id, array( 'type' => 'hidden' ) ); ?>
-									<?php wp_nonce_field("projectpress_workspace_project_team_remove"); ?>
-
-									<?php echo FormFieldHelper::button( __( "Remove Team", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
-								</form>
-							<?php endif; ?>
-						</div>
-					<?php endforeach; ?>
-			</div>
-		</div>
+							</div>
+					</div>
+				</div>
 			</div>
 			<div class="ppw-panel" data-ppw-panel="cards" hidden>
 				<div class="ppw-cards">
@@ -198,16 +301,26 @@ final class Teams {
 						$members = $this->teams->members((int) $assignment["team_id"]);
 						?>
 						<article class="ppw-record-card" data-ppw-record>
-							<div class="ppw-record-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
+							<div class="ppw-record-icon">
+								<i class="fa-solid fa-users" aria-hidden="true"></i>
+							</div>
 							<div>
-								<h3><?php echo esc_html($team["team_name"]); ?></h3>
-								<p><?php echo esc_html($team["team_description"]); ?></p>
-								<small><?php echo esc_html(count($members)); ?> <?php esc_html_e("members", "projectpress"); ?> · <?php echo esc_html($this->humanise((string) $assignment["team_role"])); ?></small>
+								<h3>
+									<?php echo esc_html($team["team_name"]); ?>
+								</h3>
+								<p>
+									<?php echo esc_html($team["team_description"]); ?>
+								</p>
+								<small>
+									<?php echo esc_html(count($members)); ?> <?php esc_html_e("members", "projectpress"); ?> · <?php echo esc_html($this->humanise((string) $assignment["team_role"])); ?>
+								</small>
 							</div>
 						</article>
 					<?php endforeach; ?>
 					<?php if (empty($assignments)): ?>
-						<p class="ppw-empty"><?php esc_html_e("No records to display yet.", "projectpress"); ?></p>
+						<p class="ppw-empty">
+							<?php esc_html_e("No records to display yet.", "projectpress"); ?>
+						</p>
 					<?php endif; ?>
 				</div>
 			</div>
@@ -264,6 +377,45 @@ final class Teams {
 	}
 
 	/**
+	 * Create a team from a project workspace and assign it to the project.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
+	public function handle_project_team_create(): void {
+		check_admin_referer("projectpress_workspace_project_team_create");
+		$project_id = RequestHelper::integer($_POST, "project_id", 0);
+		$project = $this->projects->find($project_id);
+		if (!$project || !$this->can_manage($project)) {
+			$this->redirect(
+				$project_id,
+				new WP_Error(
+					"projectpress_project_members_forbidden",
+					__("You do not have permission to change project members.", "projectpress"),
+				),
+			);
+		}
+
+		$result = $this->service->create([
+			"name" => RequestHelper::text($_POST, "name", ""),
+			"description" => RequestHelper::text($_POST, "description", ""),
+			"owner_id" => get_current_user_id(),
+			"parent_id" => RequestHelper::integer($_POST, "parent_id", 0),
+			"status" => "active",
+		]);
+		if (is_wp_error($result)) {
+			$this->redirect($project_id, $result);
+		}
+		$team_id = (int) ($result["id"] ?? 0);
+		$this->redirect(
+			$project_id,
+			$team_id > 0
+				? $this->service->assign_project($team_id, $project_id, "contributor")
+				: new WP_Error("projectpress_team_create_failed", __("The team could not be created.", "projectpress")),
+		);
+	}
+
+	/**
 	 * Determine whether the current user can manage project teams.
 	 *
 	 * @param Project $project Project record.
@@ -301,7 +453,7 @@ final class Teams {
 				"group" => "projects",
 				"id" => absint($project_id),
 				"tab" => "projects",
-				"p" => "members",
+				"p" => "teams",
 			],
 			admin_url("admin.php"),
 		);
@@ -346,8 +498,12 @@ final class Teams {
 			<div class="card card-body">
 			<div class="ppw-heading">
 				<div>
-					<h2><?php esc_html_e("Teams", "projectpress"); ?></h2>
-					<p><?php esc_html_e("Manage project teams and members", "projectpress"); ?></p>
+					<h2>
+						<?php esc_html_e("Teams", "projectpress"); ?>
+					</h2>
+					<p>
+						<?php esc_html_e("Manage project teams and members", "projectpress"); ?>
+					</p>
 				</div>
 			</div>
 			<div class="ppw-toolbar">
@@ -372,6 +528,37 @@ final class Teams {
 							"data-bs-target" => "#projectpress-team-create-modal",
 						]
 					); ?>
+				</div>
+				<?php
+				$by_parent = [];
+				foreach ($teams as $team) {
+					$by_parent[absint($team["parent_id"] ?? 0)][] = $team;
+				}
+				?>
+				<div class="accordion mb-4" id="projectpress-global-team-hierarchy">
+					<?php if (empty($teams)): ?>
+						<p class="text-secondary mb-0"><?php esc_html_e("No teams have been created.", "projectpress"); ?></p>
+					<?php endif; ?>
+					<?php foreach ($by_parent[0] ?? [] as $root_index => $root_team): ?>
+						<?php
+						$root_id = (int) $root_team["id"];
+						$collapse_id = "projectpress-team-tree-" . $root_id;
+						$root_members = $this->teams->members($root_id);
+						?>
+						<div class="accordion-item">
+							<h3 class="accordion-header">
+								<button class="accordion-button <?php echo $root_index > 0 ? "collapsed" : ""; ?>" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo esc_attr($collapse_id); ?>" aria-expanded="<?php echo $root_index === 0 ? "true" : "false"; ?>">
+									<span class="me-2"><?php echo esc_html($root_team["team_name"]); ?></span>
+									<small class="text-secondary"><?php echo esc_html(count($root_members)); ?> <?php esc_html_e("members", "projectpress"); ?></small>
+								</button>
+							</h3>
+							<div id="<?php echo esc_attr($collapse_id); ?>" class="accordion-collapse collapse <?php echo $root_index === 0 ? "show" : ""; ?>" data-bs-parent="#projectpress-global-team-hierarchy">
+								<div class="accordion-body">
+									<?php $this->render_team_hierarchy_children($root_id, $by_parent); ?>
+								</div>
+							</div>
+						</div>
+					<?php endforeach; ?>
 				</div>
 				<div class="table-responsive">
 					<?php echo DataTablesHelper::table(
@@ -455,6 +642,31 @@ final class Teams {
 			$this->render_team_modal((int) $team["id"]);
 		}
 		$this->render_team_delete_modal();
+	}
+	/**
+	 * Render nested team hierarchy rows.
+	 *
+	 * @param int   $parent_id Parent team ID.
+	 * @param array $by_parent Teams grouped by parent ID.
+	 * @return void
+	 * @since 1.0.0
+	 */
+	private function render_team_hierarchy_children(int $parent_id, array $by_parent): void {
+		$children = $by_parent[$parent_id] ?? [];
+		if (empty($children)) {
+			return;
+		}
+		echo '<div class="ms-3 border-start ps-3">';
+		foreach ($children as $child) {
+			$child_id = (int) $child["id"];
+			$member_count = count($this->teams->members($child_id));
+			echo '<div class="border-bottom py-2">';
+			echo '<strong>' . esc_html((string) $child["team_name"]) . '</strong>';
+			echo ' <small class="text-secondary">' . esc_html((string) $member_count) . ' ' . esc_html__("members", "projectpress") . '</small>';
+			echo '</div>';
+			$this->render_team_hierarchy_children($child_id, $by_parent);
+		}
+		echo '</div>';
 	}
 	/**
 	 * Returns the display name of the team owner.
@@ -614,6 +826,29 @@ final class Teams {
 												]
 											);
 											?>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row">
+											<?php echo FormFieldHelper::label(
+												$modal_id . "-parent",
+												__("Parent team", "projectpress"),
+												[
+													"description" => __("Optional parent team. Child teams are organised beneath their parent.", "projectpress")
+												]
+											); ?>
+										</th>
+										<td>
+											<?php echo FormFieldHelper::bootstrap_select(
+												"parent_id",
+												[
+													"id" => $modal_id . "-parent",
+													"data" => $this->teams->hierarchy_choices((int) ($team_id ?? 0)),
+													"selected" => $team ? (string) ($team["parent_id"] ?? "") : "",
+													"live_search" => true,
+													"width" => "100%",
+												]
+											); ?>
 										</td>
 									</tr>
 									<tr>
@@ -864,6 +1099,7 @@ final class Teams {
             "slug" => RequestHelper::slug($_POST, "slug", ""),
             "description" => RequestHelper::text($_POST, "description", ""),
             "owner_id" => RequestHelper::integer($_POST, "owner_id", get_current_user_id()),
+            "parent_id" => RequestHelper::integer($_POST, "parent_id", 0),
             "status" => RequestHelper::key($_POST, "status", "active"),
         ];
         $result = $team_id > 0

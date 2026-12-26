@@ -38,6 +38,67 @@ final class TeamRepository {
     }
 
     /**
+     * Get direct child teams.
+     *
+     * @param int $parent_id Parent team ID.
+     * @return array
+     * @since 1.0.0
+     */
+    public function children(int $parent_id): array {
+        return DBHelper::get_all("teams", ["parent_id" => absint($parent_id)], "*", "team_name ASC");
+    }
+
+    /**
+     * Get ordered team choices grouped by parent and child.
+     *
+     * @param int $excluded_team_id Team to exclude from the hierarchy.
+     * @return array
+     * @since 1.0.0
+     */
+    public function hierarchy_choices(int $excluded_team_id = 0): array {
+        $choices = ["" => __("No parent team", "projectpress")];
+        $teams = $this->all();
+        $by_parent = [];
+        $excluded_ids = [];
+        if ($excluded_team_id > 0) {
+            $excluded_ids[$excluded_team_id] = true;
+            $changed = true;
+            while ($changed) {
+                $changed = false;
+                foreach ($teams as $team) {
+                    $team_id = (int) $team["id"];
+                    $parent_id = absint($team["parent_id"] ?? 0);
+                    if (isset($excluded_ids[$parent_id]) && !isset($excluded_ids[$team_id])) {
+                        $excluded_ids[$team_id] = true;
+                        $changed = true;
+                    }
+                }
+            }
+        }
+        foreach ($teams as $team) {
+            $team_id = (int) $team["id"];
+            if (isset($excluded_ids[$team_id])) {
+                continue;
+            }
+            $parent_id = absint($team["parent_id"] ?? 0);
+            $by_parent[$parent_id][] = $team;
+        }
+
+        $walk = function (int $parent_id, int $depth) use (&$walk, &$choices, &$by_parent, $excluded_team_id): void {
+            foreach ($by_parent[$parent_id] ?? [] as $team) {
+                $team_id = (int) $team["id"];
+                if ($excluded_team_id > 0 && $team_id === $excluded_team_id) {
+                    continue;
+                }
+                $choices[$team_id] = str_repeat("\u{2014} ", $depth) . (string) $team["team_name"];
+                $walk($team_id, $depth + 1);
+            }
+        };
+
+        $walk(0, 0);
+        return $choices;
+    }
+    /**
      * Find a team by its ID.
      *
      * @param int $team_id Team ID.
@@ -47,7 +108,6 @@ final class TeamRepository {
     public function find(int $team_id): ?array {
         return DBHelper::get_by_id("teams", absint($team_id));
     }
-
     /**
      * Create a new team.
      *
@@ -56,7 +116,7 @@ final class TeamRepository {
      * @since 1.0.0
      */
     public function create(array $data) {
-        return DBHelper::insert("teams", $data, ["%s", "%s", "%s", "%d", "%s", "%d", "%s", "%d", "%s"]);
+        return DBHelper::insert("teams", $data);
     }
     /**
      * Delete a team.
@@ -67,6 +127,7 @@ final class TeamRepository {
      */
     public function delete(int $team_id): bool {
         $team_id = absint($team_id);
+        DBHelper::update("teams", ["parent_id" => null], ["parent_id" => $team_id]);
         DBHelper::delete("team_members", ["team_id" => $team_id]);
         DBHelper::delete("project_teams", ["team_id" => $team_id]);
         return DBHelper::delete("teams", ["id" => $team_id]);

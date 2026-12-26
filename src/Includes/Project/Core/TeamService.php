@@ -83,12 +83,19 @@ final class TeamService {
         if (!in_array($status, ["active", "inactive"], true)) {
             return new WP_Error("projectpress_team_status_invalid", __("The team status is invalid.", "projectpress"));
         }
+        $parent_id = absint($input["parent_id"] ?? 0);
+        if ($parent_id > 0) {
+            if (!$this->repository->find($parent_id)) {
+                return new WP_Error("projectpress_team_parent_not_found", __("The parent team does not exist.", "projectpress"));
+            }
+        }
         $now = current_time("mysql", true);
         $id = $this->repository->create([
             "team_name" => $name,
             "team_slug" => sanitize_title($input["slug"] ?? $name),
             "team_description" => sanitize_textarea_field($input["description"] ?? ""),
             "owner_id" => absint($input["owner_id"] ?? get_current_user_id()),
+            "parent_id" => $parent_id > 0 ? $parent_id : null,
             "status" => $status,
             "created_by" => get_current_user_id(),
             "created_at" => $now,
@@ -129,11 +136,32 @@ final class TeamService {
         if ("" === $name) {
             return new WP_Error("projectpress_team_name_required", __("A team name is required.", "projectpress"));
         }
+        $parent_id = absint($input["parent_id"] ?? ($team["parent_id"] ?? 0));
+        if ($parent_id === $team_id) {
+            return new WP_Error("projectpress_team_parent_invalid", __("A team cannot be its own parent.", "projectpress"));
+        }
+        if ($parent_id > 0) {
+            $parent = $this->repository->find($parent_id);
+            if (!$parent) {
+                return new WP_Error("projectpress_team_parent_not_found", __("The parent team does not exist.", "projectpress"));
+            }
+            $ancestor_id = $parent_id;
+            $visited = [];
+            while ($ancestor_id > 0 && !isset($visited[$ancestor_id])) {
+                if ($ancestor_id === $team_id) {
+                    return new WP_Error("projectpress_team_parent_cycle", __("A team cannot be moved beneath one of its sub-teams.", "projectpress"));
+                }
+                $visited[$ancestor_id] = true;
+                $ancestor = $this->repository->find($ancestor_id);
+                $ancestor_id = absint($ancestor["parent_id"] ?? 0);
+            }
+        }
         $updated = $this->repository->update($team_id, [
             "team_name" => $name,
             "team_slug" => sanitize_title($input["slug"] ?? $name),
             "team_description" => sanitize_textarea_field($input["description"] ?? ""),
             "owner_id" => absint($input["owner_id"] ?? ($team["owner_id"] ?? get_current_user_id())),
+            "parent_id" => $parent_id > 0 ? $parent_id : null,
             "status" => sanitize_key($input["status"] ?? ($team["status"] ?? "active")),
             "updated_by" => get_current_user_id(),
             "updated_at" => current_time("mysql", true),
