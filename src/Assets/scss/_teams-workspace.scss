@@ -1,0 +1,156 @@
+.projectpress-admin .pp-teams-workspace {
+    --ppt-border: #d7e1ee;
+    --ppt-blue: #1461c2;
+    .pp-teams-layout {
+        display: grid;
+        grid-template-columns: minmax(215px, 260px) minmax(0, 1fr) minmax(210px, 250px);
+        gap: 1rem;
+        align-items: start;
+    }
+    .pp-teams-tree,
+    .pp-teams-detail,
+    .pp-teams-aside .card {
+        border: 1px solid var(--ppt-border);
+        border-radius: 0.8rem;
+        box-shadow: 0 3px 12px rgba(16, 42, 67, 0.04);
+    }
+    .pp-teams-tree {
+        min-height: 480px;
+    }
+    .pp-team-tree-node {
+        min-width: 0;
+    }
+    .pp-team-tree-line {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.3rem 0;
+    }
+    .pp-team-tree-link {
+        flex: 1;
+        min-width: 0;
+        color: #253e5d;
+        text-decoration: none;
+        font-size: 0.85rem;
+        padding: 0.45rem 0.3rem;
+        border-radius: 0.4rem;
+        overflow-wrap: anywhere;
+        &:hover,
+        &.active {
+            background: #e6f0ff;
+            color: #1259b2;
+        }
+    }
+    .pp-team-expand,
+    .pp-team-expand-spacer {
+        width: 20px;
+        flex: 0 0 20px;
+    }
+    .pp-team-expand {
+        background: transparent;
+        border: 0;
+        color: #315a8a;
+        cursor: pointer;
+    }
+    .pp-team-tree-children {
+        padding-left: 0.9rem;
+        border-left: 1px solid #dbe5f2;
+        margin-left: 0.6rem;
+    }
+    .pp-team-tree-children[hidden],
+    .pp-team-tree-node[hidden] {
+        display: none !important;
+    }
+    .pp-teams-detail {
+        min-height: 480px;
+        overflow: hidden;
+    }
+    .pp-teams-detail-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 1.25rem;
+        border-bottom: 1px solid var(--ppt-border);
+    }
+    .pp-teams-tabs {
+        display: flex;
+        overflow-x: auto;
+        gap: 0.25rem;
+        padding: 0.4rem 1rem 0;
+        border-bottom: 1px solid var(--ppt-border);
+    }
+    .pp-teams-tab {
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        padding: 0.7rem 0.8rem;
+        color: #4a5e79;
+        white-space: nowrap;
+        font-weight: 600;
+        cursor: pointer;
+        &.active {
+            color: var(--ppt-blue);
+            border-bottom-color: var(--ppt-blue);
+        }
+    }
+    .pp-teams-tab-panel {
+        padding: 1.25rem;
+    }
+    .pp-teams-tab-panel[hidden] {
+        display: none !important;
+    }
+    .pp-team-member-search {
+        max-width: 280px;
+    }
+    .pp-team-stat {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid #edf1f7;
+        font-size: 0.85rem;
+    }
+    .pp-team-child {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #edf1f7;
+        text-decoration: none;
+        font-weight: 600;
+        color: #23558f;
+    }
+    @media (max-width: 1200px) {
+        .pp-teams-layout {
+            grid-template-columns: 230px minmax(0, 1fr);
+        }
+        .pp-teams-aside {
+            grid-column: 1/-1;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        .pp-teams-aside .card {
+            margin-bottom: 0 !important;
+        }
+    }
+    @media (max-width: 767.98px) {
+        .pp-teams-layout {
+            grid-template-columns: 1fr;
+        }
+        .pp-teams-tree {
+            min-height: 0;
+        }
+        .pp-teams-detail {
+            min-height: 0;
+        }
+        .pp-teams-aside {
+            grid-template-columns: 1fr;
+        }
+        .pp-teams-tab-panel {
+            padding: 1rem;
+        }
+    }
+}
