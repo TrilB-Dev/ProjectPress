@@ -196,7 +196,7 @@ abstract class Manager {
             <div class="projectpress-app-content">
                 <?php Header::render(); ?>
                 <main class="projectpress-admin-main">
-                    <div class="container-fluid projectpress-shell px-lg-2 py-4">
+                    <div class="container-fluid projectpress-shell px-lg-3 py-4">
                         <section aria-labelledby="projectpress-page-title">
                             <!--<div class="projectpress-page-heading d-flex flex-wrap align-items-end justify-content-between gap-1 mb-1">
                                 <h1 class="h1 mb-0" id="projectpress-page-title"></h1>
