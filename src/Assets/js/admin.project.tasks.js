@@ -4,12 +4,90 @@
  * @since 1.0.0
  */
 (() => {
-/**
-	 * Repeat wizard task accordion items and update parent-task choices.
-	 * 
-	 * @param {HTMLElement} taskRepeater The task repeater container.
-	 * @since 1.0.0
-	 */
+	document.querySelectorAll('[data-pp-task-wizard]').forEach(modal => {
+		const form = modal.querySelector('[data-wizard-form]'),
+			steps = [...form.querySelectorAll('[data-step]')],
+			next = form.querySelector('[data-next]'),
+			prev = form.querySelector('[data-prev]'),
+			submit = form.querySelector('[data-submit]'),
+			error = form.querySelector('[data-error]');
+		let index = 0;
+		const show = () => {
+			steps.forEach((s, i) => s.hidden = i !== index);
+			prev.hidden = index === 0; next.hidden = index === steps.length - 1;
+			submit.hidden = index !== steps.length - 1;
+			modal.querySelector('[data-step-label]').textContent = `Step ${index + 1} of ${steps.length}`;
+			modal.querySelector('[data-progress]').style.width = `${(index + 1) / steps.length * 100}%`;
+			error.hidden = true;
+		};
+		const check = () => {
+			if (index === 0) {
+				const title = form.elements.namedItem('title');
+				if (!title.value.trim()) {
+					error.textContent = 'Please enter a task title.';
+					error.hidden = false;
+					title.focus();
+					return false;
+				}
+			}
+			if (index === 3) {
+				const start = form.elements.namedItem('start_date').value, due = form.elements.namedItem('due_date').value;
+				if (start && due && due < start) {
+					error.textContent = 'The due date cannot be before the start date.';
+					error.hidden = false;
+					return false;
+				}
+			}
+			return true;
+		};
+		const review = () => {
+			const dl = form.querySelector('[data-review]');
+			dl.replaceChildren();
+			const labels = { title: 'Title', description: 'Description', type: 'Type', priority: 'Priority', parent_id: 'Parent task', milestone_id: 'Milestone', label_id: 'Label', assignee_id: 'Assignee', team_id: 'Team', estimated_hours: 'Estimated hours', start_date: 'Start date', due_date: 'Due date', dependency_id: 'Blocked by' };
+			Object.entries(labels).forEach(([name, label]) => {
+				const el = form.elements.namedItem(name);
+				if (!el || !el.value) return;
+				const dt = document.createElement('dt'), dd = document.createElement('dd');
+				dt.className = 'col-sm-4';
+				dd.className = 'col-sm-8';
+				dt.textContent = label;
+				dd.textContent = el.tagName === 'SELECT' ? el.selectedOptions[0]?.textContent || el.value : el.value;
+				dl.append(dt, dd);
+			});
+		};
+		next.addEventListener('click', () => {
+			if (!check()) return;
+			index = Math.min(index + 1, steps.length - 1);
+			if (index === steps.length - 1) review();
+			show();
+		});
+		prev.addEventListener('click', () => {
+			index = Math.max(0, index - 1);
+			show();
+		});
+		form.addEventListener('submit', e => {
+			if (!check()) {
+				e.preventDefault();
+				return;
+			}
+			submit.disabled = true;
+			submit.textContent = 'Creating…';
+		});
+		modal.addEventListener('hidden.bs.modal', () => {
+			form.reset();
+			index = 0;
+			submit.disabled = false;
+			submit.textContent = 'Create Task';
+			show();
+		});
+		show();
+	});
+	/**
+		 * Repeat wizard task accordion items and update parent-task choices.
+		 * 
+		 * @param {HTMLElement} taskRepeater The task repeater container.
+		 * @since 1.0.0
+		 */
 	const taskRepeater = document.querySelector('[data-projectpress-task-repeater]');
 	if (taskRepeater) {
 		const firstParentSelect = taskRepeater.querySelector('[data-projectpress-task-parent]');

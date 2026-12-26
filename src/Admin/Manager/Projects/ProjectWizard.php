@@ -1369,6 +1369,8 @@ final class ProjectWizard {
 													<?php foreach ($milestones as $index => $milestone): ?>
 														<?php
 															$collapse_id = "wizard-existing-milestone-" . absint($milestone->get_id());
+															$start_date = $milestone->get_start_date();
+															$start_date = $start_date ? substr($start_date, 0, 10) : "";
 															$target_date = $milestone->get_target_date();
 															$target_date = $target_date ? substr($target_date, 0, 10) : "";
 														?>
@@ -1391,7 +1393,7 @@ final class ProjectWizard {
 															>
 																<div class="accordion-body">
 																	<div class="row g-3">
-																		<div class="col-md-8">
+																		<div class="col-md-12">
 																			<?php echo FormFieldHelper::label(
 																				$collapse_id . "-title",
 																				__("Milestone Title", "projectpress")
@@ -1407,16 +1409,31 @@ final class ProjectWizard {
 																				]
 																			); ?>
 																		</div>
-																		<div class="col-md-4">
+																		<div class="col-md-6">
 																			<?php echo FormFieldHelper::label(
-																				$collapse_id . "-date",
+																				$collapse_id . "-start",
+																				__("Start Date", "projectpress")
+																			); ?>
+																			<?php echo FormFieldHelper::input(
+																				"wizard_existing_milestones[" . absint($milestone->get_id()) . "][start_date]",
+																				$start_date,
+																				[
+																					"id" => $collapse_id . "-start",
+																					"type" => "date",
+																					"class" => "w-100"
+																				]
+																			); ?>
+																		</div>
+																		<div class="col-md-6">
+																			<?php echo FormFieldHelper::label(
+																				$collapse_id . "-target",
 																				__("Target Date", "projectpress")
 																			); ?>
 																			<?php echo FormFieldHelper::input(
 																				"wizard_existing_milestones[" . absint($milestone->get_id()) . "][target_date]",
 																				$target_date,
 																				[
-																					"id" => $collapse_id . "-date",
+																					"id" => $collapse_id . "-target",
 																					"type" => "date",
 																					"class" => "w-100"
 																				]
@@ -1494,7 +1511,7 @@ final class ProjectWizard {
 													>
 														<div class="accordion-body">
 															<div class="row g-3">
-																<div class="col-md-8">
+																<div class="col-md-12">
 																	<?php
 																		echo FormFieldHelper::label(
 																			"wizard-milestone-title-1",
@@ -1512,17 +1529,35 @@ final class ProjectWizard {
 																		);
 																	?>
 																</div>
-																<div class="col-md-4">
+																<div class="col-md-6">
 																	<?php
 																		echo FormFieldHelper::label(
-																			"wizard-milestone-date-1",
+																			"wizard-milestone-start-date-1",
+																			__("Start Date", "projectpress")
+																		);
+																		echo FormFieldHelper::input(
+																			"wizard_milestones[0][start_date]",
+																			"",
+																			[
+																				"id" => "wizard-milestone-start-date-1",
+																				"type" => "date",
+																				"class" => "w-100",
+																				"data-projectpress-field-key" => "start_date",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-md-6">
+																	<?php
+																		echo FormFieldHelper::label(
+																			"wizard-milestone-target-date-1",
 																			__("Target Date", "projectpress")
 																		);
 																		echo FormFieldHelper::input(
 																			"wizard_milestones[0][target_date]",
 																			"",
 																			[
-																				"id" => "wizard-milestone-date-1",
+																				"id" => "wizard-milestone-target-date-1",
 																				"type" => "date",
 																				"class" => "w-100",
 																				"data-projectpress-field-key" => "target_date",
@@ -1687,6 +1722,23 @@ final class ProjectWizard {
 																			); ?>
 																		</div>
 																		<div class="col-md-6">
+																		</div>
+																		<div class="col-md-6">
+																			<?php echo FormFieldHelper::label(
+																				$collapse_id . "-start",
+																				__("Start Date", "projectpress")
+																			); ?>
+																			<?php echo FormFieldHelper::input(
+																				"wizard_existing_tasks[" . absint($task->get_id()) . "][start_date]",
+																				$task->get_start_date() ? substr($task->get_start_date(), 0, 10) : "",
+																				[
+																					"id" => $collapse_id . "-start",
+																					"type" => "date",
+																					"class" => "w-100"
+																				]
+																			); ?>
+																		</div>
+																		<div class="col-md-6">
 																			<?php echo FormFieldHelper::label(
 																				$collapse_id . "-due",
 																				__("Due Date", "projectpress")
@@ -1841,6 +1893,24 @@ final class ProjectWizard {
 																				"class" => "w-100",
 																				"data-projectpress-field-key" => "assignee_id",
 																				"container" => "body",
+																			]
+																		);
+																	?>
+																</div>
+																<div class="col-md-6">
+																	<?php
+																		echo FormFieldHelper::label(
+																			"wizard-task-start-date-1",
+																			__("Start Date", "projectpress")
+																		);
+																		echo FormFieldHelper::input(
+																			"wizard_tasks[0][start_date]",
+																			"",
+																			[
+																				"id" => "wizard-task-start-date-1",
+																				"type" => "date",
+																				"class" => "w-100",
+																				"data-projectpress-field-key" => "start_date",
 																			]
 																		);
 																	?>
@@ -2714,6 +2784,7 @@ final class ProjectWizard {
                         "title" => sanitize_text_field(wp_unslash((string) ($milestone_row["title"] ?? ""))),
                         "description" => sanitize_textarea_field(wp_unslash((string) ($milestone_row["description"] ?? ""))),
                         "status" => $milestone->get_status(),
+                        "start_date" => sanitize_text_field(wp_unslash((string) ($milestone_row["start_date"] ?? ""))),
                         "target_date" => sanitize_text_field(wp_unslash((string) ($milestone_row["target_date"] ?? ""))),
                     ]);
                     if (is_wp_error($milestone_result)) {
@@ -2747,6 +2818,7 @@ final class ProjectWizard {
                         "title" => $title,
                         "description" => sanitize_textarea_field(wp_unslash((string) ($milestone_row["description"] ?? ""))),
                         "status" => $default_milestone_status,
+                        "start_date" => sanitize_text_field(wp_unslash((string) ($milestone_row["start_date"] ?? ""))),
                         "target_date" => sanitize_text_field(wp_unslash((string) ($milestone_row["target_date"] ?? ""))),
                     ]);
                     if (is_wp_error($milestone_result)) {
@@ -2779,6 +2851,7 @@ final class ProjectWizard {
                         "status" => $task->get_status(),
                         "priority" => $task->get_priority(),
                         "assignee_id" => absint($task_row["assignee_id"] ?? 0),
+                        "start_date" => sanitize_text_field(wp_unslash((string) ($task_row["start_date"] ?? ""))),
                         "due_date" => sanitize_text_field(wp_unslash((string) ($task_row["due_date"] ?? ""))),
                         "milestone_id" => absint($task_row["milestone_id"] ?? 0),
                         "parent_task_id" => absint($task_row["parent_task_id"] ?? 0),
@@ -2827,6 +2900,7 @@ final class ProjectWizard {
                         "status" => sanitize_key((string) (Settings::get_group(Settings::WORK, [])["default_task_status"] ?? "todo")),
                         "priority" => sanitize_key((string) (Settings::get_group(Settings::WORK, [])["default_task_priority"] ?? "normal")),
                         "assignee_id" => absint($task_row["assignee_id"] ?? 0),
+                        "start_date" => sanitize_text_field(wp_unslash((string) ($task_row["start_date"] ?? ""))),
                         "due_date" => sanitize_text_field(wp_unslash((string) ($task_row["due_date"] ?? ""))),
                         "milestone_id" => $milestone_id,
                         "parent_task_id" => $parent_task_id,

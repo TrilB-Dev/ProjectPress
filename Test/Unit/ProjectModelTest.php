@@ -156,6 +156,16 @@ final class ProjectModelTest extends TestCase {
         $this->assertStringContainsString('projectpress-project-tasks-table', $tasks_source);
     }
 
+    public function testTaskWizardIsIntegratedWithFormFieldHelper(): void {
+        $wizard_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/TaskWizard.php');
+        $tasks_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Tasks.php');
+        $manager_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/ProjectManager.php');
+        $this->assertStringContainsString('FormFieldHelper', $wizard_source);
+        $this->assertStringContainsString('projectpress_task_wizard_create', $wizard_source);
+        $this->assertStringContainsString('TaskWizard', $tasks_source);
+        $this->assertStringContainsString('projectpress_task_wizard_create', $manager_source);
+    }
+
     public function testProjectMilestoneListUsesDataTablesHelper(): void {
         $milestones_source = file_get_contents(dirname(__DIR__, 2) . '/src/Admin/Manager/Projects/Milestones.php');
         $this->assertStringContainsString('DataTablesHelper::table', $milestones_source);

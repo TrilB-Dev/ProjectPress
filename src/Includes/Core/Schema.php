@@ -487,6 +487,7 @@ final class Schema {
                 "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
                 "PRIMARY KEY (id),\n" .
                 "KEY project_status (project_id,status),\n" .
+                "KEY start_date (start_date),\n" .
                 "KEY target_date (target_date)\n" .
                 ") {$charset};";
         });

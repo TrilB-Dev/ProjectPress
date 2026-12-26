@@ -153,7 +153,10 @@ final class Planning {
 									return new \WP_Error("projectpress_planning_milestone_not_found", __("Milestone not found.", "projectpress"));
 								}
 								$service = new MilestoneService($repository, \ProjectPress\Includes\Project\ProjectManager::get_instance()->repository(), $permissions);
-								$result = $service->update($milestone, ["target_date" => $start]);
+								$result = $service->update($milestone, [
+									"start_date" => $start,
+									"target_date" => $end,
+								]);
 								return is_wp_error($result) ? $result : true;
 							}
 							return new \WP_Error("projectpress_planning_not_editable", __("This planning item is not editable.", "projectpress"));

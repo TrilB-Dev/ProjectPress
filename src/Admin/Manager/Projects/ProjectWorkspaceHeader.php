@@ -165,10 +165,15 @@ final class ProjectWorkspaceHeader {
                     </div>
                 <?php endforeach; ?>
                 <div class="pp-project-header-actions">
-                    <a class="pp-project-header-nav-link" href="<?php echo esc_url($url('tasks') . '#task-title'); ?>">
+                    <button
+                        type="button"
+                        class="pp-project-header-nav-link"
+                        data-bs-toggle="modal"
+                        data-bs-target="#projectpress-task-wizard-<?php echo esc_attr((string) $id); ?>"
+                    >
                         <?php echo FAHelper::icon('plus', ['class' => 'pp-project-header-nav-icon']); ?>
                         <?php esc_html_e('New Task', 'projectpress'); ?>
-                    </a>
+                    </button>
                     <a class="pp-project-header-nav-link" href="<?php echo esc_url($url('milestones') . '#milestone-title'); ?>">
                         <?php echo FAHelper::icon('plus', ['class' => 'pp-project-header-nav-icon']); ?>
                         <?php esc_html_e('New Milestone', 'projectpress'); ?>

@@ -166,6 +166,7 @@ final class ProjectManager extends Manager {
 	 * @since 1.0.0
 	 */
 	private Tasks $tasks;
+	private TaskWizard $task_wizard;
 
 	/**
 	 * @var Milestones
@@ -390,6 +391,7 @@ final class ProjectManager extends Manager {
 		 * @since 1.0.0
 		 */
 		$this->tasks = new Tasks($this->projects, $permissions);
+		$this->task_wizard = new TaskWizard($this->projects, $permissions);
 		/**
 		 * Initialize the milestones manager
 		 * 
@@ -500,6 +502,7 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_workspace_project_team_assign", [$this->members, "handle_assign"]);
 		add_action("admin_post_projectpress_workspace_project_team_remove", [$this->members, "handle_remove"]);
 		add_action("admin_post_projectpress_workspace_task_save", [$this->tasks, "handle_save"]);
+		add_action("admin_post_projectpress_task_wizard_create", [$this->task_wizard, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_task_delete", [$this->tasks, "handle_delete"]);
 		add_action("wp_ajax_projectpress_kanban_move", [$this->tasks, "handle_kanban_move"]);
 		add_action("admin_post_projectpress_workspace_requirement_save", [$this->requirements, "handle_save"]);
@@ -766,6 +769,7 @@ final class ProjectManager extends Manager {
 			],
 		);
 		$this->render_tab($tab);
+		(new TaskWizard($this->projects))->render($this->project);
 		echo "</div>";
 		$this->footer();
 	}

@@ -1,0 +1,59 @@
+.projectpress-admin .pp-task-wizard,
+.pp-task-wizard {
+    .modal-content {
+        border: 1px solid #d7e1ee;
+        border-radius: 0.9rem;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(16, 42, 67, 0.18);
+    }
+    .modal-header {
+        background: #f5f8fd;
+        border-bottom: 1px solid #d7e1ee;
+        padding: 1.25rem 1.5rem;
+    }
+    .modal-body {
+        padding: 1.5rem;
+        min-height: 280px;
+    }
+    .modal-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #d7e1ee;
+    }
+    .progress-bar {
+        background: linear-gradient(90deg, #0cb3e8, #1461c2);
+    }
+    [data-step][hidden],
+    [hidden] {
+        display: none !important;
+    }
+    [data-review] {
+        dt,
+        dd {
+            padding-block: 0.4rem;
+            border-bottom: 1px solid #edf1f7;
+            overflow-wrap: anywhere;
+        }
+        dt {
+            color: #5b6d87;
+        }
+    }
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 650;
+        color: #243b5a;
+    }
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #1461c2;
+        box-shadow: 0 0 0 0.2rem rgba(20, 97, 194, 0.13);
+    }
+    @media (max-width: 575.98px) {
+        .modal-body {
+            padding: 1rem;
+        }
+        .modal-header,
+        .modal-footer {
+            padding: 1rem;
+        }
+    }
+}

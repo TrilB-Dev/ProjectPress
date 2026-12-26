@@ -206,6 +206,19 @@ final class Tasks {
 						<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
 						<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
 					</label>
+					<div class="d-flex align-items-center gap-2 ms-auto">
+						<?php if ($can_edit): ?>
+							<button
+								type="button"
+								class="btn btn-primary"
+								data-bs-toggle="modal"
+								data-bs-target="#projectpress-task-wizard-<?php echo esc_attr((string) $project->get_id()); ?>"
+							>
+								<i class="fa-solid fa-plus me-1" aria-hidden="true"></i>
+								<?php esc_html_e("New Task", "projectpress"); ?>
+							</button>
+						<?php endif; ?>
+					</div>
 				</div>
 
 				<div class="ppw-panel" data-ppw-panel="list">
@@ -366,6 +379,7 @@ final class Tasks {
 			</div>
 		</section>
 		<?php
+		(new TaskWizard())->render($project);
 	}
 
 	/**
