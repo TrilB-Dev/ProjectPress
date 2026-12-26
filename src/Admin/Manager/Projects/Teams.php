@@ -900,7 +900,9 @@ final class Teams {
 							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e("Close", "projectpress"); ?>"></button>
 						</div>
 						<div class="modal-body">
-							<p data-team-delete-message><?php esc_html_e("Are you sure you want to delete this team?", "projectpress"); ?></p>
+							<p data-team-delete-message>
+								<?php esc_html_e("Are you sure you want to delete this team?", "projectpress"); ?>
+							</p>
 							<?php echo FormFieldHelper::input("action", "projectpress_team_delete", ["type" => "hidden"]); ?>
 							<?php echo FormFieldHelper::input("team_id", "0", ["type" => "hidden", "attributes" => ["data-team-id" => ""]]); ?>
 							<?php wp_nonce_field("projectpress_team_delete"); ?>
