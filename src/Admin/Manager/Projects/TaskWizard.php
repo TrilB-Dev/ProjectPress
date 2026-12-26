@@ -207,7 +207,9 @@ final class TaskWizard {
 					<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>" data-wizard-form novalidate>
 						<div class="modal-header">
 							<div>
-								<h2 class="modal-title fs-5"><?php esc_html_e("Create Task", "projectpress"); ?></h2>
+								<h2 class="modal-title fs-5">
+									<?php esc_html_e("Create Task", "projectpress"); ?>
+								</h2>
 								<small class="text-secondary" data-step-label><?php esc_html_e("Step 1 of 4", "projectpress"); ?></small>
 							</div>
 							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e("Close", "projectpress"); ?>"></button>
@@ -272,12 +274,14 @@ final class TaskWizard {
 											$modal_id . "-status", 
 											__("Status", "projectpress")
 										); ?>
-										<?php echo FormFieldHelper::select(
-											"status", 
-											$status_choices, 
-											"todo", 
+										<?php echo FormFieldHelper::bootstrap_select(
+											"status",
 											[
-												"id" => $modal_id . "-status"
+												"id" => $modal_id . "-status",
+												"data" => $status_choices,
+												"selected" => "todo",
+												"width" => "100%",
+												"container" => "body",
 											]
 										); ?>
 									</div>
@@ -286,18 +290,19 @@ final class TaskWizard {
 											$modal_id . "-priority", 
 											__("Priority", "projectpress")
 										); ?>
-										<?php echo FormFieldHelper::select(
-											"priority", 
-											$priority_choices, 
-											"normal", 
+										<?php echo FormFieldHelper::bootstrap_select(
+											"priority",
 											[
-												"id" => $modal_id . "-priority"
+												"id" => $modal_id . "-priority",
+												"data" => $priority_choices,
+												"selected" => "normal",
+												"width" => "100%",
+												"container" => "body",
 											]
 										); ?>
 									</div>
 								</div>
 							</section>
-
 							<section data-step="1" hidden>
 								<h3 class="h6 mb-3">
 									<?php esc_html_e("Organisation", "projectpress"); ?>
@@ -334,7 +339,6 @@ final class TaskWizard {
 									]
 								); ?>
 							</section>
-
 							<section data-step="2" hidden>
 								<h3 class="h6 mb-3">
 									<?php esc_html_e("Assignment", "projectpress"); ?>
@@ -354,7 +358,6 @@ final class TaskWizard {
 									]
 								); ?>
 							</section>
-
 							<section data-step="3" hidden>
 								<h3 class="h6 mb-3">
 									<?php esc_html_e("Scheduling", "projectpress"); ?>
@@ -413,20 +416,18 @@ final class TaskWizard {
 									]
 								); ?>
 							</section>
-
 							<div class="alert alert-danger mt-3 mb-0" role="alert" data-error hidden></div>
 						</div>
 						<div class="modal-footer justify-content-between">
-							<button type="button" class="btn btn-outline-secondary" data-prev hidden><?php esc_html_e("Back", "projectpress"); ?></button>
-							<div class="ms-auto d-flex gap-2">
-								<?php echo FormFieldHelper::button(
-									__("Cancel", "projectpress"),
-									[
-										"type" => "button",
-										"class" => "btn btn-outline-secondary",
-										"data-bs-dismiss" => "modal"
-									]
-								); ?>
+							<?php echo FormFieldHelper::button(
+								__("Cancel", "projectpress"),
+								[
+									"type" => "button",
+									"class" => "btn btn-outline-secondary",
+									"data-bs-dismiss" => "modal"
+								]
+							); ?>
+							<div class="d-flex gap-2">
 								<?php echo FormFieldHelper::button(
 									__("Back", "projectpress"),
 									 [

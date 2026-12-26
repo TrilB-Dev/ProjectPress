@@ -6,12 +6,23 @@
 (() => {
 	document.querySelectorAll('[data-pp-task-wizard]').forEach(modal => {
 		const form = modal.querySelector('[data-wizard-form]'),
-			steps = [...form.querySelectorAll('[data-step]')],
+			steps = [...form.querySelectorAll('[data-step]')].filter(step => step.hasAttribute('data-step')),
 			next = form.querySelector('[data-next]'),
 			prev = form.querySelector('[data-prev]'),
 			submit = form.querySelector('[data-submit]'),
 			error = form.querySelector('[data-error]');
 		let index = 0;
+		const refreshBootstrapSelects = (scope) => {
+			if (!window.Selectpicker) {
+				return;
+			}
+			scope.querySelectorAll('select.selectpicker').forEach((select) => {
+				const picker = window.Selectpicker.getInstance(select);
+				if (picker) {
+					picker.refresh();
+				}
+			});
+		};
 		const show = () => {
 			steps.forEach((s, i) => s.hidden = i !== index);
 			prev.hidden = index === 0; next.hidden = index === steps.length - 1;
@@ -19,6 +30,7 @@
 			modal.querySelector('[data-step-label]').textContent = `Step ${index + 1} of ${steps.length}`;
 			modal.querySelector('[data-progress]').style.width = `${(index + 1) / steps.length * 100}%`;
 			error.hidden = true;
+			refreshBootstrapSelects(modal);
 		};
 		const check = () => {
 			if (index === 0) {
@@ -113,8 +125,12 @@
 			: [];
 
 		const refreshSelect = (select) => {
-			if (window.jQuery && window.jQuery(select).hasClass('selectpicker')) {
-				window.jQuery(select).selectpicker('refresh');
+			if (!window.Selectpicker) {
+				return;
+			}
+			const picker = window.Selectpicker.getInstance(select);
+			if (picker) {
+				picker.refresh();
 			}
 		};
 

@@ -224,6 +224,7 @@ final class Schema {
                 "team_slug varchar(191) NOT NULL,\n" .
                 "team_description longtext DEFAULT NULL,\n" .
                 "owner_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "parent_id bigint(20) unsigned DEFAULT NULL,\n" .
                 "status varchar(32) NOT NULL DEFAULT 'active',\n" .
                 "created_by bigint(20) unsigned DEFAULT NULL,\n" .
                 "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
