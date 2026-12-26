@@ -112,44 +112,166 @@ final class Teams {
         ?>
         <section class="pp-teams-workspace" data-pp-teams>
             <div class="pp-teams-heading d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-                <div><h2 class="h4 mb-1"><?php esc_html_e('Teams','projectpress'); ?></h2><p class="text-secondary mb-0"><?php esc_html_e('Manage project teams, sub-teams and member roles.','projectpress'); ?></p></div>
+                <div>
+					<h2 class="h4 mb-1">
+						<?php esc_html_e('Teams','projectpress'); ?>
+					</h2>
+					<p class="text-secondary mb-0">
+						<?php esc_html_e('Manage project teams, sub-teams and member roles.','projectpress'); ?>
+					</p>
+				</div>
                 <div class="d-flex gap-2 flex-wrap">
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-expand-all><?php esc_html_e('Expand All','projectpress'); ?></button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-collapse-all><?php esc_html_e('Collapse All','projectpress'); ?></button>
-                    <?php if ($can_manage): ?><button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#pp-project-create-team"><?php esc_html_e('+ New Team','projectpress'); ?></button><?php endif; ?>
+                    <?php if ($can_manage): ?>
+						<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#pp-project-create-team">
+							<?php esc_html_e('+ New Team','projectpress'); ?>
+						</button>
+					<?php endif; ?>
                 </div>
             </div>
             <div class="pp-teams-layout">
-                <aside class="pp-teams-tree card"><div class="card-body"><h3 class="h6"><?php esc_html_e('Teams','projectpress'); ?></h3><label class="visually-hidden" for="pp-team-search"><?php esc_html_e('Search teams','projectpress'); ?></label><input id="pp-team-search" class="form-control form-control-sm mb-3" data-tree-search placeholder="Search teams…">
-                    <div class="pp-teams-tree-items">
-                    <?php foreach ($children[0] ?? [] as $root) $this->render_workspace_tree_node($root, $teams, $children, $selected, $base, []); ?>
-                    <?php if (!$teams): ?><p class="text-secondary small"><?php esc_html_e('No teams assigned to this project.','projectpress'); ?></p><?php endif; ?>
-                    </div>
-                </div></aside>
+                <aside class="pp-teams-tree card p-1">
+					<div class="card-body p-3">
+						<h3 class="h6">
+							<?php esc_html_e('Teams','projectpress'); ?>
+						</h3>
+						<label class="visually-hidden" for="pp-team-search">
+							<?php esc_html_e('Search teams','projectpress'); ?>
+						</label>
+						<input id="pp-team-search" class="form-control form-control-sm mb-3" data-tree-search placeholder="Search teams…">
+						<div class="pp-teams-tree-items">
+							<?php foreach ($children[0] ?? [] as $root) $this->render_workspace_tree_node($root, $teams, $children, $selected, $base, []); ?>
+								<?php if (!$teams): ?>
+									<p class="text-secondary small">
+										<?php esc_html_e('No teams assigned to this project.','projectpress'); ?>
+									</p>
+								<?php endif; ?>
+						</div>
+                	</div>
+				</aside>
                 <main class="pp-teams-detail card">
                     <?php if ($team): ?>
-                        <div class="pp-teams-detail-head"><div><h3 class="h5 mb-1"><?php echo esc_html((string)$team['team_name']); ?></h3><p class="small text-secondary mb-0"><?php echo esc_html((string)($team['team_description'] ?? '')); ?></p></div><div class="d-flex gap-2 align-items-center flex-wrap"><span class="badge text-bg-light"><?php echo esc_html((string)count($members)); ?> members</span><span class="badge text-bg-light"><?php echo esc_html((string)count($child_ids)); ?> sub-teams</span></div></div>
+                        <div class="pp-teams-detail-head">
+							<div>
+								<h3 class="h5 mb-1">
+									<?php echo esc_html((string)$team['team_name']); ?>
+								</h3>
+								<p class="small text-secondary mb-0">
+									<?php echo esc_html((string)($team['team_description'] ?? '')); ?>
+								</p>
+							</div>
+							<div class="d-flex gap-2 align-items-center flex-wrap">
+								<span class="badge text-bg-light"><?php echo esc_html((string)count($members)); ?> members</span>
+								<span class="badge text-bg-light"><?php echo esc_html((string)count($child_ids)); ?> sub-teams</span>
+							</div>
+						</div>
                         <div class="pp-teams-tabs" role="tablist" aria-label="Team details">
-                            <?php foreach (['members'=>'Members','subteams'=>'Sub-teams','details'=>'Details','workload'=>'Workload','permissions'=>'Permissions'] as $slug=>$label): ?><button type="button" role="tab" aria-selected="<?php echo $slug==='members'?'true':'false'; ?>" class="pp-teams-tab <?php echo $slug==='members'?'active':''; ?>" data-team-tab="<?php echo esc_attr($slug); ?>"><?php echo esc_html($label); ?></button><?php endforeach; ?>
+                            <?php foreach (['members'=>'Members','subteams'=>'Sub-teams','details'=>'Details','workload'=>'Workload','permissions'=>'Permissions'] as $slug=>$label): ?>
+								<button type="button" role="tab" aria-selected="<?php echo $slug==='members'?'true':'false'; ?>" class="pp-teams-tab <?php echo $slug==='members'?'active':''; ?>" data-team-tab="<?php echo esc_attr($slug); ?>">
+									<?php echo esc_html($label); ?>
+								</button>
+							<?php endforeach; ?>
                         </div>
-                        <div class="pp-teams-tab-panel" data-team-panel="members"><div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><input class="form-control form-control-sm pp-team-member-search" data-member-search placeholder="Search members…"><span class="text-secondary small"><?php echo esc_html((string)count($members)); ?> direct members</span></div><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Member</th><th>Role</th><th>Status</th></tr></thead><tbody>
-                            <?php foreach ($members as $member): $user=get_user_by('id',(int)$member['user_id']); if (!$user) continue; ?><tr data-member-row><td><div class="d-flex align-items-center gap-2"><?php echo get_avatar($user->ID,32); ?><div><strong><?php echo esc_html($user->display_name); ?></strong><small class="d-block text-secondary"><?php echo esc_html($user->user_email); ?></small></div></div></td><td><span class="badge text-bg-light"><?php echo esc_html($this->humanise((string)($member['member_role'] ?? 'member'))); ?></span></td><td><?php echo esc_html($this->humanise((string)($member['member_status'] ?? 'active'))); ?></td></tr><?php endforeach; ?>
-                            </tbody></table></div><?php if (!$members): ?><p class="text-secondary"><?php esc_html_e('No direct members.','projectpress'); ?></p><?php endif; ?></div>
-                        <div class="pp-teams-tab-panel" data-team-panel="subteams" hidden><h4 class="h6">Sub-teams</h4><?php foreach ($child_ids as $child): ?><a class="pp-team-child" href="<?php echo esc_url(add_query_arg('team_id',$child,$base)); ?>"><?php echo esc_html((string)$teams[$child]['team_name']); ?> <span aria-hidden="true">›</span></a><?php endforeach; ?><?php if (!$child_ids): ?><p class="text-secondary">No sub-teams.</p><?php endif; ?></div>
+                        <div class="pp-teams-tab-panel" data-team-panel="members">
+							<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
+								<input class="form-control form-control-sm pp-team-member-search" data-member-search placeholder="Search members…">
+								<span class="text-secondary small"><?php echo esc_html((string)count($members)); ?> direct members</span>
+							</div>
+							<div class="table-responsive">
+								<table class="table table-hover align-middle">
+									<thead>
+										<tr>
+											<th>Member</th>
+											<th>Role</th>
+											<th>Status</th>
+										</tr>
+									</thead>
+									<tbody>
+										<?php foreach ($members as $member): 
+											$user=get_user_by('id',(int)$member['user_id']); 
+											if (!$user) continue; ?>
+											<tr data-member-row>
+												<td>
+													<div class="d-flex align-items-center gap-2">
+														<?php echo get_avatar($user->ID,32); ?>
+														<div>
+															<strong><?php echo esc_html($user->display_name); ?></strong>
+															<small class="d-block text-secondary"><?php echo esc_html($user->user_email); ?></small>
+														</div>
+													</div>
+												</td>
+												<td>
+													<span class="badge text-bg-light"><?php echo esc_html($this->humanise((string)($member['member_role'] ?? 'member'))); ?></span>
+												</td>
+												<td>
+													<?php echo esc_html($this->humanise((string)($member['member_status'] ?? 'active'))); ?>
+												</td>
+											</tr>
+										<?php endforeach; ?>
+                            		</tbody>
+								</table>
+							</div>
+							<?php if (!$members): ?>
+								<p class="text-secondary">
+									<?php esc_html_e('No direct members.','projectpress'); ?>
+								</p>
+							<?php endif; ?>
+						</div>
+                        <div class="pp-teams-tab-panel" data-team-panel="subteams" hidden>
+							<h4 class="h6">Sub-teams</h4>
+							<?php foreach ($child_ids as $child): ?>
+								<a class="pp-team-child" href="<?php echo esc_url(add_query_arg('team_id',$child,$base)); ?>"><?php echo esc_html((string)$teams[$child]['team_name']); ?> <span aria-hidden="true">›</span></a><?php endforeach; ?><?php if (!$child_ids): ?><p class="text-secondary">No sub-teams.</p><?php endif; ?></div>
                         <div class="pp-teams-tab-panel" data-team-panel="details" hidden><dl class="row"><dt class="col-sm-4">Team name</dt><dd class="col-sm-8"><?php echo esc_html((string)$team['team_name']); ?></dd><dt class="col-sm-4">Team owner</dt><dd class="col-sm-8"><?php echo $owner ? esc_html($owner->display_name) : 'Unassigned'; ?></dd><dt class="col-sm-4">Status</dt><dd class="col-sm-8"><?php echo esc_html($this->humanise((string)($team['status'] ?? 'active'))); ?></dd></dl></div>
                         <div class="pp-teams-tab-panel" data-team-panel="workload" hidden><div class="alert alert-info mb-0">Task allocation and workload will appear once the existing task assignments are connected. No estimates are assumed.</div></div>
                         <div class="pp-teams-tab-panel" data-team-panel="permissions" hidden><div class="alert alert-info mb-0">Team permissions are enforced by ProjectPress services. Configure membership through existing team management actions.</div></div>
                     <?php else: ?><div class="card-body text-secondary">Select a team to view its members and sub-teams.</div><?php endif; ?>
                 </main>
-                <aside class="pp-teams-aside"><div class="card card-body mb-3"><h3 class="h6">Team Overview</h3><div class="pp-team-stat"><span>Direct members</span><strong><?php echo count($members); ?></strong></div><div class="pp-team-stat"><span>Sub-teams</span><strong><?php echo count($child_ids); ?></strong></div><div class="pp-team-stat"><span>Team owner</span><strong><?php echo $owner ? esc_html($owner->display_name) : '—'; ?></strong></div></div><div class="card card-body"><h3 class="h6">Sub-teams</h3><?php foreach ($child_ids as $child): ?><a class="pp-team-child" href="<?php echo esc_url(add_query_arg('team_id',$child,$base)); ?>"><?php echo esc_html((string)$teams[$child]['team_name']); ?> <span>›</span></a><?php endforeach; ?><?php if (!$child_ids): ?><p class="small text-secondary mb-0">No sub-teams yet.</p><?php endif; ?></div></aside>
-            </div>
+                <aside class="pp-teams-aside">
+					<div class="card card-body mb-3">
+						<h3 class="h6">Team Overview</h3>
+						<div class="pp-team-stat">
+							<span>Direct members</span>
+							<strong><?php echo count($members); ?></strong>
+						</div>
+						<div class="pp-team-stat">
+							<span>Sub-teams</span>
+							<strong><?php echo count($child_ids); ?></strong>
+						</div>
+						<div class="pp-team-stat">
+							<span>Team owner</span>
+							<strong><?php echo $owner ? esc_html($owner->display_name) : '—'; ?></strong>
+						</div>
+					</div>
+					<div class="card card-body">
+						<h3 class="h6">Sub-teams</h3>
+						<?php foreach ($child_ids as $child): ?>
+							<a class="pp-team-child" href="<?php echo esc_url(add_query_arg('team_id',$child,$base)); ?>">
+								<?php echo esc_html((string)$teams[$child]['team_name']); ?> <span>›</span>
+							</a>
+						<?php endforeach; ?>
+						<?php if (!$child_ids): ?>
+							<p class="small text-secondary mb-0">No sub-teams yet.</p>
+						<?php endif; ?>
+					</div>
+				</aside>
+	</div>
         </section>
         <?php if ($can_manage): ?>
         <div class="modal fade" id="pp-project-create-team" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><div class="modal-header"><h2 class="modal-title fs-5">Create and Assign Team</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><input type="hidden" name="action" value="projectpress_workspace_project_team_create"><input type="hidden" name="project_id" value="<?php echo esc_attr((string)$project_id); ?>"><?php wp_nonce_field('projectpress_workspace_project_team_create'); ?><label class="form-label">Team name</label><input class="form-control mb-3" name="name" required maxlength="200"><label class="form-label">Description</label><textarea class="form-control mb-3" name="description" rows="3"></textarea><label class="form-label">Parent team</label><select class="form-select" name="parent_id"><option value="0">None (root team)</option><?php foreach ($teams as $tid=>$candidate): ?><option value="<?php echo esc_attr((string)$tid); ?>" <?php selected($tid,$selected); ?>><?php echo esc_html((string)$candidate['team_name']); ?></option><?php endforeach; ?></select></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Create Team</button></div></form></div></div></div>
         <?php endif; ?>
         <?php
     }
-
+	/**
+	 * Render a workspace tree node.
+	 * 
+	 * @param int $id The ID of the current team node.
+	 * @param array $teams The array of all teams.
+	 * @param array $children The array mapping parent IDs to their child team IDs.
+	 * @param int $selected The ID of the currently selected team.
+	 * @param string $base The base URL for team links.
+	 * @param array $visited The array of visited team IDs to prevent recursion.
+	 */
     private function render_workspace_tree_node(int $id,array $teams,array $children,int $selected,string $base,array $visited): void {
         if (isset($visited[$id]) || !isset($teams[$id])) return;
         $visited[$id]=true;
@@ -158,12 +280,11 @@ final class Teams {
         echo '<div class="pp-team-tree-line">';
         if ($kids) echo '<button type="button" class="pp-team-expand" data-team-expand aria-expanded="true" aria-label="Toggle sub-teams">▾</button>';
         else echo '<span class="pp-team-expand-spacer"></span>';
-        echo '<a class="pp-team-tree-link'.($selected===$id?' active':'').'" href="'.esc_url(add_query_arg('team_id',$id,$base)).'">'.esc_html((string)$teams[$id]['team_name']).'</a>';
+        echo '<a class="pp-team-tree-link p-1'.($selected===$id?' active':'').'" href="'.esc_url(add_query_arg('team_id',$id,$base)).'">'.esc_html((string)$teams[$id]['team_name']).'</a>';
         echo '<span class="badge text-bg-light">'.esc_html((string)count($this->teams->members($id))).'</span></div>';
         if ($kids) { echo '<div class="pp-team-tree-children" data-team-children>'; foreach ($kids as $child) $this->render_workspace_tree_node($child,$teams,$children,$selected,$base,$visited); echo '</div>'; }
         echo '</div>';
     }
-
 	/**
 	 * Handle a team assignment request.
 	 *
@@ -293,7 +414,6 @@ final class Teams {
 		wp_safe_redirect($url);
 		exit();
 	}
-
     /**
      * Renders the teams management interface.
      *
