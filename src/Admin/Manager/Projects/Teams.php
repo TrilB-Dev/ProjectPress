@@ -550,16 +550,16 @@ final class Teams {
         if (!$team_id) $this->redirect($project_id, new WP_Error('team_create_failed', __('Team creation returned no ID.', 'projectpress')));
         $assignment = $this->service->assign_project($team_id, $project_id, 'contributor');
         if (is_wp_error($assignment) || $assignment === false) {
-            $this->redirect($project_id, new WP_Error('team_assignment_failed', __('Team created, but project assignment failed. Review the team before retrying.', 'projectpress')));
+            $this->redirect($project_id, new WP_Error('team_assignment_failed', __('Team created, but project assignment failed. Review the team before retrying.', 'projectpress')), $team_id);
         }
         $members_to_add = array_values(array_unique(array_merge($member_ids, [$manager_id])));
         foreach ($members_to_add as $uid) {
             $added = $this->service->add_member($team_id, $uid, $uid === $manager_id ? 'manager' : 'member', 'active');
             if (is_wp_error($added) || $added === false) {
-                $this->redirect($project_id, new WP_Error('team_members_partial', __('Team created, but some members could not be added. Review the team membership.', 'projectpress')));
+                $this->redirect($project_id, new WP_Error('team_members_partial', __('Team created, but some members could not be added. Review the team membership.', 'projectpress')), $team_id);
             }
         }
-        $this->redirect($project_id, true);
+        $this->redirect($project_id, true, $team_id);
     }
 
     /** Update a team using the existing TeamService API. */
@@ -605,7 +605,7 @@ final class Teams {
             'status' => (string) ($team['status'] ?? 'active'),
         ]);
         if (is_wp_error($updated)) {
-            $this->redirect($project_id, $updated);
+            $this->redirect($project_id, $updated, $team_id);
         }
 
         $target_ids = array_values(array_unique(array_merge($member_ids, [$manager_id])));
@@ -614,7 +614,7 @@ final class Teams {
             if ($member_id && !in_array($member_id, $target_ids, true)) {
                 $removed = $this->service->remove_member($team_id, $member_id);
                 if (is_wp_error($removed)) {
-                    $this->redirect($project_id, $removed);
+                    $this->redirect($project_id, $removed, $team_id);
                 }
             }
         }
@@ -629,10 +629,10 @@ final class Teams {
                 $this->redirect($project_id, new WP_Error(
                     'team_members_partial',
                     __('Team updated, but some members could not be saved. Review the team membership.', 'projectpress')
-                ));
+                ), $team_id);
             }
         }
-        $this->redirect($project_id, true);
+        $this->redirect($project_id, true, $team_id);
     }
 
 	/**
@@ -664,7 +664,7 @@ final class Teams {
 	 * @return void
 	 * @since 1.0.0
 	 */
-	private function redirect(int $project_id, $result): void {
+	private function redirect(int $project_id, $result, int $team_id = 0): void {
 		$url = add_query_arg(
 			[
 				"page" => "projectpress",
@@ -675,6 +675,9 @@ final class Teams {
 			],
 			admin_url("admin.php"),
 		);
+		if ($team_id > 0) {
+			$url = add_query_arg("team_id", absint($team_id), $url);
+		}
 		$url = is_wp_error($result)
 			? add_query_arg("project_error", rawurlencode($result->get_error_message()), $url)
 			: add_query_arg("project_saved", "1", $url);
