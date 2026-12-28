@@ -28,9 +28,32 @@ final class TeamWizard {
      */
     public static function render(int $project_id, array $parents, array $managers, array $users, array $options = []): void {
         if ($project_id < 1 || empty($options['can_create'])) return;
-        $id = 'pp-team-wizard-' . $project_id;
+        $team = is_array($options['team'] ?? null) ? $options['team'] : null;
+        $editing = null !== $team;
+        $team_id = $editing ? absint($team['id'] ?? 0) : 0;
+        $id = $editing
+            ? 'pp-team-wizard-edit-' . $team_id
+            : 'pp-team-wizard-' . $project_id;
         $parents = [0 => __('No Parent Team', 'projectpress')] + $parents;
         $managers = ['' => __('Select a manager', 'projectpress')] + $managers;
+        $selected_manager = $editing
+            ? absint($team['owner_id'] ?? 0)
+            : absint($options['selected_manager'] ?? 0);
+        $selected_parent = $editing ? absint($team['parent_id'] ?? 0) : 0;
+        $team_member_ids = array_values(array_unique(array_filter(array_map(
+            'absint',
+            (array) ($options['member_ids'] ?? [])
+        ))));
+        $action = $editing
+            ? 'projectpress_team_wizard_update'
+            : 'projectpress_team_wizard_create';
+        $nonce_action = $editing
+            ? 'projectpress_team_wizard_update_' . $project_id . '_' . $team_id
+            : 'projectpress_team_wizard_create_' . $project_id;
+        $heading = $editing ? __('Manage Team', 'projectpress') : __('Create Team Wizard', 'projectpress');
+        $intro = $editing
+            ? __('Update the team details and membership.', 'projectpress')
+            : __('Set up a team, then select its members.', 'projectpress');
         ?>
         <div class="modal fade pp-team-wizard" id="<?php echo esc_attr($id); ?>" tabindex="-1" aria-labelledby="<?php echo esc_attr($id . '-heading'); ?>" aria-hidden="true" data-pp-team-wizard>
             <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
@@ -39,10 +62,10 @@ final class TeamWizard {
                         <div class="modal-header">
                             <div>
                                 <h2 class="modal-title fs-5" id="<?php echo esc_attr($id . '-heading'); ?>">
-                                    <?php esc_html_e('Create Team Wizard', 'projectpress'); ?>
+                                    <?php echo esc_html($heading); ?>
                                 </h2>
                                 <p class="small text-secondary mb-0">
-                                    <?php esc_html_e('Set up a team, then select its members.', 'projectpress'); ?>
+                                    <?php echo esc_html($intro); ?>
                                 </p>
                             </div>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -52,9 +75,12 @@ final class TeamWizard {
                             <span data-step-indicator="1">2. <?php esc_html_e('Team Members', 'projectpress'); ?></span>
                         </div>
                         <div class="modal-body">
-                            <?php echo FormFieldHelper::input('action', 'projectpress_team_wizard_create', ['type' => 'hidden']); ?>
+                            <?php echo FormFieldHelper::input('action', $action, ['type' => 'hidden']); ?>
                             <?php echo FormFieldHelper::input('project_id', (string)$project_id, ['type' => 'hidden']); ?>
-                            <?php wp_nonce_field('projectpress_team_wizard_create_' . $project_id); ?>
+                            <?php if ($editing): ?>
+                                <?php echo FormFieldHelper::input('team_id', (string)$team_id, ['type' => 'hidden']); ?>
+                            <?php endif; ?>
+                            <?php wp_nonce_field($nonce_action); ?>
                             <section data-wizard-step="0">
                                 <div class="row g-4">
                                     <div class="col-md-3">
@@ -73,7 +99,7 @@ final class TeamWizard {
                                                 ); ?> <span class="text-danger">*</span>
                                                 <?php echo FormFieldHelper::text_input(
                                                     'name', 
-                                                    '', 
+                                                    $editing ? (string) ($team['team_name'] ?? '') : '',
                                                     [
                                                         'id' => $id.'-name',
                                                         'required' => true,
@@ -92,7 +118,7 @@ final class TeamWizard {
                                                     [
                                                         'id' => $id.'-parent',
                                                         'data' => $parents,
-                                                        'selected' => '0',
+                                                        'selected' => (string) $selected_parent,
                                                         'live_search' => true,
                                                         'width' => '100%',
                                                         'container' => 'body'
@@ -106,7 +132,7 @@ final class TeamWizard {
                                                 ); ?>
                                                 <?php echo FormFieldHelper::textarea(
                                                     'description', 
-                                                    '', 
+                                                    $editing ? (string) ($team['team_description'] ?? '') : '',
                                                     [
                                                         'id' => $id.'-description',
                                                         'rows' => 5,
@@ -125,7 +151,7 @@ final class TeamWizard {
                                                     [
                                                         'id' => $id.'-manager',
                                                         'data' => $managers,
-                                                        'selected' => (string)($options['selected_manager'] ?? ''),
+                                                        'selected' => (string) $selected_manager,
                                                         'live_search' => true,
                                                         'width' => '100%',
                                                         'container' => 'body',
@@ -190,7 +216,7 @@ final class TeamWizard {
                                             ?>
                                                 <div class="col-12 col-lg-6" data-user-item data-user-name="<?php echo esc_attr(strtolower($name.' '.$email)); ?>" data-user-roles="<?php echo esc_attr('|'.implode('|',array_map('strval',$user_roles)).'|'); ?>">
                                                     <label class="pp-team-user-card">
-                                                        <input type="checkbox" class="form-check-input" name="member_ids[]" value="<?php echo esc_attr((string)$uid); ?>" data-member-checkbox>
+                                                        <input type="checkbox" class="form-check-input" name="member_ids[]" value="<?php echo esc_attr((string)$uid); ?>" data-member-checkbox <?php checked($editing && in_array($uid, $team_member_ids, true)); ?>>
                                                         <span class="pp-team-user-avatar">
                                                             <?php echo get_avatar($uid,42); ?>
                                                         </span>
@@ -248,7 +274,7 @@ final class TeamWizard {
                             );
                             ?>
                             <?php echo FormFieldHelper::button(
-                                __('Create Team', 'projectpress'),
+                                $editing ? __('Update Team', 'projectpress') : __('Create Team', 'projectpress'),
                                 [
                                     'type' => 'submit',
                                     'class' => 'btn btn-primary',

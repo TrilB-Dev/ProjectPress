@@ -317,6 +317,10 @@ final class Teams {
 					<div class="card card-body mb-3">
 						<h3 class="h6"><?php esc_html_e('Team Overview','projectpress'); ?></h3>
 						<div class="pp-team-stat">
+							<span><?php esc_html_e('Team leader','projectpress'); ?></span>
+							<strong><?php echo $owner ? esc_html($owner->display_name) : '—'; ?></strong>
+						</div>
+						<div class="pp-team-stat">
 							<span><?php esc_html_e('Members','projectpress'); ?></span>
 							<strong><?php echo count($members); ?></strong>
 						</div>
@@ -330,23 +334,25 @@ final class Teams {
 							<span><?php esc_html_e('Sub-teams','projectpress'); ?></span>
 							<strong><?php echo count($child_ids); ?></strong>
 						</div>
-						<div class="pp-team-stat">
-							<span><?php esc_html_e('Team leader','projectpress'); ?></span>
-							<strong><?php echo $owner ? esc_html($owner->display_name) : '—'; ?></strong>
+					</div>
+					<?php if ($can_manage): ?>
+						<div class="card card-body">
+							<h3 class="h6"><?php esc_html_e('Manage Teams','projectpress'); ?></h3>
+							<?php if ($team): ?>
+								<?php echo FormFieldHelper::button(
+									esc_html__('Manage Team', 'projectpress'),
+									[
+										'type' => 'button',
+										'class' => 'btn btn-primary',
+										'data-bs-toggle' => 'modal',
+										'data-bs-target' => '#pp-team-wizard-edit-' . absint($selected),
+									]
+								); ?>
+							<?php else: ?>
+								<span class="text-secondary small"><?php esc_html_e('Select a team to manage.', 'projectpress'); ?></span>
+							<?php endif; ?>
 						</div>
-					</div>
-					<div class="card card-body">
-						<h3 class="h6">Sub-teams</h3>
-						<?php foreach ($child_ids as $child): ?>
-							<a class="pp-team-child" href="<?php echo esc_url(add_query_arg('team_id',$child,$base)); ?>">
-								<span><?php echo esc_html((string)$teams[$child]['team_name']); ?></span>
-								<?php echo FAHelper::icon('chevron-right', ['size' => 'xs', 'aria_hidden' => true]); ?>
-							</a>
-						<?php endforeach; ?>
-						<?php if (!$child_ids): ?>
-							<p class="small text-secondary mb-0">No sub-teams yet.</p>
-						<?php endif; ?>
-					</div>
+					<?php endif; ?>
 				</aside>
 			</div>
         </section>
@@ -370,6 +376,17 @@ final class Teams {
                     'roles'=>(array)$wp_user->roles, 'teams'=>array_values(array_unique($team_memberships[$uid] ?? []))];
             }
             TeamWizard::render($project_id, $parent_options, $manager_options, $user_cards, ['can_create'=>true]);
+            if ($team) {
+                $team_member_ids = [];
+                foreach ($members as $member) {
+                    $team_member_ids[] = absint($member['user_id'] ?? 0);
+                }
+                TeamWizard::render($project_id, $parent_options, $manager_options, $user_cards, [
+                    'can_create' => true,
+                    'team' => $team,
+                    'member_ids' => $team_member_ids,
+                ]);
+            }
         }
         ?>
         <?php endif; ?>
@@ -540,6 +557,79 @@ final class Teams {
             $added = $this->service->add_member($team_id, $uid, $uid === $manager_id ? 'manager' : 'member', 'active');
             if (is_wp_error($added) || $added === false) {
                 $this->redirect($project_id, new WP_Error('team_members_partial', __('Team created, but some members could not be added. Review the team membership.', 'projectpress')));
+            }
+        }
+        $this->redirect($project_id, true);
+    }
+
+    /** Update a team using the existing TeamService API. */
+    public function handle_team_wizard_update(): void {
+        $project_id = isset($_POST['project_id']) ? absint(wp_unslash($_POST['project_id'])) : 0;
+        $team_id = isset($_POST['team_id']) ? absint(wp_unslash($_POST['team_id'])) : 0;
+        check_admin_referer('projectpress_team_wizard_update_' . $project_id . '_' . $team_id);
+        $project = $this->projects->find($project_id);
+        if (!$project || !$this->can_manage($project)) {
+            $this->redirect($project_id, new WP_Error('team_forbidden', __('You cannot manage teams for this project.', 'projectpress')));
+        }
+        $team = $this->teams->find($team_id);
+        $assignment_ids = array_map(
+            'intval',
+            array_column($this->teams->for_project($project_id), 'team_id')
+        );
+        if (!$team || !in_array($team_id, $assignment_ids, true)) {
+            $this->redirect($project_id, new WP_Error('team_not_found', __('The team is not assigned to this project.', 'projectpress')));
+        }
+
+        $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
+        $description = sanitize_textarea_field(wp_unslash($_POST['description'] ?? ''));
+        $parent_id = absint(wp_unslash($_POST['parent_id'] ?? 0));
+        $manager_id = absint(wp_unslash($_POST['manager_id'] ?? 0));
+        $raw_members = isset($_POST['member_ids']) && is_array($_POST['member_ids']) ? wp_unslash($_POST['member_ids']) : [];
+        $member_ids = array_values(array_unique(array_filter(array_map('absint', $raw_members))));
+        if ('' === $name) {
+            $this->redirect($project_id, new WP_Error('team_name_required', __('A team name is required.', 'projectpress')));
+        }
+        if (!$manager_id || !get_user_by('id', $manager_id)) {
+            $this->redirect($project_id, new WP_Error('team_manager_invalid', __('Select a valid team manager.', 'projectpress')));
+        }
+        if ($parent_id && !in_array($parent_id, $assignment_ids, true)) {
+            $this->redirect($project_id, new WP_Error('team_parent_invalid', __('The parent team is not assigned to this project.', 'projectpress')));
+        }
+
+        $updated = $this->service->update($team_id, [
+            'name' => $name,
+            'slug' => (string) ($team['team_slug'] ?? ''),
+            'description' => $description,
+            'owner_id' => $manager_id,
+            'parent_id' => $parent_id,
+            'status' => (string) ($team['status'] ?? 'active'),
+        ]);
+        if (is_wp_error($updated)) {
+            $this->redirect($project_id, $updated);
+        }
+
+        $target_ids = array_values(array_unique(array_merge($member_ids, [$manager_id])));
+        foreach ($this->teams->members($team_id) as $member) {
+            $member_id = absint($member['user_id'] ?? 0);
+            if ($member_id && !in_array($member_id, $target_ids, true)) {
+                $removed = $this->service->remove_member($team_id, $member_id);
+                if (is_wp_error($removed)) {
+                    $this->redirect($project_id, $removed);
+                }
+            }
+        }
+        foreach ($target_ids as $member_id) {
+            $saved = $this->service->add_member(
+                $team_id,
+                $member_id,
+                $member_id === $manager_id ? 'manager' : 'member',
+                'active'
+            );
+            if (is_wp_error($saved) || false === $saved) {
+                $this->redirect($project_id, new WP_Error(
+                    'team_members_partial',
+                    __('Team updated, but some members could not be saved. Review the team membership.', 'projectpress')
+                ));
             }
         }
         $this->redirect($project_id, true);

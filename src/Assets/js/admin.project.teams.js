@@ -73,6 +73,7 @@
 			submit = modal.querySelector('[data-wizard-submit]'),
 			error = modal.querySelector('[data-wizard-error]'),
 			checks = [...modal.querySelectorAll('[data-member-checkbox]')];
+		submit.dataset.defaultText = submit.textContent.trim();
 		let step = 0;
 		const render = () => {
 			steps.forEach((s, i) => s.hidden = i !== step);
@@ -132,13 +133,13 @@
 				return;
 			}
 			submit.disabled = true;
-			submit.textContent = 'Creating…';
+			submit.textContent = submit.dataset.defaultText === 'Update Team' ? 'Updating…' : 'Creating…';
 		});
 		modal.addEventListener('hidden.bs.modal', () => {
 			form.reset();
 			step = 0;
 			submit.disabled = false;
-			submit.textContent = 'Create Team';
+			submit.textContent = submit.dataset.defaultText || 'Create Team';
 			render();
 			count();
 		});

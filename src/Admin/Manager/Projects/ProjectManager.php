@@ -502,6 +502,7 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_workspace_project_team_assign", [$this->members, "handle_assign"]);
 		add_action("admin_post_projectpress_workspace_project_team_create", [$this->members, "handle_project_team_create"]);
         add_action("admin_post_projectpress_team_wizard_create", [$this->members, "handle_team_wizard_create"]);
+        add_action("admin_post_projectpress_team_wizard_update", [$this->members, "handle_team_wizard_update"]);
 		add_action("admin_post_projectpress_workspace_project_team_remove", [$this->members, "handle_remove"]);
 		add_action("admin_post_projectpress_workspace_task_save", [$this->tasks, "handle_save"]);
 		add_action("admin_post_projectpress_task_wizard_create", [$this->task_wizard, "handle_save"]);
