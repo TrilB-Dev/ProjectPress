@@ -109,6 +109,7 @@ final class Teams {
         $child_ids = $children[$selected] ?? [];
         $owner = $team ? get_user_by('id', (int)($team['owner_id'] ?? 0)) : false;
         $base = add_query_arg(['page'=>'projectpress','group'=>'project-manager','tab'=>'projects','id'=>$project_id,'p'=>'members'], admin_url('admin.php'));
+        $team_wizard_id = 'pp-team-wizard-' . absint($project_id);
         ?>
         <section class="pp-teams-workspace" data-pp-teams>
             <div class="pp-teams-heading d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
@@ -144,7 +145,7 @@ final class Teams {
 								'type' => 'button',
 								'class' => 'btn btn-primary',
 								'data-bs-toggle' => 'modal',
-								'data-bs-target' => '#'.esc_attr($id),
+								'data-bs-target' => '#' . $team_wizard_id,
 							]
 						); ?>
 					<?php endif; ?>
