@@ -51,12 +51,6 @@
 				if (query && match) setExpanded(node, true);
 			});
 		});
-		root.querySelector("[data-member-search]")?.addEventListener("input", (event) => {
-			const query = event.target.value.trim().toLocaleLowerCase();
-			root.querySelectorAll("[data-member-row]").forEach((row) => {
-				row.hidden = !!query && !row.textContent.toLocaleLowerCase().includes(query);
-			});
-		});
 	});
 	/**
 	 * Team wizard functionality

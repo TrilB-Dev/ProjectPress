@@ -196,42 +196,44 @@ final class Teams {
                         </div>
                         <div class="pp-teams-tab-panel" data-team-panel="members">
 							<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
-								<input class="form-control form-control-sm pp-team-member-search" data-member-search placeholder="Search members…">
 								<span class="text-secondary small"><?php echo esc_html((string)count($members)); ?> direct members</span>
 							</div>
 							<div class="table-responsive">
-								<table class="table table-hover align-middle">
-									<thead>
-										<tr>
-											<th>Member</th>
-											<th>Role</th>
-											<th>Status</th>
-										</tr>
-									</thead>
-									<tbody>
-										<?php foreach ($members as $member): 
-											$user=get_user_by('id',(int)$member['user_id']); 
-											if (!$user) continue; ?>
-											<tr data-member-row>
-												<td>
-													<div class="d-flex align-items-center gap-2">
-														<?php echo get_avatar($user->ID,32); ?>
-														<div>
-															<strong><?php echo esc_html($user->display_name); ?></strong>
-															<small class="d-block text-secondary"><?php echo esc_html($user->user_email); ?></small>
-														</div>
-													</div>
-												</td>
-												<td>
-													<span class="badge text-bg-light"><?php echo esc_html($this->humanise((string)($member['member_role'] ?? 'member'))); ?></span>
-												</td>
-												<td>
-													<?php echo esc_html($this->humanise((string)($member['member_status'] ?? 'active'))); ?>
-												</td>
-											</tr>
-										<?php endforeach; ?>
-                            		</tbody>
-								</table>
+								<?php
+								$member_rows = [];
+								foreach ($members as $member) {
+									$user = get_user_by('id', (int) ($member['user_id'] ?? 0));
+									if (!$user) {
+										continue;
+									}
+									$member_rows[] = [
+										'member' =>
+											'<div class="d-flex align-items-center gap-2">' .
+											get_avatar($user->ID, 32) .
+											'<div><strong>' . esc_html($user->display_name) . '</strong>' .
+											'<small class="d-block text-secondary">' . esc_html($user->user_email) . '</small></div></div>',
+										'role' =>
+											'<span class="badge text-bg-light">' .
+											esc_html($this->humanise((string) ($member['member_role'] ?? 'member'))) .
+											'</span>',
+										'status' => esc_html($this->humanise((string) ($member['member_status'] ?? 'active'))),
+									];
+								}
+								echo DataTablesHelper::table(
+									'projectpress-team-' . absint($selected) . '-members-table',
+									[
+										['field' => 'member', 'title' => __('Member', 'projectpress'), 'escape' => false, 'defaultContent' => ''],
+										['field' => 'role', 'title' => __('Role', 'projectpress'), 'escape' => false, 'defaultContent' => ''],
+										['field' => 'status', 'title' => __('Status', 'projectpress'), 'defaultContent' => ''],
+									],
+									$member_rows,
+									[
+										'class' => 'table table-hover align-middle mb-0',
+										'pageLength' => 25,
+										'responsive' => true,
+									]
+								);
+								?>
 							</div>
 							<?php if (!$members): ?>
 								<p class="text-secondary">
