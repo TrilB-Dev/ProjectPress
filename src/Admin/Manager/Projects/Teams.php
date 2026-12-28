@@ -240,7 +240,8 @@ final class Teams {
 							<h4 class="h6">Sub-teams</h4>
 							<?php foreach ($child_ids as $child): ?>
 								<a class="pp-team-child" href="<?php echo esc_url(add_query_arg('team_id',$child,$base)); ?>">
-									<?php echo esc_html((string)$teams[$child]['team_name']); ?> <span aria-hidden="true">›</span>
+									<span><?php echo esc_html((string)$teams[$child]['team_name']); ?></span>
+									<?php echo FAHelper::icon('chevron-right', ['size' => 'xs', 'aria_hidden' => true]); ?>
 								</a>
 							<?php endforeach; ?>
 							<?php if (!$child_ids): ?>
@@ -305,7 +306,8 @@ final class Teams {
 						<h3 class="h6">Sub-teams</h3>
 						<?php foreach ($child_ids as $child): ?>
 							<a class="pp-team-child" href="<?php echo esc_url(add_query_arg('team_id',$child,$base)); ?>">
-								<?php echo esc_html((string)$teams[$child]['team_name']); ?> <span>›</span>
+								<span><?php echo esc_html((string)$teams[$child]['team_name']); ?></span>
+								<?php echo FAHelper::icon('chevron-right', ['size' => 'xs', 'aria_hidden' => true]); ?>
 							</a>
 						<?php endforeach; ?>
 						<?php if (!$child_ids): ?>
@@ -357,7 +359,7 @@ final class Teams {
         echo '<div class="pp-team-tree-node" data-team-tree-node>';
         echo '<div class="pp-team-tree-line">';
         if ($kids) {
-			echo '<button type="button" class="pp-team-expand" data-team-expand aria-expanded="true" aria-label="Toggle sub-teams">'.FAHelper::icon('chevron-down', ['size' => 'xs']).'</button>';
+        	echo '<button type="button" class="pp-team-expand" data-team-expand aria-expanded="true" aria-label="Toggle sub-teams">'.FAHelper::icon('chevron-down', ['size' => 'xs', 'aria_hidden' => true]).'</button>';
 		}
         else {
             echo '<span class="pp-team-expand-spacer"></span>';

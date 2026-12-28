@@ -18,7 +18,13 @@
 			const children = node.querySelector(":scope > [data-team-children]");
 			if (button && children) {
 				button.setAttribute("aria-expanded", String(expanded));
-				button.textContent = expanded ? "▾" : "▸";
+				const icon = button.querySelector("i");
+				if (icon) {
+					icon.className = expanded
+						? "fa-solid fa-chevron-down fa-xs"
+						: "fa-solid fa-chevron-right fa-xs";
+					icon.setAttribute("aria-hidden", "true");
+				}
 				children.hidden = !expanded;
 			}
 		};
