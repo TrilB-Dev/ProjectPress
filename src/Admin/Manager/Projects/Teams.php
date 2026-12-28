@@ -357,7 +357,7 @@ final class Teams {
         echo '<div class="pp-team-tree-node" data-team-tree-node>';
         echo '<div class="pp-team-tree-line">';
         if ($kids) {
-			echo '<button type="button" class="pp-team-expand" data-team-expand aria-expanded="true" aria-label="Toggle sub-teams">'.FAHelper::icon('chevron-down').'</button>';
+			echo '<button type="button" class="pp-team-expand" data-team-expand aria-expanded="true" aria-label="Toggle sub-teams">'.FAHelper::icon('chevron-down', ['size' => 'xs']).'</button>';
 		}
         else {
             echo '<span class="pp-team-expand-spacer"></span>';
