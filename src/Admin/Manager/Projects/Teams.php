@@ -515,7 +515,12 @@ final class Teams {
 				: new WP_Error("projectpress_team_create_failed", __("The team could not be created.", "projectpress")),
 		);
 	}
-    /** Save two-step team wizard using the existing TeamService API. */
+    /**
+     * Save two-step team wizard using the existing TeamService API.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function handle_team_wizard_create(): void {
         $project_id = isset($_POST['project_id']) ? absint(wp_unslash($_POST['project_id'])) : 0;
         check_admin_referer('projectpress_team_wizard_create_' . $project_id);
@@ -562,7 +567,12 @@ final class Teams {
         $this->redirect($project_id, true, $team_id);
     }
 
-    /** Update a team using the existing TeamService API. */
+    /**
+     * Update a team using the existing TeamService API.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function handle_team_wizard_update(): void {
         $project_id = isset($_POST['project_id']) ? absint(wp_unslash($_POST['project_id'])) : 0;
         $team_id = isset($_POST['team_id']) ? absint(wp_unslash($_POST['team_id'])) : 0;
