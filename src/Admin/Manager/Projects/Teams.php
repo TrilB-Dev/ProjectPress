@@ -320,6 +320,12 @@ final class Teams {
 							<span><?php esc_html_e('Members','projectpress'); ?></span>
 							<strong><?php echo count($members); ?></strong>
 						</div>
+						<?php if ($parent_team): ?>
+							<div class="pp-team-stat">
+								<span><?php esc_html_e('Parent team','projectpress'); ?></span>
+								<strong><?php echo esc_html((string) $parent_team['team_name']); ?></strong>
+							</div>
+						<?php endif; ?>
 						<div class="pp-team-stat">
 							<span><?php esc_html_e('Sub-teams','projectpress'); ?></span>
 							<strong><?php echo count($child_ids); ?></strong>
@@ -328,12 +334,6 @@ final class Teams {
 							<span><?php esc_html_e('Team leader','projectpress'); ?></span>
 							<strong><?php echo $owner ? esc_html($owner->display_name) : '—'; ?></strong>
 						</div>
-						<?php if ($parent_team): ?>
-							<div class="pp-team-stat">
-								<span><?php esc_html_e('Parent team','projectpress'); ?></span>
-								<strong><?php echo esc_html((string) $parent_team['team_name']); ?></strong>
-							</div>
-						<?php endif; ?>
 					</div>
 					<div class="card card-body">
 						<h3 class="h6">Sub-teams</h3>
