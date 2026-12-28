@@ -188,9 +188,17 @@ final class Teams {
 							</div>
 						</div>
                         <div class="pp-teams-tabs" role="tablist" aria-label="Team details">
-                            <?php foreach (['members'=>'Members','subteams'=>'Sub-teams','details'=>'Details','workload'=>'Workload','permissions'=>'Permissions'] as $slug=>$label): ?>
+						    <?php foreach ([
+								'members' => ['label' => 'Members', 'icon' => 'users'],
+								'details' => ['label' => 'Details', 'icon' => 'circle-info'],
+								'workload' => ['label' => 'Workload', 'icon' => 'gauge-high'],
+								'permissions' => ['label' => 'Permissions', 'icon' => 'lock'],
+							] as $slug => $tab): ?>
 								<button type="button" role="tab" aria-selected="<?php echo $slug==='members'?'true':'false'; ?>" class="pp-teams-tab <?php echo $slug==='members'?'active':''; ?>" data-team-tab="<?php echo esc_attr($slug); ?>">
-									<?php echo esc_html($label); ?>
+									<span class="d-inline-flex align-items-center gap-2">
+										<?php echo FAHelper::icon($tab['icon'], ['size' => 'sm', 'aria_hidden' => true]); ?>
+										<span><?php echo esc_html__($tab['label'], 'projectpress'); ?></span>
+									</span>
 								</button>
 							<?php endforeach; ?>
                         </div>
@@ -235,18 +243,6 @@ final class Teams {
 								);
 								?>
 							</div>
-						</div>
-                        <div class="pp-teams-tab-panel" data-team-panel="subteams" hidden>
-							<h4 class="h6">Sub-teams</h4>
-							<?php foreach ($child_ids as $child): ?>
-								<a class="pp-team-child" href="<?php echo esc_url(add_query_arg('team_id',$child,$base)); ?>">
-									<span><?php echo esc_html((string)$teams[$child]['team_name']); ?></span>
-									<?php echo FAHelper::icon('chevron-right', ['size' => 'xs', 'aria_hidden' => true]); ?>
-								</a>
-							<?php endforeach; ?>
-							<?php if (!$child_ids): ?>
-								<p class="text-secondary"><?php esc_html_e('No sub-teams.','projectpress'); ?></p>
-							<?php endif; ?>
 						</div>
                         <div class="pp-teams-tab-panel" data-team-panel="details" hidden>
 							<dl class="row">
