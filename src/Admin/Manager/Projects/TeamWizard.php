@@ -32,9 +32,6 @@ final class TeamWizard {
         $parents = [0 => __('No Parent Team', 'projectpress')] + $parents;
         $managers = ['' => __('Select a manager', 'projectpress')] + $managers;
         ?>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#<?php echo esc_attr($id); ?>">
-            <?php esc_html_e('+ New Team', 'projectpress'); ?>
-        </button>
         <div class="modal fade pp-team-wizard" id="<?php echo esc_attr($id); ?>" tabindex="-1" aria-labelledby="<?php echo esc_attr($id . '-heading'); ?>" aria-hidden="true" data-pp-team-wizard>
             <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">

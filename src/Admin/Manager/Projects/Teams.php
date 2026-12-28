@@ -121,12 +121,32 @@ final class Teams {
 					</p>
 				</div>
                 <div class="d-flex gap-2 flex-wrap">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" data-expand-all><?php esc_html_e('Expand All','projectpress'); ?></button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" data-collapse-all><?php esc_html_e('Collapse All','projectpress'); ?></button>
+					<?php echo FormFieldHelper::button(
+						esc_html__('Expand All', 'projectpress'),
+						[
+							'type' => 'button',
+							'class' => 'btn btn-outline-secondary btn-sm',
+							'data-expand-all' => true,
+						]
+					); ?>
+					<?php echo FormFieldHelper::button(
+						esc_html__('Collapse All', 'projectpress'),
+						[
+							'type' => 'button',
+							'class' => 'btn btn-outline-secondary btn-sm',
+							'data-collapse-all' => true,
+						]
+					); ?>
                     <?php if ($can_manage): ?>
-						<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#pp-team-wizard-<?php echo esc_attr((string)$project_id); ?>">
-							<?php esc_html_e('+ New Team','projectpress'); ?>
-						</button>
+						<?php echo FormFieldHelper::button(
+							esc_html__('+ New Team', 'projectpress'),
+							[
+								'type' => 'button',
+								'class' => 'btn btn-primary',
+								'data-bs-toggle' => 'modal',
+								'data-bs-target' => '#'.esc_attr($id),
+							]
+						); ?>
 					<?php endif; ?>
                 </div>
             </div>
