@@ -124,7 +124,7 @@ final class Teams {
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-expand-all><?php esc_html_e('Expand All','projectpress'); ?></button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-collapse-all><?php esc_html_e('Collapse All','projectpress'); ?></button>
                     <?php if ($can_manage): ?>
-						<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#pp-project-create-team">
+						<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#pp-team-wizard-<?php echo esc_attr((string)$project_id); ?>">
 							<?php esc_html_e('+ New Team','projectpress'); ?>
 						</button>
 					<?php endif; ?>
@@ -221,25 +221,65 @@ final class Teams {
                         <div class="pp-teams-tab-panel" data-team-panel="subteams" hidden>
 							<h4 class="h6">Sub-teams</h4>
 							<?php foreach ($child_ids as $child): ?>
-								<a class="pp-team-child" href="<?php echo esc_url(add_query_arg('team_id',$child,$base)); ?>"><?php echo esc_html((string)$teams[$child]['team_name']); ?> <span aria-hidden="true">›</span></a><?php endforeach; ?><?php if (!$child_ids): ?><p class="text-secondary">No sub-teams.</p><?php endif; ?></div>
-                        <div class="pp-teams-tab-panel" data-team-panel="details" hidden><dl class="row"><dt class="col-sm-4">Team name</dt><dd class="col-sm-8"><?php echo esc_html((string)$team['team_name']); ?></dd><dt class="col-sm-4">Team owner</dt><dd class="col-sm-8"><?php echo $owner ? esc_html($owner->display_name) : 'Unassigned'; ?></dd><dt class="col-sm-4">Status</dt><dd class="col-sm-8"><?php echo esc_html($this->humanise((string)($team['status'] ?? 'active'))); ?></dd></dl></div>
-                        <div class="pp-teams-tab-panel" data-team-panel="workload" hidden><div class="alert alert-info mb-0">Task allocation and workload will appear once the existing task assignments are connected. No estimates are assumed.</div></div>
-                        <div class="pp-teams-tab-panel" data-team-panel="permissions" hidden><div class="alert alert-info mb-0">Team permissions are enforced by ProjectPress services. Configure membership through existing team management actions.</div></div>
-                    <?php else: ?><div class="card-body text-secondary">Select a team to view its members and sub-teams.</div><?php endif; ?>
+								<a class="pp-team-child" href="<?php echo esc_url(add_query_arg('team_id',$child,$base)); ?>">
+									<?php echo esc_html((string)$teams[$child]['team_name']); ?> <span aria-hidden="true">›</span>
+								</a>
+							<?php endforeach; ?>
+							<?php if (!$child_ids): ?>
+								<p class="text-secondary"><?php esc_html_e('No sub-teams.','projectpress'); ?></p>
+							<?php endif; ?>
+						</div>
+                        <div class="pp-teams-tab-panel" data-team-panel="details" hidden>
+							<dl class="row">
+								<dt class="col-sm-4">
+									<?php esc_html_e('Team name','projectpress'); ?>
+								</dt>
+								<dd class="col-sm-8">
+									<?php echo esc_html((string)$team['team_name']); ?>
+								</dd>
+								<dt class="col-sm-4">
+									<?php esc_html_e('Team owner','projectpress'); ?>
+								</dt>
+								<dd class="col-sm-8">
+									<?php echo $owner ? esc_html($owner->display_name) : 'Unassigned'; ?>
+								</dd>
+								<dt class="col-sm-4">
+									<?php esc_html_e('Status','projectpress'); ?>
+								</dt>
+								<dd class="col-sm-8">
+									<?php echo esc_html($this->humanise((string)($team['status'] ?? 'active'))); ?>
+								</dd>
+							</dl>
+						</div>
+                        <div class="pp-teams-tab-panel" data-team-panel="workload" hidden>
+							<div class="alert alert-info mb-0">
+								<?php esc_html_e('Task allocation and workload will appear once the existing task assignments are connected. No estimates are assumed.','projectpress'); ?>
+							</div>
+						</div>
+                        <div class="pp-teams-tab-panel" data-team-panel="permissions" hidden>
+							<div class="alert alert-info mb-0">
+								<?php esc_html_e('Team permissions are enforced by ProjectPress services. Configure membership through existing team management actions.','projectpress'); ?>
+							</div>
+						</div>
+                    <?php else: ?>
+						<div class="card-body text-secondary">
+							<?php esc_html_e('Select a team to view its members and sub-teams.','projectpress'); ?>
+						</div>
+					<?php endif; ?>
                 </main>
                 <aside class="pp-teams-aside">
 					<div class="card card-body mb-3">
-						<h3 class="h6">Team Overview</h3>
+						<h3 class="h6"><?php esc_html_e('Team Overview','projectpress'); ?></h3>
 						<div class="pp-team-stat">
-							<span>Direct members</span>
+							<span><?php esc_html_e('Direct members','projectpress'); ?></span>
 							<strong><?php echo count($members); ?></strong>
 						</div>
 						<div class="pp-team-stat">
-							<span>Sub-teams</span>
+							<span><?php esc_html_e('Sub-teams','projectpress'); ?></span>
 							<strong><?php echo count($child_ids); ?></strong>
 						</div>
 						<div class="pp-team-stat">
-							<span>Team owner</span>
+							<span><?php esc_html_e('Team owner','projectpress'); ?></span>
 							<strong><?php echo $owner ? esc_html($owner->display_name) : '—'; ?></strong>
 						</div>
 					</div>
@@ -255,10 +295,30 @@ final class Teams {
 						<?php endif; ?>
 					</div>
 				</aside>
-	</div>
+			</div>
         </section>
         <?php if ($can_manage): ?>
-        <div class="modal fade" id="pp-project-create-team" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><div class="modal-header"><h2 class="modal-title fs-5">Create and Assign Team</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><input type="hidden" name="action" value="projectpress_workspace_project_team_create"><input type="hidden" name="project_id" value="<?php echo esc_attr((string)$project_id); ?>"><?php wp_nonce_field('projectpress_workspace_project_team_create'); ?><label class="form-label">Team name</label><input class="form-control mb-3" name="name" required maxlength="200"><label class="form-label">Description</label><textarea class="form-control mb-3" name="description" rows="3"></textarea><label class="form-label">Parent team</label><select class="form-select" name="parent_id"><option value="0">None (root team)</option><?php foreach ($teams as $tid=>$candidate): ?><option value="<?php echo esc_attr((string)$tid); ?>" <?php selected($tid,$selected); ?>><?php echo esc_html((string)$candidate['team_name']); ?></option><?php endforeach; ?></select></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Create Team</button></div></form></div></div></div>
+        <?php
+        if ($can_manage) {
+            $parent_options = [];
+            foreach ($teams as $candidate) { $parent_options[(int)$candidate['id']] = (string)$candidate['team_name']; }
+            $manager_options = []; $user_cards = [];
+            $team_memberships = [];
+            foreach ($all as $existing_team) {
+                foreach ($this->teams->members((int)$existing_team['id']) as $membership) {
+                    $uid = (int)($membership['user_id'] ?? 0);
+                    if ($uid) $team_memberships[$uid][] = (string)$existing_team['team_name'];
+                }
+            }
+            foreach (get_users(['fields' => 'all']) as $wp_user) {
+                $uid = (int)$wp_user->ID;
+                $manager_options[$uid] = $wp_user->display_name;
+                $user_cards[] = ['id'=>$uid, 'name'=>$wp_user->display_name, 'email'=>$wp_user->user_email,
+                    'roles'=>(array)$wp_user->roles, 'teams'=>array_values(array_unique($team_memberships[$uid] ?? []))];
+            }
+            TeamWizard::render($project_id, $parent_options, $manager_options, $user_cards, ['can_create'=>true]);
+        }
+        ?>
         <?php endif; ?>
         <?php
     }
@@ -368,6 +428,53 @@ final class Teams {
 				: new WP_Error("projectpress_team_create_failed", __("The team could not be created.", "projectpress")),
 		);
 	}
+    /** Save two-step team wizard using the existing TeamService API. */
+    public function handle_team_wizard_create(): void {
+        $project_id = isset($_POST['project_id']) ? absint(wp_unslash($_POST['project_id'])) : 0;
+        check_admin_referer('projectpress_team_wizard_create_' . $project_id);
+        $project = $this->projects->find($project_id);
+        if (!$project || !$this->can_manage($project)) {
+            $this->redirect($project_id, new WP_Error('team_forbidden', __('You cannot manage teams for this project.', 'projectpress')));
+        }
+        $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
+        $description = sanitize_textarea_field(wp_unslash($_POST['description'] ?? ''));
+        $parent_id = absint(wp_unslash($_POST['parent_id'] ?? 0));
+        $manager_id = absint(wp_unslash($_POST['manager_id'] ?? 0));
+        $raw_members = isset($_POST['member_ids']) && is_array($_POST['member_ids']) ? wp_unslash($_POST['member_ids']) : [];
+        $member_ids = array_values(array_unique(array_filter(array_map('absint', $raw_members))));
+        if (!$manager_id || !get_user_by('id', $manager_id)) {
+            $this->redirect($project_id, new WP_Error('team_manager_invalid', __('Select a valid team manager.', 'projectpress')));
+        }
+        foreach ($member_ids as $uid) {
+            if (!get_user_by('id', $uid)) {
+                $this->redirect($project_id, new WP_Error('team_member_invalid', __('A selected user no longer exists.', 'projectpress')));
+            }
+        }
+        if ($parent_id) {
+            $assigned = array_column($this->teams->for_project($project_id), 'team_id');
+            if (!in_array($parent_id, array_map('intval', $assigned), true)) {
+                $this->redirect($project_id, new WP_Error('team_parent_invalid', __('The parent team is not assigned to this project.', 'projectpress')));
+            }
+        }
+        $created = $this->service->create(['name'=>$name, 'description'=>$description,
+            'owner_id'=>$manager_id, 'parent_id'=>$parent_id, 'status'=>'active']);
+        if (is_wp_error($created)) $this->redirect($project_id, $created);
+        $team_id = absint($created['id'] ?? 0);
+        if (!$team_id) $this->redirect($project_id, new WP_Error('team_create_failed', __('Team creation returned no ID.', 'projectpress')));
+        $assignment = $this->service->assign_project($team_id, $project_id, 'contributor');
+        if (is_wp_error($assignment) || $assignment === false) {
+            $this->redirect($project_id, new WP_Error('team_assignment_failed', __('Team created, but project assignment failed. Review the team before retrying.', 'projectpress')));
+        }
+        $members_to_add = array_values(array_unique(array_merge($member_ids, [$manager_id])));
+        foreach ($members_to_add as $uid) {
+            $added = $this->service->add_member($team_id, $uid, $uid === $manager_id ? 'manager' : 'member', 'active');
+            if (is_wp_error($added) || $added === false) {
+                $this->redirect($project_id, new WP_Error('team_members_partial', __('Team created, but some members could not be added. Review the team membership.', 'projectpress')));
+            }
+        }
+        $this->redirect($project_id, true);
+    }
+
 	/**
 	 * Determine whether the current user can manage project teams.
 	 *
@@ -401,7 +508,7 @@ final class Teams {
 		$url = add_query_arg(
 			[
 				"page" => "projectpress",
-				"group" => "projects",
+				"group" => "project-manager",
 				"id" => absint($project_id),
 				"tab" => "projects",
 				"p" => "members",

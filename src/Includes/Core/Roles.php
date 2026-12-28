@@ -14,7 +14,53 @@ if (!defined("ABSPATH")) {
 }
 
 final class Roles {
-    /** @return array<string, array> Core grants managed on the global Access page. */
+    /**
+     * ProjectPress admin role identifier.
+     *
+     * @since 1.0.0
+     */
+    public const ADMIN_ROLE = "pp-projectpress-admin";
+
+    /**
+     * Project manager role identifier.
+     *
+     * @since 1.0.0
+     */
+    public const MANAGER_ROLE = "pp-project-manager";
+
+    /**
+     * Project team leader role identifier.
+     *
+     * @since 1.0.0
+     */
+    public const TEAM_LEADER_ROLE = "pp-project-team-leader";
+
+    /**
+     * Project contributor role identifier.
+     *
+     * @since 1.0.0
+     */
+    public const CONTRIBUTOR_ROLE = "pp-project-contributor";
+    /**
+     * Install the default ProjectPress roles.
+     *
+     * @since 1.0.0
+     */
+    public static function install(): void {
+        if (!function_exists("add_role") || !function_exists("get_role")) {
+            return;
+        }
+        self::projectpress_admin_role();
+        self::project_manager_role();
+        self::project_team_leader_role();
+        self::project_contributor_role();
+    }
+    /**
+     * Get the core grants managed on the global Access page.
+     *
+     * @return array<string, array>
+     * @since 1.0.0
+     */
     public static function settings_capabilities(): array {
         $keys = [
             "projectpress_admin_view",
@@ -51,14 +97,14 @@ final class Roles {
         }
         return array_intersect_key(Capabilities::definitions(), array_flip($keys));
     }
-
     /**
      * Update the authoritative WordPress role option in a single write.
      *
      * @param mixed $input Capability to selected-role mapping.
      * @return true|WP_Error
+     * @since 1.0.0
      */
-    public static function save_settings_grants($input) {
+    public static function save_settings_grants($input): WP_Error|true {
         if (!current_user_can("manage_options")) {
             return new WP_Error(
                 "projectpress_grants_forbidden",
@@ -114,59 +160,113 @@ final class Roles {
         $registry->for_site();
         return true;
     }
-    /** Project manager role identifier. */
-    public const MANAGER_ROLE = "projectpress_manager";
-
-    /** Project contributor role identifier. */
-    public const CONTRIBUTOR_ROLE = "projectpress_contributor";
-
-    /** Install the default ProjectPress roles. */
-    public static function install(): void {
-        if (!function_exists("add_role") || !function_exists("get_role")) {
+    /**
+     * Create or populate a ProjectPress role.
+     *
+     * @param string $role_name Role identifier.
+     * @param string $display_name Translated role display name.
+     * @param array<string, bool> $capabilities Role capabilities.
+     * @return void
+     * @since 1.0.0
+     */
+    private static function sync_role(string $role_name, string $display_name, array $capabilities): void {
+        if (!get_role($role_name)) {
+            add_role($role_name, $display_name, $capabilities);
             return;
         }
-
-        self::manager_role();
-        self::contributor_role();
-    }
-
-    /** Get the project manager role identifier. */
-    public static function manager_role(): string {
-        if (!get_role(self::MANAGER_ROLE)) {
-            add_role(self::MANAGER_ROLE, __("Project Manager", "projectpress"), [
-                "read" => true,
-                "projectpress_admin_view" => true,
-                "projectpress_dashboard_view" => true,
-                "projectpress_projects_view" => true,
-                "projectpress_projects_create" => true,
-                "projectpress_projects_edit" => true,
-                "projectpress_projects_edit_others" => true,
-                "projectpress_projects_delete" => true,
-                "projectpress_projects_taxonomies" => true,
-                "projectpress_teams_view" => true,
-                "projectpress_teams_manage" => true,
-                "projectpress_fields_view" => true,
-                "projectpress_fields_manage" => true,
-            ]);
+        $role = get_role($role_name);
+        foreach ($capabilities as $capability => $granted) {
+            if ($granted && !$role->has_cap($capability)) {
+                $role->add_cap($capability);
+            }
         }
-
+    }
+    /**
+     * Get the ProjectPress admin role identifier.
+     *
+     * @since 1.0.0
+     */
+    public static function projectpress_admin_role(): string {
+        $capabilities = array_fill_keys(array_keys(Capabilities::definitions()), true);
+        $capabilities["read"] = true;
+        self::sync_role(self::ADMIN_ROLE, __("ProjectPress Admin", "projectpress"), $capabilities);
+        return self::ADMIN_ROLE;
+    }
+    /**
+     * Get the project manager role identifier.
+     *
+     * @since 1.0.0
+     */
+    public static function project_manager_role(): string {
+        $capabilities = [
+            "read" => true,
+            "projectpress_admin_view" => true,
+            "projectpress_dashboard_view" => true,
+            "projectpress_projects_view" => true,
+            "projectpress_projects_create" => true,
+            "projectpress_projects_edit" => true,
+            "projectpress_projects_edit_others" => true,
+            "projectpress_projects_delete" => true,
+            "projectpress_projects_taxonomies" => true,
+            "projectpress_teams_view" => true,
+            "projectpress_teams_manage" => true,
+            "projectpress_fields_view" => true,
+            "projectpress_fields_manage" => true,
+            "projectpress_settings_general_view" => true,
+            "projectpress_settings_projects_view" => true,
+            "projectpress_settings_work_view" => true,
+            "projectpress_settings_content_view" => true,
+            "projectpress_settings_reporting_view" => true,
+            "projectpress_settings_layout_view" => true,
+            "projectpress_settings_notifications_view" => true,
+            "projectpress_settings_activity_view" => true,
+            "projectpress_tools_general" => true,
+            "projectpress_tools_import" => true,
+            "projectpress_tools_export" => true,
+        ];
+        self::sync_role(self::MANAGER_ROLE, __("Project Manager", "projectpress"), $capabilities);
         return self::MANAGER_ROLE;
     }
-
-    /** Get the project contributor role identifier. */
-    public static function contributor_role(): string {
-        if (!get_role(self::CONTRIBUTOR_ROLE)) {
-            add_role(self::CONTRIBUTOR_ROLE, __("Project Contributor", "projectpress"), [
-                "read" => true,
-                "projectpress_admin_view" => true,
-                "projectpress_dashboard_view" => true,
-                "projectpress_projects_view" => true,
-                "projectpress_projects_create" => true,
-                "projectpress_projects_edit" => true,
-                "projectpress_teams_view" => true,
-            ]);
-        }
-
+    /**
+     * Get the project team leader role identifier.
+     *
+     * @since 1.0.0
+     */
+    public static function project_team_leader_role(): string {
+        $capabilities = [
+            "read" => true,
+            "projectpress_admin_view" => true,
+            "projectpress_dashboard_view" => true,
+            "projectpress_projects_view" => true,
+            "projectpress_projects_edit" => true,
+            "projectpress_projects_taxonomies" => true,
+            "projectpress_teams_view" => true,
+            "projectpress_teams_manage" => true,
+            "projectpress_fields_view" => true,
+            "projectpress_settings_work_view" => true,
+            "projectpress_settings_content_view" => true,
+            "projectpress_settings_reporting_view" => true,
+        ];
+        self::sync_role(self::TEAM_LEADER_ROLE, __("Team Leader", "projectpress"), $capabilities);
+        return self::TEAM_LEADER_ROLE;
+    }
+    /**
+     * Get the project contributor role identifier.
+     *
+     * @since 1.0.0
+     */
+    public static function project_contributor_role(): string {
+        $capabilities = [
+            "read" => true,
+            "projectpress_admin_view" => true,
+            "projectpress_dashboard_view" => true,
+            "projectpress_projects_view" => true,
+            "projectpress_projects_create" => true,
+            "projectpress_projects_edit" => true,
+            "projectpress_teams_view" => true,
+            "projectpress_settings_work_view" => true,
+        ];
+        self::sync_role(self::CONTRIBUTOR_ROLE, __("Project Contributor", "projectpress"), $capabilities);
         return self::CONTRIBUTOR_ROLE;
     }
 }

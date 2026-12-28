@@ -1,0 +1,129 @@
+.pp-team-wizard {
+    .modal-content {
+        border: 1px solid #d6e1ee;
+        border-radius: 0.9rem;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(16, 42, 67, 0.2);
+    }
+    .modal-header {
+        background: #f6f9fd;
+        padding: 1.25rem 1.5rem;
+    }
+    .modal-body {
+        padding: 1.5rem;
+    }
+    .modal-footer {
+        padding: 1rem 1.5rem;
+    }
+    .pp-team-wizard-steps {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        padding: 1rem;
+        background: #fff;
+        border-bottom: 1px solid #e2e9f3;
+        span {
+            font-size: 0.85rem;
+            color: #718198;
+            font-weight: 650;
+            &.active {
+                color: #1263c8;
+            }
+        }
+    }
+    .pp-team-wizard-intro {
+        height: 100%;
+        padding: 1.4rem;
+        border-radius: 0.75rem;
+        background: #eaf3ff;
+        text-align: center;
+        color: #244c7c;
+        i {
+            font-size: 2.5rem;
+            color: #377ee1;
+        }
+        p {
+            line-height: 1.5;
+        }
+    }
+    .pp-team-wizard-filters {
+        input {
+            flex: 1 1 190px;
+            min-width: 0;
+        }
+        select {
+            flex: 0 1 160px;
+        }
+    }
+    .pp-team-user-grid {
+        max-height: 440px;
+        overflow-y: auto;
+        padding: 2px;
+    }
+    .pp-team-user-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        width: 100%;
+        height: 100%;
+        border: 1px solid #d5dfec;
+        border-radius: 0.6rem;
+        padding: 0.8rem;
+        background: #fff;
+        cursor: pointer;
+        transition:
+            background-color 0.15s,
+            border-color 0.15s;
+        &:hover,
+        &.selected {
+            background: #eaf3ff;
+            border-color: #75a9ef;
+        }
+        .form-check-input {
+            margin-top: 0.3rem;
+            flex-shrink: 0;
+        }
+    }
+    .pp-team-user-avatar img {
+        border-radius: 50%;
+    }
+    .pp-team-user-info {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        strong {
+            font-size: 0.9rem;
+            color: #182d4c;
+        }
+        small {
+            font-size: 0.75rem;
+            color: #66758c;
+            overflow-wrap: anywhere;
+        }
+        .pp-team-user-roles {
+            font-size: 0.73rem;
+            color: #1958a4;
+            font-weight: 600;
+        }
+    }
+    [hidden] {
+        display: none !important;
+    }
+    @media (max-width: 767.98px) {
+        .modal-body {
+            padding: 1rem;
+        }
+        .pp-team-wizard-intro {
+            padding: 1rem;
+        }
+        .pp-team-wizard-steps {
+            gap: 0.8rem;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pp-team-user-card {
+            transition: none;
+        }
+    }
+}

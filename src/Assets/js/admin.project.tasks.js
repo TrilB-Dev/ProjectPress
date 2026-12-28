@@ -4,6 +4,13 @@
  * @since 1.0.0
  */
 (() => {
+	/**
+	 * Task wizard functionality
+	 * 
+	 * @param {HTMLElement} modal The modal element containing the task wizard.
+	 * @returns {void}
+	 * @since 1.0.0
+	 */
 	document.querySelectorAll('[data-pp-task-wizard]').forEach(modal => {
 		const form = modal.querySelector('[data-wizard-form]'),
 			steps = [...form.querySelectorAll('[data-step]')].filter(step => step.hasAttribute('data-step')),
@@ -95,11 +102,12 @@
 		show();
 	});
 	/**
-		 * Repeat wizard task accordion items and update parent-task choices.
-		 * 
-		 * @param {HTMLElement} taskRepeater The task repeater container.
-		 * @since 1.0.0
-		 */
+	 * Repeat wizard task accordion items and update parent-task choices.
+	 * 
+	 * @param {HTMLElement} taskRepeater The task repeater container.
+	 * @returns {void}
+	 * @since 1.0.0
+	 */
 	const taskRepeater = document.querySelector('[data-projectpress-task-repeater]');
 	if (taskRepeater) {
 		const firstParentSelect = taskRepeater.querySelector('[data-projectpress-task-parent]');
@@ -213,7 +221,13 @@
 				}
 			});
 		};
-
+		/**
+		 * Task repeater functionality
+		 * 
+		 * @param {HTMLElement} taskRepeater The container element for the task repeater.
+		 * @returns {void}
+		 * @since 1.0.0
+		 */
 		document.querySelector('[data-projectpress-task-add]')?.addEventListener('click', () => {
 			const items = taskRepeater.querySelectorAll('[data-projectpress-task-item]');
 			const first = items[0];
