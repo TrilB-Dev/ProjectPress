@@ -14,6 +14,7 @@ namespace ProjectPress\Includes\Core\WP;
 use ProjectPress\Includes\Core\Capabilities;
 use ProjectPress\Includes\Core\Defaults;
 use ProjectPress\Includes\Core\Roles;
+use ProjectPress\Includes\Core\Demo;
 use ProjectPress\Includes\Includes;
 use ProjectPress\Includes\Plugins\Plugins;
 use ProjectPress\Includes\Settings\SettingsManager;
@@ -61,6 +62,7 @@ final class Activator {
         Capabilities::install();
         SettingsManager::install();
         Defaults::install_defaults();
+        Demo::install();
 
         foreach ($callbacks ?? self::$callbacks as $callback) {
             call_user_func($callback);

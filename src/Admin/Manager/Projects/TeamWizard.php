@@ -144,7 +144,7 @@ final class TeamWizard {
                                             <div class="col-md-6">
                                                 <?php echo FormFieldHelper::label(
                                                     $id.'-manager', 
-                                                    __('Team Manager', 'projectpress')
+                                                    __('Team leader', 'projectpress')
                                                 ); ?> <span class="text-danger">*</span>
                                                 <?php echo FormFieldHelper::bootstrap_select(
                                                     'manager_id', 
