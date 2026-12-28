@@ -75,9 +75,10 @@ final class TeamWizard {
                                                     'name', 
                                                     '', 
                                                     [
-                                                        'id'=>$id.'-name',
-                                                        'required'=>true,
-                                                        'maxlength'=>200
+                                                        'id' => $id.'-name',
+                                                        'required' => true,
+                                                        'maxlength' => 200,
+                                                        'class' => 'w-100'
                                                     ]
                                                 ); ?>
                                             </div>
@@ -89,12 +90,12 @@ final class TeamWizard {
                                                 <?php echo FormFieldHelper::bootstrap_select(
                                                     'parent_id', 
                                                     [
-                                                        'id'=>$id.'-parent',
-                                                        'data'=>$parents,
-                                                        'selected'=>'0',
-                                                        'live_search'=>true,
-                                                        'width'=>'100%',
-                                                        'container'=>'body'
+                                                        'id' => $id.'-parent',
+                                                        'data' => $parents,
+                                                        'selected' => '0',
+                                                        'live_search' => true,
+                                                        'width' => '100%',
+                                                        'container' => 'body'
                                                     ]
                                                 ); ?>
                                             </div>
@@ -107,8 +108,10 @@ final class TeamWizard {
                                                     'description', 
                                                     '', 
                                                     [
-                                                        'id'=>$id.'-description',
-                                                        'rows'=>5
+                                                        'id' => $id.'-description',
+                                                        'rows' => 5,
+                                                        'placeholder' => __('Enter team description','projectpress'),
+                                                        'class' => 'w-100'
                                                     ]
                                                 ); ?>
                                             </div>
@@ -120,13 +123,13 @@ final class TeamWizard {
                                                 <?php echo FormFieldHelper::bootstrap_select(
                                                     'manager_id', 
                                                     [
-                                                        'id'=>$id.'-manager',
-                                                        'data'=>$managers,
-                                                        'selected'=>(string)($options['selected_manager'] ?? ''),
-                                                        'live_search'=>true,
-                                                        'width'=>'100%',
-                                                        'container'=>'body',
-                                                        'required'=>true
+                                                        'id' => $id.'-manager',
+                                                        'data' => $managers,
+                                                        'selected' => (string)($options['selected_manager'] ?? ''),
+                                                        'live_search' => true,
+                                                        'width' => '100%',
+                                                        'container' => 'body',
+                                                        'required' => true
                                                     ]
                                                 ); ?>
                                             </div>
