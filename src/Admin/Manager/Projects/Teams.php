@@ -235,11 +235,6 @@ final class Teams {
 								);
 								?>
 							</div>
-							<?php if (!$members): ?>
-								<p class="text-secondary">
-									<?php esc_html_e('No direct members.','projectpress'); ?>
-								</p>
-							<?php endif; ?>
 						</div>
                         <div class="pp-teams-tab-panel" data-team-panel="subteams" hidden>
 							<h4 class="h6">Sub-teams</h4>
@@ -358,14 +353,31 @@ final class Teams {
     private function render_workspace_tree_node(int $id,array $teams,array $children,int $selected,string $base,array $visited): void {
         if (isset($visited[$id]) || !isset($teams[$id])) return;
         $visited[$id]=true;
-        $kids=$children[$id] ?? [];
+        $kids=$children[$id] ?? []; 
         echo '<div class="pp-team-tree-node" data-team-tree-node>';
         echo '<div class="pp-team-tree-line">';
-        if ($kids) echo '<button type="button" class="pp-team-expand" data-team-expand aria-expanded="true" aria-label="Toggle sub-teams">▾</button>';
-        else echo '<span class="pp-team-expand-spacer"></span>';
+        if ($kids) {
+			echo '<button type="button" class="pp-team-expand" data-team-expand aria-expanded="true" aria-label="Toggle sub-teams">'.FAHelper::icon('chevron-down').'</button>';
+		}
+        else {
+            echo '<span class="pp-team-expand-spacer"></span>';
+        }
         echo '<a class="pp-team-tree-link p-1'.($selected===$id?' active':'').'" href="'.esc_url(add_query_arg('team_id',$id,$base)).'">'.esc_html((string)$teams[$id]['team_name']).'</a>';
         echo '<span class="badge text-bg-light">'.esc_html((string)count($this->teams->members($id))).'</span></div>';
-        if ($kids) { echo '<div class="pp-team-tree-children" data-team-children>'; foreach ($kids as $child) $this->render_workspace_tree_node($child,$teams,$children,$selected,$base,$visited); echo '</div>'; }
+        if ($kids) { 
+			echo '<div class="pp-team-tree-children" data-team-children>'; 
+			foreach ($kids as $child) {
+				$this->render_workspace_tree_node(
+					$child,
+					$teams,
+					$children,
+					$selected,
+					$base,
+					$visited
+				); 
+			}
+			echo '</div>'; 
+		}
         echo '</div>';
     }
 	/**
