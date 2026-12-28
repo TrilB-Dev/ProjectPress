@@ -106,8 +106,26 @@ final class Teams {
         if (!isset($teams[$selected])) $selected = (int)(array_key_first($teams) ?? 0);
         $team = $teams[$selected] ?? null;
         $members = $selected ? $this->teams->members($selected) : [];
+        $owner_id = $team ? absint($team['owner_id'] ?? 0) : 0;
+        $owner_member_exists = false;
+        foreach ($members as $member) {
+            if ($owner_id > 0 && absint($member['user_id'] ?? 0) === $owner_id) {
+                $owner_member_exists = true;
+                break;
+            }
+        }
+        if ($owner_id > 0 && !$owner_member_exists) {
+            array_unshift($members, [
+                'team_id' => $selected,
+                'user_id' => $owner_id,
+                'member_role' => 'manager',
+                'member_status' => 'active',
+            ]);
+        }
         $child_ids = $children[$selected] ?? [];
         $owner = $team ? get_user_by('id', (int)($team['owner_id'] ?? 0)) : false;
+        $parent_id = $team ? absint($team['parent_id'] ?? 0) : 0;
+        $parent_team = $parent_id > 0 && isset($teams[$parent_id]) ? $teams[$parent_id] : null;
         $base = add_query_arg(['page'=>'projectpress','group'=>'project-manager','tab'=>'projects','id'=>$project_id,'p'=>'members'], admin_url('admin.php'));
         $team_wizard_id = 'pp-team-wizard-' . absint($project_id);
         ?>
@@ -214,6 +232,11 @@ final class Teams {
 									if (!$user) {
 										continue;
 									}
+									$member_role = (string) ($member['member_role'] ?? 'member');
+									$is_team_owner = $owner_id > 0 && absint($member['user_id'] ?? 0) === $owner_id;
+									$member_role_label = $is_team_owner || 'manager' === $member_role
+										? __('Team Leader', 'projectpress')
+										: $this->humanise($member_role);
 									$member_rows[] = [
 										'member' =>
 											'<div class="d-flex align-items-center gap-2">' .
@@ -222,7 +245,7 @@ final class Teams {
 											'<small class="d-block text-secondary">' . esc_html($user->user_email) . '</small></div></div>',
 										'role' =>
 											'<span class="badge text-bg-light">' .
-											esc_html($this->humanise((string) ($member['member_role'] ?? 'member'))) .
+											esc_html($member_role_label) .
 											'</span>',
 										'status' => esc_html($this->humanise((string) ($member['member_status'] ?? 'active'))),
 									];
@@ -246,22 +269,30 @@ final class Teams {
 						</div>
                         <div class="pp-teams-tab-panel" data-team-panel="details" hidden>
 							<dl class="row">
-								<dt class="col-sm-4">
+								<dt class="col-sm-2">
 									<?php esc_html_e('Team name','projectpress'); ?>
 								</dt>
-								<dd class="col-sm-8">
+								<dd class="col-sm-10">
 									<?php echo esc_html((string)$team['team_name']); ?>
 								</dd>
-								<dt class="col-sm-4">
-									<?php esc_html_e('Team owner','projectpress'); ?>
+								<dt class="col-sm-2">
+									<?php esc_html_e('Team leader','projectpress'); ?>
 								</dt>
-								<dd class="col-sm-8">
+								<dd class="col-sm-10">
 									<?php echo $owner ? esc_html($owner->display_name) : 'Unassigned'; ?>
 								</dd>
-								<dt class="col-sm-4">
+								<?php if ($parent_team): ?>
+									<dt class="col-sm-2">
+										<?php esc_html_e('Parent team','projectpress'); ?>
+									</dt>
+									<dd class="col-sm-10">
+										<?php echo esc_html((string) $parent_team['team_name']); ?>
+									</dd>
+								<?php endif; ?>
+								<dt class="col-sm-2">
 									<?php esc_html_e('Status','projectpress'); ?>
 								</dt>
-								<dd class="col-sm-8">
+								<dd class="col-sm-10">
 									<?php echo esc_html($this->humanise((string)($team['status'] ?? 'active'))); ?>
 								</dd>
 							</dl>
@@ -286,7 +317,7 @@ final class Teams {
 					<div class="card card-body mb-3">
 						<h3 class="h6"><?php esc_html_e('Team Overview','projectpress'); ?></h3>
 						<div class="pp-team-stat">
-							<span><?php esc_html_e('Direct members','projectpress'); ?></span>
+							<span><?php esc_html_e('Members','projectpress'); ?></span>
 							<strong><?php echo count($members); ?></strong>
 						</div>
 						<div class="pp-team-stat">
@@ -294,9 +325,15 @@ final class Teams {
 							<strong><?php echo count($child_ids); ?></strong>
 						</div>
 						<div class="pp-team-stat">
-							<span><?php esc_html_e('Team owner','projectpress'); ?></span>
+							<span><?php esc_html_e('Team leader','projectpress'); ?></span>
 							<strong><?php echo $owner ? esc_html($owner->display_name) : '—'; ?></strong>
 						</div>
+						<?php if ($parent_team): ?>
+							<div class="pp-team-stat">
+								<span><?php esc_html_e('Parent team','projectpress'); ?></span>
+								<strong><?php echo esc_html((string) $parent_team['team_name']); ?></strong>
+							</div>
+						<?php endif; ?>
 					</div>
 					<div class="card card-body">
 						<h3 class="h6">Sub-teams</h3>
