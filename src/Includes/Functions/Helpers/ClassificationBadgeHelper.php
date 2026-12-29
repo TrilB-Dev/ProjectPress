@@ -16,14 +16,7 @@ final class ClassificationBadgeHelper {
 	public static function render(string $taxonomy, string $slug, string $fallback = ""): string {
 		$slug = sanitize_key($slug);
 		$taxonomy = sanitize_key($taxonomy);
-		$term = get_term_by("slug", $slug, $taxonomy);
-		if (!$term instanceof \WP_Term) {
-			$term = get_term_by("slug", str_replace("_", "-", $slug), $taxonomy);
-		}
-		if (!$term instanceof \WP_Term) {
-			$name = ucwords(str_replace("_", " ", $slug));
-			$term = get_term_by("name", $name, $taxonomy);
-		}
+		$term = self::resolve_term($taxonomy, $slug);
 		$label = $term instanceof \WP_Term
 			? $term->name
 			: ($fallback !== "" ? $fallback : ucwords(str_replace("_", " ", $slug)));
@@ -50,5 +43,50 @@ final class ClassificationBadgeHelper {
 			return "rgba(108,117,125," . $alpha . ")";
 		}
 		return "rgba(" . absint($rgb[0]) . "," . absint($rgb[1]) . "," . absint($rgb[2]) . "," . $alpha . ")";
+	}
+
+	private static function resolve_term(string $taxonomy, string $slug): ?\WP_Term {
+		if (ctype_digit($slug)) {
+			$term = get_term(absint($slug), $taxonomy);
+			if ($term instanceof \WP_Term) {
+				return $term;
+			}
+		}
+		$candidates = array_values(array_unique([
+			$slug,
+			str_replace("_", "-", $slug),
+			str_replace("-", "_", $slug),
+			sanitize_title($slug),
+		]));
+		foreach ($candidates as $candidate) {
+			$term = get_term_by("slug", $candidate, $taxonomy);
+			if ($term instanceof \WP_Term) {
+				return $term;
+			}
+		}
+		$terms = get_terms([
+			"taxonomy" => $taxonomy,
+			"hide_empty" => false,
+		]);
+		if (is_wp_error($terms) || !is_array($terms)) {
+			return null;
+		}
+		$normalized = strtolower(preg_replace("/[^a-z0-9]+/", "", $slug) ?: "");
+		foreach ($terms as $term) {
+			if (!($term instanceof \WP_Term)) {
+				continue;
+			}
+			$comparisons = [
+				$term->slug,
+				$term->name,
+			];
+			foreach ($comparisons as $comparison) {
+				$comparison_normalized = strtolower(preg_replace("/[^a-z0-9]+/", "", $comparison) ?: "");
+				if ($normalized !== "" && $normalized === $comparison_normalized) {
+					return $term;
+				}
+			}
+		}
+		return null;
 	}
 }
