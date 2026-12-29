@@ -15,7 +15,6 @@
 		let dragged = null;
 		let busy = false;
 		let placeholder = null;
-		let insertionTimer = null;
 
 		const clearPlaceholder = () => {
 			placeholder?.remove();
@@ -146,10 +145,6 @@
 			lastZone = null;
 			lastBefore = null;
 			lastTarget = null;
-			if (insertionTimer) {
-				window.clearTimeout(insertionTimer);
-				insertionTimer = null;
-			}
 			clearPlaceholder();
 		});
 
@@ -160,6 +155,9 @@
 			}
 			event.preventDefault();
 			event.dataTransfer.dropEffect = 'move';
+			if (event.target.closest('.pp-kanban-placeholder')) {
+				return;
+			}
 			const targetCard = event.target.closest('[data-task-id]');
 			const insertionTarget = targetCard && targetCard !== dragged ? targetCard : null;
 			let before = null;
@@ -170,33 +168,20 @@
 			if (lastZone === zone && lastTarget === insertionTarget && lastBefore === before) {
 				return;
 			}
-			if (insertionTimer) {
-				window.clearTimeout(insertionTimer);
+			const slot = ensurePlaceholder(zone);
+			if (insertionTarget) {
+				zone.insertBefore(slot, before ? insertionTarget : insertionTarget.nextElementSibling);
+			} else {
+				zone.append(slot);
 			}
-			insertionTimer = window.setTimeout(() => {
-				insertionTimer = null;
-				if (!dragged) {
-					return;
-				}
-				const slot = ensurePlaceholder(zone);
-				if (insertionTarget) {
-					zone.insertBefore(slot, before ? insertionTarget : insertionTarget.nextElementSibling);
-				} else {
-					zone.append(slot);
-				}
-				lastZone = zone;
-				lastBefore = before;
-				lastTarget = insertionTarget;
-			}, 80);
+			lastZone = zone;
+			lastBefore = before;
+			lastTarget = insertionTarget;
 		});
 
 		board.addEventListener('dragleave', (event) => {
 			const zone = event.target.closest('[data-dropzone]');
 			if (zone && !zone.contains(event.relatedTarget)) {
-				if (insertionTimer) {
-					window.clearTimeout(insertionTimer);
-					insertionTimer = null;
-				}
 				clearPlaceholder();
 			}
 		});
@@ -207,10 +192,6 @@
 				return;
 			}
 			event.preventDefault();
-			if (insertionTimer) {
-				window.clearTimeout(insertionTimer);
-				insertionTimer = null;
-			}
 			if (placeholder?.parentElement === zone) {
 				zone.insertBefore(dragged, placeholder);
 				placeholder.remove();
