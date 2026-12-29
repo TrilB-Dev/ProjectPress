@@ -83,25 +83,9 @@
 			}
 			return true;
 		};
-		const review = () => {
-			const dl = form.querySelector('[data-review]');
-			dl.replaceChildren();
-			const labels = { title: 'Title', description: 'Description', type: 'Type', priority: 'Priority', parent_id: 'Parent task', milestone_id: 'Milestone', label_id: 'Label', assignee_id: 'Assignee', team_id: 'Team', estimated_hours: 'Estimated hours', start_date: 'Start date', due_date: 'Due date', dependency_id: 'Blocked by' };
-			Object.entries(labels).forEach(([name, label]) => {
-				const el = form.elements.namedItem(name);
-				if (!el || !el.value) return;
-				const dt = document.createElement('dt'), dd = document.createElement('dd');
-				dt.className = 'col-sm-4';
-				dd.className = 'col-sm-8';
-				dt.textContent = label;
-				dd.textContent = el.tagName === 'SELECT' ? el.selectedOptions[0]?.textContent || el.value : el.value;
-				dl.append(dt, dd);
-			});
-		};
 		next.addEventListener('click', () => {
 			if (!check()) return;
 			index = Math.min(index + 1, steps.length - 1);
-			if (index === steps.length - 1) review();
 			show();
 		});
 		prev.addEventListener('click', () => {

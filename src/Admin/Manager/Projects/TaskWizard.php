@@ -518,7 +518,7 @@ final class TaskWizard {
 									__("Back", "projectpress"),
 									 [
 										"type" => "button", 
-										"class" => "btn btn-warning-secondary", 
+										"class" => "btn btn-outline-secondary", 
 										"data-prev" => true, 
 										"hidden" => true
 									]
