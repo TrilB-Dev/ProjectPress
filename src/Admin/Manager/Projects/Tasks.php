@@ -418,6 +418,25 @@ final class Tasks {
 			"updated_by" => get_current_user_id(),
 			"updated_at" => current_time("mysql", true),
 		]);
+		$raw_positions = json_decode(wp_unslash((string) ($_POST["positions"] ?? "[]")), true);
+		if (is_array($raw_positions)) {
+			foreach ($raw_positions as $ordered) {
+				$ordered_task_id = absint($ordered["task_id"] ?? 0);
+				$ordered_position = absint($ordered["position"] ?? 0);
+				if ($ordered_task_id < 1) {
+					continue;
+				}
+				$ordered_task = $this->repository->find($ordered_task_id);
+				if (!$ordered_task || $ordered_task->get_project_id() !== $project_id) {
+					continue;
+				}
+				$this->repository->update($ordered_task_id, [
+					"sort_order" => $ordered_position,
+					"updated_by" => get_current_user_id(),
+					"updated_at" => current_time("mysql", true),
+				]);
+			}
+		}
 		wp_send_json_success(["status" => $status, "position" => $position]);
 	}
 

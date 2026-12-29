@@ -43,8 +43,20 @@
 			}
 
 			const position = Array.from(zone.querySelectorAll('[data-task-id]')).indexOf(card);
+			const positions = Array.from(zone.querySelectorAll('[data-task-id]')).map((item, index) => ({
+				task_id: item.dataset.taskId,
+				position: index,
+			}));
+			if (oldZone && oldZone !== zone) {
+				Array.from(oldZone.querySelectorAll('[data-task-id]')).forEach((item, index) => {
+					positions.push({
+						task_id: item.dataset.taskId,
+						position: index,
+					});
+				});
+			}
 			busy = true;
-			say('Saving item status…');
+			say('Saving item order…');
 
 			try {
 				const body = new URLSearchParams({
@@ -53,6 +65,7 @@
 					task_id: card.dataset.taskId,
 					status,
 					position: String(position < 0 ? 0 : position),
+					positions: JSON.stringify(positions),
 					_wpnonce: board.dataset.nonce
 				});
 				const response = await fetch(endpoint, {
