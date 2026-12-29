@@ -14,6 +14,7 @@ use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Project\Core\TeamRepository;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Project\Work\MilestoneRepository;
 use ProjectPress\Includes\Project\Work\TaskDependencyRepository;
@@ -88,6 +89,12 @@ final class TaskWizard {
 	 */
 	private TaskDependencyService $dependency_service;
 	/**
+	 * Team repository instance.
+	 *
+	 * @var TeamRepository
+	 */
+	private TeamRepository $teams;
+	/**
 	 * Constructor.
 	 *
 	 * @param DomainProjectManager|null $projects Domain project manager instance.
@@ -155,6 +162,7 @@ final class TaskWizard {
 			$this->project_repository,
 			$this->permissions,
 		);
+		$this->teams = new TeamRepository();
 	}
 
 	/**
@@ -200,6 +208,36 @@ final class TaskWizard {
 		$selected_parent = $editing ? (string) ($task->get_parent_task_id() ?? "") : "";
 		$selected_milestone = $editing ? (string) ($task->get_milestone_id() ?? "") : "";
 		$selected_assignee = $editing ? (string) ($task->get_assignee_id() ?? "") : "";
+		$team_choices = [" " => __("Select a team", "projectpress")];
+		$team_member_choices = [];
+		$selected_team = "";
+		foreach ($this->teams->for_project($project_id) as $assignment) {
+			$team_id = absint($assignment["team_id"] ?? 0);
+			$team = $this->teams->find($team_id);
+			if (!$team) {
+				continue;
+			}
+			$team_choices[(string) $team_id] = (string) $team["team_name"];
+			$member_choices = [" " => __("Unassigned", "projectpress")];
+			$member_ids = [];
+			foreach ($this->teams->members($team_id) as $member) {
+				$member_ids[absint($member["user_id"] ?? 0)] = true;
+			}
+			$owner_id = absint($team["owner_id"] ?? 0);
+			if ($owner_id > 0) {
+				$member_ids[$owner_id] = true;
+			}
+			foreach (array_keys($member_ids) as $member_id) {
+				$user = get_user_by("id", $member_id);
+				if ($user) {
+					$member_choices[(string) $member_id] = $user->display_name;
+				}
+			}
+			$team_member_choices[(string) $team_id] = $member_choices;
+			if ($editing && $selected_assignee !== "" && isset($member_ids[absint($selected_assignee)])) {
+				$selected_team = (string) $team_id;
+			}
+		}
 		$selected_start = $editing && $task->get_start_date()
 			? substr($task->get_start_date(), 0, 10)
 			: "";
@@ -370,19 +408,41 @@ final class TaskWizard {
 									<?php esc_html_e("Assignment", "projectpress"); ?>
 								</h3>
 								<?php echo FormFieldHelper::label(
-									$modal_id . "-assignee", 
-									__("Assignee", "projectpress")
+									$modal_id . "-team-assignee", 
+									__("Assigned Team", "projectpress")
 								); ?>
 								<?php echo FormFieldHelper::bootstrap_select(
-									"assignee_id", 
+									"team_id", 
 									[
-										"id" => $modal_id . "-assignee", 
-										"data" => $user_choices, 
-										"selected" => $selected_assignee,
+										"id" => $modal_id . "-team-assignee", 
+										"data" => $team_choices, 
+										"selected" => $selected_team,
 										"live_search" => true, 
 										"container" => "body"
 									]
 								); ?>
+								<div
+									id="<?php echo esc_attr($modal_id . '-team-assignee-container'); ?>"
+									class="mt-3"
+									data-team-assignee-container
+									data-team-member-options="<?php echo esc_attr(wp_json_encode($team_member_choices)); ?>"
+									<?php echo "" === $selected_team ? "hidden" : ""; ?>
+								>
+									<?php echo FormFieldHelper::label(
+										$modal_id . "-assignee", 
+										__("Assignee", "projectpress")
+									); ?>
+									<?php echo FormFieldHelper::bootstrap_select(
+										"assignee_id", 
+										[
+											"id" => $modal_id . "-assignee", 
+											"data" => $team_member_choices[$selected_team] ?? [" " => __("Unassigned", "projectpress")], 
+											"selected" => $selected_assignee,
+											"live_search" => true, 
+											"container" => "body"
+										]
+									); ?>
+								</div>
 							</section>
 							<section data-step="3" hidden>
 								<h3 class="h6 mb-3">
@@ -509,13 +569,34 @@ final class TaskWizard {
 			wp_safe_redirect(add_query_arg(["project_error" => rawurlencode(__("Permission denied.", "projectpress"))], $this->tasks_url($project_id)));
 			exit();
 		}
+		$team_id = RequestHelper::integer($_POST, "team_id", 0);
+		$assignee_id = RequestHelper::integer($_POST, "assignee_id", 0);
+		if ($team_id > 0) {
+			$team = $this->teams->find($team_id);
+			if (!$team) {
+				wp_safe_redirect(add_query_arg(["project_error" => rawurlencode(__("The selected team is invalid.", "projectpress"))], $this->tasks_url($project_id)));
+				exit();
+			}
+			$member_ids = [];
+			foreach ($this->teams->members($team_id) as $member) {
+				$member_ids[absint($member["user_id"] ?? 0)] = true;
+			}
+			$owner_id = absint($team["owner_id"] ?? 0);
+			if ($owner_id > 0) {
+				$member_ids[$owner_id] = true;
+			}
+			if ($assignee_id > 0 && !isset($member_ids[$assignee_id])) {
+				wp_safe_redirect(add_query_arg(["project_error" => rawurlencode(__("The selected assignee is not a member of the selected team.", "projectpress"))], $this->tasks_url($project_id)));
+				exit();
+			}
+		}
 
 		$input = [
 			"title" => RequestHelper::text($_POST, "title", ""),
 			"description" => RequestHelper::text($_POST, "description", ""),
 			"status" => RequestHelper::key($_POST, "status", "todo"),
 			"priority" => RequestHelper::key($_POST, "priority", "normal"),
-			"assignee_id" => RequestHelper::integer($_POST, "assignee_id", 0),
+			"assignee_id" => $assignee_id,
 			"start_date" => RequestHelper::text($_POST, "start_date", ""),
 			"due_date" => RequestHelper::text($_POST, "due_date", ""),
 			"milestone_id" => RequestHelper::integer($_POST, "milestone_id", 0),

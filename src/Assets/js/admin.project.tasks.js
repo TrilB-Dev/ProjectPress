@@ -31,6 +31,28 @@
 				}
 			});
 		};
+		const teamSelect = form.elements.namedItem('team_id');
+		const assigneeSelect = form.elements.namedItem('assignee_id');
+		const assigneeContainer = modal.querySelector('[data-team-assignee-container]');
+		const teamMemberOptions = assigneeContainer
+			? JSON.parse(assigneeContainer.dataset.teamMemberOptions || '{}')
+			: {};
+		const updateTeamAssignees = () => {
+			if (!teamSelect || !assigneeSelect || !assigneeContainer) {
+				return;
+			}
+			const teamId = teamSelect.value;
+			const choices = teamMemberOptions[teamId] || { ' ': 'Unassigned' };
+			const selected = assigneeSelect.value;
+			assigneeSelect.replaceChildren();
+			Object.entries(choices).forEach(([value, label]) => {
+				assigneeSelect.add(new Option(label, value));
+			});
+			assigneeSelect.value = Object.prototype.hasOwnProperty.call(choices, selected) ? selected : ' ';
+			assigneeContainer.hidden = !teamId || teamId === ' ';
+			refreshBootstrapSelects(modal);
+		};
+		teamSelect?.addEventListener('change', updateTeamAssignees);
 		const show = () => {
 			steps.forEach((s, i) => s.hidden = i !== index);
 			prev.hidden = index === 0; next.hidden = index === steps.length - 1;
@@ -38,6 +60,7 @@
 			modal.querySelector('[data-step-label]').textContent = `Step ${index + 1} of ${steps.length}`;
 			modal.querySelector('[data-progress]').style.width = `${(index + 1) / steps.length * 100}%`;
 			error.hidden = true;
+			updateTeamAssignees();
 			refreshBootstrapSelects(modal);
 		};
 		const check = () => {
