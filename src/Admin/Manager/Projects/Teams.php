@@ -375,7 +375,35 @@ final class Teams {
         <?php
         if ($can_manage) {
             $parent_options = [];
-            foreach ($teams as $candidate) { $parent_options[(int)$candidate['id']] = (string)$candidate['team_name']; }
+            $root_ids = [];
+            $children_by_parent = [];
+            foreach ($teams as $candidate) {
+                $candidate_id = absint($candidate['id']);
+                $candidate_parent_id = absint($candidate['parent_id'] ?? 0);
+                if ($candidate_parent_id === 0 || !isset($teams[$candidate_parent_id])) {
+                    $root_ids[] = $candidate_id;
+                } else {
+                    $children_by_parent[$candidate_parent_id][] = $candidate;
+                }
+            }
+            foreach ($root_ids as $root_id) {
+                $root_team = $teams[$root_id];
+                $group_options = [
+                    $root_id => (string) $root_team['team_name'],
+                ];
+                $walk_children = function(int $parent_id, int $depth) use (&$walk_children, &$group_options, $children_by_parent): void {
+                    foreach ($children_by_parent[$parent_id] ?? [] as $child_team) {
+                        $child_id = absint($child_team['id']);
+                        $group_options[$child_id] = str_repeat("\u{2014} ", $depth) . (string) $child_team['team_name'];
+                        $walk_children($child_id, $depth + 1);
+                    }
+                };
+                $walk_children($root_id, 1);
+                $parent_options[] = [
+                    'label' => (string) $root_team['team_name'],
+                    'options' => $group_options,
+                ];
+            }
             $manager_options = []; $user_cards = [];
             $team_memberships = [];
             $parent_member_ids = [];

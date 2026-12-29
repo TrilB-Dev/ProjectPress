@@ -18,6 +18,7 @@
 			prev = form.querySelector('[data-prev]'),
 			submit = form.querySelector('[data-submit]'),
 			error = form.querySelector('[data-error]');
+		submit.dataset.defaultText = submit.textContent.trim();
 		let index = 0;
 		const refreshBootstrapSelects = (scope) => {
 			if (!window.Selectpicker) {
@@ -90,13 +91,13 @@
 				return;
 			}
 			submit.disabled = true;
-			submit.textContent = 'Creating…';
+			submit.textContent = submit.dataset.defaultText === 'Update Task' ? 'Updating…' : 'Creating…';
 		});
 		modal.addEventListener('hidden.bs.modal', () => {
 			form.reset();
 			index = 0;
 			submit.disabled = false;
-			submit.textContent = 'Create Task';
+			submit.textContent = submit.dataset.defaultText || 'Create Task';
 			show();
 		});
 		show();

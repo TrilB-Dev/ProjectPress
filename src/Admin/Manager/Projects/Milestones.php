@@ -12,6 +12,7 @@ use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\RoadmapHelper;
+use ProjectPress\Includes\Functions\Helpers\DateTimeHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -87,8 +88,8 @@ final class Milestones {
 			$milestone_rows[] = [
 				"url" => "",
 				"title" => $milestone->get_title(),
-				"start_date" => $milestone->get_start_date() ? substr($milestone->get_start_date(), 0, 10) : "",
-				"target_date" => $milestone->get_target_date() ? substr($milestone->get_target_date(), 0, 10) : "",
+				"start_date" => $milestone->get_start_date() ? DateTimeHelper::format_date($milestone->get_start_date(), $project->get_id()) : "",
+				"target_date" => $milestone->get_target_date() ? DateTimeHelper::format_date($milestone->get_target_date(), $project->get_id()) : "",
 				"completion" => "completed" === $milestone->get_status() ? 100 : ("in_progress" === $milestone->get_status() ? 50 : 0),
 				"verification" => "completed" === $milestone->get_status() ? __("Verified", "projectpress") : __("Pending", "projectpress"),
 				"status" => ucwords(str_replace("_", " ", $milestone->get_status())),
@@ -114,8 +115,8 @@ final class Milestones {
 			$datatable_rows[] = [
 				"title" => '<strong>' . esc_html($milestone->get_title()) . '</strong>',
 				"status" => '<span class="badge text-bg-light">' . esc_html(ucwords(str_replace("_", " ", $milestone->get_status()))) . '</span>',
-				"start_date" => $milestone->get_start_date() ? substr($milestone->get_start_date(), 0, 10) : "—",
-				"target_date" => $milestone->get_target_date() ? substr($milestone->get_target_date(), 0, 10) : "—",
+				"start_date" => $milestone->get_start_date() ? DateTimeHelper::format_date($milestone->get_start_date(), $project->get_id()) : "—",
+				"target_date" => $milestone->get_target_date() ? DateTimeHelper::format_date($milestone->get_target_date(), $project->get_id()) : "—",
 				"verification" => "completed" === $milestone->get_status() ? __("Verified", "projectpress") : __("Pending", "projectpress"),
 				"completion" => "completed" === $milestone->get_status() ? 100 : ("in_progress" === $milestone->get_status() ? 50 : 0),
 				"actions" => $actions,
@@ -334,74 +335,121 @@ final class Milestones {
 							<?php echo FormFieldHelper::input("project_id", (string) $project->get_id(), ["type" => "hidden"]); ?>
 							<?php echo FormFieldHelper::input("milestone_id", (string) $milestone_id, ["type" => "hidden"]); ?>
 							<?php wp_nonce_field("projectpress_workspace_milestone_save"); ?>
-
-							<?php echo FormFieldHelper::label(
-								$modal_id . "-title", 
-								__("Title", "projectpress")
-							); ?>
-							<?php echo FormFieldHelper::text_input(
-								"title",
-								$milestone ? $milestone->get_title() : "",
-								[
-									"id" => $modal_id . "-title", 
-									"required" => true, 
-									"class" => "w-100"
-								]
-							); ?>
-
-							<?php echo FormFieldHelper::label(
-								$modal_id . "-content", 
-								__("Description", "projectpress"), 
-								[
-									"class" => "mt-3"
-								]
-							); ?>
-							<?php echo FormFieldHelper::textarea(
-								"content",
-								$milestone ? (string) $milestone->get("description", "") : "",
-								["id" => $modal_id . "-content", "rows" => 5, "class" => "w-100"]
-							); ?>
-
-							<?php echo FormFieldHelper::label($modal_id . "-status", __("Status", "projectpress"), ["class" => "mt-3"]); ?>
-							<?php
-							$status_options = [];
-							foreach (MilestoneService::statuses() as $status) {
-								$status_options[$status] = ucwords(str_replace("_", " ", $status));
-							}
-							echo FormFieldHelper::select(
-								"status",
-								$status_options,
-								$milestone ? $milestone->get_status() : "planned",
-								["id" => $modal_id . "-status"]
-							);
-							?>
-
-							<?php echo FormFieldHelper::label($modal_id . "-start-date", __("Start date", "projectpress"), ["class" => "mt-3"]); ?>
-							<?php echo FormFieldHelper::input(
-								"start_date",
-								$milestone && $milestone->get_start_date()
-									? substr($milestone->get_start_date(), 0, 10)
-									: "",
-								["id" => $modal_id . "-start-date", "type" => "date"]
-							); ?>
-
-							<?php echo FormFieldHelper::label($modal_id . "-target-date", __("Target date", "projectpress"), ["class" => "mt-3"]); ?>
-							<?php echo FormFieldHelper::input(
-								"target_date",
-								$milestone && $milestone->get_target_date()
-									? substr($milestone->get_target_date(), 0, 10)
-									: "",
-								["id" => $modal_id . "-target-date", "type" => "date"]
-							); ?>
+							<div class="row mb-3">
+								<div class="col-12">
+									<?php echo FormFieldHelper::label(
+										$modal_id . "-title", 
+										__("Title", "projectpress")
+									); ?>
+									<?php echo FormFieldHelper::text_input(
+										"title",
+										$milestone ? $milestone->get_title() : "",
+										[
+											"id" => $modal_id . "-title", 
+											"required" => true, 
+											"class" => "w-100"
+										]
+									); ?>
+								</div>
+								<div class="col-12">
+									<?php echo FormFieldHelper::label(
+										$modal_id . "-content", 
+										__("Description", "projectpress"), 
+										[
+											"class" => "mt-3"
+										]
+									); ?>
+									<?php echo FormFieldHelper::textarea(
+										"content",
+										$milestone ? (string) $milestone->get("description", "") : "",
+										[
+											"id" => $modal_id . "-content", 
+											"rows" => 5, 
+											"class" => "w-100"
+										]
+									); ?>
+								</div>
+								<div class="col-4">
+									<?php echo FormFieldHelper::label(
+										$modal_id . "-status", 
+										__("Status", "projectpress"), 
+										[
+											"class" => "mt-3"
+										]
+									); ?>
+									<?php
+									$status_options = [];
+									foreach (MilestoneService::statuses() as $status) {
+										$status_options[$status] = ucwords(str_replace("_", " ", $status));
+									}
+									echo FormFieldHelper::select(
+										"status",
+										$status_options,
+										$milestone ? $milestone->get_status() : "planned",
+										[
+											"id" => $modal_id . "-status",
+											"class" => "w-100"
+										]
+									);
+									?>
+								</div>
+								<div class="col-4">
+									<?php echo FormFieldHelper::label(
+										$modal_id . "-start-date", 
+										__("Start date", "projectpress"), 
+										[
+											"class" => "mt-3"
+										]
+									); ?>
+									<?php echo FormFieldHelper::input(
+										"start_date",
+										$milestone && $milestone->get_start_date()
+											? substr($milestone->get_start_date(), 0, 10)
+											: "",
+										[
+											"id" => $modal_id . "-start-date", 
+											"type" => "date",
+											"class" => "w-100"
+										]
+									); ?>
+								</div>
+								<div class="col-4">
+									<?php echo FormFieldHelper::label(
+										$modal_id . "-target-date", 
+										__("Target date", "projectpress"), 
+										[
+											"class" => "mt-3"
+										]
+									); ?>
+									<?php echo FormFieldHelper::input(
+										"target_date",
+										$milestone && $milestone->get_target_date()
+											? substr($milestone->get_target_date(), 0, 10)
+											: "",
+										[
+											"id" => $modal_id . "-target-date", 
+											"type" => "date",
+											"class" => "w-100"
+										]
+									); ?>
+								</div>
+							</div>
 						</div>
 						<div class="modal-footer">
 							<?php echo FormFieldHelper::button(
 								__("Cancel", "projectpress"),
-								["type" => "button", "class" => "btn btn-outline-secondary", "data-bs-dismiss" => "modal"]
+								[
+									"type" => "button", 
+									"class" => "btn btn-outline-secondary", 
+									"data-bs-dismiss" => "modal"
+								]
 							); ?>
 							<?php echo FormFieldHelper::button(
 								$milestone ? __("Update Milestone", "projectpress") : __("Create Milestone", "projectpress"),
-								["type" => "submit", "class" => "btn btn-primary"]
+								[
+									"type" => "submit", 
+									"class" => "btn btn-primary"
+								]
 							); ?>
 						</div>
 					</form>

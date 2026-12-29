@@ -11,6 +11,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
+use ProjectPress\Includes\Functions\Helpers\DateTimeHelper;
 use ProjectPress\Includes\Functions\Helpers\KanbanHelper;
 use ProjectPress\Includes\Functions\Helpers\RoadmapHelper;
 use ProjectPress\Includes\Project\Core\Project;
@@ -19,6 +20,7 @@ use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Project\Work\TaskRepository;
 use ProjectPress\Includes\Project\Work\TaskService;
 use ProjectPress\Includes\Project\Work\MilestoneRepository;
+use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -98,9 +100,9 @@ final class Tasks {
 				"assignee" => $assignee ? $assignee->display_name : __("Unassigned", "projectpress"),
 				"priority" => $this->humanise($task->get_priority()),
 				"start_date" => $task->get_start_date()
-					? substr($task->get_start_date(), 0, 10)
+					? DateTimeHelper::format_date($task->get_start_date(), $project->get_id())
 					: "",
-				"due_date" => $task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "",
+				"due_date" => $task->get_due_date() ? DateTimeHelper::format_date($task->get_due_date(), $project->get_id()) : "",
 				"progress" => "done" === $task->get_status() ? 100 : ("in_progress" === $task->get_status() ? 50 : 0),
 				"status" => $this->humanise($task->get_status()),
 				"status_raw" => $task->get_status(),
@@ -110,6 +112,16 @@ final class Tasks {
 			if ($can_edit) {
 				ob_start();
 				?>
+				<?php echo FormFieldHelper::button(
+					FAHelper::icon("pen-to-square"),
+					[
+						"type" => "button",
+						"class" => "btn-sm btn-outline-primary",
+						"data-bs-toggle" => "modal",
+						"data-bs-target" => "#projectpress-task-edit-wizard-" . absint($task->get_id()),
+						"aria-label" => esc_attr__("Edit task", "projectpress"),
+					]
+				); ?>
 				<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>" class="d-inline">
 					<?php echo FormFieldHelper::input(
 						"action", 
@@ -134,7 +146,7 @@ final class Tasks {
 					); ?>
 					<?php wp_nonce_field("projectpress_workspace_task_delete"); ?>
 					<?php echo FormFieldHelper::button(
-						__("Delete", "projectpress"),
+						FAHelper::icon("trash"),
 						[
 							"type" => "submit", 
 							"class" => "btn-sm btn-outline-danger"
@@ -155,8 +167,8 @@ final class Tasks {
 				"priority" => '<span class="badge text-bg-light">' . esc_html($this->humanise($task->get_priority())) . '</span>',
 				"milestone" => $milestone_names[$task->get_milestone_id() ?? 0] ?? "—",
 				"assignee" => $assignee ? $assignee->display_name : __("Unassigned", "projectpress"),
-				"start_date" => $task->get_start_date() ? substr($task->get_start_date(), 0, 10) : "—",
-				"due_date" => $task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "—",
+				"start_date" => $task->get_start_date() ? DateTimeHelper::format_date($task->get_start_date(), $project->get_id()) : "—",
+				"due_date" => $task->get_due_date() ? DateTimeHelper::format_date($task->get_due_date(), $project->get_id()) : "—",
 				"actions" => $actions,
 			];
 		}
@@ -297,23 +309,23 @@ final class Tasks {
 
 				<div class="ppw-panel" data-ppw-panel="board" hidden>
 					<?php
-					KanbanHelper::render(
-						$task_rows,
-						[
-							"todo" => __("To Do", "projectpress"),
-							"in_progress" => __("In Progress", "projectpress"),
-							"in_review" => __("In Review", "projectpress"),
-							"done" => __("Done", "projectpress"),
-						],
-						[
-							"project_id" => $project->get_id(),
-							"can_edit" => $can_edit,
-							"update_url" => admin_url("admin-ajax.php"),
-							"nonce" => wp_create_nonce("projectpress_kanban_move"),
-							"action" => "projectpress_kanban_move",
-							"id" => "pp-kanban-project-" . absint($project->get_id()),
-						],
-					);
+						KanbanHelper::render(
+							$task_rows,
+							[
+								"todo" => __("To Do", "projectpress"),
+								"in_progress" => __("In Progress", "projectpress"),
+								"in_review" => __("In Review", "projectpress"),
+								"done" => __("Done", "projectpress"),
+							],
+							[
+								"project_id" => $project->get_id(),
+								"can_edit" => $can_edit,
+								"update_url" => admin_url("admin-ajax.php"),
+								"nonce" => wp_create_nonce("projectpress_kanban_move"),
+								"action" => "projectpress_kanban_move",
+								"id" => "pp-kanban-project-" . absint($project->get_id()),
+							],
+						);
 					?>
 				</div>
 
@@ -379,7 +391,11 @@ final class Tasks {
 			</div>
 		</section>
 		<?php
-		(new TaskWizard())->render($project);
+		$task_wizard = new TaskWizard();
+		$task_wizard->render($project);
+		foreach ($tasks as $task) {
+			$task_wizard->render($project, $task);
+		}
 	}
 
 	/**

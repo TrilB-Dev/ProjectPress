@@ -20,6 +20,7 @@ use ProjectPress\Includes\Project\Work\TaskDependencyRepository;
 use ProjectPress\Includes\Project\Work\TaskDependencyService;
 use ProjectPress\Includes\Project\Work\TaskRepository;
 use ProjectPress\Includes\Project\Work\TaskService;
+use ProjectPress\Includes\Project\Work\Task;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -163,13 +164,16 @@ final class TaskWizard {
 	 * @return void
 	 * @since 1.0.0
 	 */
-	public function render(Project $project): void {
+	public function render(Project $project, ?Task $task = null): void {
 		if (!$this->permissions->can_edit($project)) {
 			return;
 		}
 
 		$project_id = $project->get_id();
-		$modal_id = "projectpress-task-wizard-" . absint($project_id);
+		$editing = null !== $task;
+		$modal_id = $editing
+			? "projectpress-task-edit-wizard-" . absint($task->get_id())
+			: "projectpress-task-wizard-" . absint($project_id);
 		$user_choices = [" " => __("Unassigned", "projectpress")];
 		foreach (get_users(["orderby" => "display_name", "fields" => ["ID", "display_name"]]) as $user) {
 			$user_choices[(string) $user->ID] = $user->display_name;
@@ -191,6 +195,26 @@ final class TaskWizard {
 		foreach (TaskService::priorities() as $priority) {
 			$priority_choices[$priority] = ucwords(str_replace("_", " ", $priority));
 		}
+		$selected_status = $editing ? $task->get_status() : "todo";
+		$selected_priority = $editing ? $task->get_priority() : "normal";
+		$selected_parent = $editing ? (string) ($task->get_parent_task_id() ?? "") : "";
+		$selected_milestone = $editing ? (string) ($task->get_milestone_id() ?? "") : "";
+		$selected_assignee = $editing ? (string) ($task->get_assignee_id() ?? "") : "";
+		$selected_start = $editing && $task->get_start_date()
+			? substr($task->get_start_date(), 0, 10)
+			: "";
+		$selected_due = $editing && $task->get_due_date()
+			? substr($task->get_due_date(), 0, 10)
+			: "";
+		$selected_dependency = "";
+		if ($editing) {
+			foreach ($this->dependencies->for_project($project_id) as $edge) {
+				if ((int) ($edge["successor_task_id"] ?? 0) === $task->get_id()) {
+					$selected_dependency = (string) (int) ($edge["predecessor_task_id"] ?? 0);
+					break;
+				}
+			}
+		}
 		?>
 		<div class="modal fade pp-task-wizard" id="<?php echo esc_attr($modal_id); ?>" tabindex="-1" aria-hidden="true" data-pp-task-wizard>
 			<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
@@ -199,7 +223,7 @@ final class TaskWizard {
 						<div class="modal-header">
 							<div>
 								<h2 class="modal-title fs-5">
-									<?php esc_html_e("Create Task", "projectpress"); ?>
+									<?php echo $editing ? esc_html__("Edit Task", "projectpress") : esc_html__("Create Task", "projectpress"); ?>
 								</h2>
 								<small class="text-secondary" data-step-label><?php esc_html_e("Step 1 of 4", "projectpress"); ?></small>
 							</div>
@@ -211,7 +235,7 @@ final class TaskWizard {
 						<div class="modal-body">
 							<?php echo FormFieldHelper::input(
 								"action", 
-								"projectpress_task_wizard_create", 
+								$editing ? "projectpress_task_wizard_update" : "projectpress_task_wizard_create", 
 								[
 									"type" => "hidden"
 								]
@@ -223,7 +247,18 @@ final class TaskWizard {
 									"type" => "hidden"
 								]
 							); ?>
-							<?php wp_nonce_field("projectpress_task_wizard_create_" . $project_id); ?>
+							<?php if ($editing): ?>
+								<?php echo FormFieldHelper::input(
+									"task_id",
+									(string) $task->get_id(),
+									["type" => "hidden"]
+								); ?>
+							<?php endif; ?>
+							<?php wp_nonce_field(
+								$editing
+									? "projectpress_task_wizard_update_" . $project_id . "_" . $task->get_id()
+									: "projectpress_task_wizard_create_" . $project_id
+							); ?>
 
 							<section data-step="0">
 								<h3 class="h6 mb-3">
@@ -235,7 +270,7 @@ final class TaskWizard {
 								); ?>
 								<?php echo FormFieldHelper::text_input(
 									"title", 
-									"", 
+									$editing ? $task->get_title() : "",
 									[
 										"id" => $modal_id . "-title", 
 										"required" => true, 
@@ -252,7 +287,7 @@ final class TaskWizard {
 								); ?>
 								<?php echo FormFieldHelper::textarea(
 									"description", 
-									"", 
+									$editing ? $task->get_description() : "",
 									[
 										"id" => $modal_id . "-description", 
 										"rows" => 4, 
@@ -270,7 +305,7 @@ final class TaskWizard {
 											[
 												"id" => $modal_id . "-status",
 												"data" => $status_choices,
-												"selected" => "todo",
+												"selected" => $selected_status,
 												"width" => "100%",
 												"container" => "body",
 											]
@@ -286,7 +321,7 @@ final class TaskWizard {
 											[
 												"id" => $modal_id . "-priority",
 												"data" => $priority_choices,
-												"selected" => "normal",
+												"selected" => $selected_priority,
 												"width" => "100%",
 												"container" => "body",
 											]
@@ -307,7 +342,7 @@ final class TaskWizard {
 									[
 										"id" => $modal_id . "-parent", 
 										"data" => $parent_choices, 
-										"selected" => "", 
+										"selected" => $selected_parent,
 										"live_search" => true, 
 										"container" => "body"
 									]
@@ -324,7 +359,7 @@ final class TaskWizard {
 									[
 										"id" => $modal_id . "-milestone", 
 										"data" => $milestone_choices, 
-										"selected" => "", 
+										"selected" => $selected_milestone,
 										"live_search" => true, 
 										"container" => "body"
 									]
@@ -343,7 +378,7 @@ final class TaskWizard {
 									[
 										"id" => $modal_id . "-assignee", 
 										"data" => $user_choices, 
-										"selected" => "", 
+										"selected" => $selected_assignee,
 										"live_search" => true, 
 										"container" => "body"
 									]
@@ -361,7 +396,7 @@ final class TaskWizard {
 										); ?>
 										<?php echo FormFieldHelper::input(
 											"start_date", 
-											"", 
+											$selected_start,
 											[
 												"id" => $modal_id . "-start", 
 												"type" => "date"
@@ -375,7 +410,7 @@ final class TaskWizard {
 										); ?>
 										<?php echo FormFieldHelper::input(
 											"due_date", 
-											"", 
+											$selected_due,
 											[
 												"id" => $modal_id . "-due", 
 												"type" => "date"
@@ -401,7 +436,7 @@ final class TaskWizard {
 									[
 										"id" => $modal_id . "-dependency", 
 										"data" => $dependency_choices, 
-										"selected" => "", 
+										"selected" => $selected_dependency,
 										"live_search" => true, 
 										"container" => "body"
 									]
@@ -437,7 +472,7 @@ final class TaskWizard {
 									]
 								); ?>
 								<?php echo FormFieldHelper::button(
-									__("Create Task", "projectpress"),
+									$editing ? __("Update Task", "projectpress") : __("Create Task", "projectpress"),
 									[
 										"type" => "submit",
 										"class" => "btn btn-success",
@@ -461,17 +496,21 @@ final class TaskWizard {
 	 * @since 1.0.0
 	 */
 	public function handle_save(): void {
-		check_admin_referer(
-			"projectpress_task_wizard_create_" . RequestHelper::integer($_POST, "project_id", 0),
-		);
 		$project_id = RequestHelper::integer($_POST, "project_id", 0);
+		$task_id = RequestHelper::integer($_POST, "task_id", 0);
+		$editing = $task_id > 0;
+		check_admin_referer(
+			$editing
+				? "projectpress_task_wizard_update_" . $project_id . "_" . $task_id
+				: "projectpress_task_wizard_create_" . $project_id,
+		);
 		$project = $this->projects->find($project_id);
 		if (!$project || !$this->permissions->can_edit($project)) {
 			wp_safe_redirect(add_query_arg(["project_error" => rawurlencode(__("Permission denied.", "projectpress"))], $this->tasks_url($project_id)));
 			exit();
 		}
 
-		$result = $this->task_service->create($project_id, [
+		$input = [
 			"title" => RequestHelper::text($_POST, "title", ""),
 			"description" => RequestHelper::text($_POST, "description", ""),
 			"status" => RequestHelper::key($_POST, "status", "todo"),
@@ -481,15 +520,41 @@ final class TaskWizard {
 			"due_date" => RequestHelper::text($_POST, "due_date", ""),
 			"milestone_id" => RequestHelper::integer($_POST, "milestone_id", 0),
 			"parent_task_id" => RequestHelper::integer($_POST, "parent_task_id", 0),
-		]);
-		if (!is_wp_error($result) && $result && RequestHelper::integer($_POST, "dependency_id", 0) > 0) {
-			$dependency = $this->dependency_service->create(
-				$project_id,
-				RequestHelper::integer($_POST, "dependency_id", 0),
-				(int) $result->get_id(),
-				"FS",
-				0,
-			);
+		];
+		if ($editing) {
+			$task = $this->tasks->find($task_id);
+			$result = $task && $task->get_project_id() === $project_id
+				? $this->task_service->update($task, $input)
+				: new WP_Error("projectpress_task_not_found", __("Task not found.", "projectpress"));
+		} else {
+			$result = $this->task_service->create($project_id, $input);
+		}
+		if (!is_wp_error($result) && $result) {
+			$successor_id = (int) $result->get_id();
+			if ($editing) {
+				foreach ($this->dependencies->for_project($project_id) as $edge) {
+					if ((int) ($edge["successor_task_id"] ?? 0) === $successor_id) {
+						$dependency = $this->dependencies->find((int) $edge["id"]);
+						if ($dependency) {
+							$deleted = $this->dependency_service->delete($dependency);
+							if (is_wp_error($deleted)) {
+								wp_safe_redirect(add_query_arg(["project_error" => rawurlencode($deleted->get_error_message())], $this->tasks_url($project_id)));
+								exit();
+							}
+						}
+					}
+				}
+			}
+			$dependency_id = RequestHelper::integer($_POST, "dependency_id", 0);
+			$dependency = $dependency_id > 0
+				? $this->dependency_service->create(
+					$project_id,
+					$dependency_id,
+					$successor_id,
+					"FS",
+					0,
+				)
+				: true;
 			if (is_wp_error($dependency)) {
 				wp_safe_redirect(add_query_arg(["project_error" => rawurlencode($dependency->get_error_message())], $this->tasks_url($project_id)));
 				exit();

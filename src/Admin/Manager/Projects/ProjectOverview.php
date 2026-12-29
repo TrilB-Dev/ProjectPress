@@ -10,6 +10,7 @@
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\ChartJSHelper;
+use ProjectPress\Includes\Functions\Helpers\DateTimeHelper;
 use ProjectPress\Includes\Project\Financial\FinancialRepository;
 use ProjectPress\Includes\Project\Financial\FinancialService;
 use ProjectPress\Includes\Project\Tracking\ActivityRepository;
@@ -277,13 +278,13 @@ final class ProjectOverview {
                 ++$overdue;
                 $deadlines[] = [
                     'title' => $task->get_title(),
-                    'date' => sprintf(__('Due %s', 'projectpress'), mysql2date(get_option('date_format'), $due_date)),
+                    'date' => sprintf(__('Due %s', 'projectpress'), DateTimeHelper::format_date($due_date, $project_id)),
                     'detail' => __('Overdue task', 'projectpress'),
                 ];
             } elseif ($due_date) {
                 $deadlines[] = [
                     'title' => $task->get_title(),
-                    'date' => sprintf(__('Due %s', 'projectpress'), mysql2date(get_option('date_format'), $due_date)),
+                    'date' => sprintf(__('Due %s', 'projectpress'), DateTimeHelper::format_date($due_date, $project_id)),
                     'detail' => $this->human_status($status),
                 ];
             }
@@ -301,7 +302,7 @@ final class ProjectOverview {
             if ($target_date) {
                 $deadlines[] = [
                     'title' => $milestone->get_title(),
-                    'date' => sprintf(__('Due %s', 'projectpress'), mysql2date(get_option('date_format'), $target_date)),
+                    'date' => sprintf(__('Due %s', 'projectpress'), DateTimeHelper::format_date($target_date, $project_id)),
                     'detail' => $this->human_status($status),
                 ];
             }
@@ -316,7 +317,7 @@ final class ProjectOverview {
             $summary = (string) ($row['activity_summary'] ?? '');
             $activity_rows[] = [
                 'title' => '' !== $summary ? $summary : $this->human_status((string) ($row['action'] ?? 'activity')),
-                'date' => isset($row['created_at']) ? mysql2date(get_option('date_format'), (string) $row['created_at']) : '',
+                'date' => isset($row['created_at']) ? DateTimeHelper::format_datetime($row['created_at'], $project_id) : '',
                 'detail' => isset($row['entity_type']) ? $this->human_status((string) $row['entity_type']) : '',
             ];
         }
