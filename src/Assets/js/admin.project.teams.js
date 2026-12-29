@@ -83,6 +83,34 @@
 			submit.hidden = step !== 1;
 			error.hidden = true;
 		};
+		const parentSelect = form.elements.namedItem('parent_id');
+		const managerSelect = form.elements.namedItem('manager_id');
+		const applyParentFilter = () => {
+			const parentId = String(parentSelect?.value || '0');
+			modal.querySelectorAll('[data-user-item]').forEach(item => {
+				const eligible = `|${item.dataset.userParentIds || '|'}|`;
+				item.dataset.parentFiltered = parentId !== '0' && !eligible.includes(`|${parentId}|`) ? 'true' : 'false';
+			});
+			if (managerSelect) {
+				Array.from(managerSelect.options).forEach(option => {
+					if (!option.value) {
+						option.hidden = false;
+						return;
+					}
+					const eligibleItem = modal.querySelector(`[data-user-item] input[value="${CSS.escape(option.value)}"]`)?.closest('[data-user-item]');
+					option.hidden = parentId !== '0' && eligibleItem?.dataset.parentFiltered === 'true';
+				});
+				const selectedOption = managerSelect.options[managerSelect.selectedIndex];
+				if (selectedOption?.hidden) {
+					managerSelect.value = '';
+				}
+				if (window.Selectpicker) {
+					const picker = window.Selectpicker.getInstance(managerSelect);
+					picker?.refresh();
+				}
+			}
+			filter();
+		};
 		const count = () => {
 			const n = checks.filter(c => c.checked).length;
 			modal.querySelector('[data-selection-count]').textContent = `${n} user${n === 1 ? '' : 's'} selected (manager included automatically)`;
@@ -98,6 +126,7 @@
 				return;
 			}
 			step = 1;
+			applyParentFilter();
 			render();
 			count();
 		});
@@ -111,9 +140,13 @@
 			const q = modal.querySelector('[data-user-search]').value.trim().toLowerCase(),
 				role = modal.querySelector('[data-role-filter]').value;
 			modal.querySelectorAll('[data-user-item]').forEach(item => {
-				item.hidden = !!q && !item.dataset.userName.includes(q) || !!role && !item.dataset.userRoles.includes(`|${role}|`);
+				item.hidden =
+					item.dataset.parentFiltered === 'true' ||
+					(!!q && !item.dataset.userName.includes(q)) ||
+					(!!role && !item.dataset.userRoles.includes(`|${role}|`));
 			});
 		}
+		parentSelect?.addEventListener('change', applyParentFilter);
 		modal.querySelector('[data-select-all]').addEventListener('click', () => {
 			checks.forEach(c => {
 				if (!c.closest('[data-user-item]').hidden) c.checked = true;

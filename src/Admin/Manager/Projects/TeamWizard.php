@@ -44,6 +44,7 @@ final class TeamWizard {
             'absint',
             (array) ($options['member_ids'] ?? [])
         ))));
+        $parent_member_ids = (array) ($options['parent_member_ids'] ?? []);
         $action = $editing
             ? 'projectpress_team_wizard_update'
             : 'projectpress_team_wizard_create';
@@ -77,6 +78,11 @@ final class TeamWizard {
                         <div class="modal-body">
                             <?php echo FormFieldHelper::input('action', $action, ['type' => 'hidden']); ?>
                             <?php echo FormFieldHelper::input('project_id', (string)$project_id, ['type' => 'hidden']); ?>
+                            <?php echo FormFieldHelper::input(
+                                'parent_member_map',
+                                (string) wp_json_encode($parent_member_ids),
+                                ['type' => 'hidden', 'attributes' => ['data-parent-member-map' => '']]
+                            ); ?>
                             <?php if ($editing): ?>
                                 <?php echo FormFieldHelper::input('team_id', (string)$team_id, ['type' => 'hidden']); ?>
                             <?php endif; ?>
@@ -213,8 +219,14 @@ final class TeamWizard {
                                                 $email=(string)($user['email'] ?? ''); 
                                                 $user_roles=(array)($user['roles'] ?? []); 
                                                 $teams=(array)($user['teams'] ?? []); 
+                                                $eligible_parent_ids = ['0'];
+                                                foreach ($parent_member_ids as $parent_id => $member_ids) {
+                                                    if (isset($member_ids[$uid])) {
+                                                        $eligible_parent_ids[] = (string) absint($parent_id);
+                                                    }
+                                                }
                                             ?>
-                                                <div class="col-12 col-lg-6" data-user-item data-user-name="<?php echo esc_attr(strtolower($name.' '.$email)); ?>" data-user-roles="<?php echo esc_attr('|'.implode('|',array_map('strval',$user_roles)).'|'); ?>">
+                                                <div class="col-12 col-lg-6" data-user-item data-user-name="<?php echo esc_attr(strtolower($name.' '.$email)); ?>" data-user-roles="<?php echo esc_attr('|'.implode('|',array_map('strval',$user_roles)).'|'); ?>" data-user-parent-ids="<?php echo esc_attr('|'.implode('|',array_values(array_unique($eligible_parent_ids))).'|'); ?>">
                                                     <label class="pp-team-user-card">
                                                         <input type="checkbox" class="form-check-input" name="member_ids[]" value="<?php echo esc_attr((string)$uid); ?>" data-member-checkbox <?php checked($editing && in_array($uid, $team_member_ids, true)); ?>>
                                                         <span class="pp-team-user-avatar">

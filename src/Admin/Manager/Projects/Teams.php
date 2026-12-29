@@ -107,6 +107,21 @@ final class Teams {
         $team = $teams[$selected] ?? null;
         $members = $selected ? $this->teams->members($selected) : [];
         $owner_id = $team ? absint($team['owner_id'] ?? 0) : 0;
+        $parent_id = $team ? absint($team['parent_id'] ?? 0) : 0;
+        $parent_member_ids = [];
+        if ($parent_id > 0) {
+            foreach ($this->teams->members($parent_id) as $member) {
+                $parent_member_ids[absint($member['user_id'] ?? 0)] = true;
+            }
+            $parent_team = $this->teams->find($parent_id);
+            $parent_owner_id = absint($parent_team['owner_id'] ?? 0);
+            if ($parent_owner_id > 0) {
+                $parent_member_ids[$parent_owner_id] = true;
+            }
+            $members = array_values(array_filter($members, static function(array $member) use ($parent_member_ids): bool {
+                return isset($parent_member_ids[absint($member['user_id'] ?? 0)]);
+            }));
+        }
         $owner_member_exists = false;
         foreach ($members as $member) {
             if ($owner_id > 0 && absint($member['user_id'] ?? 0) === $owner_id) {
@@ -114,7 +129,8 @@ final class Teams {
                 break;
             }
         }
-        if ($owner_id > 0 && !$owner_member_exists) {
+        $owner_is_parent_member = $parent_id === 0 || isset($parent_member_ids[$owner_id]);
+        if ($owner_id > 0 && !$owner_member_exists && $owner_is_parent_member) {
             array_unshift($members, [
                 'team_id' => $selected,
                 'user_id' => $owner_id,
@@ -124,7 +140,6 @@ final class Teams {
         }
         $child_ids = $children[$selected] ?? [];
         $owner = $team ? get_user_by('id', (int)($team['owner_id'] ?? 0)) : false;
-        $parent_id = $team ? absint($team['parent_id'] ?? 0) : 0;
         $parent_team = $parent_id > 0 && isset($teams[$parent_id]) ? $teams[$parent_id] : null;
         $base = add_query_arg(['page'=>'projectpress','group'=>'project-manager','tab'=>'projects','id'=>$project_id,'p'=>'members'], admin_url('admin.php'));
         $team_wizard_id = 'pp-team-wizard-' . absint($project_id);
@@ -363,7 +378,19 @@ final class Teams {
             foreach ($teams as $candidate) { $parent_options[(int)$candidate['id']] = (string)$candidate['team_name']; }
             $manager_options = []; $user_cards = [];
             $team_memberships = [];
+            $parent_member_ids = [];
             foreach ($all as $existing_team) {
+                $existing_team_id = absint($existing_team['id'] ?? 0);
+                foreach ($this->teams->members($existing_team_id) as $membership) {
+                    $uid = absint($membership['user_id'] ?? 0);
+                    if ($uid) {
+                        $parent_member_ids[$existing_team_id][$uid] = true;
+                    }
+                }
+                $owner_id = absint($existing_team['owner_id'] ?? 0);
+                if ($owner_id > 0) {
+                    $parent_member_ids[$existing_team_id][$owner_id] = true;
+                }
                 foreach ($this->teams->members((int)$existing_team['id']) as $membership) {
                     $uid = (int)($membership['user_id'] ?? 0);
                     if ($uid) $team_memberships[$uid][] = (string)$existing_team['team_name'];
@@ -375,7 +402,10 @@ final class Teams {
                 $user_cards[] = ['id'=>$uid, 'name'=>$wp_user->display_name, 'email'=>$wp_user->user_email,
                     'roles'=>(array)$wp_user->roles, 'teams'=>array_values(array_unique($team_memberships[$uid] ?? []))];
             }
-            TeamWizard::render($project_id, $parent_options, $manager_options, $user_cards, ['can_create'=>true]);
+            TeamWizard::render($project_id, $parent_options, $manager_options, $user_cards, [
+                'can_create' => true,
+                'parent_member_ids' => $parent_member_ids,
+            ]);
             if ($team) {
                 $team_member_ids = [];
                 foreach ($members as $member) {
@@ -385,6 +415,7 @@ final class Teams {
                     'can_create' => true,
                     'team' => $team,
                     'member_ids' => $team_member_ids,
+                    'parent_member_ids' => $parent_member_ids,
                 ]);
             }
         }
@@ -547,6 +578,15 @@ final class Teams {
             if (!in_array($parent_id, array_map('intval', $assigned), true)) {
                 $this->redirect($project_id, new WP_Error('team_parent_invalid', __('The parent team is not assigned to this project.', 'projectpress')));
             }
+            $allowed_member_ids = $this->parent_member_ids($parent_id);
+            foreach (array_merge($member_ids, [$manager_id]) as $member_id) {
+                if (!isset($allowed_member_ids[$member_id])) {
+                    $this->redirect($project_id, new WP_Error(
+                        'team_member_parent_invalid',
+                        __('Child teams can only include members of their parent team.', 'projectpress')
+                    ));
+                }
+            }
         }
         $created = $this->service->create(['name'=>$name, 'description'=>$description,
             'owner_id'=>$manager_id, 'parent_id'=>$parent_id, 'status'=>'active']);
@@ -605,6 +645,17 @@ final class Teams {
         if ($parent_id && !in_array($parent_id, $assignment_ids, true)) {
             $this->redirect($project_id, new WP_Error('team_parent_invalid', __('The parent team is not assigned to this project.', 'projectpress')));
         }
+        if ($parent_id) {
+            $allowed_member_ids = $this->parent_member_ids($parent_id);
+            foreach (array_merge($member_ids, [$manager_id]) as $member_id) {
+                if (!isset($allowed_member_ids[$member_id])) {
+                    $this->redirect($project_id, new WP_Error(
+                        'team_member_parent_invalid',
+                        __('Child teams can only include members of their parent team.', 'projectpress')
+                    ));
+                }
+            }
+        }
 
         $updated = $this->service->update($team_id, [
             'name' => $name,
@@ -655,6 +706,26 @@ final class Teams {
 	private function can_manage(Project $project): bool {
 		return $this->permissions->can_edit($project) &&
 			PermissionHelper::can_any(["projectpress_teams_manage", "manage_options"]);
+	}
+
+	/**
+	 * Get direct members and owner for a parent team.
+	 *
+	 * @param int $parent_id Parent team ID.
+	 * @return array<int,bool>
+	 * @since 1.0.0
+	 */
+	private function parent_member_ids(int $parent_id): array {
+		$member_ids = [];
+		foreach ($this->teams->members($parent_id) as $member) {
+			$member_ids[absint($member['user_id'] ?? 0)] = true;
+		}
+		$parent = $this->teams->find($parent_id);
+		$owner_id = absint($parent['owner_id'] ?? 0);
+		if ($owner_id > 0) {
+			$member_ids[$owner_id] = true;
+		}
+		return $member_ids;
 	}
 	/**
 	 * Convert a machine value to a human-readable label.
