@@ -8,6 +8,7 @@
 //prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 use ProjectPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
+use ProjectPress\Includes\Functions\Helpers\ClassificationBadgeHelper;
 
 if (!defined('ABSPATH')) { 
     exit; 
@@ -188,10 +189,10 @@ final class ProjectWorkspaceHeader {
                 <div class="pp-project-header-aside">
                     <div class="pp-project-header-badges">
                         <span class="pp-project-header-status">
-                            <?php echo esc_html(self::humanise($status)); ?>
+                            <?php echo ClassificationBadgeHelper::render("pp_status", $status); ?>
                         </span>
                         <span class="pp-project-header-priority">
-                            <?php echo esc_html(self::humanise($priority)); ?>
+                            <?php echo ClassificationBadgeHelper::render("pp_priority", $priority); ?>
                         </span>
                     </div>
                     <div class="pp-project-header-progress" aria-label="<?php esc_attr_e('Project progress', 'projectpress'); ?>">

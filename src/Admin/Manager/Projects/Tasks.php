@@ -14,6 +14,7 @@ use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\DateTimeHelper;
 use ProjectPress\Includes\Functions\Helpers\KanbanHelper;
 use ProjectPress\Includes\Functions\Helpers\RoadmapHelper;
+use ProjectPress\Includes\Functions\Helpers\ClassificationBadgeHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -163,8 +164,8 @@ final class Tasks {
 			}
 			$datatable_rows[] = [
 				"title" => $title,
-				"status" => '<span class="badge text-bg-light">' . esc_html($this->humanise($task->get_status())) . '</span>',
-				"priority" => '<span class="badge text-bg-light">' . esc_html($this->humanise($task->get_priority())) . '</span>',
+				"status" => ClassificationBadgeHelper::render("pp_status", $task->get_status()),
+				"priority" => ClassificationBadgeHelper::render("pp_priority", $task->get_priority()),
 				"milestone" => $milestone_names[$task->get_milestone_id() ?? 0] ?? "—",
 				"assignee" => $assignee ? $assignee->display_name : __("Unassigned", "projectpress"),
 				"start_date" => $task->get_start_date() ? DateTimeHelper::format_date($task->get_start_date(), $project->get_id()) : "—",
@@ -218,19 +219,7 @@ final class Tasks {
 						<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
 						<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
 					</label>
-					<div class="d-flex align-items-center gap-2 ms-auto">
-						<?php if ($can_edit): ?>
-							<button
-								type="button"
-								class="btn btn-primary"
-								data-bs-toggle="modal"
-								data-bs-target="#projectpress-task-wizard-<?php echo esc_attr((string) $project->get_id()); ?>"
-							>
-								<i class="fa-solid fa-plus me-1" aria-hidden="true"></i>
-								<?php esc_html_e("New Task", "projectpress"); ?>
-							</button>
-						<?php endif; ?>
-					</div>
+					
 				</div>
 
 				<div class="ppw-panel" data-ppw-panel="list">
@@ -504,6 +493,7 @@ final class Tasks {
 	private function humanise(string $v): string {
 		return ucwords(str_replace("_", " ", $v));
 	}
+
 	/**
      * Render the actions modal for a wiki or wiki page.
      *

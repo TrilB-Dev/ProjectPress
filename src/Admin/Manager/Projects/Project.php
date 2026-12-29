@@ -12,6 +12,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\ClassificationBadgeHelper;
 use ProjectPress\Includes\Functions\Admin\FunctionsProjects;
 use ProjectPress\Includes\Project\Core\ProjectClassificationRepository;
 use ProjectPress\Includes\Project\Core\ProjectFieldRepository;
@@ -356,16 +357,18 @@ final class Project {
 			"pp_project_type",
 		);
 		$type_names = [];
+		$type_badges = [];
 		foreach ($type_ids as $term_id) {
 			$term = get_term((int) $term_id, "pp_project_type");
 			if ($term && !is_wp_error($term)) {
 				$type_names[] = $term->name;
+				$type_badges[] = ClassificationBadgeHelper::render("pp_project_type", $term->slug);
 			}
 		}
 		$row["owner"] = $owner ? $owner->display_name : __("Unassigned", "projectpress");
-		$row["type"] = empty($type_names) ? __("Unassigned", "projectpress") : implode(", ", $type_names);
-		$row["status"] = $this->taxonomy_term_name("pp_status", $projects->get_status());
-		$row["priority"] = $this->taxonomy_term_name("pp_priority", $projects->get_priority());
+		$row["type"] = empty($type_badges) ? __("Unassigned", "projectpress") : implode(" ", $type_badges);
+		$row["status"] = ClassificationBadgeHelper::render("pp_status", $projects->get_status());
+		$row["priority"] = ClassificationBadgeHelper::render("pp_priority", $projects->get_priority());
 		$row["start_date"] = $projects->get_start_date() ? $projects->get_start_date()->format("Y-m-d") : "";
 		$row["target_end_date"] = $projects->get_target_end_date() ? $projects->get_target_end_date()->format("Y-m-d") : "";
 		$modal_id = "projectpress-project-modal-" . absint($projects->get_id());

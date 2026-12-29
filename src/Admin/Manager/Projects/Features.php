@@ -11,6 +11,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
+use ProjectPress\Includes\Functions\Helpers\ClassificationBadgeHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -93,9 +94,7 @@ final class Features {
 								<?php echo esc_html($item->get_title()); ?>
 							</strong>
 
-							<span class="badge text-bg-light">
-								<?php echo esc_html($this->humanise($item->get_status())); ?>
-							</span>
+							<?php echo ClassificationBadgeHelper::render("pp_status", $item->get_status()); ?>
 
 							<?php if ($can_edit): ?>
 								<form

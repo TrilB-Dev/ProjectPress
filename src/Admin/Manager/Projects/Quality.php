@@ -10,6 +10,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
+use ProjectPress\Includes\Functions\Helpers\ClassificationBadgeHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -93,8 +94,8 @@ final class Quality {
 									<?php echo esc_html($item->get_title()); ?>
 								</strong>
 
-								<div class="small text-secondary">
-									<?php echo esc_html(ucwords(str_replace("_", " ", $item->get_status()))); ?>
+								<div class="mt-1">
+									<?php echo ClassificationBadgeHelper::render("pp_status", $item->get_status()); ?>
 								</div>
 
 								<?php if ($can_edit): ?>

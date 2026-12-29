@@ -13,6 +13,7 @@ use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
 use ProjectPress\Includes\Functions\Helpers\RoadmapHelper;
 use ProjectPress\Includes\Functions\Helpers\DateTimeHelper;
+use ProjectPress\Includes\Functions\Helpers\ClassificationBadgeHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -114,7 +115,7 @@ final class Milestones {
 			}
 			$datatable_rows[] = [
 				"title" => '<strong>' . esc_html($milestone->get_title()) . '</strong>',
-				"status" => '<span class="badge text-bg-light">' . esc_html(ucwords(str_replace("_", " ", $milestone->get_status()))) . '</span>',
+				"status" => ClassificationBadgeHelper::render("pp_status", $milestone->get_status()),
 				"start_date" => $milestone->get_start_date() ? DateTimeHelper::format_date($milestone->get_start_date(), $project->get_id()) : "—",
 				"target_date" => $milestone->get_target_date() ? DateTimeHelper::format_date($milestone->get_target_date(), $project->get_id()) : "—",
 				"verification" => "completed" === $milestone->get_status() ? __("Verified", "projectpress") : __("Pending", "projectpress"),

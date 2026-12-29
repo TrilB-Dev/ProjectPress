@@ -9,6 +9,7 @@
 
 namespace ProjectPress\Admin\Manager\Projects;
 
+use ProjectPress\Includes\Functions\Helpers\ClassificationBadgeHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Requirements\RequirementRepository;
 use ProjectPress\Includes\Project\Work\Backlog as DomainBacklog;
@@ -85,8 +86,8 @@ final class Backlog {
 								</strong>
 
 								<?php if (method_exists($item, "get_status")): ?>
-									<div class="small text-secondary">
-										<?php echo esc_html(ucwords(str_replace("_", " ", $item->get_status()))); ?>
+									<div class="mt-1">
+										<?php echo ClassificationBadgeHelper::render("pp_status", $item->get_status()); ?>
 									</div>
 								<?php endif; ?>
 							</div>
