@@ -41,20 +41,19 @@
         padding: 0.8rem;
         min-height: 280px;
     }
+    .pp-kanban-placeholder {
+        min-height: 68px;
+        border: 2px dashed var(--pp-k-blue);
+        border-radius: 0.55rem;
+        background: rgba(20, 97, 194, 0.06);
+        flex: 0 0 auto;
+    }
     .pp-kanban-task {
         border: 1px solid var(--pp-k-border);
         border-left: 3px solid var(--pp-k-blue);
         border-radius: 0.55rem;
         box-shadow: 0 2px 8px rgba(16, 42, 67, 0.06);
         cursor: grab;
-        &.is-drop-before {
-            border-top: 3px solid var(--pp-k-blue);
-            box-shadow: 0 -4px 0 rgba(20, 97, 194, 0.12);
-        }
-        &.is-drop-after {
-            border-bottom: 3px solid var(--pp-k-blue);
-            box-shadow: 0 4px 0 rgba(20, 97, 194, 0.12);
-        }
         &:focus-visible {
             outline: 2px solid var(--pp-k-blue);
             outline-offset: 2px;

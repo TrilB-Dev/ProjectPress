@@ -14,6 +14,27 @@
 		const message = board.querySelector('[data-kanban-message]');
 		let dragged = null;
 		let busy = false;
+		let placeholder = null;
+
+		const clearPlaceholder = () => {
+			placeholder?.remove();
+			placeholder = null;
+			board.querySelectorAll('[data-task-id]').forEach((card) => {
+				card.classList.remove('is-drop-before', 'is-drop-after');
+			});
+		};
+
+		const ensurePlaceholder = (zone) => {
+			if (!placeholder) {
+				placeholder = document.createElement('div');
+				placeholder.className = 'pp-kanban-placeholder';
+				placeholder.setAttribute('aria-hidden', 'true');
+			}
+			if (placeholder.parentElement !== zone) {
+				zone.append(placeholder);
+			}
+			return placeholder;
+		};
 
 		const say = (text) => {
 			if (message) {
@@ -115,9 +136,7 @@
 		board.addEventListener('dragend', () => {
 			dragged?.classList.remove('is-dragging');
 			dragged = null;
-			board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
-				card.classList.remove('is-drop-before', 'is-drop-after');
-			});
+			clearPlaceholder();
 		});
 
 		board.addEventListener('dragover', (event) => {
@@ -127,32 +146,22 @@
 			}
 			event.preventDefault();
 			event.dataTransfer.dropEffect = 'move';
-			board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
-				card.classList.remove('is-drop-before', 'is-drop-after');
-			});
 			const targetCard = event.target.closest('[data-task-id]');
 			if (targetCard && targetCard !== dragged) {
 				const rect = targetCard.getBoundingClientRect();
 				const before = event.clientY < rect.top + rect.height / 2;
-				targetCard.classList.add(before ? 'is-drop-before' : 'is-drop-after');
-			} else if (!targetCard && zone) {
-				const cards = Array.from(zone.querySelectorAll('[data-task-id]')).filter((card) => card !== dragged);
-				const lastCard = cards[cards.length - 1];
-				if (lastCard) {
-					board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
-						card.classList.remove('is-drop-before', 'is-drop-after');
-					});
-					lastCard.classList.add('is-drop-after');
-				}
+				const slot = ensurePlaceholder(zone);
+				zone.insertBefore(slot, before ? targetCard : targetCard.nextElementSibling);
+			} else if (!targetCard) {
+				const slot = ensurePlaceholder(zone);
+				zone.append(slot);
 			}
 		});
 
 		board.addEventListener('dragleave', (event) => {
 			const zone = event.target.closest('[data-dropzone]');
 			if (zone && !zone.contains(event.relatedTarget)) {
-				board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
-					card.classList.remove('is-drop-before', 'is-drop-after');
-				});
+				clearPlaceholder();
 			}
 		});
 
@@ -162,14 +171,10 @@
 				return;
 			}
 			event.preventDefault();
-			const targetCard = event.target.closest('[data-task-id]');
-			const insertBefore = targetCard?.classList.contains('is-drop-before');
-			const insertAfter = targetCard?.classList.contains('is-drop-after');
-			board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
-				card.classList.remove('is-drop-before', 'is-drop-after');
-			});
-			if (targetCard && targetCard !== dragged && targetCard.parentElement === zone) {
-				zone.insertBefore(dragged, insertAfter ? targetCard.nextElementSibling : targetCard);
+			if (placeholder?.parentElement === zone) {
+				zone.insertBefore(dragged, placeholder);
+				placeholder.remove();
+				placeholder = null;
 			} else if (dragged.parentElement !== zone) {
 				zone.append(dragged);
 			}
