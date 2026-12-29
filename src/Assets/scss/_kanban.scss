@@ -41,11 +41,6 @@
         padding: 0.8rem;
         min-height: 280px;
     }
-    .pp-kanban-dropzone.is-over {
-        background: #e1efff;
-        outline: 2px dashed var(--pp-k-blue);
-        outline-offset: -4px;
-    }
     .pp-kanban-task {
         border: 1px solid var(--pp-k-border);
         border-left: 3px solid var(--pp-k-blue);

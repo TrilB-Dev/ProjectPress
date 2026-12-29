@@ -115,7 +115,6 @@
 		board.addEventListener('dragend', () => {
 			dragged?.classList.remove('is-dragging');
 			dragged = null;
-			board.querySelectorAll('.is-over').forEach((zone) => zone.classList.remove('is-over'));
 			board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
 				card.classList.remove('is-drop-before', 'is-drop-after');
 			});
@@ -128,7 +127,6 @@
 			}
 			event.preventDefault();
 			event.dataTransfer.dropEffect = 'move';
-			zone.classList.add('is-over');
 			board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
 				card.classList.remove('is-drop-before', 'is-drop-after');
 			});
@@ -137,13 +135,24 @@
 				const rect = targetCard.getBoundingClientRect();
 				const before = event.clientY < rect.top + rect.height / 2;
 				targetCard.classList.add(before ? 'is-drop-before' : 'is-drop-after');
+			} else if (!targetCard && zone) {
+				const cards = Array.from(zone.querySelectorAll('[data-task-id]')).filter((card) => card !== dragged);
+				const lastCard = cards[cards.length - 1];
+				if (lastCard) {
+					board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
+						card.classList.remove('is-drop-before', 'is-drop-after');
+					});
+					lastCard.classList.add('is-drop-after');
+				}
 			}
 		});
 
 		board.addEventListener('dragleave', (event) => {
 			const zone = event.target.closest('[data-dropzone]');
 			if (zone && !zone.contains(event.relatedTarget)) {
-				zone.classList.remove('is-over');
+				board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
+					card.classList.remove('is-drop-before', 'is-drop-after');
+				});
 			}
 		});
 
@@ -156,7 +165,6 @@
 			const targetCard = event.target.closest('[data-task-id]');
 			const insertBefore = targetCard?.classList.contains('is-drop-before');
 			const insertAfter = targetCard?.classList.contains('is-drop-after');
-			zone.classList.remove('is-over');
 			board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
 				card.classList.remove('is-drop-before', 'is-drop-after');
 			});
