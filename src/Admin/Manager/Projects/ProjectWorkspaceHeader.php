@@ -35,21 +35,96 @@ final class ProjectWorkspaceHeader {
         if (null !== $progress && empty($options['verified'])) { $progress = min(99, $progress); }
         $groups = [
             'Work' => [
-                'tasks' => ['label' => 'Tasks', 'icon' => 'list-check'],
-                'milestones' => ['label' => 'Milestones', 'icon' => 'flag'],
-                'planning' => ['label' => 'Timeline', 'icon' => 'timeline'],
-                'backlog' => ['label' => 'Backlog', 'icon' => 'layer-group'],
+                'tasks' => [
+                    'label' => 'Tasks',
+                    'icon' => 'list-check',
+                ],
+                'backlog' => [
+                    'label' => 'Backlog',
+                    'icon' => 'layer-group',
+                ],
+                'milestones' => [
+                    'label' => 'Milestones',
+                    'icon' => 'flag',
+                ],
+                'planning' => [
+                    'label' => 'Timeline',
+                    'icon' => 'timeline',
+                ],
+                'calendar' => [
+                    'label' => 'Calendar',
+                    'icon' => 'calendar',
+                ],
+                'requirements' => [
+                    'label' => 'Requirements',
+                    'icon' => 'clipboard-list',
+                ],
+                'features' => [
+                    'label' => 'Features',
+                    'icon' => 'puzzle-piece',
+                ],
+                'user-stories' => [
+                    'label' => 'User Stories',
+                    'icon' => 'book-open',
+                ],
             ],
+
             'Collaboration' => [
-                'discussions' => ['label' => 'Discussions', 'icon' => 'comments'],
-                'notes' => ['label' => 'Notes', 'icon' => 'note-sticky'],
-                'files' => ['label' => 'Files', 'icon' => 'folder-open'],
-                'documents' => ['label' => 'Documents', 'icon' => 'file-lines'],
-                'members' => ['label' => 'Team', 'icon' => 'people-group'],
+                'discussions' => [
+                    'label' => 'Discussions',
+                    'icon' => 'comments',
+                ],
+                'notes' => [
+                    'label' => 'Notes',
+                    'icon' => 'note-sticky',
+                ],
+                'files' => [
+                    'label' => 'Files',
+                    'icon' => 'folder-open',
+                ],
+                'documents' => [
+                    'label' => 'Documents',
+                    'icon' => 'file-lines',
+                ],
+                'members' => [
+                    'label' => 'Team',
+                    'icon' => 'people-group',
+                ],
+                'communication' => [
+                    'label' => 'Communication',
+                    'icon' => 'envelope',
+                ],
             ],
+
             'Management' => [
-                'governance' => ['label' => 'Issues & Risks', 'icon' => 'shield-halved'],
-                'reporting' => ['label' => 'Reports', 'icon' => 'chart-line'],
+                'governance' => [
+                    'label' => 'Issues & Risks',
+                    'icon' => 'shield-halved',
+                ],
+                'cost' => [
+                    'label' => 'Costs & Budget',
+                    'icon' => 'money-bill',
+                ],
+                'sbom' => [
+                    'label' => 'Software Components',
+                    'icon'  => 'boxes-stacked',
+                ],
+                'quality' => [
+                    'label' => 'Quality',
+                    'icon' => 'clipboard-check',
+                ],
+                'delivery' => [
+                    'label' => 'Delivery',
+                    'icon' => 'truck-fast',
+                ],
+                'composition' => [
+                    'label' => 'Composition',
+                    'icon' => 'cubes',
+                ],
+                'reporting' => [
+                    'label' => 'Reports',
+                    'icon' => 'chart-line',
+                ],
             ],
         ];
         $actions = [

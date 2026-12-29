@@ -259,21 +259,39 @@ final class ProjectManager extends Manager {
 	 * @since 1.0.0
 	 */
 	private array $tabs = [
-		"overview" => "Overview",
-		"activity" => "Activity",
-		"tasks" => "Tasks",
-		"milestones" => "Milestones",
-		"planning" => "Planning",
-		"backlog" => "Backlog",
-		"discussions" => "Discussions",
-		"notes" => "Notes",
-		"files" => "Files",
-		"documents" => "Documents",
-		"members" => "Members",
-		"governance" => "Governance",
-		"reporting" => "Reporting",
-		"settings" => "Settings",
-		"communication" => "Communication",
+		// Overview
+		'overview' => 'Overview',
+
+		// Work
+		'tasks' => 'Tasks',
+		'backlog' => 'Backlog',
+		'milestones' => 'Milestones',
+		'planning' => 'Timeline',
+		'calendar' => 'Calendar',
+		'requirements' => 'Requirements',
+		'features' => 'Features',
+		'user-stories' => 'User Stories',
+
+		// Collaboration
+		'discussions' => 'Discussions',
+		'notes' => 'Notes',
+		'files' => 'Files',
+		'documents' => 'Documents',
+		'members' => 'Team',
+		'communication' => 'Communication',
+
+		// Management
+		'governance' => 'Issues & Risks',
+		'cost' => 'Costs & Budget',
+		'sbom' => 'Software Components',
+		'quality' => 'Quality',
+		'delivery' => 'Delivery',
+		'composition' => 'Composition',
+		'reporting' => 'Reports',
+
+		// Actions
+		'activity' => 'Activity',
+		'settings' => 'Settings',
 	];
 
 	/**

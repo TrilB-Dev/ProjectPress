@@ -459,7 +459,8 @@ final class TaskWizard {
 											$selected_start,
 											[
 												"id" => $modal_id . "-start", 
-												"type" => "date"
+												"type" => "date",
+												"class" => "w-100"
 											]
 										); ?>
 									</div>
@@ -473,7 +474,8 @@ final class TaskWizard {
 											$selected_due,
 											[
 												"id" => $modal_id . "-due", 
-												"type" => "date"
+												"type" => "date",
+												"class" => "w-100"
 											]
 										); ?>
 									</div>
