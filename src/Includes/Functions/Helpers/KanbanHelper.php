@@ -134,8 +134,8 @@ final class KanbanHelper {
 								</span>
 							</header>
 							<div class="pp-kanban-dropzone" data-dropzone>
-								<?php foreach ($grouped[$slug] ?? [] as $item): ?>
-									<?php echo self::render_card($item, $statuses, $can_edit); ?>
+								<?php foreach ($grouped[$slug] ?? [] as $order => $item): ?>
+									<?php echo self::render_card($item, $statuses, $can_edit, $order + 1); ?>
 								<?php endforeach; ?>
 							</div>
 						</section>
@@ -185,38 +185,38 @@ final class KanbanHelper {
 	 * @param bool $can_edit Whether moves are enabled.
 	 * @return string
 	 */
-	private static function render_card(array $item, array $statuses, bool $can_edit): string {
+	private static function render_card(array $item, array $statuses, bool $can_edit, int $order = 1): string {
 		$id = absint($item["id"] ?? 0);
 		ob_start();
 		?>
 		<article
-			class="pp-kanban-task card p-1"
+			class="pp-kanban-task card p-1 mt-0"
 			data-task-id="<?php echo esc_attr((string) $id); ?>"
 			draggable="<?php echo $can_edit ? "true" : "false"; ?>"
 			tabindex="0"
 		>
-			<div class="card-body">
-				<div class="d-flex align-items-start justify-content-between gap-2 mb-1">
-					<span class="small text-secondary">#<?php echo esc_html((string) $id); ?></span>
+			<div class="card-body p-1">
+				<div class="d-flex align-items-center gap-2">
+					<span class="small text-secondary flex-shrink-0" data-card-order><?php echo esc_html((string) $order); ?></span>
+					<h4 class="h6 mb-0 flex-grow-1">
+						<?php if (!empty($item["url"])): ?>
+							<a href="<?php echo esc_url((string) $item["url"]); ?>">
+								<?php echo esc_html((string) ($item["title"] ?? "")); ?>
+							</a>
+						<?php else: ?>
+							<?php echo esc_html((string) ($item["title"] ?? "")); ?>
+						<?php endif; ?>
+					</h4>
 					<?php if (!empty($item["priority"])): ?>
 						<span class="pp-kanban-priority" data-priority="<?php echo esc_attr(sanitize_key((string) $item["priority"])); ?>">
 							<?php echo esc_html((string) $item["priority"]); ?>
 						</span>
 					<?php endif; ?>
 				</div>
-				<h4 class="h6 mb-1">
-					<?php if (!empty($item["url"])): ?>
-						<a href="<?php echo esc_url((string) $item["url"]); ?>">
-							<?php echo esc_html((string) ($item["title"] ?? "")); ?>
-						</a>
-					<?php else: ?>
-						<?php echo esc_html((string) ($item["title"] ?? "")); ?>
-					<?php endif; ?>
-				</h4>
 				<?php if (!empty($item["milestone"])): ?>
-					<p class="small text-secondary mb-1"><?php echo esc_html((string) $item["milestone"]); ?></p>
+					<p class="small text-secondary mb-0"><?php echo esc_html((string) $item["milestone"]); ?></p>
 				<?php elseif (!empty($item["meta"])): ?>
-					<p class="small text-secondary mb-1"><?php echo esc_html((string) $item["meta"]); ?></p>
+					<p class="small text-secondary mb-0"><?php echo esc_html((string) $item["meta"]); ?></p>
 				<?php endif; ?>
 				<div class="pp-kanban-task-foot">
 					<span><?php echo esc_html((string) ($item["assignee"] ?? "")); ?></span>

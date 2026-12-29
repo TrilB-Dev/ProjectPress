@@ -27,6 +27,12 @@
 				if (count) {
 					count.textContent = String(column.querySelectorAll('[data-task-id]').length);
 				}
+				column.querySelectorAll('[data-task-id]').forEach((card, index) => {
+					const order = card.querySelector('[data-card-order]');
+					if (order) {
+						order.textContent = String(index + 1);
+					}
+				});
 			});
 		};
 
@@ -110,6 +116,9 @@
 			dragged?.classList.remove('is-dragging');
 			dragged = null;
 			board.querySelectorAll('.is-over').forEach((zone) => zone.classList.remove('is-over'));
+			board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
+				card.classList.remove('is-drop-before', 'is-drop-after');
+			});
 		});
 
 		board.addEventListener('dragover', (event) => {
@@ -120,6 +129,15 @@
 			event.preventDefault();
 			event.dataTransfer.dropEffect = 'move';
 			zone.classList.add('is-over');
+			board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
+				card.classList.remove('is-drop-before', 'is-drop-after');
+			});
+			const targetCard = event.target.closest('[data-task-id]');
+			if (targetCard && targetCard !== dragged) {
+				const rect = targetCard.getBoundingClientRect();
+				const before = event.clientY < rect.top + rect.height / 2;
+				targetCard.classList.add(before ? 'is-drop-before' : 'is-drop-after');
+			}
 		});
 
 		board.addEventListener('dragleave', (event) => {
@@ -135,16 +153,15 @@
 				return;
 			}
 			event.preventDefault();
-			zone.classList.remove('is-over');
-
 			const targetCard = event.target.closest('[data-task-id]');
+			const insertBefore = targetCard?.classList.contains('is-drop-before');
+			const insertAfter = targetCard?.classList.contains('is-drop-after');
+			zone.classList.remove('is-over');
+			board.querySelectorAll('.is-drop-before, .is-drop-after').forEach((card) => {
+				card.classList.remove('is-drop-before', 'is-drop-after');
+			});
 			if (targetCard && targetCard !== dragged && targetCard.parentElement === zone) {
-				const cards = Array.from(zone.querySelectorAll('[data-task-id]'));
-				const targetIndex = cards.indexOf(targetCard);
-				if (targetIndex >= 0) {
-					const draggedIndex = cards.indexOf(dragged);
-					zone.insertBefore(dragged, draggedIndex < targetIndex ? targetCard.nextElementSibling : targetCard);
-				}
+				zone.insertBefore(dragged, insertAfter ? targetCard.nextElementSibling : targetCard);
 			} else if (dragged.parentElement !== zone) {
 				zone.append(dragged);
 			}
