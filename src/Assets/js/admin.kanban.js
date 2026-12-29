@@ -22,6 +22,9 @@
 			board.querySelectorAll('[data-task-id]').forEach((card) => {
 				card.classList.remove('is-drop-before', 'is-drop-after');
 			});
+			lastZone = null;
+			lastBefore = null;
+			lastTarget = null;
 		};
 
 		const ensurePlaceholder = (zone) => {
@@ -35,6 +38,9 @@
 			}
 			return placeholder;
 		};
+		let lastZone = null;
+		let lastBefore = null;
+		let lastTarget = null;
 
 		const say = (text) => {
 			if (message) {
@@ -136,6 +142,9 @@
 		board.addEventListener('dragend', () => {
 			dragged?.classList.remove('is-dragging');
 			dragged = null;
+			lastZone = null;
+			lastBefore = null;
+			lastTarget = null;
 			clearPlaceholder();
 		});
 
@@ -150,11 +159,22 @@
 			if (targetCard && targetCard !== dragged) {
 				const rect = targetCard.getBoundingClientRect();
 				const before = event.clientY < rect.top + rect.height / 2;
+				if (lastZone === zone && lastTarget === targetCard && lastBefore === before) {
+					return;
+				}
 				const slot = ensurePlaceholder(zone);
 				zone.insertBefore(slot, before ? targetCard : targetCard.nextElementSibling);
+				lastZone = zone;
+				lastBefore = before;
+				lastTarget = targetCard;
 			} else if (!targetCard) {
 				const slot = ensurePlaceholder(zone);
-				zone.append(slot);
+				if (lastZone !== zone || lastTarget !== null) {
+					zone.append(slot);
+					lastZone = zone;
+					lastBefore = null;
+					lastTarget = null;
+				}
 			}
 		});
 
