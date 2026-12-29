@@ -47,6 +47,7 @@
         border-radius: 0.55rem;
         background: rgba(20, 97, 194, 0.06);
         flex: 0 0 auto;
+        pointer-events: none;
     }
     .pp-kanban-task {
         border: 1px solid var(--pp-k-border);

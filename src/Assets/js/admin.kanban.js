@@ -15,6 +15,7 @@
 		let dragged = null;
 		let busy = false;
 		let placeholder = null;
+		let insertionTimer = null;
 
 		const clearPlaceholder = () => {
 			placeholder?.remove();
@@ -145,6 +146,10 @@
 			lastZone = null;
 			lastBefore = null;
 			lastTarget = null;
+			if (insertionTimer) {
+				window.clearTimeout(insertionTimer);
+				insertionTimer = null;
+			}
 			clearPlaceholder();
 		});
 
@@ -156,31 +161,42 @@
 			event.preventDefault();
 			event.dataTransfer.dropEffect = 'move';
 			const targetCard = event.target.closest('[data-task-id]');
-			if (targetCard && targetCard !== dragged) {
-				const rect = targetCard.getBoundingClientRect();
-				const before = event.clientY < rect.top + rect.height / 2;
-				if (lastZone === zone && lastTarget === targetCard && lastBefore === before) {
+			const insertionTarget = targetCard && targetCard !== dragged ? targetCard : null;
+			let before = null;
+			if (insertionTarget) {
+				const rect = insertionTarget.getBoundingClientRect();
+				before = event.clientY < rect.top + rect.height / 2;
+			}
+			if (lastZone === zone && lastTarget === insertionTarget && lastBefore === before) {
+				return;
+			}
+			if (insertionTimer) {
+				window.clearTimeout(insertionTimer);
+			}
+			insertionTimer = window.setTimeout(() => {
+				insertionTimer = null;
+				if (!dragged) {
 					return;
 				}
 				const slot = ensurePlaceholder(zone);
-				zone.insertBefore(slot, before ? targetCard : targetCard.nextElementSibling);
+				if (insertionTarget) {
+					zone.insertBefore(slot, before ? insertionTarget : insertionTarget.nextElementSibling);
+				} else {
+					zone.append(slot);
+				}
 				lastZone = zone;
 				lastBefore = before;
-				lastTarget = targetCard;
-			} else if (!targetCard) {
-				const slot = ensurePlaceholder(zone);
-				if (lastZone !== zone || lastTarget !== null) {
-					zone.append(slot);
-					lastZone = zone;
-					lastBefore = null;
-					lastTarget = null;
-				}
-			}
+				lastTarget = insertionTarget;
+			}, 80);
 		});
 
 		board.addEventListener('dragleave', (event) => {
 			const zone = event.target.closest('[data-dropzone]');
 			if (zone && !zone.contains(event.relatedTarget)) {
+				if (insertionTimer) {
+					window.clearTimeout(insertionTimer);
+					insertionTimer = null;
+				}
 				clearPlaceholder();
 			}
 		});
@@ -191,6 +207,10 @@
 				return;
 			}
 			event.preventDefault();
+			if (insertionTimer) {
+				window.clearTimeout(insertionTimer);
+				insertionTimer = null;
+			}
 			if (placeholder?.parentElement === zone) {
 				zone.insertBefore(dragged, placeholder);
 				placeholder.remove();
