@@ -188,12 +188,8 @@ final class ProjectWorkspaceHeader {
                 </div>
                 <div class="pp-project-header-aside">
                     <div class="pp-project-header-badges">
-                        <span class="pp-project-header-status">
-                            <?php echo ClassificationBadgeHelper::render("pp_status", $status); ?>
-                        </span>
-                        <span class="pp-project-header-priority">
-                            <?php echo ClassificationBadgeHelper::render("pp_priority", $priority); ?>
-                        </span>
+                        <?php echo ClassificationBadgeHelper::render("pp_status", $status); ?>
+                        <?php echo ClassificationBadgeHelper::render("pp_priority", $priority); ?>
                     </div>
                     <div class="pp-project-header-progress" aria-label="<?php esc_attr_e('Project progress', 'projectpress'); ?>">
                         <span class="pp-project-header-progress-label">
