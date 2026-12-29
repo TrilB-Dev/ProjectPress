@@ -4,4 +4,7 @@
 	font-weight: 700;
 	line-height: 1;
 	padding: 0.35rem 0.65rem;
+	background: color-mix(in srgb, var(--pp-badge-colour) 12%, transparent);
+	border-color: color-mix(in srgb, var(--pp-badge-colour) 28%, transparent);
+	color: var(--pp-badge-colour);
 }

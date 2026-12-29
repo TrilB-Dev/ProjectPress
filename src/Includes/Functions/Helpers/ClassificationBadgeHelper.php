@@ -24,25 +24,69 @@ final class ClassificationBadgeHelper {
 			? sanitize_hex_color((string) get_term_meta($term->term_id, "_pp_colour", true))
 			: "";
 		if ("" === $colour) {
-			$colour = "#6c757d";
+			$colour = self::canonical_colour($taxonomy, $slug);
 		}
-		$background = self::rgba($colour, 0.12);
-		$border = self::rgba($colour, 0.28);
-		return '<span class="badge pp-classification-badge" style="--pp-badge-colour:' . esc_attr($colour) . ';background-color:' . esc_attr($background) . ';border-color:' . esc_attr($border) . ';color:' . esc_attr($colour) . ';">'
+		$background = self::hex_alpha($colour, 12);
+		$border = self::hex_alpha($colour, 28);
+		return '<span class="badge pp-classification-badge" data-pp-classification="' . esc_attr($taxonomy) . '" data-pp-value="' . esc_attr($slug) . '" data-pp-colour="' . esc_attr($colour) . '" style="--pp-badge-colour:' . esc_attr($colour) . ';background-color:' . esc_attr($background) . ';border-color:' . esc_attr($border) . ';color:' . esc_attr($colour) . ';">'
 			. esc_html($label)
 			. '</span>';
 	}
 
 	private static function rgba(string $hex_colour, float $alpha): string {
+		return self::hex_alpha($hex_colour, (int) round($alpha * 100));
+	}
+
+	private static function hex_alpha(string $hex_colour, int $opacity_percent): string {
 		$hex = ltrim(sanitize_hex_color($hex_colour) ?: "#6c757d", "#");
 		if (3 === strlen($hex)) {
 			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
 		}
-		$rgb = sscanf($hex, "%02x%02x%02x");
-		if (!is_array($rgb) || 3 !== count($rgb)) {
-			return "rgba(108,117,125," . $alpha . ")";
+		$opacity = max(0, min(100, $opacity_percent));
+		$alpha = (int) round((255 * $opacity) / 100);
+		return "#" . strtolower($hex) . str_pad(strtoupper(dechex($alpha)), 2, "0", STR_PAD_LEFT);
+	}
+
+	private static function canonical_colour(string $taxonomy, string $slug): string {
+		$slug = strtolower(preg_replace("/[^a-z0-9]+/", "_", $slug) ?: "");
+		$status_colours = [
+			"planning" => "#64748b",
+			"pending" => "#b45309",
+			"active" => "#2563eb",
+			"on_hold" => "#c2410c",
+			"in_review" => "#7c3aed",
+			"completed" => "#15803d",
+			"cancelled" => "#475569",
+			"archived" => "#475569",
+			"todo" => "#64748b",
+			"in_progress" => "#2563eb",
+			"blocked" => "#dc2626",
+			"done" => "#15803d",
+			"planned" => "#64748b",
+			"draft" => "#64748b",
+			"approved" => "#15803d",
+			"rejected" => "#dc2626",
+			"backlog" => "#64748b",
+			"ready" => "#0f766e",
+			"open" => "#2563eb",
+			"monitoring" => "#b45309",
+			"mitigated" => "#15803d",
+			"resolved" => "#15803d",
+			"closed" => "#475569",
+		];
+		$priority_colours = [
+			"low" => "#475569",
+			"normal" => "#2563eb",
+			"high" => "#b45309",
+			"urgent" => "#dc2626",
+		];
+		if ("pp_status" === $taxonomy) {
+			return $status_colours[$slug] ?? "#6c757d";
 		}
-		return "rgba(" . absint($rgb[0]) . "," . absint($rgb[1]) . "," . absint($rgb[2]) . "," . $alpha . ")";
+		if ("pp_priority" === $taxonomy) {
+			return $priority_colours[$slug] ?? "#6c757d";
+		}
+		return "#6c757d";
 	}
 
 	private static function resolve_term(string $taxonomy, string $slug): ?\WP_Term {
