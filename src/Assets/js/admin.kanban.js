@@ -170,9 +170,14 @@
 			}
 			const slot = ensurePlaceholder(zone);
 			if (insertionTarget) {
-				zone.insertBefore(slot, before ? insertionTarget : insertionTarget.nextElementSibling);
+				const reference = before ? insertionTarget : insertionTarget.nextElementSibling;
+				if (placeholder !== reference && slot.nextElementSibling !== reference) {
+					zone.insertBefore(slot, reference);
+				}
 			} else {
-				zone.append(slot);
+				if (placeholder.parentElement !== zone || placeholder.nextElementSibling !== null) {
+					zone.append(slot);
+				}
 			}
 			lastZone = zone;
 			lastBefore = before;
@@ -181,7 +186,7 @@
 
 		board.addEventListener('dragleave', (event) => {
 			const zone = event.target.closest('[data-dropzone]');
-			if (zone && !zone.contains(event.relatedTarget)) {
+			if (zone && event.relatedTarget && !zone.contains(event.relatedTarget)) {
 				clearPlaceholder();
 			}
 		});
