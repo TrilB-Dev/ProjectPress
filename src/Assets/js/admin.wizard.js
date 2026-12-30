@@ -4,6 +4,7 @@
 
 	document.querySelectorAll("[data-pp-wizard]").forEach((root) => {
 		if (root.hasAttribute("data-pp-team-wizard")) return;
+		if (root.hasAttribute("data-pp-task-wizard")) return;
 		const form = root.querySelector("[data-pp-wizard-form]");
 		const panels = [...root.querySelectorAll("[data-wizard-panel]")];
 		const steps = [...root.querySelectorAll("[data-wizard-go]")];

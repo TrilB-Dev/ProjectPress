@@ -11,6 +11,7 @@ namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
+use ProjectPress\Includes\Functions\Helpers\WizardHelper;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
@@ -253,302 +254,88 @@ final class TaskWizard {
 				}
 			}
 		}
-		?>
-		<div class="modal fade pp-task-wizard" id="<?php echo esc_attr($modal_id); ?>" tabindex="-1" aria-hidden="true" data-pp-task-wizard>
-			<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-				<div class="modal-content">
-					<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>" data-wizard-form novalidate>
-						<div class="modal-header">
-							<div>
-								<h2 class="modal-title fs-5">
-									<?php echo $editing ? esc_html__("Edit Task", "projectpress") : esc_html__("Create Task", "projectpress"); ?>
-								</h2>
-								<small class="text-secondary" data-step-label><?php esc_html_e("Step 1 of 4", "projectpress"); ?></small>
-							</div>
-							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e("Close", "projectpress"); ?>"></button>
-						</div>
-						<div class="progress rounded-0" style="height:5px">
-							<div class="progress-bar" data-progress style="width:25%"></div>
-						</div>
-						<div class="modal-body">
-							<?php echo FormFieldHelper::input(
-								"action", 
-								$editing ? "projectpress_task_wizard_update" : "projectpress_task_wizard_create", 
-								[
-									"type" => "hidden"
-								]
-							); ?>
-							<?php echo FormFieldHelper::input(
-								"project_id", 
-								(string) $project_id, 
-								[
-									"type" => "hidden"
-								]
-							); ?>
-							<?php if ($editing): ?>
-								<?php echo FormFieldHelper::input(
-									"task_id",
-									(string) $task->get_id(),
-									["type" => "hidden"]
-								); ?>
-							<?php endif; ?>
-							<?php wp_nonce_field(
-								$editing
-									? "projectpress_task_wizard_update_" . $project_id . "_" . $task->get_id()
-									: "projectpress_task_wizard_create_" . $project_id
-							); ?>
+		$dependency_choices = [" " => __("No blocked-by task", "projectpress")];
+		foreach ($this->tasks->for_project($project_id) as $dependency_task) {
+			$dependency_choices[(string) $dependency_task->get_id()] = $dependency_task->get_title();
+		}
 
-							<section data-step="0">
-								<h3 class="h6 mb-3">
-									<?php esc_html_e("Task Details", "projectpress"); ?>
-								</h3>
-								<?php echo FormFieldHelper::label(
-									$modal_id . "-title", 
-									__("Task title", "projectpress")
-								); ?>
-								<?php echo FormFieldHelper::text_input(
-									"title", 
-									$editing ? $task->get_title() : "",
-									[
-										"id" => $modal_id . "-title", 
-										"required" => true, 
-										"maxlength" => 200, 
-										"class" => "w-100"
-									]
-								); ?>
-								<?php echo FormFieldHelper::label(
-									$modal_id . "-description", 
-									__("Description", "projectpress"), 
-									[
-										"class" => "mt-3"
-									]
-								); ?>
-								<?php echo FormFieldHelper::textarea(
-									"description", 
-									$editing ? $task->get_description() : "",
-									[
-										"id" => $modal_id . "-description", 
-										"rows" => 4, 
-										"class" => "w-100"
-									]
-								); ?>
-								<div class="row g-3 mt-1">
-									<div class="col-md-6">
-										<?php echo FormFieldHelper::label(
-											$modal_id . "-status", 
-											__("Status", "projectpress")
-										); ?>
-										<?php echo FormFieldHelper::bootstrap_select(
-											"status",
-											[
-												"id" => $modal_id . "-status",
-												"data" => $status_choices,
-												"selected" => $selected_status,
-												"width" => "100%",
-												"container" => "body",
-											]
-										); ?>
-									</div>
-									<div class="col-md-6">
-										<?php echo FormFieldHelper::label(
-											$modal_id . "-priority", 
-											__("Priority", "projectpress")
-										); ?>
-										<?php echo FormFieldHelper::bootstrap_select(
-											"priority",
-											[
-												"id" => $modal_id . "-priority",
-												"data" => $priority_choices,
-												"selected" => $selected_priority,
-												"width" => "100%",
-												"container" => "body",
-											]
-										); ?>
-									</div>
-								</div>
-							</section>
-							<section data-step="1" hidden>
-								<h3 class="h6 mb-3">
-									<?php esc_html_e("Organisation", "projectpress"); ?>
-								</h3>
-								<?php echo FormFieldHelper::label(
-									$modal_id . "-parent", 
-									__("Parent task", "projectpress")
-								); ?>
-								<?php echo FormFieldHelper::bootstrap_select(
-									"parent_task_id", 
-									[
-										"id" => $modal_id . "-parent", 
-										"data" => $parent_choices, 
-										"selected" => $selected_parent,
-										"live_search" => true, 
-										"container" => "body"
-									]
-								); ?>
-								<?php echo FormFieldHelper::label(
-									$modal_id . "-milestone", 
-									__("Milestone", "projectpress"), 
-									[
-										"class" => "mt-3"
-									]
-								); ?>
-								<?php echo FormFieldHelper::bootstrap_select(
-									"milestone_id", 
-									[
-										"id" => $modal_id . "-milestone", 
-										"data" => $milestone_choices, 
-										"selected" => $selected_milestone,
-										"live_search" => true, 
-										"container" => "body"
-									]
-								); ?>
-							</section>
-							<section data-step="2" hidden>
-								<h3 class="h6 mb-3">
-									<?php esc_html_e("Assignment", "projectpress"); ?>
-								</h3>
-								<?php echo FormFieldHelper::label(
-									$modal_id . "-team-assignee", 
-									__("Assigned Team", "projectpress")
-								); ?>
-								<?php echo FormFieldHelper::bootstrap_select(
-									"team_id", 
-									[
-										"id" => $modal_id . "-team-assignee", 
-										"data" => $team_choices, 
-										"selected" => $selected_team,
-										"live_search" => true, 
-										"container" => "body"
-									]
-								); ?>
-								<div
-									id="<?php echo esc_attr($modal_id . '-team-assignee-container'); ?>"
-									class="mt-3"
-									data-team-assignee-container
-									data-team-member-options="<?php echo esc_attr(wp_json_encode($team_member_choices)); ?>"
-									<?php echo "" === $selected_team ? "hidden" : ""; ?>
-								>
-									<?php echo FormFieldHelper::label(
-										$modal_id . "-assignee", 
-										__("Assignee", "projectpress")
-									); ?>
-									<?php echo FormFieldHelper::bootstrap_select(
-										"assignee_id", 
-										[
-											"id" => $modal_id . "-assignee", 
-											"data" => $team_member_choices[$selected_team] ?? [" " => __("Unassigned", "projectpress")], 
-											"selected" => $selected_assignee,
-											"live_search" => true, 
-											"container" => "body"
-										]
-									); ?>
-								</div>
-							</section>
-							<section data-step="3" hidden>
-								<h3 class="h6 mb-3">
-									<?php esc_html_e("Scheduling", "projectpress"); ?>
-								</h3>
-								<div class="row g-3">
-									<div class="col-md-6">
-										<?php echo FormFieldHelper::label(
-											$modal_id . "-start", 
-											__("Start date", "projectpress")
-										); ?>
-										<?php echo FormFieldHelper::input(
-											"start_date", 
-											$selected_start,
-											[
-												"id" => $modal_id . "-start", 
-												"type" => "date",
-												"class" => "w-100"
-											]
-										); ?>
-									</div>
-									<div class="col-md-6">
-										<?php echo FormFieldHelper::label(
-											$modal_id . "-due", 
-											__("Due date", "projectpress")
-										); ?>
-										<?php echo FormFieldHelper::input(
-											"due_date", 
-											$selected_due,
-											[
-												"id" => $modal_id . "-due", 
-												"type" => "date",
-												"class" => "w-100"
-											]
-										); ?>
-									</div>
+		WizardHelper::render([
+			"id" => $modal_id,
+			"title" => $editing ? __("Edit Task", "projectpress") : __("Create Task", "projectpress"),
+			"mode" => $editing ? "edit" : "create",
+			"size" => "lg",
+			"action" => admin_url("admin-post.php"),
+			"nonce_action" => $editing
+				? "projectpress_task_wizard_update_" . $project_id . "_" . $task->get_id()
+				: "projectpress_task_wizard_create_" . $project_id,
+			"submit_label" => $editing ? __("Update Task", "projectpress") : __("Create Task", "projectpress"),
+			"attributes" => ["data-pp-task-wizard" => ""],
+			"hidden" => [
+				"action" => $editing ? "projectpress_task_wizard_update" : "projectpress_task_wizard_create",
+				"project_id" => (string) $project_id,
+				"task_id" => $editing ? (string) $task->get_id() : "",
+			],
+			"sections" => [
+				[
+					"label" => __("Task Details", "projectpress"),
+					"icon" => "fa-solid fa-list-check",
+					"description" => __("Enter the task title, description, status and priority.", "projectpress"),
+					"fields" => [
+						["name" => "title", "type" => "text", "label" => __("Task title", "projectpress"), "value" => $editing ? $task->get_title() : "", "required" => true, "col" => 12, "config" => ["id" => $modal_id . "-title", "maxlength" => 200, "class" => "w-100"]],
+						["name" => "description", "type" => "textarea", "label" => __("Description", "projectpress"), "value" => $editing ? $task->get_description() : "", "col" => 12, "config" => ["id" => $modal_id . "-description", "rows" => 4, "class" => "w-100"]],
+						["name" => "status", "type" => "bootstrap_select", "label" => __("Status", "projectpress"), "value" => $selected_status, "col" => 6, "config" => ["id" => $modal_id . "-status", "data" => $status_choices, "width" => "100%", "container" => "body"]],
+						["name" => "priority", "type" => "bootstrap_select", "label" => __("Priority", "projectpress"), "value" => $selected_priority, "col" => 6, "config" => ["id" => $modal_id . "-priority", "data" => $priority_choices, "width" => "100%", "container" => "body"]],
+					],
+				],
+				[
+					"label" => __("Organisation", "projectpress"),
+					"icon" => "fa-solid fa-sitemap",
+					"description" => __("Choose hierarchy and milestone placement.", "projectpress"),
+					"fields" => [
+						["name" => "parent_task_id", "type" => "bootstrap_select", "label" => __("Parent task", "projectpress"), "value" => $selected_parent, "col" => 6, "config" => ["id" => $modal_id . "-parent", "data" => $parent_choices, "live_search" => true, "width" => "100%", "container" => "body"]],
+						["name" => "milestone_id", "type" => "bootstrap_select", "label" => __("Milestone", "projectpress"), "value" => $selected_milestone, "col" => 6, "config" => ["id" => $modal_id . "-milestone", "data" => $milestone_choices, "live_search" => true, "width" => "100%", "container" => "body"]],
+					],
+				],
+				[
+					"label" => __("Assignment", "projectpress"),
+					"icon" => "fa-solid fa-user-check",
+					"description" => __("Assign the task to a team member.", "projectpress"),
+					"fields" => [
+						["name" => "team_id", "type" => "bootstrap_select", "label" => __("Assigned Team", "projectpress"), "value" => $selected_team, "col" => 6, "config" => ["id" => $modal_id . "-team-assignee", "data" => $team_choices, "live_search" => true, "width" => "100%", "container" => "body"]],
+						[
+							"name" => "assignee",
+							"type" => "custom",
+							"col" => 6,
+							"render" => static function (array $field, string $wizard_id) use ($modal_id, $selected_assignee, $selected_team, $team_member_choices): void {
+								?>
+								<div data-team-assignee-container data-team-member-options="<?php echo esc_attr(wp_json_encode($team_member_choices)); ?>" <?php echo "" === $selected_team ? "hidden" : ""; ?>>
+									<?php echo FormFieldHelper::label($modal_id . "-assignee", __("Assignee", "projectpress")); ?>
+									<?php echo FormFieldHelper::bootstrap_select("assignee_id", [
+										"id" => $modal_id . "-assignee",
+										"data" => $team_member_choices[$selected_team] ?? [" " => __("Unassigned", "projectpress")],
+										"selected" => $selected_assignee,
+										"live_search" => true,
+										"width" => "100%",
+										"container" => "body",
+									]); ?>
 								</div>
 								<?php
-								$dependency_choices = [" " => __("No blocked-by task", "projectpress")];
-								foreach ($this->tasks->for_project($project_id) as $task) {
-									$dependency_choices[(string) $task->get_id()] = $task->get_title();
-								}
-								?>
-								<?php echo FormFieldHelper::label(
-									$modal_id . "-dependency", 
-									__("Blocked by task", "projectpress"), 
-									[
-										"class" => "mt-3"
-									]
-								); ?>
-								<?php echo FormFieldHelper::bootstrap_select(
-									"dependency_id", 
-									[
-										"id" => $modal_id . "-dependency", 
-										"data" => $dependency_choices, 
-										"selected" => $selected_dependency,
-										"live_search" => true, 
-										"container" => "body"
-									]
-								); ?>
-							</section>
-							<div class="alert alert-danger mt-3 mb-0" role="alert" data-error hidden></div>
-						</div>
-						<div class="modal-footer justify-content-between">
-							<?php echo FormFieldHelper::button(
-								__("Cancel", "projectpress"),
-								[
-									"type" => "button",
-									"class" => "btn btn-outline-secondary",
-									"data-bs-dismiss" => "modal"
-								]
-							); ?>
-							<div class="d-flex gap-2">
-								<?php echo FormFieldHelper::button(
-									__("Back", "projectpress"),
-									 [
-										"type" => "button", 
-										"class" => "btn btn-outline-secondary", 
-										"data-prev" => true, 
-										"hidden" => true
-									]
-								); ?>
-								<?php echo FormFieldHelper::button(
-									__("Next", "projectpress"),
-									[
-										"type" => "button",
-										"class" => "btn btn-primary",
-										"data-next" => true
-									]
-								); ?>
-								<?php echo FormFieldHelper::button(
-									$editing ? __("Update Task", "projectpress") : __("Create Task", "projectpress"),
-									[
-										"type" => "submit",
-										"class" => "btn btn-success",
-										"data-submit" => true,
-										"hidden" => true
-									]
-								); ?>
-							</div>
-						</div>
-					</form>
-				</div>
-			</div>
-		</div>
-		<?php
+							},
+						],
+					],
+				],
+				[
+					"label" => __("Scheduling", "projectpress"),
+					"icon" => "fa-solid fa-calendar-days",
+					"description" => __("Set dates and task dependencies.", "projectpress"),
+					"fields" => [
+						["name" => "start_date", "type" => "date", "label" => __("Start date", "projectpress"), "value" => $selected_start, "col" => 6, "config" => ["id" => $modal_id . "-start", "class" => "w-100"]],
+						["name" => "due_date", "type" => "date", "label" => __("Due date", "projectpress"), "value" => $selected_due, "col" => 6, "config" => ["id" => $modal_id . "-due", "class" => "w-100"]],
+						["name" => "dependency_id", "type" => "bootstrap_select", "label" => __("Blocked by task", "projectpress"), "value" => $selected_dependency, "col" => 12, "config" => ["id" => $modal_id . "-dependency", "data" => $dependency_choices, "live_search" => true, "width" => "100%", "container" => "body"]],
+					],
+				],
+			],
+		]);
 	}
 
 	/**

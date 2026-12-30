@@ -1,5 +1,5 @@
 .projectpress-admin .pp-task-wizard,
-.pp-task-wizard {
+.projectpress-admin [data-pp-task-wizard] {
     .modal-content {
         border: 1px solid #d7e1ee;
         border-radius: 0.9rem;
@@ -22,7 +22,7 @@
     .progress-bar {
         background: linear-gradient(90deg, #0cb3e8, #1461c2);
     }
-    [data-step][hidden],
+    [data-wizard-panel][hidden],
     [hidden] {
         display: none !important;
     }

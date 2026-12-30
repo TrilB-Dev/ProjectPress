@@ -12,12 +12,12 @@
 	 * @since 1.0.0
 	 */
 	document.querySelectorAll('[data-pp-task-wizard]').forEach(modal => {
-		const form = modal.querySelector('[data-wizard-form]'),
-			steps = [...form.querySelectorAll('[data-step]')].filter(step => step.hasAttribute('data-step')),
-			next = form.querySelector('[data-next]'),
-			prev = form.querySelector('[data-prev]'),
-			submit = form.querySelector('[data-submit]'),
-			error = form.querySelector('[data-error]');
+		const form = modal.querySelector('[data-pp-wizard-form]'),
+			steps = [...modal.querySelectorAll('[data-wizard-panel]')],
+			next = modal.querySelector('[data-wizard-next]'),
+			prev = modal.querySelector('[data-wizard-prev]'),
+			submit = modal.querySelector('[data-wizard-submit]'),
+			error = modal.querySelector('[data-wizard-error]');
 		submit.dataset.defaultText = submit.textContent.trim();
 		let index = 0;
 		const refreshBootstrapSelects = (scope) => {
@@ -55,10 +55,13 @@
 		teamSelect?.addEventListener('change', updateTeamAssignees);
 		const show = () => {
 			steps.forEach((s, i) => s.hidden = i !== index);
+			modal.querySelectorAll('[data-wizard-go]').forEach((step, i) => {
+				step.classList.toggle('is-active', i === index);
+				step.classList.toggle('is-complete', i < index);
+				step.setAttribute('aria-current', i === index ? 'step' : 'false');
+			});
 			prev.hidden = index === 0; next.hidden = index === steps.length - 1;
 			submit.hidden = index !== steps.length - 1;
-			modal.querySelector('[data-step-label]').textContent = `Step ${index + 1} of ${steps.length}`;
-			modal.querySelector('[data-progress]').style.width = `${(index + 1) / steps.length * 100}%`;
 			error.hidden = true;
 			updateTeamAssignees();
 			refreshBootstrapSelects(modal);
@@ -92,6 +95,24 @@
 			index = Math.max(0, index - 1);
 			show();
 		});
+		modal.querySelectorAll('[data-wizard-go]').forEach((step, i) => {
+			step.addEventListener('click', () => {
+				if (i <= index) {
+					index = i;
+					show();
+					return;
+				}
+				for (let panel = index; panel < i; panel++) {
+					index = panel;
+					if (!check()) {
+						show();
+						return;
+					}
+				}
+				index = i;
+				show();
+			});
+		});
 		form.addEventListener('submit', e => {
 			if (!check()) {
 				e.preventDefault();
@@ -106,6 +127,9 @@
 			submit.disabled = false;
 			submit.textContent = submit.dataset.defaultText || 'Create Task';
 			show();
+		});
+		modal.addEventListener('shown.bs.modal', () => {
+			refreshBootstrapSelects(modal);
 		});
 		show();
 	});

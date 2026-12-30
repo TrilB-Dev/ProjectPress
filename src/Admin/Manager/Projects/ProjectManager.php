@@ -563,6 +563,13 @@ final class ProjectManager extends Manager {
     public function register_assets( Assets $assets ): void {
         $projects_assets = $this->assets("projects");
 		$task_assets = $this->assets("tasks");
+		foreach ($task_assets["scripts"] as &$task_script) {
+			$task_script["deps"] = array_values(array_unique(array_merge(
+				(array) ($task_script["deps"] ?? []),
+				["projectpress-bootstrap-select"],
+			)));
+		}
+		unset($task_script);
 		$milestone_assets = $this->assets("milestones");
 		$client_assets = $this->assets("clients");
 		$label_assets = $this->assets("labels");
