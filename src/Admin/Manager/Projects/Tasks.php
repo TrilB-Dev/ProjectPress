@@ -163,6 +163,7 @@ final class Tasks {
 					. esc_html($task->get_description()) . '</div>';
 			}
 			$datatable_rows[] = [
+				"task_id" => (string) $task->get_id(),
 				"title" => $title,
 				"status" => ClassificationBadgeHelper::render("pp_status", $task->get_status()),
 				"priority" => ClassificationBadgeHelper::render("pp_priority", $task->get_priority()),
@@ -231,6 +232,13 @@ final class Tasks {
 						<div class="table-responsive">
 							<?php
 								$task_columns = [
+									[
+										"field" => "task_id",
+										"title" => __("Task ID", "projectpress"),
+										"visible" => false,
+										"searchable" => false,
+										"orderable" => false,
+									],
 									[
 										"field" => "title", 
 										"title" => __("Task", "projectpress"), 
@@ -437,8 +445,21 @@ final class Tasks {
 				]);
 			}
 		}
+		$status_term = get_term_by("slug", $status, "pp_status");
+		if (!$status_term instanceof \WP_Term) {
+			$status_term = get_term_by("slug", str_replace("_", "-", $status), "pp_status");
+		}
+		$status_name = $status_term instanceof \WP_Term ? $status_term->name : ucwords(str_replace("_", " ", $status));
+		$status_colour = $status_term instanceof \WP_Term
+			? sanitize_hex_color((string) get_term_meta($status_term->term_id, "_pp_colour", true))
+			: "";
+		if ("" === $status_colour) {
+			$status_colour = "#64748b";
+		}
 		wp_send_json_success([
 			"status" => $status,
+			"status_name" => $status_name,
+			"status_colour" => $status_colour,
 			"position" => $position,
 			"task_id" => $task_id,
 		]);

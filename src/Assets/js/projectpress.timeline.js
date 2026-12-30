@@ -140,6 +140,48 @@ export class ProjectPressTimeline {
     this.collapsedGroups.clear();
     this.applyHierarchySort();
   }
+  updateTaskStatus(taskId, status, statusName, statusColour) {
+    const id = String(taskId);
+    const ids = [id, `task:${id}`].filter((value, index, values) => values.indexOf(value) === index);
+    ids.forEach(itemId => {
+      const item = this.items.get(itemId);
+      if (item) {
+        item.status = String(status);
+        item.status_name = String(statusName || status);
+        item.status_colour = String(statusColour || '#64748b');
+        item.colour = item.status_colour;
+      }
+    });
+    const rows = this.table.rows().data().toArray();
+    rows.forEach((row, index) => {
+      if (ids.includes(String(row.id)) || ids.includes(String(row.task_id))) {
+        const slug = String(status);
+        const name = String(statusName || status);
+        const colour = String(statusColour || '#64748b');
+        const background = this.hexAlpha(colour, 12);
+        const border = this.hexAlpha(colour, 28);
+        row.status = row.status_badge;
+        row.status_slug = slug;
+        row.status_name = name;
+        row.status_colour = colour;
+        row.status_badge = `<span class="badge pp-classification-badge" data-pp-classification="pp_status" data-pp-value="${this.escapeHtml(slug)}" data-pp-colour="${this.escapeHtml(colour)}" style="--pp-badge-colour:${this.escapeHtml(colour)};background-color:${background};border-color:${border};color:${this.escapeHtml(colour)};">${this.escapeHtml(name)}</span>`;
+        this.table.row(index).data(row);
+      }
+    });
+    this.table.draw(false);
+  }
+  hexAlpha(hex, opacityPercent) {
+    let value = String(hex).replace('#', '');
+    if (value.length === 3) value = value.split('').map(char => char + char).join('');
+    if (!/^[0-9a-f]{6}$/i.test(value)) value = '64748b';
+    const alpha = Math.round((255 * opacityPercent) / 100);
+    return `#${value.toLowerCase()}${alpha.toString(16).padStart(2, '0').toUpperCase()}`;
+  }
+  escapeHtml(value) {
+    const node = document.createElement('span');
+    node.textContent = String(value);
+    return node.innerHTML;
+  }
   setSearch(term, status) {
     this.searchTerm = String(term || '').trim().toLocaleLowerCase();
     this.statusFilter = String(status || '');

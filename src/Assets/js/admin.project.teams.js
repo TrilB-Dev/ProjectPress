@@ -66,8 +66,8 @@
 	 * @since 1.0.0
 	 */
 	document.querySelectorAll('[data-pp-team-wizard]').forEach(modal => {
-		const form = modal.querySelector('[data-team-wizard-form]'),
-			steps = [...modal.querySelectorAll('[data-wizard-step]')],
+		const form = modal.querySelector('[data-pp-wizard-form]'),
+			steps = [...modal.querySelectorAll('[data-wizard-panel]')],
 			next = modal.querySelector('[data-wizard-next]'),
 			prev = modal.querySelector('[data-wizard-prev]'),
 			submit = modal.querySelector('[data-wizard-submit]'),

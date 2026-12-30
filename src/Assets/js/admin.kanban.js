@@ -117,6 +117,41 @@
 					throw new Error(result?.data?.message || 'Unable to save item status.');
 				}
 				say('Item updated.');
+				document.dispatchEvent(new CustomEvent('projectpress:kanban:updated', {
+					detail: {
+						taskId: String(card.dataset.taskId),
+						status: String(result.data.status || status),
+						statusName: String(result.data.status_name || ''),
+						statusColour: String(result.data.status_colour || ''),
+						position: String(result.data.position ?? position)
+					}
+				}));
+				const taskTableElement = document.querySelector('#projectpress-project-tasks-table');
+				const taskTableApi = window.projectpressDataTables;
+				if (taskTableElement && taskTableApi) {
+					const taskTable = taskTableApi.getInstance(taskTableElement);
+					if (taskTable) {
+						const slug = String(result.data.status || status);
+						const name = String(result.data.status_name || slug);
+						const colour = String(result.data.status_colour || '#64748b');
+						const hex = colour.replace('#', '').toLowerCase();
+						const alpha = '12';
+						const escapeHtml = (value) => {
+							const node = document.createElement('span');
+							node.textContent = String(value);
+							return node.innerHTML;
+						};
+						const badge = `<span class="badge pp-classification-badge" data-pp-classification="pp_status" data-pp-value="${escapeHtml(slug)}" data-pp-colour="${escapeHtml(colour)}" style="--pp-badge-colour:${escapeHtml(colour)};background-color:#${hex}${alpha};border-color:#${hex}28;color:${escapeHtml(colour)};">${escapeHtml(name)}</span>`;
+						taskTable.rows().every(function () {
+							const row = taskTable.row(this).data();
+							if (String(row?.task_id || '') === String(card.dataset.taskId)) {
+								row.status = badge;
+								taskTable.row(this).data(row);
+							}
+						});
+						taskTable.draw(false);
+					}
+				}
 			} catch (error) {
 				if (oldZone) {
 					if (oldNext && oldNext.parentElement === oldZone) {

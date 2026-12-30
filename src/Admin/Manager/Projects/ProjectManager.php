@@ -18,6 +18,7 @@ use ProjectPress\Includes\Functions\Helpers\KanbanHelper;
 use ProjectPress\Includes\Functions\Helpers\RoadmapHelper;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\SanitizationHelper;
+use ProjectPress\Includes\Functions\Helpers\WizardHelper;
 use ProjectPress\Includes\Project\Core\Project as DomainProject;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\TeamRepository;
@@ -582,6 +583,8 @@ final class ProjectManager extends Manager {
 		$assets->register_project("milestones", $milestone_assets);
 		$assets->register_project("members", $team_assets);
 		$assets->register_project("overview", $overview_assets);
+		//WizardHelper::register_assets($assets, "tab", "wizard");
+		WizardHelper::register_assets($assets, "group", "project-manager");
 		KanbanHelper::register_assets($assets, "p", "tasks");
 		KanbanHelper::register_assets($assets, "p", "planning");
 		RoadmapHelper::register_assets($assets, "p", "planning");

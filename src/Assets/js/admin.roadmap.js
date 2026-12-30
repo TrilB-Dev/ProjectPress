@@ -59,6 +59,11 @@ function init(root) {
     if (!row) return;
     await timeline.save(row, form.elements.start.value, form.elements.end.value);
   });
+  document.addEventListener('projectpress:kanban:updated', event => {
+    const detail = event.detail || {};
+    if (!detail.taskId) return;
+    timeline.updateTaskStatus(detail.taskId, detail.status, detail.statusName, detail.statusColour);
+  });
 }
 
 function boot() {
