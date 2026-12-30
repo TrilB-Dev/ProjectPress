@@ -15,6 +15,8 @@
 		let dragged = null;
 		let busy = false;
 		let placeholder = null;
+		let originZone = null;
+		let originNext = null;
 
 		const clearPlaceholder = () => {
 			placeholder?.remove();
@@ -32,6 +34,7 @@
 				placeholder = document.createElement('div');
 				placeholder.className = 'pp-kanban-placeholder';
 				placeholder.setAttribute('aria-hidden', 'true');
+				placeholder.style.pointerEvents = 'none';
 			}
 			if (placeholder.parentElement !== zone) {
 				zone.append(placeholder);
@@ -68,8 +71,8 @@
 				return;
 			}
 
-			const oldZone = card.closest('[data-dropzone]');
-			const oldNext = card.nextElementSibling;
+			const oldZone = originZone || card.closest('[data-dropzone]');
+			const oldNext = originNext;
 			const status = zone.closest('[data-status]')?.dataset.status;
 			if (!status) {
 				return;
@@ -134,6 +137,8 @@
 				return;
 			}
 			dragged = card;
+			originZone = card.closest('[data-dropzone]');
+			originNext = card.nextElementSibling;
 			card.classList.add('is-dragging');
 			event.dataTransfer.effectAllowed = 'move';
 			event.dataTransfer.setData('text/plain', card.dataset.taskId);
@@ -142,55 +147,42 @@
 		board.addEventListener('dragend', () => {
 			dragged?.classList.remove('is-dragging');
 			dragged = null;
+			originZone = null;
+			originNext = null;
 			lastZone = null;
 			lastBefore = null;
 			lastTarget = null;
 			clearPlaceholder();
 		});
 
+		// Compute the insertion point from card centres, ignoring the placeholder.
+		// This avoids oscillation as the placeholder changes card positions.
 		board.addEventListener('dragover', (event) => {
 			const zone = event.target.closest('[data-dropzone]');
-			if (!editable || busy || !dragged || !zone) {
-				return;
-			}
+			if (!editable || busy || !dragged || !zone) return;
 			event.preventDefault();
 			event.dataTransfer.dropEffect = 'move';
-			if (event.target.closest('.pp-kanban-placeholder')) {
-				return;
-			}
-			const targetCard = event.target.closest('[data-task-id]');
-			const insertionTarget = targetCard && targetCard !== dragged ? targetCard : null;
-			let before = null;
-			if (insertionTarget) {
-				const rect = insertionTarget.getBoundingClientRect();
-				before = event.clientY < rect.top + rect.height / 2;
-			}
-			if (lastZone === zone && lastTarget === insertionTarget && lastBefore === before) {
-				return;
-			}
 			const slot = ensurePlaceholder(zone);
-			if (insertionTarget) {
-				const reference = before ? insertionTarget : insertionTarget.nextElementSibling;
-				if (placeholder !== reference && slot.nextElementSibling !== reference) {
-					zone.insertBefore(slot, reference);
-				}
-			} else {
-				if (placeholder.parentElement !== zone || placeholder.nextElementSibling !== null) {
-					zone.append(slot);
-				}
+			const cards = Array.from(zone.children).filter((node) =>
+				node.matches('[data-task-id]') && node !== dragged
+			);
+			// Compare against the cards' positions with the placeholder removed
+			// from the flow. Its own height must not shift the midpoint test.
+			const height = slot.getBoundingClientRect().height;
+			const slotIndex = Array.from(zone.children).indexOf(slot);
+			let reference = null;
+			for (const card of cards) {
+				const rect = card.getBoundingClientRect();
+				const cardIndex = Array.from(zone.children).indexOf(card);
+				const midpoint = rect.top + rect.height / 2 - (slotIndex >= 0 && slotIndex < cardIndex ? height : 0);
+				if (event.clientY < midpoint) { reference = card; break; }
 			}
-			lastZone = zone;
-			lastBefore = before;
-			lastTarget = insertionTarget;
-		});
-
-		board.addEventListener('dragleave', (event) => {
-			const zone = event.target.closest('[data-dropzone]');
-			if (zone && event.relatedTarget && !zone.contains(event.relatedTarget)) {
-				clearPlaceholder();
+			if (slot.nextElementSibling !== reference) {
+				zone.insertBefore(slot, reference);
 			}
 		});
-
+		// Do not remove the placeholder on child-to-child drag transitions.
+		// The drop and dragend handlers are responsible for cleanup.
 		board.addEventListener('drop', (event) => {
 			const zone = event.target.closest('[data-dropzone]');
 			if (!editable || busy || !zone || !dragged) {
