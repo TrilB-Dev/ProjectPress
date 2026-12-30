@@ -73,7 +73,9 @@
 
 			const oldZone = originZone || card.closest('[data-dropzone]');
 			const oldNext = originNext;
-			const status = zone.closest('[data-status]')?.dataset.status;
+			const status = zone.closest('[data-status]')?.dataset.status
+				|| zone.dataset.status
+				|| '';
 			if (!status) {
 				return;
 			}
@@ -189,6 +191,10 @@
 				return;
 			}
 			event.preventDefault();
+			const destinationStatus = zone.closest('[data-status]')?.dataset.status;
+			if (!destinationStatus) {
+				return;
+			}
 			if (placeholder?.parentElement === zone) {
 				zone.insertBefore(dragged, placeholder);
 				placeholder.remove();

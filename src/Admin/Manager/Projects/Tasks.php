@@ -437,7 +437,11 @@ final class Tasks {
 				]);
 			}
 		}
-		wp_send_json_success(["status" => $status, "position" => $position]);
+		wp_send_json_success([
+			"status" => $status,
+			"position" => $position,
+			"task_id" => $task_id,
+		]);
 	}
 
 	/**

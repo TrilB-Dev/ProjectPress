@@ -30,6 +30,32 @@ final class RoadmapHelper {
             self::register_ajax((string) $options["save_action"], $options["save_callback"], $options);
         }
         $items = self::normalize_items($items);
+        foreach ($items as &$item) {
+            $status_term = get_term_by("slug", sanitize_key($item["status"]), "pp_status");
+            if (!$status_term instanceof \WP_Term) {
+                $status_term = self::resolve_status_term($item["status"]);
+            }
+            $item["status_name"] = $status_term instanceof \WP_Term ? $status_term->name : $item["status"];
+            $item["status_colour"] = $status_term instanceof \WP_Term
+                ? (sanitize_hex_color((string) get_term_meta($status_term->term_id, "_pp_colour", true)) ?: "#64748b")
+                : "#64748b";
+            $item["colour"] = $item["status_colour"];
+        }
+        unset($item);
+        foreach ($items as &$item) {
+            $status_term = get_term_by("slug", sanitize_key($item["status"]), "pp_status");
+            if (!$status_term instanceof \WP_Term) {
+                $status_term = self::resolve_status_term($item["status"]);
+            }
+            $status_name = $status_term instanceof \WP_Term ? $status_term->name : $item["status"];
+            $status_colour = $status_term instanceof \WP_Term
+                ? sanitize_hex_color((string) get_term_meta($status_term->term_id, "_pp_colour", true))
+                : "";
+            $item["status_name"] = $status_name;
+            $item["status_colour"] = $status_colour ?: "#64748b";
+            $item["status"] = sanitize_key($item["status"]);
+        }
+        unset($item);
         $by_parent = [];
         $known = array_fill_keys(array_column($items, "id"), true);
         foreach ($items as $item) {
@@ -60,7 +86,16 @@ final class RoadmapHelper {
         $items = $ordered;
         $rows = [];
         foreach ($items as $i => $item) {
-            $rows[] = array_merge($item, ["dt_id" => "pp-roadmap-" . $id . "-" . $i, "position" => $i]);
+            $rows[] = array_merge($item, [
+                "dt_id" => "pp-roadmap-" . $id . "-" . $i,
+                "position" => $i,
+                "status_slug" => sanitize_key($item["status"]),
+                "status" => ClassificationBadgeHelper::render(
+                    "pp_status",
+                    sanitize_key($item["status"]),
+                    $item["status_name"]
+                ),
+            ]);
         }
         $config = [
             "items" => $items,
@@ -79,7 +114,7 @@ final class RoadmapHelper {
         ];
         $columns = [
             ["field" => "title", "title" => __("Work item", "projectpress")],
-            ["field" => "status", "title" => __("Status", "projectpress")],
+            ["field" => "status", "title" => __("Status", "projectpress"), "escape" => false],
             ["field" => "start", "title" => __("Start", "projectpress")],
             ["field" => "end", "title" => __("Due", "projectpress")],
             ["field" => "group", "title" => __("Group", "projectpress"), "visible" => false],
@@ -151,29 +186,32 @@ final class RoadmapHelper {
                     <h6><?php esc_html_e("Project status overview", "projectpress"); ?></h6>
                     <?php
                     $counts = [];
+                    $status_labels = [];
+                    $status_colours = [];
                     foreach ($items as $item) {
                         $status = $item["status"];
                         $counts[$status] = ($counts[$status] ?? 0) + 1;
+                        $status_labels[$status] = $item["status_name"];
+                        $status_colours[$status] = $item["status_colour"];
                     }
                     ksort($counts);
+                    $chart_labels = [];
+                    $chart_colours = [];
+                    foreach ($counts as $status => $count) {
+                        $chart_labels[] = $status_labels[$status];
+                        $chart_colours[] = $status_colours[$status];
+                    }
                     echo ChartJSHelper::canvas(
                         $id . "-status-chart",
                         [
                             "type" => "doughnut",
                             "data" => [
-                                "labels" => array_keys($counts),
+                                "labels" => $chart_labels,
                                 "datasets" => [
                                     [
                                         "label" => __("Work items", "projectpress"),
                                         "data" => array_values($counts),
-                                        "backgroundColor" => [
-                                            "#6366f1",
-                                            "#159b79",
-                                            "#2775d1",
-                                            "#d97706",
-                                            "#dc3545",
-                                            "#64748b",
-                                        ],
+                                        "backgroundColor" => $chart_colours,
                                     ],
                                 ],
                             ],
@@ -226,6 +264,38 @@ final class RoadmapHelper {
         }
         return $out;
     }
+    private static function resolve_status_term(string $value): ?\WP_Term {
+        $value = sanitize_key($value);
+        $term = get_term_by("slug", $value, "pp_status");
+        if ($term instanceof \WP_Term) {
+            return $term;
+        }
+        $term = get_term_by("slug", str_replace("_", "-", $value), "pp_status");
+        if ($term instanceof \WP_Term) {
+            return $term;
+        }
+        $terms = get_terms([
+            "taxonomy" => "pp_status",
+            "hide_empty" => false,
+        ]);
+        if (is_wp_error($terms) || !is_array($terms)) {
+            return null;
+        }
+        $normalized = strtolower(preg_replace("/[^a-z0-9]+/", "", $value) ?: "");
+        foreach ($terms as $term) {
+            if (!($term instanceof \WP_Term)) {
+                continue;
+            }
+            foreach ([$term->slug, $term->name] as $candidate) {
+                $candidate_normalized = strtolower(preg_replace("/[^a-z0-9]+/", "", $candidate) ?: "");
+                if ($normalized !== "" && $normalized === $candidate_normalized) {
+                    return $term;
+                }
+            }
+        }
+        return null;
+    }
+
     private static function date(string $date): string {
         $date = substr($date, 0, 10);
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {

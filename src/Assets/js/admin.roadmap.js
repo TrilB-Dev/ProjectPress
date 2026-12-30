@@ -17,7 +17,8 @@ function init(root) {
   statuses.forEach(s => {
     const opt = document.createElement('option');
     opt.value = s;
-    opt.textContent = s;
+    const item = (timeline.config.items || []).find(i => i.status === s);
+    opt.textContent = item?.status_name || s;
     status.append(opt);
   });
   status.addEventListener('change', () => timeline.setSearch(search.value, status.value));

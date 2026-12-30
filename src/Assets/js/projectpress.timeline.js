@@ -152,9 +152,12 @@ export class ProjectPressTimeline {
     const rows = this.table.rows().data().toArray();
     const byId = new Map(rows.map(row => [String(row.id), row]));
     for (const row of rows) {
-      const searchable = [row.title, row.status, row.assignee, row.group, row.start, row.end].map(v => String(v ?? '')).join(' ').toLocaleLowerCase();
+      const item = this.items.get(String(row.id));
+      const statusName = item?.status_name || row.status_name || String(row.status || '');
+      const searchable = [row.title, statusName, row.assignee, row.group, row.start, row.end].map(v => String(v ?? '')).join(' ').toLocaleLowerCase();
       if (this.searchTerm && !searchable.includes(this.searchTerm)) continue;
-      if (this.statusFilter && String(row.status) !== this.statusFilter) continue;
+      const statusSlug = item?.status || row.status_slug || '';
+      if (this.statusFilter && String(statusSlug) !== this.statusFilter) continue;
       const id = String(row.id);
       matches.add(id);
       let parent = this.parents.get(id);
@@ -227,11 +230,22 @@ export class ProjectPressTimeline {
     if (!chart) return;
     const filtered = this.table.rows({ search: 'applied' }).data().toArray();
     const counts = new Map();
-    filtered.forEach(row => counts.set(String(row.status || 'Unknown'), (counts.get(String(row.status || 'Unknown')) || 0) + 1));
-    const labels = [...counts.keys()].sort();
-    chart.data.labels = labels;
+    const names = new Map();
+    const colours = new Map();
+    filtered.forEach(row => {
+      const item = this.items.get(String(row.id));
+      const slug = String(item?.status || row.status_slug || 'Unknown');
+      const name = item?.status_name || row.status_name || slug;
+      const colour = item?.status_colour || row.status_colour || '#64748b';
+      counts.set(slug, (counts.get(slug) || 0) + 1);
+      names.set(slug, name);
+      colours.set(slug, colour);
+    });
+    const slugs = [...counts.keys()].sort();
+    chart.data.labels = slugs.map(slug => names.get(slug) || slug);
     if (!chart.data.datasets.length) chart.data.datasets.push({ label: 'Work items', data: [] });
-    chart.data.datasets[0].data = labels.map(label => counts.get(label));
+    chart.data.datasets[0].data = slugs.map(slug => counts.get(slug));
+    chart.data.datasets[0].backgroundColor = slugs.map(slug => colours.get(slug) || '#64748b');
     chart.update('none');
   }
   renderHeader() {
@@ -260,14 +274,16 @@ export class ProjectPressTimeline {
     } else if (row.type === 'milestone') {
       const marker = el('div', 'roadmap-milestone');
       marker.style.left = `${(start - this.min) * this.dayWidth}px`;
-      marker.style.backgroundColor = row.colour || '#6366f1';
+      const item = this.items.get(String(row.id));
+      marker.style.backgroundColor = item?.status_colour || row.status_colour || row.colour || '#6366f1';
       marker.title = row.title;
       track.append(marker);
     } else {
       const bar = el('div', 'roadmap-bar');
       bar.style.left = `${(start - this.min) * this.dayWidth}px`;
       bar.style.width = `${(end - start + 1) * this.dayWidth}px`;
-      bar.style.backgroundColor = row.colour || '#6366f1';
+      const item = this.items.get(String(row.id));
+      bar.style.backgroundColor = item?.status_colour || row.status_colour || row.colour || '#6366f1';
       bar.title = `${row.title}: ${row.start} to ${row.end}`;
       const left = el('span', 'roadmap-resize'); left.dataset.mode = 'start';
       const label = el('span', 'roadmap-bar-label', row.title);

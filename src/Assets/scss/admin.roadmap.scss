@@ -190,6 +190,10 @@
         stroke-width: 2;
         vector-effect: non-scaling-stroke;
     }
+    .card .card-header,
+    .card .card-footer {
+        background-color: unset;
+    }
     @media (max-width: 700px) {
         .roadmap-workspace {
             grid-template-columns: minmax(220px, 50%) 7px minmax(180px, 1fr);
