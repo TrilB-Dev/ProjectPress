@@ -319,7 +319,7 @@ final class WizardHelper {
 				[
 					"handle" => "projectpress-admin-wizard",
 					"src" => PROJECTPRESS_ASSETS_URL . "/dist/js/admin.wizard.js",
-					"deps" => ["projectpress-admin-ui", "projectpress-bootstrap"],
+					"deps" => ["projectpress-admin-ui", "projectpress-bootstrap", "projectpress-bootstrap-select"],
 					"in_footer" => true,
 					"version" => PROJECTPRESS_VERSION,
 				],

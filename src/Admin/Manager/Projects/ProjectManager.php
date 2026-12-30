@@ -567,6 +567,13 @@ final class ProjectManager extends Manager {
 		$client_assets = $this->assets("clients");
 		$label_assets = $this->assets("labels");
 		$team_assets = $this->assets("teams");
+		foreach ($team_assets["scripts"] as &$script) {
+			$script["deps"] = array_values(array_unique(array_merge(
+				(array) ($script["deps"] ?? []),
+				["projectpress-bootstrap-select"],
+			)));
+		}
+		unset($script);
 		$wizard_assets = $this->assets("wizard");
 		$overview_assets = $this->assets("overviews");
         $assets->register_group("project-manager", $projects_assets);

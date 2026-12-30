@@ -77,7 +77,11 @@
 		let step = 0;
 		const render = () => {
 			steps.forEach((s, i) => s.hidden = i !== step);
-			modal.querySelectorAll('[data-step-indicator]').forEach((s, i) => s.classList.toggle('active', i === step));
+			modal.querySelectorAll('[data-wizard-go]').forEach((button, i) => {
+				button.classList.toggle('is-active', i === step);
+				button.classList.toggle('is-complete', i < step);
+				button.setAttribute('aria-current', i === step ? 'step' : 'false');
+			});
 			prev.hidden = step === 0;
 			next.hidden = step !== 0;
 			submit.hidden = step !== 1;
@@ -85,6 +89,13 @@
 		};
 		const parentSelect = form.elements.namedItem('parent_id');
 		const managerSelect = form.elements.namedItem('manager_id');
+		const refreshSelects = (scope = modal) => {
+			if (!window.Selectpicker) return;
+			scope.querySelectorAll('select.selectpicker').forEach((select) => {
+				const picker = window.Selectpicker.getInstance(select);
+				picker?.refresh();
+			});
+		};
 		const applyParentFilter = () => {
 			const parentId = String(parentSelect?.value || '0');
 			modal.querySelectorAll('[data-user-item]').forEach(item => {
@@ -129,10 +140,12 @@
 			applyParentFilter();
 			render();
 			count();
+			requestAnimationFrame(() => refreshSelects());
 		});
 		prev.addEventListener('click', () => {
 			step = 0;
 			render();
+			requestAnimationFrame(() => refreshSelects());
 		});
 		modal.querySelector('[data-user-search]').addEventListener('input', filter);
 		modal.querySelector('[data-role-filter]').addEventListener('change', filter);
@@ -160,6 +173,19 @@
 			count();
 		});
 		checks.forEach(c => c.addEventListener('change', count));
+		modal.querySelectorAll('[data-wizard-go]').forEach((button, index) => {
+			button.addEventListener('click', () => {
+				if (index === 0) {
+					step = 0;
+					render();
+					requestAnimationFrame(() => refreshSelects());
+					return;
+				}
+				if (index === 1) {
+					next.click();
+				}
+			});
+		});
 		form.addEventListener('submit', e => {
 			if (step !== 1) {
 				e.preventDefault();
@@ -167,6 +193,9 @@
 			}
 			submit.disabled = true;
 			submit.textContent = submit.dataset.defaultText === 'Update Team' ? 'Updating…' : 'Creating…';
+		});
+		modal.addEventListener('shown.bs.modal', () => {
+			refreshSelects();
 		});
 		modal.addEventListener('hidden.bs.modal', () => {
 			form.reset();

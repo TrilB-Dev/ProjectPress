@@ -25,7 +25,10 @@ final class TeamWizard {
 		$editing = null !== $team;
 		$team_id = $editing ? absint($team["id"] ?? 0) : 0;
 		$id = $editing ? "pp-team-wizard-edit-" . $team_id : "pp-team-wizard-" . $project_id;
-		$parents = [0 => __("No Parent Team", "projectpress")] + $parents;
+		$parents = array_merge(
+			[0 => __("No Parent Team", "projectpress")],
+			$parents,
+		);
 		$managers = ["" => __("Select a manager", "projectpress")] + $managers;
 		$selected_manager = $editing
 			? absint($team["owner_id"] ?? 0)
