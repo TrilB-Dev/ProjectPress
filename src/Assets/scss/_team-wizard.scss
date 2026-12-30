@@ -1,4 +1,5 @@
-.pp-team-wizard {
+.projectpress-admin .pp-team-wizard,
+.projectpress-admin [data-pp-team-wizard] {
     .modal-content {
         border: 1px solid #d6e1ee;
         border-radius: 0.9rem;
@@ -31,6 +32,7 @@
             }
         }
     }
+    .pp-wizard-intro,
     .pp-team-wizard-intro {
         height: 100%;
         padding: 1.4rem;
@@ -62,7 +64,7 @@
     }
     .pp-team-user-card {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: 0.65rem;
         width: 100%;
         height: 100%;
@@ -75,7 +77,8 @@
             background-color 0.15s,
             border-color 0.15s;
         &:hover,
-        &.selected {
+        &.selected,
+        &:has(.form-check-input:checked) {
             background: #eaf3ff;
             border-color: #75a9ef;
         }
@@ -84,7 +87,15 @@
             flex-shrink: 0;
         }
     }
+    .pp-team-user-avatar {
+        flex: 0 0 42px;
+        line-height: 0;
+    }
     .pp-team-user-avatar img {
+        width: 42px;
+        height: 42px;
+        display: block;
+        object-fit: cover;
         border-radius: 50%;
     }
     .pp-team-user-info {

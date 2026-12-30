@@ -1,3 +1,8 @@
+/**
+ * Admin UI Styles
+ */
+
+//ProjectPress Admin UI Styles
 @import "theme";
 @import "ui";
 @import "settings";
@@ -5,15 +10,18 @@
 @import "page";
 @import "dashboard";
 @import "projects";
+@import "universal-wizard";
 //@import "analytics";
+// ProjectPress UI Addons
 @import "navbuilder";
-@import "wizard";
-@import "project-overview";
-@import "workspace-views";
-@import "project-header";
 @import "kanban";
+@import "classification-badge";
+
+// ProjectPress Project UI Styles
+@import "project-header";
+@import "project-overview";
+@import "project-wizard";
+@import "workspace-views";
 @import "task-wizard";
 @import "teams-workspace";
 @import "team-wizard";
-@import "classification-badge";
-@import "universal-wizard";
