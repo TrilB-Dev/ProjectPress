@@ -101,6 +101,8 @@
 
     --bs-focus-ring-color: rgba(21, 159, 224, 0.28);
 
+    --bs-card-cap-bg: var(--projectpress-header);
+
     &[data-bs-theme="dark"],
     [data-bs-theme="dark"] & {
         --bs-primary: var(--projectpress-purple-light);
