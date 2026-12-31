@@ -266,6 +266,14 @@
 			if (!first) {
 				return;
 			}
+			const firstPickers = [];
+			first.querySelectorAll('select.selectpicker').forEach((select) => {
+				const picker = window.Selectpicker?.getInstance(select);
+				if (picker) {
+					firstPickers.push(select);
+					picker.destroy();
+				}
+			});
 			const clone = first.cloneNode(true);
 			const cloneNumber = items.length + 1;
 			const cloneCollapseId = `wizard-task-${cloneNumber}`;
@@ -286,6 +294,12 @@
 			button.setAttribute('aria-controls', cloneCollapseId);
 			button.dataset.bsTarget = `#${cloneCollapseId}`;
 			taskRepeater.appendChild(clone);
+			firstPickers.forEach((select) => {
+				window.Selectpicker?.getOrCreateInstance(select);
+			});
+			clone.querySelectorAll('select.selectpicker').forEach((select) => {
+				window.Selectpicker?.getOrCreateInstance(select);
+			});
 			renumberTasks();
 			window.requestAnimationFrame(renumberTasks);
 		});
