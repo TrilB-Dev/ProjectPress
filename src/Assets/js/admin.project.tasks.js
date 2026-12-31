@@ -179,10 +179,9 @@
 			clone.querySelectorAll('.bootstrap-select').forEach((wrapper) => {
 				const select = wrapper.querySelector('select.selectpicker');
 				if (select) {
-					window.Selectpicker?.getInstance(select)?.destroy();
-					if (wrapper.isConnected) {
-						wrapper.replaceWith(select);
-					}
+					wrapper.replaceWith(select);
+				} else {
+					wrapper.remove();
 				}
 			});
 			clone.querySelectorAll('select.selectpicker').forEach((select) => {
@@ -199,26 +198,16 @@
 				const collapse = item.querySelector('.accordion-collapse');
 				const button = item.querySelector('.accordion-button');
 				const collapseId = `wizard-task-${number}`;
-				if (window.bootstrap?.Collapse) {
+				if (collapse.id !== collapseId && window.bootstrap?.Collapse) {
 					window.bootstrap.Collapse.getInstance(collapse)?.dispose();
 				}
 				collapse.id = collapseId;
 				item.dataset.projectpressRepeaterId = collapseId;
-				button.removeAttribute('data-bs-toggle');
-				button.dataset.projectpressCollapseTarget = `#${collapseId}`;
+				button.dataset.bsTarget = `#${collapseId}`;
 				button.setAttribute('aria-controls', collapseId);
 				const titleInput = item.querySelector('[data-projectpress-task-title]');
 				const unsavedLabel = titleInput?.value.trim() || `Task ${number}`;
 				button.textContent = unsavedLabel;
-				if (!button.dataset.projectpressCollapseBound) {
-					button.dataset.projectpressCollapseBound = 'true';
-					button.addEventListener('click', (event) => {
-						event.preventDefault();
-						const target = document.querySelector(button.dataset.projectpressCollapseTarget || '');
-						if (!target || !window.bootstrap?.Collapse) return;
-						window.bootstrap.Collapse.getOrCreateInstance(target).toggle();
-					});
-				}
 
 				item.querySelectorAll('input, textarea, select').forEach((field) => {
 					const name = field.getAttribute('name');
@@ -319,11 +308,7 @@
 			button.dataset.bsTarget = `#${cloneCollapseId}`;
 			taskRepeater.appendChild(clone);
 			renumberTasks();
-			window.requestAnimationFrame(() => {
-				normalizeClonedSelects(clone);
-				clone.querySelectorAll('select.selectpicker').forEach((select) => refreshSelect(select));
-				renumberTasks();
-			});
+			window.requestAnimationFrame(renumberTasks);
 		});
 
 		taskRepeater.addEventListener('input', (event) => {
