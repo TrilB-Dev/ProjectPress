@@ -106,26 +106,8 @@
    * @since 1.0.0
    */
   const initCollapseControls = (root) => {
-    if (!window.bootstrap?.Collapse) {
-      return;
-    }
-
-    root.querySelectorAll('[data-bs-toggle="collapse"]').forEach((button) => {
-      if (!button.dataset.bsTarget) {
-        return;
-      }
-
-      const target = root.querySelector(button.dataset.bsTarget);
-      if (!target) {
-        return;
-      }
-
-      const instance = window.bootstrap.Collapse.getOrCreateInstance(target, { toggle: false });
-      button.addEventListener('click', (event) => {
-        event.preventDefault();
-        instance.toggle();
-      });
-    });
+    // Bootstrap 5 provides delegated native collapse handling.
+    // ProjectPress must not add a second captured Collapse instance.
   };
 
   /**

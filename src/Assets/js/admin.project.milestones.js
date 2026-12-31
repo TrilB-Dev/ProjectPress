@@ -40,11 +40,24 @@
 				const button = item.querySelector('.accordion-button');
 				const titleInput = item.querySelector('[data-projectpress-milestone-title]');
 				const collapseId = `wizard-milestone-${number}`;
+				if (window.bootstrap?.Collapse) {
+					window.bootstrap.Collapse.getInstance(collapse)?.dispose();
+				}
 				collapse.id = collapseId;
 				item.dataset.projectpressRepeaterId = collapseId;
-				button.dataset.bsTarget = `#${collapseId}`;
+				button.removeAttribute('data-bs-toggle');
+				button.dataset.projectpressCollapseTarget = `#${collapseId}`;
 				button.setAttribute('aria-controls', collapseId);
 				button.textContent = titleInput?.value.trim() || `Milestone ${number}`;
+				if (!button.dataset.projectpressCollapseBound) {
+					button.dataset.projectpressCollapseBound = 'true';
+					button.addEventListener('click', (event) => {
+						event.preventDefault();
+						const target = document.querySelector(button.dataset.projectpressCollapseTarget || '');
+						if (!target || !window.bootstrap?.Collapse) return;
+						window.bootstrap.Collapse.getOrCreateInstance(target).toggle();
+					});
+				}
 				item.querySelectorAll('input, textarea').forEach((field) => {
 					const name = field.getAttribute('name');
 					if (!name) {
