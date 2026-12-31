@@ -19,7 +19,7 @@ final class FinancialValidator {
 		if ( $project_id <= 0 ) {
 			return new WP_Error( 'projectpress_financial_project_required', __( 'A valid project is required.', 'projectpress' ) );
 		}
-		$currency = strtoupper( sanitize_text_field( (string) ( $input['currency'] ?? 'GBP' ) ) );
+		$currency = FinancialCurrency::system();
 		if ( ! preg_match( '/^[A-Z]{3}$/', $currency ) ) {
 			return new WP_Error( 'projectpress_financial_currency_invalid', __( 'Currency must be a three-letter ISO code.', 'projectpress' ) );
 		}
@@ -52,7 +52,7 @@ final class FinancialValidator {
 			'description' => sanitize_textarea_field( (string) ( $input['description'] ?? '' ) ),
 			'amount' => $amount,
 			'tax_amount' => $this->minor_units( $input['tax_amount'] ?? 0 ),
-			'currency' => strtoupper( sanitize_text_field( (string) ( $input['currency'] ?? 'GBP' ) ) ),
+			'currency' => FinancialCurrency::system(),
 			'billable' => ! empty( $input['billable'] ) ? 1 : 0,
 			'reimbursable' => ! empty( $input['reimbursable'] ) ? 1 : 0,
 			'receipt_attachment_id' => absint( $input['receipt_attachment_id'] ?? 0 ),
@@ -73,7 +73,9 @@ final class FinancialValidator {
 			'client_id' => absint( $input['client_id'] ?? 0 ),
 			'quote_number' => $number,
 			'title' => sanitize_text_field( (string) ( $input['title'] ?? '' ) ),
-			'currency' => strtoupper( sanitize_text_field( (string) ( $input['currency'] ?? 'GBP' ) ) ),
+			'currency' => isset( $input['currency'] ) && '' !== (string) $input['currency']
+				? FinancialCurrency::normalize( (string) $input['currency'], FinancialCurrency::for_client( absint( $input['client_id'] ?? 0 ) ) )
+				: FinancialCurrency::for_client( absint( $input['client_id'] ?? 0 ) ),
 			'subtotal' => $this->minor_units( $input['subtotal'] ?? 0 ),
 			'tax_amount' => $this->minor_units( $input['tax_amount'] ?? 0 ),
 			'discount_amount' => $this->minor_units( $input['discount_amount'] ?? 0 ),
@@ -100,7 +102,9 @@ final class FinancialValidator {
 			'client_id' => absint( $input['client_id'] ?? 0 ),
 			'quote_id' => absint( $input['quote_id'] ?? 0 ),
 			'invoice_number' => $number,
-			'currency' => strtoupper( sanitize_text_field( (string) ( $input['currency'] ?? 'GBP' ) ) ),
+			'currency' => isset( $input['currency'] ) && '' !== (string) $input['currency']
+				? FinancialCurrency::normalize( (string) $input['currency'], FinancialCurrency::for_client( absint( $input['client_id'] ?? 0 ) ) )
+				: FinancialCurrency::for_client( absint( $input['client_id'] ?? 0 ) ),
 			'subtotal' => $this->minor_units( $input['subtotal'] ?? 0 ),
 			'tax_amount' => $this->minor_units( $input['tax_amount'] ?? 0 ),
 			'discount_amount' => $this->minor_units( $input['discount_amount'] ?? 0 ),

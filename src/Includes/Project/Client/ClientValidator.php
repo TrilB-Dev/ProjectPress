@@ -6,6 +6,7 @@
  */
 namespace ProjectPress\Includes\Project\Client;
 
+use ProjectPress\Includes\Settings\Settings;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -67,7 +68,10 @@ final class ClientValidator {
             "website" => esc_url_raw((string) ($input["website"] ?? "")),
             "tax_number" => sanitize_text_field((string) ($input["tax_number"] ?? "")),
             "account_number" => sanitize_text_field((string) ($input["account_number"] ?? "")),
-            "currency" => strtoupper(sanitize_text_field((string) ($input["currency"] ?? "GBP"))),
+            "currency" => strtoupper(sanitize_text_field((string) (
+                $input["currency"] ??
+                (Settings::get_group("finance", [])["default_currency"] ?? "GBP")
+            ))),
             "address1" => sanitize_text_field((string) ($input["address1"] ?? "")),
             "address2" => sanitize_text_field((string) ($input["address2"] ?? "")),
             "town" => sanitize_text_field((string) ($input["town"] ?? "")),

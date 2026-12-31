@@ -389,13 +389,13 @@ final class SettingsFinance {
                                     <th scope="row">
                                         <?php echo FormFieldHelper::label(
                                             "projectpress-default-currency", 
-                                            __("Default Currency", "projectpress"), 
+                                            __("System Currency", "projectpress"), 
                                             [
                                                 "description" => __(
-                                                    "The system-wide currency used when a project does not define an override.",
+                                                    "The currency used internally by ProjectPress for accounting and financial totals.",
                                                     "projectpress",
                                                 ),
-                                                "tooltip" => __("Choose the default ISO currency code used throughout ProjectPress.", "projectpress"),
+                                                "tooltip" => __("Client currencies may differ, but internal accounting uses this system currency.", "projectpress"),
                                             ]
                                         ); ?>
                                     </th>

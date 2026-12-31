@@ -13,6 +13,7 @@ use ProjectPress\Includes\Functions\Helpers\ChartJSHelper;
 use ProjectPress\Includes\Functions\Helpers\DateTimeHelper;
 use ProjectPress\Includes\Project\Financial\FinancialRepository;
 use ProjectPress\Includes\Project\Financial\FinancialService;
+use ProjectPress\Includes\Project\Financial\FinancialCurrency;
 use ProjectPress\Includes\Project\Tracking\ActivityRepository;
 use ProjectPress\Includes\Project\Work\MilestoneRepository;
 use ProjectPress\Includes\Project\Work\TaskRepository;
@@ -47,7 +48,7 @@ final class ProjectOverview {
             'cost_breakdown' => [], 
             'deadlines' => [], 
             'activity' => [],
-            'currency' => 'GBP',
+            'currency' => FinancialCurrency::system(),
         ];
         $connected = $this->build_connected_data($project_id);
         $provided = apply_filters('projectpress_overview_data', $connected, $project_id);
@@ -324,7 +325,7 @@ final class ProjectOverview {
 
         $budget = null;
         $spent = null;
-        $currency = 'GBP';
+        $currency = FinancialCurrency::system();
         if ($financial) {
             $currency = $financial->get_currency();
             $budget = $financial->get_budget() / 100;

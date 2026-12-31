@@ -55,6 +55,7 @@ final class FinancialService {
      */
     public function save_for_project(int $project_id, array $input) {
         $input["project_id"] = $project_id;
+        $input["currency"] = FinancialCurrency::system();
         $data = $this->validator->validate_summary($input);
         if (is_wp_error($data)) {
             return $data;
@@ -80,6 +81,7 @@ final class FinancialService {
     }
 
     public function save_expense(int $project_id, array $input) {
+        $input["currency"] = FinancialCurrency::system();
         $data = $this->validator->validate_expense($input);
         if (is_wp_error($data)) {
             return $data;
@@ -115,6 +117,10 @@ final class FinancialService {
     }
 
     public function save_quote(int $project_id, array $input) {
+        $client_id = absint($input["client_id"] ?? 0);
+        $input["currency"] = isset($input["currency"]) && "" !== (string) $input["currency"]
+            ? FinancialCurrency::normalize((string) $input["currency"], FinancialCurrency::for_client($client_id))
+            : FinancialCurrency::for_client($client_id);
         $data = $this->validator->validate_quote($input);
         if (is_wp_error($data)) {
             return $data;
@@ -143,6 +149,10 @@ final class FinancialService {
     }
 
     public function save_invoice(int $project_id, array $input, array $items = []) {
+        $client_id = absint($input["client_id"] ?? 0);
+        $input["currency"] = isset($input["currency"]) && "" !== (string) $input["currency"]
+            ? FinancialCurrency::normalize((string) $input["currency"], FinancialCurrency::for_client($client_id))
+            : FinancialCurrency::for_client($client_id);
         $data = $this->validator->validate_invoice($input);
         if (is_wp_error($data)) {
             return $data;
@@ -196,6 +206,7 @@ final class FinancialService {
      */
     public function record_payment(array $input) {
         $invoice_id = absint($input["invoice_id"] ?? 0);
+        $invoice_currency = FinancialCurrency::invoice($invoice_id);
         $amount_major = (float) ($input["amount"] ?? 0);
         $amount = (int) round($amount_major * 100);
         if ($invoice_id <= 0 || $amount_major <= 0 || $amount <= 0) {
@@ -216,7 +227,9 @@ final class FinancialService {
             "invoice_id" => $invoice_id,
             "client_id" => absint($input["client_id"] ?? 0),
             "amount" => $amount,
-            "currency" => strtoupper(sanitize_text_field((string) ($input["currency"] ?? "GBP"))),
+            "currency" => isset($input["currency"]) && "" !== (string) $input["currency"]
+                ? FinancialCurrency::normalize((string) $input["currency"], $invoice_currency)
+                : $invoice_currency,
             "payment_method" => sanitize_key((string) ($input["payment_method"] ?? "")),
             "reference" => sanitize_text_field((string) ($input["reference"] ?? "")),
             "payment_date" => sanitize_text_field((string) ($input["payment_date"] ?? current_time("Y-m-d"))),

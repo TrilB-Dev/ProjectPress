@@ -21,6 +21,7 @@ use ProjectPress\Includes\Project\Core\ProjectService;
 use ProjectPress\Includes\Project\Core\ProjectSettingsRepository;
 use ProjectPress\Includes\Project\Core\TeamRepository;
 use ProjectPress\Includes\Project\Financial\FinancialService;
+use ProjectPress\Includes\Project\Financial\FinancialCurrency;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Project\Work\MilestoneRepository;
 use ProjectPress\Includes\Project\Work\MilestoneService;
@@ -619,7 +620,9 @@ final class ProjectWizard {
 
         $financial_service = new FinancialService();
         $financial_record = $project ? $financial_service->get_for_project($project_id) : null;
-        $financial_currency = $financial_record ? $financial_record->get_currency() : 'GBP';
+        $financial_currency = $financial_record
+            ? FinancialCurrency::normalize($financial_record->get_currency(), FinancialCurrency::system())
+            : FinancialCurrency::system();
         $financial_fields = [];
         foreach (['budget_amount'=>'get_budget', 'actual_cost'=>'get_cost',
             'billable_amount'=>'get_billable_amount', 'invoiced_amount'=>'get_invoiced_amount',
@@ -2307,36 +2310,82 @@ final class ProjectWizard {
                                 ?>
                                 <div class="row g-3" data-project-financials>
                                     <div class="col-md-6">
-                                        <?php echo FormFieldHelper::label('wizard-financial-currency', __('Currency', 'projectpress')); ?>
-                                        <?php echo FormFieldHelper::bootstrap_select('financial_currency', [
-                                            'id'=>'wizard-financial-currency', 'data'=>['GBP'=>'GBP (£)', 'USD'=>'USD ($)', 'EUR'=>'EUR (€)'],
-                                            'selected'=>$financial_currency, 'required'=>true, 'width'=>'100%']); ?>
+                                        <?php echo FormFieldHelper::label('wizard-financial-currency', __('Accounting Currency', 'projectpress')); ?>
+                                        <?php echo FormFieldHelper::input('financial_currency', $financial_currency, [
+                                            'id'=>'wizard-financial-currency',
+                                            'type'=>'hidden',
+                                        ]); ?>
+                                        <?php echo FormFieldHelper::text_input('financial_currency_display', $financial_currency, [
+                                            'id'=>'wizard-financial-currency-display',
+                                            'class'=>'w-100',
+                                            'disabled'=>true,
+                                        ]); ?>
                                     </div>
                                     <?php foreach ([
                                         'budget_amount'=>__('Project Budget', 'projectpress'),
                                         'actual_cost'=>__('Initial Actual Cost', 'projectpress')
                                     ] as $key=>$label): ?>
                                         <div class="col-md-6">
-                                            <?php echo FormFieldHelper::label('wizard-financial-'.$key, $label); ?>
-                                            <?php echo FormFieldHelper::input('financial_'.$key, $financial_fields[$key], [
-                                                'id'=>'wizard-financial-'.$key, 'type'=>'number', 'min'=>0, 'step'=>'0.01', 'class'=>'w-100']); ?>
+                                            <?php echo FormFieldHelper::label(
+												'wizard-financial-'.$key, 
+												$label
+											); ?>
+                                            <?php echo FormFieldHelper::input(
+												'financial_'.$key, 
+												$financial_fields[$key], 
+												[
+                                                	'id'=>'wizard-financial-'.$key, 
+													'type'=>'number', 
+													'min'=>0, 
+													'step'=>'0.01', 
+													'class'=>'w-100'
+												]
+											); ?>
                                         </div>
                                     <?php endforeach; ?>
-                                    <div class="col-12"><div class="accordion" id="wizard-financial-advanced"><div class="accordion-item">
-                                        <h3 class="accordion-header"><button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#wizard-financial-advanced-fields" aria-expanded="false">Advanced Financial Information</button></h3>
-                                        <div class="accordion-collapse collapse" id="wizard-financial-advanced-fields"><div class="accordion-body row g-3">
-                                            <?php foreach (['billable_amount'=>'Billable Amount','invoiced_amount'=>'Invoiced Amount','paid_amount'=>'Paid Amount'] as $key=>$label): ?>
-                                                <div class="col-md-4">
-                                                    <?php echo FormFieldHelper::label('wizard-financial-'.$key, __($label, 'projectpress')); ?>
-                                                    <?php echo FormFieldHelper::input('financial_'.$key, $financial_fields[$key], [
-                                                        'id'=>'wizard-financial-'.$key, 'type'=>'number', 'min'=>0, 'step'=>'0.01', 'class'=>'w-100']); ?>
-                                                </div>
-                                            <?php endforeach; ?>
-                                        </div></div>
-                                    </div></div></div>
-                                    <div class="col-12"><div class="alert alert-info mb-0">
-                                        <?php esc_html_e('Amounts are entered in major currency units (for example, 2500.00). Detailed expenses and invoices can be managed later in Costs & Budgets.', 'projectpress'); ?>
-                                    </div></div>
+                                    <div class="col-12">
+										<div class="accordion" id="wizard-financial-advanced">
+											<div class="accordion-item">
+												<h3 class="accordion-header">
+													<button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#wizard-financial-advanced-fields" aria-expanded="false">
+														<?php esc_html_e('Advanced Financial Information', 'projectpress'); ?>
+													</button>
+												</h3>
+												<div class="accordion-collapse collapse" id="wizard-financial-advanced-fields">
+													<div class="accordion-body row g-3">
+														<?php foreach ([
+															'billable_amount'=>'Billable Amount',
+															'invoiced_amount'=>'Invoiced Amount',
+															'paid_amount'=>'Paid Amount'
+														] as $key=>$label): ?>
+															<div class="col-md-4">
+																<?php echo FormFieldHelper::label(
+																	'wizard-financial-'.$key, 
+																	__($label, 'projectpress')
+																); ?>
+																<?php echo FormFieldHelper::input(
+																	'financial_'.$key, 
+																	$financial_fields[$key], 
+																	[
+																		'id'=>'wizard-financial-'.$key, 
+																		'type'=>'number', 
+																		'min'=>0, 
+																		'step'=>'0.01', 
+																		'class'=>'w-100'
+																	]
+																); ?>
+															</div>
+														<?php endforeach; ?>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+                                    <div class="col-12">
+										<div class="alert alert-info mb-0">
+                                        	<?php esc_html_e('Amounts are entered in major currency units (for example, 2500.00). Detailed expenses and invoices can be managed later in Costs & Budgets.', 'projectpress'); ?>
+                                    	</div>
+									</div>
                                 </div>
                                 <?php
 								elseif ($stage === 7):
@@ -2358,7 +2407,9 @@ final class ProjectWizard {
                                         $review_used = $review_budget > 0 ? ($review_actual / $review_budget) * 100 : null;
                                         ?>
                                         <?php if (!$financial_record): ?>
-                                            <div class="alert alert-info"><?php esc_html_e('No financial record has been saved for this project. The amounts below are initial defaults.', 'projectpress'); ?></div>
+                                            <div class="alert alert-info">
+												<?php esc_html_e('No financial record has been saved for this project. The amounts below are initial defaults.', 'projectpress'); ?>
+											</div>
                                         <?php endif; ?>
                                         <div class="row g-3 mb-3">
                                             <?php foreach ([
@@ -2366,20 +2417,69 @@ final class ProjectWizard {
                                                 __('Initial Actual Cost', 'projectpress') => $review_money($financial_fields['actual_cost']),
                                                 __('Remaining Budget', 'projectpress') => $review_money(number_format($review_remaining, 2, '.', '')),
                                             ] as $label => $value): ?>
-                                                <div class="col-md-4"><div class="card bg-light h-100"><div class="card-body">
-                                                    <div class="small text-secondary mb-2"><?php echo esc_html($label); ?></div>
-                                                    <strong class="h5 mb-0 d-block"><?php echo esc_html($value); ?></strong>
-                                                </div></div></div>
+                                                <div class="col-md-4">
+													<div class="card bg-light h-100">
+														<div class="card-body">
+															<div class="small text-secondary mb-2">
+																<?php echo esc_html($label); ?>
+															</div>
+															<strong class="h5 mb-0 d-block">
+																<?php echo esc_html($value); ?>
+															</strong>
+														</div>
+													</div>
+												</div>
                                             <?php endforeach; ?>
                                         </div>
-                                        <div class="table-responsive"><table class="table table-bordered align-middle"><tbody>
-                                            <tr><th scope="row" style="width:35%;"><?php esc_html_e('Currency', 'projectpress'); ?></th><td><?php echo esc_html($review_currency); ?></td></tr>
-                                            <tr><th scope="row"><?php esc_html_e('Billable Amount', 'projectpress'); ?></th><td><?php echo esc_html($review_money($financial_fields['billable_amount'])); ?></td></tr>
-                                            <tr><th scope="row"><?php esc_html_e('Invoiced Amount', 'projectpress'); ?></th><td><?php echo esc_html($review_money($financial_fields['invoiced_amount'])); ?></td></tr>
-                                            <tr><th scope="row"><?php esc_html_e('Paid Amount', 'projectpress'); ?></th><td><?php echo esc_html($review_money($financial_fields['paid_amount'])); ?></td></tr>
-                                            <tr><th scope="row"><?php esc_html_e('Budget Used', 'projectpress'); ?></th><td><?php echo $review_used === null ? esc_html__('Not available (no budget)', 'projectpress') : esc_html(number_format_i18n($review_used, 1) . '%'); ?></td></tr>
-                                        </tbody></table></div>
-                                        <p class="small text-secondary mb-0"><?php esc_html_e('These figures reflect the saved financial record. Individual expenses, invoices and payments are managed in Costs & Budgets.', 'projectpress'); ?></p>
+                                        <div class="table-responsive">
+											<table class="table table-bordered align-middle">
+												<tbody>
+													<tr>
+														<th scope="row" style="width:35%;">
+															<?php esc_html_e('Currency', 'projectpress'); ?>
+														</th>
+														<td>
+															<?php echo esc_html($review_currency); ?>
+														</td>
+													</tr>
+													<tr>
+														<th scope="row">
+															<?php esc_html_e('Billable Amount', 'projectpress'); ?>
+														</th>
+														<td>
+															<?php echo esc_html($review_money($financial_fields['billable_amount'])); ?>
+														</td>
+													</tr>
+													<tr>
+														<th scope="row">
+															<?php esc_html_e('Invoiced Amount', 'projectpress'); ?>
+														</th>
+														<td>
+															<?php echo esc_html($review_money($financial_fields['invoiced_amount'])); ?>
+														</td>
+													</tr>
+													<tr>
+														<th scope="row">
+															<?php esc_html_e('Paid Amount', 'projectpress'); ?>
+														</th>
+														<td>
+															<?php echo esc_html($review_money($financial_fields['paid_amount'])); ?>
+														</td>
+													</tr>
+													<tr>
+														<th scope="row">
+															<?php esc_html_e('Budget Used', 'projectpress'); ?>
+														</th>
+														<td>
+															<?php echo $review_used === null ? esc_html__('Not available (no budget)', 'projectpress') : esc_html(number_format_i18n($review_used, 1) . '%'); ?>
+														</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+                                        <p class="small text-secondary mb-0">
+											<?php esc_html_e('These figures reflect the saved financial record. Individual expenses, invoices and payments are managed in Costs & Budgets.', 'projectpress'); ?>
+										</p>
                                     </div>
 										<!-- Project Information -->
 										<div class="col-12">
@@ -3046,7 +3146,7 @@ final class ProjectWizard {
 
         if ($is_wizard_save && !is_wp_error($result) && $result instanceof DomainProject &&
             RequestHelper::integer($_POST, 'wizard_stage', 1) === 6) {
-            $financial_input = ['currency'=>strtoupper(RequestHelper::text($_POST, 'financial_currency', 'GBP'))];
+            $financial_input = ['currency' => FinancialCurrency::system()];
             foreach (['budget_amount','actual_cost','billable_amount','invoiced_amount','paid_amount'] as $key) {
                 $raw = RequestHelper::text($_POST, 'financial_'.$key, '0');
                 if (!preg_match('/^\d+(?:\.\d{1,2})?$/', $raw)) {

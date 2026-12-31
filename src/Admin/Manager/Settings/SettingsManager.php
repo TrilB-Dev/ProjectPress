@@ -61,6 +61,13 @@ final class SettingsManager extends Manager {
      */
     private SettingsFinance $finance_page;
     /**
+     * Client settings renderer.
+     *
+     * @var SettingsClient
+     * @since 1.0.0
+     */
+    private SettingsClient $client_page;
+    /**
      * Content settings renderer.
      *
      * @var SettingsContent
@@ -149,6 +156,7 @@ final class SettingsManager extends Manager {
         $this->projects_page = new SettingsProjects();
         $this->work_page = new SettingsWork();
         $this->finance_page = new SettingsFinance();
+        $this->client_page = new SettingsClient();
         $this->content_page = new SettingsContent();
         $this->reporting_page = new SettingsReporting();
         $this->api_page = new SettingsApi();
@@ -177,7 +185,6 @@ final class SettingsManager extends Manager {
                 "general",
                 "projects",
                 "work",
-                "finance",
                 "finance",
                 "layout",
                 "access",
@@ -335,7 +342,9 @@ final class SettingsManager extends Manager {
             return;
         }
 
-        $values = Settings::get_group($tab, []);
+        $values = "client" === $tab
+            ? Settings::get_group("general", [])
+            : Settings::get_group($tab, []);
 
         switch ($tab) {
             case "general":
@@ -349,6 +358,9 @@ final class SettingsManager extends Manager {
                 break;
             case "finance":
                 $this->finance_page->render($values);
+                break;
+            case "client":
+                $this->client_page->render($values);
                 break;
             case "content":
                 $this->content_page->render($values);
@@ -396,7 +408,7 @@ final class SettingsManager extends Manager {
             "projects" => "projectpress_settings_projects_view",
             "work" => "projectpress_settings_work_view",
             "finance" => "projectpress_settings_finance_view",
-            "finance" => "projectpress_settings_finance_view",
+            "client" => "projectpress_settings_general_view",
             "content" => "projectpress_settings_content_view",
             "reporting" => "projectpress_settings_reporting_view",
             "api" => "projectpress_settings_api_view",
@@ -430,6 +442,7 @@ final class SettingsManager extends Manager {
             "projects",
             "work",
             "finance",
+            "client",
             "content",
             "reporting",
             "api",

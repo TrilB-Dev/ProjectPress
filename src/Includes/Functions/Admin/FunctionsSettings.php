@@ -585,18 +585,20 @@ final class FunctionsSettings {
     }
 
     public function general_save(): void {
-        $this->save_group("general");
+        $this->save_group("general", $redirect_tab);
     }
     public function client_account_sequence_save(): void {
         if (!PermissionHelper::can_any(["manage_options", "projectpress_settings_general_edit"])) {
             wp_die(esc_html__("You are not allowed to change client account numbering.", "projectpress"));
         }
         check_admin_referer("projectpress_client_account_sequence_save");
+        $tab = SanitizationHelper::key(wp_unslash($_POST["projectpress_tab"] ?? "general"), "general");
+        $redirect_tab = "client" === $tab ? "client" : "general";
 
         $next = absint(wp_unslash($_POST["client_account_number_next"] ?? 1));
         if ($next < 1) {
             $this->redirect_after_save(
-                "general",
+                $redirect_tab,
                 false,
                 __("The next account sequence number must be positive.", "projectpress"),
             );
@@ -616,7 +618,7 @@ final class FunctionsSettings {
         $existing = DBHelper::get_row("clients", ["account_number" => $generated]);
         if (is_array($existing)) {
             $this->redirect_after_save(
-                "general",
+                $redirect_tab,
                 false,
                 __("That sequence value would generate an account number already in use.", "projectpress"),
             );
@@ -624,8 +626,10 @@ final class FunctionsSettings {
 
         $group["client_account_number_next"] = $next;
         $result = Settings::set_group("general", $group);
+        $tab = SanitizationHelper::key(wp_unslash($_POST["projectpress_tab"] ?? "general"), "general");
+        $redirect_tab = "client" === $tab ? "client" : "general";
         $this->redirect_after_save(
-            "general",
+            $redirect_tab,
             $result,
             $result
                 ? __("Client account sequence updated.", "projectpress")
@@ -686,7 +690,7 @@ final class FunctionsSettings {
         wp_die(esc_html__("Unknown ProjectPress settings action.", "projectpress"));
     }
 
-    private function save_group(string $group): void {
+    private function save_group(string $group, ?string $redirect_tab = null): void {
         if (!PermissionHelper::can_any(["manage_options", "projectpress_settings_" . $group . "_edit"])) {
             wp_die(esc_html__("You are not allowed to change these ProjectPress settings.", "projectpress"));
         }
@@ -694,11 +698,11 @@ final class FunctionsSettings {
         $input = wp_unslash($_POST["projectpress_" . $group] ?? []);
         $clean = $this->sanitize_group($group, $input);
         if (is_wp_error($clean)) {
-            $this->redirect_after_save($group, false, $clean->get_error_message());
+            $this->redirect_after_save($redirect_tab ?? $group, false, $clean->get_error_message());
         }
         if ("work" === $group && !Defaults::migrate_work_settings()) {
             $this->redirect_after_save(
-                $group,
+                $redirect_tab ?? $group,
                 false,
                 __("Work settings could not be migrated. No new settings were saved.", "projectpress"),
             );
@@ -723,7 +727,7 @@ final class FunctionsSettings {
         }
         $result = Settings::set_group($group, array_merge($existing, $clean));
         $this->redirect_after_save(
-            $group,
+            $redirect_tab ?? $group,
             $result,
             $result
                 ? __("ProjectPress settings saved successfully.", "projectpress")

@@ -16,6 +16,7 @@ use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Financial\FinancialRepository;
 use ProjectPress\Includes\Project\Financial\FinancialService;
+use ProjectPress\Includes\Project\Financial\FinancialCurrency;
 use WP_Error;
 
 if (!defined("ABSPATH")) {
@@ -58,7 +59,9 @@ final class CostsBudgets {
 		$project_id = $project->get_id();
 		$financial = $this->service->get_for_project($project_id);
 		$expenses = $this->service->get_expenses($project_id);
-		$currency = $financial ? $financial->get_currency() : "GBP";
+		$currency = $financial
+			? FinancialCurrency::normalize($financial->get_currency(), FinancialCurrency::system())
+			: FinancialCurrency::system();
 		$budget = $financial ? $financial->get_budget() : null;
 		$actual = $financial ? $financial->get_cost() : null;
 		$remaining = $financial ? $financial->get_remaining_budget() : null;
@@ -261,7 +264,7 @@ final class CostsBudgets {
 			"amount" => sanitize_text_field(wp_unslash($_POST["amount"] ?? "0")),
 			"expense_date" => sanitize_text_field(wp_unslash($_POST["expense_date"] ?? "")),
 			"category" => sanitize_key(wp_unslash($_POST["category"] ?? "")),
-			"currency" => strtoupper(sanitize_text_field(wp_unslash($_POST["currency"] ?? "GBP"))),
+			"currency" => FinancialCurrency::system(),
 			"status" => "draft",
 		];
 		if (
@@ -454,7 +457,7 @@ final class CostsBudgets {
 								<div class="col-sm-6">
 									<?php echo FormFieldHelper::label(
 										"pp-cost-currency", 
-										__("Currency", "projectpress")
+										__("Accounting Currency", "projectpress")
 									); ?>
 									<?php echo FormFieldHelper::text_input(
 										"currency", 
@@ -463,7 +466,8 @@ final class CostsBudgets {
 											"id" => "pp-cost-currency", 
 											"maxlength" => 3, 
 											"required" => true, 
-											"class" => "w-100"
+											"class" => "w-100",
+											"disabled" => true,
 										]
 									); ?>
 								</div>

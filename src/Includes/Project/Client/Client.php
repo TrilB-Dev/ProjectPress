@@ -7,6 +7,7 @@
 namespace ProjectPress\Includes\Project\Client;
 
 use ProjectPress\Includes\Project\Core\ProjectRecord;
+use ProjectPress\Includes\Settings\Settings;
 
 if (!defined("ABSPATH")) {
     exit();
@@ -212,7 +213,8 @@ final class Client extends ProjectRecord {
      * @since 1.0.0
      */
     public function get_currency(): string {
-        return strtoupper(sanitize_text_field((string) $this->get("currency", "GBP")));
+        $system_currency = strtoupper((string) (Settings::get_group("finance", [])["default_currency"] ?? "GBP"));
+        return strtoupper(sanitize_text_field((string) $this->get("currency", $system_currency)));
     }
     /**
      * Gets the client's account number.

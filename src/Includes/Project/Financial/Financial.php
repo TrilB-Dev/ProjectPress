@@ -28,13 +28,15 @@ final class Financial extends ProjectRecord {
      * @param int       $cost Actual cost in minor units.
      * @param string    $currency Currency code.
      */
-    public function __construct(array|int $data = 0, int $budget = 0, int $cost = 0, string $currency = "GBP") {
+    public function __construct(array|int $data = 0, int $budget = 0, int $cost = 0, string $currency = "") {
         if (is_int($data)) {
             $data = [
                 "project_id" => $data,
                 "budget_amount" => max(0, $budget),
                 "actual_cost" => max(0, $cost),
-                "currency" => strtoupper(trim($currency)),
+                "currency" => "" !== $currency
+                    ? FinancialCurrency::normalize($currency, FinancialCurrency::system())
+                    : FinancialCurrency::system(),
             ];
         }
         parent::__construct($data);
@@ -66,7 +68,7 @@ final class Financial extends ProjectRecord {
      * @since 1.0.0
      */
     public function get_currency(): string {
-        return strtoupper((string) $this->get("currency", "GBP"));
+        return FinancialCurrency::normalize((string) $this->get("currency", ""), FinancialCurrency::system());
     }
 
     /**

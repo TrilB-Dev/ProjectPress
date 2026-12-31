@@ -52,7 +52,7 @@ final class Expense extends ProjectRecord {
      * @since 1.0.0
      */
     public function get_currency(): string {
-        return strtoupper(sanitize_text_field((string) $this->get("currency", "GBP")));
+        return FinancialCurrency::normalize((string) $this->get("currency", ""), FinancialCurrency::system());
     }
 
     /**

@@ -262,7 +262,11 @@ final class Clients {
 			'website' => RequestHelper::text( $_POST, 'website', '' ),
 			'tax_number' => RequestHelper::text( $_POST, 'tax_number', '' ),
 			'account_number' => RequestHelper::text( $_POST, 'account_number', '' ),
-			'currency' => RequestHelper::key( $_POST, 'currency', 'GBP' ),
+			'currency' => RequestHelper::key(
+				$_POST,
+				'currency',
+				strtoupper((string) (Settings::get_group("finance", [])["default_currency"] ?? "GBP")),
+			),
 			'address1' => RequestHelper::text( $_POST, 'address1', '' ),
 			'address2' => RequestHelper::text( $_POST, 'address2', '' ),
 			'town' => RequestHelper::text( $_POST, 'town', '' ),
@@ -339,6 +343,8 @@ final class Clients {
 		}
 
 		$billing_rows = array();
+		$finance_settings = Settings::get_group("finance", array());
+		$system_currency = strtoupper((string) ($finance_settings["default_currency"] ?? "GBP"));
 		foreach ( $this->repository->billing_for_client( $client->get_id() ) as $billing_row ) {
 			$amount = absint( $billing_row['amount'] ?? 0 ) / 100;
 			$billing_rows[] = array(
@@ -346,7 +352,7 @@ final class Clients {
 				'record_number' => (string) ( $billing_row['record_number'] ?? '' ),
 				'record_type' => ucwords( (string) ( $billing_row['record_type'] ?? '' ) ),
 				'amount' => number_format_i18n( $amount, 2 ),
-				'currency' => (string) ( $billing_row['currency'] ?? 'GBP' ),
+				'currency' => strtoupper((string) ($billing_row['currency'] ?? $system_currency)),
 				'status' => ucwords( str_replace( '_', ' ', (string) ( $billing_row['status'] ?? '' ) ) ),
 				'record_date' => (string) ( $billing_row['record_date'] ?? '' ),
 				'actions' => '',
@@ -487,6 +493,9 @@ final class Clients {
 	private function render_client_form_modal( ?Client $client = null ): void {
 		$client_id = $client ? $client->get_id() : 0;
 		$general_settings = Settings::get_group( Settings::GENERAL, array() );
+		$finance_settings = Settings::get_group("finance", array());
+		$system_currency = strtoupper((string) ($finance_settings["default_currency"] ?? "GBP"));
+		$client_currency = $client ? $client->get_currency() : $system_currency;
 		$manual_account_numbers = in_array( $general_settings['client_account_number_manual'] ?? false, array( true, 1, '1' ), true );
 		$modal_id = $client
 			? 'projectpress-client-edit-modal-' . $client_id
@@ -556,7 +565,7 @@ final class Clients {
 														__( 'Select the client status.', 'projectpress' )
 													); ?>
 												</div>
-												<div class="col-md-6">
+												<div class="col-md-4">
 													<?php echo FormFieldHelper::label(
 														'projectpress-client-account-number',
 														__( 'Account Number', 'projectpress' )
@@ -573,6 +582,31 @@ final class Clients {
 													); ?>
 													<?php echo FormFieldHelper::form_text( 
 														__( 'Enter the client’s account number.', 'projectpress' ) 
+													); ?>
+												</div>
+												<div class="col-md-4">
+													<?php echo FormFieldHelper::label(
+														'projectpress-client-currency',
+														__( 'Client Currency', 'projectpress' ),
+														[
+															'description' => __( 'Currency used for quotes and invoices issued to this client.', 'projectpress' ),
+														],
+													); ?>
+													<?php echo FormFieldHelper::bootstrap_select(
+														'currency',
+														[
+															'id' => 'projectpress-client-currency',
+															'data' => ["" => __("Select a currency", "projectpress")],
+															'selected' => $client_currency,
+															'bscd_type' => 'currency',
+															'bscd_currency_format' => 'flag-code-symbol',
+															'live_search' => true,
+															'bscd_flags' => true,
+															'bscd_selected' => $client_currency,
+															'dropup_auto' => true,
+															'width' => '100%',
+															'container' => 'body',
+														],
 													); ?>
 												</div>
 											</div>

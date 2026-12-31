@@ -28,7 +28,10 @@ final class Quote extends ProjectRecord {
 	}
 
 	public function get_currency(): string {
-		return strtoupper( sanitize_text_field( (string) $this->get( 'currency', 'GBP' ) ) );
+		return FinancialCurrency::normalize(
+			(string) $this->get( 'currency', '' ),
+			FinancialCurrency::for_client( $this->get_client_id() ),
+		);
 	}
 
 	public function get_total(): int {

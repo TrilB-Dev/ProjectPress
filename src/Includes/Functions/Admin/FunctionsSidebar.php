@@ -204,6 +204,12 @@ final class FunctionsSidebar {
                         "capability" => "projectpress_settings_finance_view",
                     ],
                     [
+                        "label" => __("Clients", "projectpress"),
+                        "icon" => "fa-solid fa-users",
+                        "link" => "projectpress&group=settings&tab=client",
+                        "capability" => "projectpress_settings_general_view",
+                    ],
+                    [
                         "label" => __("Notifications", "projectpress"),
                         "icon" => "fa-solid fa-bell",
                         "link" => "projectpress&group=settings&tab=notifications",
