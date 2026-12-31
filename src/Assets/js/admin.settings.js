@@ -151,6 +151,23 @@
         return;
       }
 
+      scope.querySelectorAll('[data-bs-toggle="tab"][data-bs-target]').forEach((tab) => {
+        if (tab.dataset.projectpressTabBound === 'true') {
+          return;
+        }
+        tab.dataset.projectpressTabBound = 'true';
+        tab.addEventListener('shown.bs.tab', (event) => {
+          const target = event.target.dataset.bsTarget;
+          const pane = target ? document.querySelector(target) : null;
+          pane?.querySelectorAll('select.selectpicker').forEach((select) => {
+            const picker = window.Selectpicker.getInstance(select);
+            if (picker) {
+              requestAnimationFrame(() => picker.refresh());
+            }
+          });
+        });
+      });
+
       scope.querySelectorAll('select.selectpicker').forEach((select) => {
         select.dataset.dropupAuto = select.dataset.dropupAuto || 'true';
         select.dataset.width = select.dataset.width || '100%';
@@ -231,87 +248,6 @@
 
         select.addEventListener('change', update);
         update();
-      });
-    };
-
-    const initFinanceSectionTabs = (scope = panel) => {
-      scope.querySelectorAll('[data-projectpress-finance-settings]').forEach((container) => {
-        if (container.dataset.projectpressFinanceTabsReady === 'true') {
-          return;
-        }
-        const table = container.querySelector('table.form-table');
-        const tbody = table?.querySelector(':scope > tbody');
-        if (!table || !tbody) {
-          return;
-        }
-
-        const sections = [];
-        let current = null;
-        Array.from(tbody.children).forEach((row) => {
-          const heading = row.querySelector(':scope > th[colspan] h2');
-          if (heading) {
-            current = {
-              label: heading.textContent.trim(),
-              rows: [],
-            };
-            sections.push(current);
-            row.remove();
-            return;
-          }
-          if (current) {
-            current.rows.push(row);
-          }
-        });
-        if (sections.length < 2) {
-          sections.forEach((section) => {
-            if (section.rows.length) {
-              tbody.append(...section.rows);
-            }
-          });
-          return;
-        }
-
-        container.dataset.projectpressFinanceTabsReady = 'true';
-        const nav = document.createElement('ul');
-        nav.className = 'nav nav-tabs projectpress-finance-tabs px-3 pt-3';
-        nav.setAttribute('role', 'tablist');
-        const panes = document.createElement('div');
-        panes.className = 'tab-content';
-
-        sections.forEach((section, index) => {
-          const id = `projectpress-finance-tab-${index + 1}`;
-          const navItem = document.createElement('li');
-          navItem.className = 'nav-item';
-          navItem.setAttribute('role', 'presentation');
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = `nav-link${index === 0 ? ' active' : ''}`;
-          button.id = `${id}-tab`;
-          button.setAttribute('data-bs-toggle', 'tab');
-          button.setAttribute('data-bs-target', `#${id}`);
-          button.setAttribute('role', 'tab');
-          button.setAttribute('aria-controls', id);
-          button.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
-          button.textContent = section.label;
-          navItem.append(button);
-          nav.append(navItem);
-
-          const pane = document.createElement('div');
-          pane.className = `tab-pane fade${index === 0 ? ' show active' : ''}`;
-          pane.id = id;
-          pane.setAttribute('role', 'tabpanel');
-          pane.setAttribute('aria-labelledby', `${id}-tab`);
-          const paneTable = table.cloneNode(false);
-          const paneTbody = document.createElement('tbody');
-          paneTbody.append(...section.rows);
-          paneTable.append(paneTbody);
-          pane.append(paneTable);
-          panes.append(pane);
-        });
-
-        table.remove();
-        container.prepend(panes);
-        container.prepend(nav);
       });
     };
 
@@ -440,7 +376,6 @@
             window.history.pushState({}, '', `${window.location.pathname}${window.location.search}#${response.data.tab === 'layout' ? `layout-${response.data.layout_section}` : response.data.tab}`);
           }
           bindForms();
-          initFinanceSectionTabs(panel);
           initBootstrapSelects(panel);
           initProjectFormatFields(panel);
           initClientAccountPreview();
@@ -511,7 +446,6 @@
     }
     updateConditionalFields();
     bindForms();
-    initFinanceSectionTabs(panel);
     initBootstrapSelects(panel);
     initProjectFormatFields(panel);
     initClientAccountPreview();

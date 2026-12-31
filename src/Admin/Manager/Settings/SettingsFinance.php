@@ -147,14 +147,21 @@ final class SettingsFinance {
 					</div>
 				</div>
 			</div>
-			<div class="card-body p-0" data-projectpress-finance-settings>
-				<table class="form-table table align-middle mb-0" role="presentation">
-					<tbody>
-						<tr>
-							<th colspan="2">
-								<h2 class="h5 mb-0"><?php esc_html_e("Finance Features", "projectpress"); ?></h2>
-							</th>
-						</tr>
+			<div class="card-body p-0">
+				<ul class="nav nav-tabs flex-nowrap overflow-x-auto px-3 pt-3" role="tablist" aria-label="<?php esc_attr_e("Finance settings", "projectpress"); ?>">
+					<li class="nav-item" role="presentation"><button class="nav-link active" id="finance-features-tab" data-bs-toggle="tab" data-bs-target="#finance-features-pane" type="button" role="tab" aria-controls="finance-features-pane" aria-selected="true"><?php esc_html_e("Features", "projectpress"); ?></button></li>
+					<li class="nav-item" role="presentation"><button class="nav-link" id="finance-currency-tab" data-bs-toggle="tab" data-bs-target="#finance-currency-pane" type="button" role="tab" aria-controls="finance-currency-pane" aria-selected="false"><?php esc_html_e("Currency", "projectpress"); ?></button></li>
+					<li class="nav-item" role="presentation"><button class="nav-link" id="finance-rates-tab" data-bs-toggle="tab" data-bs-target="#finance-rates-pane" type="button" role="tab" aria-controls="finance-rates-pane" aria-selected="false"><?php esc_html_e("Rates", "projectpress"); ?></button></li>
+					<li class="nav-item" role="presentation"><button class="nav-link" id="finance-budgets-tab" data-bs-toggle="tab" data-bs-target="#finance-budgets-pane" type="button" role="tab" aria-controls="finance-budgets-pane" aria-selected="false"><?php esc_html_e("Budgets", "projectpress"); ?></button></li>
+					<li class="nav-item" role="presentation"><button class="nav-link" id="finance-time-tab" data-bs-toggle="tab" data-bs-target="#finance-time-pane" type="button" role="tab" aria-controls="finance-time-pane" aria-selected="false"><?php esc_html_e("Time", "projectpress"); ?></button></li>
+					<li class="nav-item" role="presentation"><button class="nav-link" id="finance-expenses-tab" data-bs-toggle="tab" data-bs-target="#finance-expenses-pane" type="button" role="tab" aria-controls="finance-expenses-pane" aria-selected="false"><?php esc_html_e("Expenses", "projectpress"); ?></button></li>
+					<li class="nav-item" role="presentation"><button class="nav-link" id="finance-taxes-tab" data-bs-toggle="tab" data-bs-target="#finance-taxes-pane" type="button" role="tab" aria-controls="finance-taxes-pane" aria-selected="false"><?php esc_html_e("Taxes", "projectpress"); ?></button></li>
+					<li class="nav-item" role="presentation"><button class="nav-link" id="finance-forecasting-tab" data-bs-toggle="tab" data-bs-target="#finance-forecasting-pane" type="button" role="tab" aria-controls="finance-forecasting-pane" aria-selected="false"><?php esc_html_e("Forecasting", "projectpress"); ?></button></li>
+				</ul>
+				<div class="tab-content">
+					<div class="tab-pane fade show active" id="finance-features-pane" role="tabpanel" aria-labelledby="finance-features-tab" tabindex="0">
+						<table class="form-table table align-middle mb-0" role="presentation">
+							<tbody>
 						<tr>
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
@@ -323,11 +330,14 @@ final class SettingsFinance {
                                 ); ?>
 							</td>
 						</tr>
-						<tr>
-							<th colspan="2">
-								<h2 class="h5 mb-0"><?php esc_html_e("Currency and Number Formatting", "projectpress"); ?></h2>
-							</th>
-						</tr>
+								</tbody>
+							</table>
+						</div>
+						</div>
+					</div>
+					<div class="tab-pane fade" id="finance-currency-pane" role="tabpanel" aria-labelledby="finance-currency-tab" tabindex="0">
+						<table class="form-table table align-middle mb-0" role="presentation">
+							<tbody>
 						<tr>
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
@@ -504,13 +514,12 @@ final class SettingsFinance {
                                 ); ?>
 							</td>
 						</tr>
-						<tr>
-							<th colspan="2">
-								<h2 class="h5 mb-0">
-                                    <?php esc_html_e("Cost Rates", "projectpress"); ?>
-                                </h2>
-							</th>
-						</tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="tab-pane fade" id="finance-rates-pane" role="tabpanel" aria-labelledby="finance-rates-tab" tabindex="0">
+						<table class="form-table table align-middle mb-0" role="presentation">
+							<tbody>
 						<tr>
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
@@ -763,11 +772,12 @@ final class SettingsFinance {
                                 ); ?>
 							</td>
 						</tr>
-						<tr>
-							<th colspan="2">
-								<h2 class="h5 mb-0"><?php esc_html_e("Budget Defaults", "projectpress"); ?></h2>
-							</th>
-						</tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="tab-pane fade" id="finance-budgets-pane" role="tabpanel" aria-labelledby="finance-budgets-tab" tabindex="0">
+						<table class="form-table table align-middle mb-0" role="presentation">
+							<tbody>
 						<tr>
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
@@ -1002,11 +1012,12 @@ final class SettingsFinance {
                                 ); ?>
 							</td>
 						</tr>
-						<tr>
-							<th colspan="2">
-								<h2 class="h5 mb-0"><?php esc_html_e("Time Costing", "projectpress"); ?></h2>
-							</th>
-						</tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="tab-pane fade" id="finance-time-pane" role="tabpanel" aria-labelledby="finance-time-tab" tabindex="0">
+						<table class="form-table table align-middle mb-0" role="presentation">
+							<tbody>
 						<tr>
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
@@ -1123,11 +1134,12 @@ final class SettingsFinance {
                                 ); ?>
 							</td>
 						</tr>
-						<tr>
-							<th colspan="2">
-								<h2 class="h5 mb-0"><?php esc_html_e("Expenses", "projectpress"); ?></h2>
-							</th>
-						</tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="tab-pane fade" id="finance-expenses-pane" role="tabpanel" aria-labelledby="finance-expenses-tab" tabindex="0">
+						<table class="form-table table align-middle mb-0" role="presentation">
+							<tbody>
 						<tr>
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
@@ -1251,11 +1263,12 @@ final class SettingsFinance {
                                 ); ?>
 							</td>
 						</tr>
-						<tr>
-							<th colspan="2">
-								<h2 class="h5 mb-0"><?php esc_html_e("Taxes", "projectpress"); ?></h2>
-							</th>
-						</tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="tab-pane fade" id="finance-taxes-pane" role="tabpanel" aria-labelledby="finance-taxes-tab" tabindex="0">
+						<table class="form-table table align-middle mb-0" role="presentation">
+							<tbody>
 						<tr>
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
@@ -1402,11 +1415,12 @@ final class SettingsFinance {
                                 ); ?>
 							</td>
 						</tr>
-						<tr>
-							<th colspan="2">
-								<h2 class="h5 mb-0"><?php esc_html_e("Forecasting and Visibility", "projectpress"); ?></h2>
-							</th>
-						</tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="tab-pane fade" id="finance-forecasting-pane" role="tabpanel" aria-labelledby="finance-forecasting-tab" tabindex="0">
+						<table class="form-table table align-middle mb-0" role="presentation">
+							<tbody>
 						<tr>
 							<th scope="row">
 								<?php echo FormFieldHelper::label(
