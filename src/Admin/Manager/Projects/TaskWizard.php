@@ -263,7 +263,7 @@ final class TaskWizard {
 			"id" => $modal_id,
 			"title" => $editing ? __("Edit Task", "projectpress") : __("Create Task", "projectpress"),
 			"mode" => $editing ? "edit" : "create",
-			"size" => "lg",
+			"size" => "xl",
 			"action" => admin_url("admin-post.php"),
 			"nonce_action" => $editing
 				? "projectpress_task_wizard_update_" . $project_id . "_" . $task->get_id()
@@ -281,10 +281,57 @@ final class TaskWizard {
 					"icon" => "fa-solid fa-list-check",
 					"description" => __("Enter the task title, description, status and priority.", "projectpress"),
 					"fields" => [
-						["name" => "title", "type" => "text", "label" => __("Task title", "projectpress"), "value" => $editing ? $task->get_title() : "", "required" => true, "col" => 12, "config" => ["id" => $modal_id . "-title", "maxlength" => 200, "class" => "w-100"]],
-						["name" => "description", "type" => "textarea", "label" => __("Description", "projectpress"), "value" => $editing ? $task->get_description() : "", "col" => 12, "config" => ["id" => $modal_id . "-description", "rows" => 4, "class" => "w-100"]],
-						["name" => "status", "type" => "bootstrap_select", "label" => __("Status", "projectpress"), "value" => $selected_status, "col" => 6, "config" => ["id" => $modal_id . "-status", "data" => $status_choices, "width" => "100%", "container" => "body"]],
-						["name" => "priority", "type" => "bootstrap_select", "label" => __("Priority", "projectpress"), "value" => $selected_priority, "col" => 6, "config" => ["id" => $modal_id . "-priority", "data" => $priority_choices, "width" => "100%", "container" => "body"]],
+						[
+							"name" => "title", 
+							"type" => "text", 
+							"label" => __("Task title", "projectpress"), 
+							"value" => $editing ? $task->get_title() : "", 
+							"required" => true, 
+							"col" => 12, 
+							"config" => [
+								"id" => $modal_id . "-title", 
+								"maxlength" => 200, 
+								"class" => "w-100"
+							]
+						],
+						[
+							"name" => "description", 
+							"type" => "textarea", 
+							"label" => __("Description", "projectpress"), 
+							"value" => $editing ? $task->get_description() : "", 
+							"col" => 12, 
+							"config" => [
+								"id" => $modal_id . "-description", 
+								"rows" => 4, 
+								"class" => "w-100"
+							]
+						],
+						[
+							"name" => "status", 
+							"type" => "bootstrap_select", 
+							"label" => __("Status", "projectpress"), 
+							"value" => $selected_status, 
+							"col" => 6, 
+							"config" => [
+								"id" => $modal_id . "-status", 
+								"data" => $status_choices, 
+								"width" => "100%", 
+								"container" => "body"
+							]
+						],
+						[
+							"name" => "priority", 
+							"type" => "bootstrap_select", 
+							"label" => __("Priority", "projectpress"), 
+							"value" => $selected_priority, 
+							"col" => 6, 
+							"config" => [
+								"id" => $modal_id . "-priority", 
+								"data" => $priority_choices, 
+								"width" => "100%", 
+								"container" => "body"
+							]
+						],
 					],
 				],
 				[
@@ -292,8 +339,34 @@ final class TaskWizard {
 					"icon" => "fa-solid fa-sitemap",
 					"description" => __("Choose hierarchy and milestone placement.", "projectpress"),
 					"fields" => [
-						["name" => "parent_task_id", "type" => "bootstrap_select", "label" => __("Parent task", "projectpress"), "value" => $selected_parent, "col" => 6, "config" => ["id" => $modal_id . "-parent", "data" => $parent_choices, "live_search" => true, "width" => "100%", "container" => "body"]],
-						["name" => "milestone_id", "type" => "bootstrap_select", "label" => __("Milestone", "projectpress"), "value" => $selected_milestone, "col" => 6, "config" => ["id" => $modal_id . "-milestone", "data" => $milestone_choices, "live_search" => true, "width" => "100%", "container" => "body"]],
+						[
+							"name" => "parent_task_id", 
+							"type" => "bootstrap_select", 
+							"label" => __("Parent task", "projectpress"), 
+							"value" => $selected_parent, 
+							"col" => 6, 
+							"config" => [
+								"id" => $modal_id . "-parent", 
+								"data" => $parent_choices, 
+								"live_search" => true, 
+								"width" => "100%", 
+								"container" => "body"
+							]
+						],
+						[
+							"name" => "milestone_id", 
+							"type" => "bootstrap_select", 
+							"label" => __("Milestone", "projectpress"), 
+							"value" => $selected_milestone, 
+							"col" => 6, 
+							"config" => [
+								"id" => $modal_id . "-milestone", 
+								"data" => $milestone_choices, 
+								"live_search" => true, 
+								"width" => "100%", 
+								"container" => "body"
+							]
+						],
 					],
 				],
 				[
@@ -301,7 +374,20 @@ final class TaskWizard {
 					"icon" => "fa-solid fa-user-check",
 					"description" => __("Assign the task to a team member.", "projectpress"),
 					"fields" => [
-						["name" => "team_id", "type" => "bootstrap_select", "label" => __("Assigned Team", "projectpress"), "value" => $selected_team, "col" => 6, "config" => ["id" => $modal_id . "-team-assignee", "data" => $team_choices, "live_search" => true, "width" => "100%", "container" => "body"]],
+						[
+							"name" => "team_id", 
+							"type" => "bootstrap_select", 
+							"label" => __("Assigned Team", "projectpress"), 
+							"value" => $selected_team, 
+							"col" => 6, 
+							"config" => [
+								"id" => $modal_id . "-team-assignee", 
+								"data" => $team_choices, 
+								"live_search" => true, 
+								"width" => "100%", 
+								"container" => "body"
+							]
+						],
 						[
 							"name" => "assignee",
 							"type" => "custom",
@@ -329,9 +415,42 @@ final class TaskWizard {
 					"icon" => "fa-solid fa-calendar-days",
 					"description" => __("Set dates and task dependencies.", "projectpress"),
 					"fields" => [
-						["name" => "start_date", "type" => "date", "label" => __("Start date", "projectpress"), "value" => $selected_start, "col" => 6, "config" => ["id" => $modal_id . "-start", "class" => "w-100"]],
-						["name" => "due_date", "type" => "date", "label" => __("Due date", "projectpress"), "value" => $selected_due, "col" => 6, "config" => ["id" => $modal_id . "-due", "class" => "w-100"]],
-						["name" => "dependency_id", "type" => "bootstrap_select", "label" => __("Blocked by task", "projectpress"), "value" => $selected_dependency, "col" => 12, "config" => ["id" => $modal_id . "-dependency", "data" => $dependency_choices, "live_search" => true, "width" => "100%", "container" => "body"]],
+						[
+							"name" => "start_date", 
+							"type" => "date", 
+							"label" => __("Start date", "projectpress"), 
+							"value" => $selected_start, 
+							"col" => 6, 
+							"config" => [
+								"id" => $modal_id . "-start", 
+								"class" => "w-100"
+							]
+						],
+						[
+							"name" => "due_date", 
+							"type" => "date", 
+							"label" => __("Due date", "projectpress"), 
+							"value" => $selected_due, 
+							"col" => 6, 
+							"config" => [
+								"id" => $modal_id . "-due", 
+								"class" => "w-100"
+							]
+						],
+						[
+							"name" => "dependency_id", 
+							"type" => "bootstrap_select", 
+							"label" => __("Dependent on task", "projectpress"), 
+							"value" => $selected_dependency, 
+							"col" => 12, 
+							"config" => [
+								"id" => $modal_id . "-dependency", 
+								"data" => $dependency_choices, 
+								"live_search" => true, 
+								"width" => "100%", 
+								"container" => "body"
+							]
+						],
 					],
 				],
 			],

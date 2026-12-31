@@ -336,10 +336,10 @@ final class Labels extends Classifications {
             $available = $default_available;
         }
         ?>
-        <div class="modal fade" id="<?php echo esc_attr($modal_id); ?>" tabindex="-1" aria-hidden="true">
+        <div class="modal fade projectpress-label-modal" id="<?php echo esc_attr($modal_id); ?>" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
                 <div class="modal-content">
-                    <form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
+                    <form class="d-flex flex-column overflow-hidden" method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
                         <div class="modal-header">
                             <h5 class="modal-title">
                                 <?php echo $term ? esc_html__("Edit", "projectpress") : esc_html__("Create", "projectpress"); ?>
@@ -347,7 +347,7 @@ final class Labels extends Classifications {
                             </h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e("Close", "projectpress"); ?>"></button>
                         </div>
-                        <div class="modal-body">
+                        <div class="modal-body flex-grow-1 overflow-y-auto">
                             <input type="hidden" name="action" value="projectpress_classification_save" />
                             <input type="hidden" name="taxonomy" value="<?php echo esc_attr($taxonomy); ?>" />
                             <input type="hidden" name="term_id" value="<?php echo esc_attr((string) $term_id); ?>" />

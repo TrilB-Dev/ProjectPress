@@ -142,3 +142,25 @@
         }
     }
 }
+.projectpress-label-modal {
+    .modal-dialog,
+    .modal-content,
+    .modal-content > form {
+        max-height: calc(100vh - 2rem);
+    }
+
+    .modal-content {
+        overflow: hidden;
+    }
+
+    .modal-content > form {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .modal-header,
+    .modal-footer {
+        flex: 0 0 auto;
+    }
+}
+
