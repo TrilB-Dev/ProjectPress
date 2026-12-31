@@ -334,12 +334,6 @@ final class SettingsManager extends Manager {
             echo "</div>";
             return;
         }
-        echo '<p class="text-secondary">' .
-            esc_html__(
-                "Global ProjectPress behaviour and project defaults. Individual project preferences are configured separately.",
-                "projectpress",
-            ) .
-            "</p>";
 
         $values = Settings::get_group($tab, []);
 

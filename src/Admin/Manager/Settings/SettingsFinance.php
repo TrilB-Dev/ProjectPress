@@ -147,7 +147,7 @@ final class SettingsFinance {
 					</div>
 				</div>
 			</div>
-			<div class="card-body p-0">
+			<div class="card-body p-0" data-projectpress-finance-settings>
 				<table class="form-table table align-middle mb-0" role="presentation">
 					<tbody>
 						<tr>
