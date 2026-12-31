@@ -650,6 +650,12 @@ final class FormFieldHelper {
 			'bscd_type'                 => 'data-bscd-type',
 			'bscd_group'                => 'data-bscd-group',
 			'bscd_flags'                => 'data-bscd-flags',
+			'bscd_selected'             => 'data-bscd-selected',
+			'bscd_currency_format'      => 'data-bscd-currency-format',
+			'bscd_currency_symbols'     => 'data-bscd-currency-symbols',
+			'bscd_currency_code_symbol' => 'data-bscd-currency-code-symbol',
+			'bscd_currency_flag_symbol' => 'data-bscd-currency-flags',
+			'bscd_currency_flag_code_symbol' => 'data-bscd-currency-flag-code-symbol',
 		);
 
 		foreach ( $explicit_data as $option_key => $attribute ) {
@@ -703,6 +709,12 @@ final class FormFieldHelper {
 			$options['live_search_style'],
 			$options['bscd_type'],
 			$options['bscd_group'],
+			$options['bscd_selected'],
+			$options['bscd_currency_format'],
+			$options['bscd_currency_symbols'],
+			$options['bscd_currency_code_symbol'],
+			$options['bscd_currency_flag_symbol'],
+			$options['bscd_currency_flag_code_symbol'],
 			$options['bscd_flags'],
 			$options['country_data'],
 			$options['data'],

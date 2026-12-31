@@ -172,9 +172,23 @@
         select.dataset.dropupAuto = select.dataset.dropupAuto || 'true';
         select.dataset.width = select.dataset.width || '100%';
 
+        if (window.BsCountryData && typeof window.BsCountryData.applySelectData === 'function') {
+          window.BsCountryData.applySelectData(select);
+        }
+
         const picker = window.Selectpicker.getInstance(select);
         if (picker) {
-          picker.refresh();
+          const savedValue = select.dataset.bscdSelected || select.value;
+          if (savedValue) {
+            if (typeof picker.val === 'function') {
+              picker.val(savedValue);
+            } else {
+              select.value = savedValue;
+              picker.refresh();
+            }
+          } else {
+            picker.refresh();
+          }
         }
 
         if (select.dataset.projectpressSelectPositionBound === 'true') {
