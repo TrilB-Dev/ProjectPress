@@ -1,0 +1,106 @@
+.projectpress-admin .pp-costs {
+	--pp-cost-border: #dbe4ef;
+
+	.pp-cost-kpis {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 1rem;
+		margin-bottom: 1rem;
+	}
+
+	.pp-cost-card,
+	.pp-cost-panel {
+		background: #fff;
+		border: 1px solid var(--pp-cost-border);
+		border-radius: .75rem;
+		box-shadow: 0 3px 14px rgba(20, 50, 90, .04);
+		padding: 1.1rem;
+		min-width: 0;
+	}
+
+	.pp-cost-card {
+		display: flex;
+		flex-direction: column;
+		gap: .6rem;
+
+		span {
+			font-size: .82rem;
+			color: #64748b;
+		}
+
+		strong {
+			font-size: 1.45rem;
+			color: #1c385d;
+			overflow-wrap: anywhere;
+		}
+
+		.progress {
+			height: 8px;
+		}
+
+		.progress-bar {
+			background: #198754;
+		}
+	}
+
+	.pp-cost-panels {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.pp-cost-panel h3 {
+		font-size: 1rem;
+		font-weight: 700;
+		margin: 0 0 1rem;
+		color: #1e3b60;
+	}
+
+	.pp-cost-empty {
+		padding: 3rem 1rem;
+		text-align: center;
+		margin: 0;
+	}
+
+	.pp-cost-chart {
+		min-height: 260px;
+	}
+
+	@media (max-width: 1200px) {
+		.pp-cost-kpis {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	.projectpress-admin .projectpress-cost-modal {
+		.modal-dialog,
+		.modal-content,
+		.modal-content > form {
+			max-height: calc(100vh - 2rem);
+		}
+
+		.modal-content {
+			overflow: hidden;
+		}
+
+		.modal-content > form {
+			min-height: 0;
+		}
+	}
+
+	@media (max-width: 767.98px) {
+		.pp-cost-kpis {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.pp-cost-panels {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.pp-cost-kpis {
+			grid-template-columns: 1fr;
+		}
+	}
+}

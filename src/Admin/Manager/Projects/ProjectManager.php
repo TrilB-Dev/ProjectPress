@@ -246,6 +246,7 @@ final class ProjectManager extends Manager {
 	 * @since 1.0.0
 	 */
 	private Reporting $reporting;
+	private CostsBudgets $costs;
 
 	/**
 	 * @var Composition
@@ -489,6 +490,7 @@ final class ProjectManager extends Manager {
 		 * @since 1.0.0
 		 */
 		$this->reporting = new Reporting($this->projects, $permissions);
+		$this->costs = new CostsBudgets(null, $permissions);
 		/**
 		 * Initialize the composition manager
 		 * 
@@ -541,6 +543,7 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_workspace_delivery_save", [$this->delivery, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_delivery_delete", [$this->delivery, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_people_save", [$this->communication, "handle_save"]);
+		add_action("admin_post_projectpress_cost_expense_save", [$this->costs, "handle_expense_save"]);
 		add_action("admin_post_projectpress_workspace_people_delete", [$this->communication, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_composition_save", [$this->composition, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_composition_delete", [$this->composition, "handle_delete"]);
@@ -583,6 +586,7 @@ final class ProjectManager extends Manager {
 		unset($script);
 		$wizard_assets = $this->assets("wizard");
 		$overview_assets = $this->assets("overviews");
+		$cost_assets = $this->assets("costs-budgets");
         $assets->register_group("project-manager", $projects_assets);
 		RoadmapHelper::register_assets($assets, "group", "project-manager");
         $assets->register_tab("projects", $projects_assets);
@@ -597,6 +601,7 @@ final class ProjectManager extends Manager {
 		$assets->register_project("milestones", $milestone_assets);
 		$assets->register_project("members", $team_assets);
 		$assets->register_project("overview", $overview_assets);
+		$assets->register_project("cost", $cost_assets);
 		//WizardHelper::register_assets($assets, "tab", "wizard");
 		WizardHelper::register_assets($assets, "group", "project-manager");
 		KanbanHelper::register_assets($assets, "p", "tasks");
@@ -605,8 +610,10 @@ final class ProjectManager extends Manager {
 		RoadmapHelper::register_assets($assets, "p", "tasks");
 		RoadmapHelper::register_assets($assets, "p", "milestones");
         DataTablesHelper::register_assets( $assets, 'group', 'project-manager' );
+		DataTablesHelper::register_assets($assets, 'p', 'cost');
 		ChartJSHelper::register_assets($assets, 'p', 'overview');
 		ChartJSHelper::register_assets($assets, 'p', 'planning');
+		ChartJSHelper::register_assets($assets, 'p', 'cost');
 
     }
 	/**
@@ -870,6 +877,9 @@ final class ProjectManager extends Manager {
 				break;
 			case "reporting":
 				$this->reporting->render($this->project);
+				break;
+			case "cost":
+				$this->costs->render($this->project);
 				break;
 			case "composition":
 				$this->composition->render($this->project);

@@ -53,6 +53,7 @@ const entries = {
   'admin.project.tasks': './src/Assets/js/admin.project.tasks.js',
   'admin.project.teams': './src/Assets/js/admin.project.teams.js',
   'admin.project.wizard': './src/Assets/js/admin.project.wizard.js',
+  'admin.costs-budgets': './src/Assets/js/admin.costs-budgets.js',
   'admin.wizard': './src/Assets/js/admin.wizard.js',
   'admin.ajax': './src/Assets/js/admin.ajax.js',
   'admin.chart': './src/Assets/js/admin.chart.js',

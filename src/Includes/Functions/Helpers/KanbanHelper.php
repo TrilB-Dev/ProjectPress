@@ -9,6 +9,7 @@
 namespace ProjectPress\Includes\Functions\Helpers;
 
 use ProjectPress\Assets\Assets;
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
 
 if (!defined("ABSPATH")) {
 	exit();
@@ -51,6 +52,17 @@ final class KanbanHelper {
 			],
 			$project_id,
 		);
+		$classification_module = sanitize_key((string) ($options["classification_module"] ?? ""));
+		if ("" !== $classification_module) {
+			$available_statuses = ProjectClassificationRegistry::choices("pp_status", $classification_module);
+			$statuses = array_intersect_key(
+				$available_statuses,
+				array_fill_keys(array_keys((array) $statuses), true),
+			);
+			if (empty($statuses)) {
+				$statuses = $available_statuses;
+			}
+		}
 		if (!is_array($statuses) || empty($statuses)) {
 			return "";
 		}

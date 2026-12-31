@@ -15,6 +15,7 @@ use ProjectPress\Includes\Project\Planning\RoadMap;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Functions\Helpers\KanbanHelper;
 use ProjectPress\Includes\Functions\Helpers\RoadmapHelper;
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
 use ProjectPress\Includes\Project\Planning\PlanningItemAdapter;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Work\TaskRepository;
@@ -95,14 +96,10 @@ final class Planning {
 			<?php
 			KanbanHelper::render(
 				$kanban_items,
-				[
-					"todo" => __("To Do", "projectpress"),
-					"in_progress" => __("In Progress", "projectpress"),
-					"in_review" => __("In Review", "projectpress"),
-					"done" => __("Done", "projectpress"),
-				],
+				ProjectClassificationRegistry::choices("pp_status", "task"),
 				[
 					"project_id" => $project->get_id(),
+					"classification_module" => "task",
 					"can_edit" => false,
 					"id" => "pp-kanban-project-" . absint($project->get_id()) . "-planning",
 				],

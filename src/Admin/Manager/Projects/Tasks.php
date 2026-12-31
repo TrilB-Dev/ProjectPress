@@ -16,6 +16,7 @@ use ProjectPress\Includes\Functions\Helpers\KanbanHelper;
 use ProjectPress\Includes\Functions\Helpers\RoadmapHelper;
 use ProjectPress\Includes\Functions\Helpers\ClassificationBadgeHelper;
 use ProjectPress\Includes\Project\Core\Project;
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Project\Work\TaskRepository;
@@ -306,16 +307,13 @@ final class Tasks {
 
 				<div class="ppw-panel" data-ppw-panel="board" hidden>
 					<?php
+						$status_choices = ProjectClassificationRegistry::choices("pp_status", "task");
 						KanbanHelper::render(
 							$task_rows,
-							[
-								"todo" => __("To Do", "projectpress"),
-								"in_progress" => __("In Progress", "projectpress"),
-								"in_review" => __("In Review", "projectpress"),
-								"done" => __("Done", "projectpress"),
-							],
+							$status_choices,
 							[
 								"project_id" => $project->get_id(),
+								"classification_module" => "task",
 								"can_edit" => $can_edit,
 								"update_url" => admin_url("admin-ajax.php"),
 								"nonce" => wp_create_nonce("projectpress_kanban_move"),
