@@ -893,7 +893,6 @@ final class ProjectWizard {
 													"data" => $user_choices,
 													"selected" => $project_owner_id,
 													"live_search" => true,
-													"class" => "w-100",
 													"required" => true,
 												]
 											);
@@ -934,7 +933,6 @@ final class ProjectWizard {
 													"selected" => $classification_selected["project_types"],
 													"live_search" => true,
 													"actions_box" => true,
-													"class" => "w-100",
 												]
 											);
 											?>
@@ -953,7 +951,6 @@ final class ProjectWizard {
 													"id" => "projectpress-wizard-status",
 													"data" => $status_select_choices,
 													"selected" => $project_status,
-													"class" => "w-100",
 												]
 											);
 											?>
@@ -972,7 +969,6 @@ final class ProjectWizard {
 													"id" => "projectpress-wizard-priority",
 													"data" => $priority_select_choices,
 													"selected" => $project_priority,
-													"class" => "w-100",
 												]
 											);
 											?>
@@ -1088,7 +1084,6 @@ final class ProjectWizard {
 																			"id" => "projectpress-wizard-visibility",
 																			"data" => $visibility_choices,
 																			"selected" => $project_visibility,
-																			"class" => "w-100",
 																		]
 																	);
 																	?>
@@ -1254,7 +1249,6 @@ final class ProjectWizard {
 														"data" => $team_choices,
 														"selected" => $selected_team_id,
 														"live_search" => true,
-														"class" => "w-100",
 													]
 												);
 											?>
@@ -1326,7 +1320,6 @@ final class ProjectWizard {
 														"id" => "projectpress-wizard-access",
 														"data" => $visibility_choices,
 														"selected" => $project_visibility,
-														"class" => "w-100",
 													]
 												);
 											?>
@@ -1716,7 +1709,6 @@ final class ProjectWizard {
 																					"data" => $user_choices,
 																					"selected" => (string) ($task->get_assignee_id() ?? ""),
 																					"live_search" => true,
-																					"class" => "w-100",
 																					"container" => "body"
 																				]
 																			); ?>
@@ -1765,7 +1757,6 @@ final class ProjectWizard {
 																					"data" => $milestone_choices,
 																					"selected" => (string) ($task->get_milestone_id() ?? ""),
 																					"live_search" => true,
-																					"class" => "w-100",
 																					"container" => "body"
 																				]
 																			); ?>
@@ -1782,7 +1773,6 @@ final class ProjectWizard {
 																					"data" => $task_parent_choices,
 																					"selected" => (string) ($task->get_parent_task_id() ?? ""),
 																					"live_search" => true,
-																					"class" => "w-100",
 																					"container" => "body"
 																				]
 																			); ?>
@@ -1890,7 +1880,6 @@ final class ProjectWizard {
 																				"data" => $user_choices,
 																				"selected" => "",
 																				"live_search" => true,
-																				"class" => "w-100",
 																				"data-projectpress-field-key" => "assignee_id",
 																				"container" => "body",
 																			]
@@ -1950,7 +1939,6 @@ final class ProjectWizard {
 																				"data" => $milestone_choices,
 																				"selected" => "",
 																				"live_search" => true,
-																				"class" => "w-100",
 																				"data-projectpress-field-key" => "milestone_id",
 																				"container" => "body",
 																			]
@@ -1974,7 +1962,6 @@ final class ProjectWizard {
 																				"data" => $task_parent_choices,
 																				"selected" => "",
 																				"live_search" => true,
-																				"class" => "w-100",
 																				"data-projectpress-task-parent" => "true",
 																				"data-projectpress-field-key" => "parent_task_key",
 																				"container" => "body",
@@ -2093,7 +2080,6 @@ final class ProjectWizard {
 																"custom" => __("Custom", "projectpress"),
 															],
 															"selected" => $project_date_format,
-															"class" => "w-100",
 														]
 													);
 												?>
@@ -2117,7 +2103,6 @@ final class ProjectWizard {
 																"custom" => __("Custom", "projectpress"),
 															],
 															"selected" => $project_time_format,
-															"class" => "w-100",
 														]
 													);
 												?>
@@ -2181,7 +2166,6 @@ final class ProjectWizard {
 																"6" => __("Saturday", "projectpress"),
 															],
 															"selected" => $project_week_start,
-															"class" => "w-100",
 														]
 													);
 												?>
@@ -2234,7 +2218,6 @@ final class ProjectWizard {
 															$project_working_days
 														),
 														"actions_box" => true,
-														"class" => "w-100",
 													]
 												);
 												?>
@@ -3043,7 +3026,6 @@ final class ProjectWizard {
 					"data" => $field_options,
 					"selected" => $value,
 					"live_search" => count($field_options) > 10,
-					"width" => "100%",
 					"required" => $required,
 				],
 			); ?>
@@ -3059,7 +3041,6 @@ final class ProjectWizard {
 					"data" => $field_options,
 					"selected" => $selected,
 					"live_search" => count($field_options) > 10,
-					"width" => "100%",
 				],
 			); ?>
 		<?php elseif ("user_select" === $type): ?>
@@ -3076,7 +3057,6 @@ final class ProjectWizard {
 					"data" => $user_options,
 					"selected" => $value,
 					"live_search" => true,
-					"width" => "100%",
 					"required" => $required,
 				],
 			); ?>
