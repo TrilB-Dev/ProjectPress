@@ -168,10 +168,27 @@
 			if (!window.Selectpicker) {
 				return;
 			}
-			const picker = window.Selectpicker.getInstance(select);
+			const picker = window.Selectpicker.getInstance(select)
+				|| window.Selectpicker.getOrCreateInstance(select);
 			if (picker) {
 				picker.refresh();
 			}
+		};
+
+		const normalizeClonedSelects = (clone) => {
+			clone.querySelectorAll('.bootstrap-select').forEach((wrapper) => {
+				const select = wrapper.querySelector('select.selectpicker');
+				if (select) {
+					wrapper.replaceWith(select);
+				} else {
+					wrapper.remove();
+				}
+			});
+			clone.querySelectorAll('select.selectpicker').forEach((select) => {
+				select.classList.add('selectpicker');
+				select.removeAttribute('aria-expanded');
+				select.removeAttribute('tabindex');
+			});
 		};
 
 		const renumberTasks = () => {
@@ -180,9 +197,6 @@
 				const number = index + 1;
 				const collapse = item.querySelector('.accordion-collapse');
 				const button = item.querySelector('.accordion-button');
-				if (window.bootstrap?.Collapse && collapse) {
-					window.bootstrap.Collapse.getInstance(collapse)?.dispose();
-				}
 				const collapseId = `wizard-task-${number}`;
 				collapse.id = collapseId;
 				item.dataset.projectpressRepeaterId = collapseId;
@@ -269,14 +283,6 @@
 			if (!first) {
 				return;
 			}
-			const firstPickers = [];
-			first.querySelectorAll('select.selectpicker').forEach((select) => {
-				const picker = window.Selectpicker?.getInstance(select);
-				if (picker) {
-					firstPickers.push(select);
-					picker.destroy();
-				}
-			});
 			const clone = first.cloneNode(true);
 			const cloneNumber = items.length + 1;
 			const cloneCollapseId = `wizard-task-${cloneNumber}`;
@@ -287,6 +293,7 @@
 			clone.querySelectorAll('select').forEach((select) => {
 				select.value = '';
 			});
+			normalizeClonedSelects(clone);
 			const collapse = clone.querySelector('.accordion-collapse');
 			collapse.classList.remove('show');
 			collapse.classList.add('collapse');
@@ -297,12 +304,6 @@
 			button.setAttribute('aria-controls', cloneCollapseId);
 			button.dataset.bsTarget = `#${cloneCollapseId}`;
 			taskRepeater.appendChild(clone);
-			firstPickers.forEach((select) => {
-				window.Selectpicker?.getOrCreateInstance(select);
-			});
-			clone.querySelectorAll('select.selectpicker').forEach((select) => {
-				window.Selectpicker?.getOrCreateInstance(select);
-			});
 			renumberTasks();
 			window.requestAnimationFrame(renumberTasks);
 		});
@@ -344,7 +345,11 @@
 				});
 				return;
 			}
-			remove.closest('[data-projectpress-task-item]')?.remove();
+			const item = remove.closest('[data-projectpress-task-item]');
+			item?.querySelectorAll('select.selectpicker').forEach((select) => {
+				window.Selectpicker?.getInstance(select)?.destroy();
+			});
+			item?.remove();
 			renumberTasks();
 		});
 

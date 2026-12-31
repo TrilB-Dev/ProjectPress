@@ -39,9 +39,6 @@
 				const collapse = item.querySelector('.accordion-collapse');
 				const button = item.querySelector('.accordion-button');
 				const titleInput = item.querySelector('[data-projectpress-milestone-title]');
-				if (window.bootstrap?.Collapse && collapse) {
-					window.bootstrap.Collapse.getInstance(collapse)?.dispose();
-				}
 				const collapseId = `wizard-milestone-${number}`;
 				collapse.id = collapseId;
 				item.dataset.projectpressRepeaterId = collapseId;
