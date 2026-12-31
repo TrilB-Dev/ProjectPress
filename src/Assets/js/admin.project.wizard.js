@@ -117,4 +117,51 @@
 		+ '[name^="wizard_existing_milestones["][name$="][title]"], '
 		+ '[name^="wizard_existing_tasks["][name$="][title]"]'
 	).forEach(syncAccordionTitle);
+
+	/**
+	 * Repair accordion targets in dynamically repeated wizard sections.
+	 * Bootstrap Collapse should never receive a missing target after renumbering.
+	 */
+	const repairAccordionTargets = (root = document) => {
+		root.querySelectorAll('.accordion-item').forEach((item) => {
+			const collapse = item.querySelector(':scope > .accordion-collapse');
+			const button = item.querySelector(':scope > .accordion-header > .accordion-button');
+			if (!collapse || !button) {
+				return;
+			}
+			const repeater = item.closest('.accordion');
+			if (!repeater) {
+				return;
+			}
+			const siblings = Array.from(repeater.querySelectorAll(':scope > .accordion-item'));
+			const index = siblings.indexOf(item);
+			if (index < 0) {
+				return;
+			}
+			const prefix = repeater.id.includes('milestone')
+				? 'wizard-milestone'
+				: repeater.id.includes('task')
+					? 'wizard-task'
+					: '';
+			if (!prefix) {
+				return;
+			}
+			const collapseId = `${prefix}-${index + 1}`;
+			if (collapse.id !== collapseId && window.bootstrap?.Collapse) {
+				window.bootstrap.Collapse.getInstance(collapse)?.dispose();
+			}
+			collapse.id = collapseId;
+			button.dataset.bsTarget = `#${collapseId}`;
+			button.setAttribute('aria-controls', collapseId);
+		});
+	};
+
+	repairAccordionTargets();
+	document.querySelectorAll('[data-projectpress-milestone-repeater], [data-projectpress-task-repeater]')
+		.forEach(repeater => new MutationObserver(() => repairAccordionTargets(repeater)).observe(repeater, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: ['id', 'name'],
+		}));
 })();

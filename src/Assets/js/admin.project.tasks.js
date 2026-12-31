@@ -180,6 +180,9 @@
 				const number = index + 1;
 				const collapse = item.querySelector('.accordion-collapse');
 				const button = item.querySelector('.accordion-button');
+				if (window.bootstrap?.Collapse && collapse) {
+					window.bootstrap.Collapse.getInstance(collapse)?.dispose();
+				}
 				const collapseId = `wizard-task-${number}`;
 				collapse.id = collapseId;
 				item.dataset.projectpressRepeaterId = collapseId;
