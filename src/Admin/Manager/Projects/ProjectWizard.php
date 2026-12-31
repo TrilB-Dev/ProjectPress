@@ -6,7 +6,7 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
@@ -20,6 +20,7 @@ use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectService;
 use ProjectPress\Includes\Project\Core\ProjectSettingsRepository;
 use ProjectPress\Includes\Project\Core\TeamRepository;
+use ProjectPress\Includes\Project\Financial\FinancialService;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 use ProjectPress\Includes\Project\Work\MilestoneRepository;
 use ProjectPress\Includes\Project\Work\MilestoneService;
@@ -36,13 +37,55 @@ if (!defined("ABSPATH")) {
  * Renders and handles the project creation wizard.
  */
 final class ProjectWizard {
+	/**
+     * Domain project manager instance.
+     *
+     * @var DomainProjectManager
+     * @since 1.0.0
+     */
     private DomainProjectManager $projects;
+	/**
+     * Project permissions instance.
+     *
+     * @var ProjectPermissions
+     * @since 1.0.0
+     */
     private ProjectPermissions $permissions;
+	/**
+     * Project classification repository instance.
+     *
+     * @var ProjectClassificationRepository
+     * @since 1.0.0
+     */
     private ProjectClassificationRepository $classifications;
+	/**
+     * Project field repository instance.
+     *
+     * @var ProjectFieldRepository
+     * @since 1.0.0
+     */
     private ProjectFieldRepository $fields;
+	/**
+     * Project field service instance.
+     *
+     * @var ProjectFieldService
+     * @since 1.0.0
+     */
     private ProjectFieldService $field_service;
+	/**
+     * Project settings repository instance.
+     *
+     * @var ProjectSettingsRepository
+     * @since 1.0.0
+     */
     private ProjectSettingsRepository $project_settings;
-
+	/**
+     * Constructor.
+     *
+     * @param DomainProjectManager|null $projects Project manager instance.
+     * @param ProjectPermissions|null $permissions Project permissions instance.
+     * @since 1.0.0
+     */
     public function __construct($projects = null, ?ProjectPermissions $permissions = null) {
         $this->projects = $projects instanceof DomainProjectManager
             ? $projects
@@ -57,16 +100,27 @@ final class ProjectWizard {
             $this->permissions,
         );
     }
-
+	/**
+     * Render the project wizard.
+     *
+     * @param int $project_id Project ID.
+     * @return void
+     * @since 1.0.0
+     */
     public function render(int $project_id = 0): void {
         $this->render_project_wizard($project_id);
     }
-
+	/**
+     * Handle the wizard save action.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function handle_save(): void {
         $this->handle_wizard_save();
     }
 
-/**
+	/**
 	 * Render the Project Wizard.
 	 * Supports creating a new project and continuing an existing wizard.
 	 *
@@ -143,7 +197,7 @@ final class ProjectWizard {
 
 		$wizard_status = in_array(
 			$wizard_status,
-			[0, 1, 2, 3, 4, 5, 6, 9],
+			[0, 1, 2, 3, 4, 5, 6, 7, 9],
 			true
 		) ? $wizard_status : 0;
 
@@ -152,9 +206,9 @@ final class ProjectWizard {
 			""
 		);
 
-		$default_stage = $wizard_status >= 1 && $wizard_status <= 5
+		$default_stage = $wizard_status >= 1 && $wizard_status <= 6
 			? $wizard_status + 1
-			: (9 === $wizard_status ? 6 : 1);
+			: (9 === $wizard_status ? 7 : 1);
 
 		$stage = $is_new
 			? 1
@@ -164,7 +218,7 @@ final class ProjectWizard {
 					: $default_stage
 			);
 
-		$stage = max(1, min(6, $stage));
+		$stage = max(1, min(7, $stage));
 
 		/*
 		* Users cannot jump ahead of the stage currently reached.
@@ -184,7 +238,7 @@ final class ProjectWizard {
 		}
 
 		$maximum_stage = $wizard_status >= 1
-			? min(6, $wizard_status + 1)
+			? min(7, $wizard_status + 1)
 			: 1;
 		$stage = min($stage, $maximum_stage);
 
@@ -246,6 +300,13 @@ final class ProjectWizard {
 				"icon" => "fa-calendar-days",
 			],
 			6 => [
+                "title" => __("Financials", "projectpress"),
+                "subtitle" => __("Costs & Budget", "projectpress"),
+                "heading" => __("Project Financials", "projectpress"),
+                "description" => __("Configure the initial budget and financial information.", "projectpress"),
+                "icon" => "fa-coins",
+            ],
+			7 => [
 				"title" => __("Review", "projectpress"),
 				"subtitle" => __("Confirm & Finish", "projectpress"),
 				"heading" => __("Review Project", "projectpress"),
@@ -556,6 +617,16 @@ final class ProjectWizard {
 			?? ($defaults["project_working_hours_per_day"] ?? 8)
 		);
 
+        $financial_service = new FinancialService();
+        $financial_record = $project ? $financial_service->get_for_project($project_id) : null;
+        $financial_currency = $financial_record ? $financial_record->get_currency() : 'GBP';
+        $financial_fields = [];
+        foreach (['budget_amount'=>'get_budget', 'actual_cost'=>'get_cost',
+            'billable_amount'=>'get_billable_amount', 'invoiced_amount'=>'get_invoiced_amount',
+            'paid_amount'=>'get_paid_amount'] as $field => $getter) {
+            $financial_fields[$field] = $financial_record ? number_format($financial_record->$getter() / 100, 2, '.', '') : '0.00';
+        }
+
 		/*
 		* ---------------------------------------------------------
 		* Existing Milestones and Tasks
@@ -634,12 +705,12 @@ final class ProjectWizard {
 		*/
 
 		$progress_stage = $wizard_status === 9
-			? 6
+			? 7
 			: max(1, $wizard_status);
 
 		$progress = $wizard_status === 9
 			? 100
-			: (int) round(($wizard_status / 6) * 100);
+			: (int) round(($wizard_status / 7) * 100);
 
 		$current_stage = $stages[$stage];
 
@@ -739,7 +810,7 @@ final class ProjectWizard {
 											!$is_new &&
 											(
 												$wizard_status === 9 ||
-												$number <= min(6, max(1, $wizard_status + 1))
+												$number <= min(7, max(1, $wizard_status + 1))
 											)
 										);
 
@@ -755,7 +826,7 @@ final class ProjectWizard {
 											$step_classes[] = "bg-primary-subtle";
 										}
 										?>
-										<div class="col-6 col-md-4 col-lg-2">
+										<div class="col-6 col-md-4 col-lg">
 											<?php if ($is_available): ?>
 												<a
 													href="<?php echo esc_url(
@@ -2232,9 +2303,84 @@ final class ProjectWizard {
 								* =========================================
 								*/
 
-								elseif ($stage === 6):
+                                elseif ($stage === 6):
+                                ?>
+                                <div class="row g-3" data-project-financials>
+                                    <div class="col-md-6">
+                                        <?php echo FormFieldHelper::label('wizard-financial-currency', __('Currency', 'projectpress')); ?>
+                                        <?php echo FormFieldHelper::bootstrap_select('financial_currency', [
+                                            'id'=>'wizard-financial-currency', 'data'=>['GBP'=>'GBP (£)', 'USD'=>'USD ($)', 'EUR'=>'EUR (€)'],
+                                            'selected'=>$financial_currency, 'required'=>true, 'width'=>'100%']); ?>
+                                    </div>
+                                    <?php foreach ([
+                                        'budget_amount'=>__('Project Budget', 'projectpress'),
+                                        'actual_cost'=>__('Initial Actual Cost', 'projectpress')
+                                    ] as $key=>$label): ?>
+                                        <div class="col-md-6">
+                                            <?php echo FormFieldHelper::label('wizard-financial-'.$key, $label); ?>
+                                            <?php echo FormFieldHelper::input('financial_'.$key, $financial_fields[$key], [
+                                                'id'=>'wizard-financial-'.$key, 'type'=>'number', 'min'=>0, 'step'=>'0.01', 'class'=>'w-100']); ?>
+                                        </div>
+                                    <?php endforeach; ?>
+                                    <div class="col-12"><div class="accordion" id="wizard-financial-advanced"><div class="accordion-item">
+                                        <h3 class="accordion-header"><button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#wizard-financial-advanced-fields" aria-expanded="false">Advanced Financial Information</button></h3>
+                                        <div class="accordion-collapse collapse" id="wizard-financial-advanced-fields"><div class="accordion-body row g-3">
+                                            <?php foreach (['billable_amount'=>'Billable Amount','invoiced_amount'=>'Invoiced Amount','paid_amount'=>'Paid Amount'] as $key=>$label): ?>
+                                                <div class="col-md-4">
+                                                    <?php echo FormFieldHelper::label('wizard-financial-'.$key, __($label, 'projectpress')); ?>
+                                                    <?php echo FormFieldHelper::input('financial_'.$key, $financial_fields[$key], [
+                                                        'id'=>'wizard-financial-'.$key, 'type'=>'number', 'min'=>0, 'step'=>'0.01', 'class'=>'w-100']); ?>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div></div>
+                                    </div></div></div>
+                                    <div class="col-12"><div class="alert alert-info mb-0">
+                                        <?php esc_html_e('Amounts are entered in major currency units (for example, 2500.00). Detailed expenses and invoices can be managed later in Costs & Budgets.', 'projectpress'); ?>
+                                    </div></div>
+                                </div>
+                                <?php
+								elseif ($stage === 7):
 								?>
 									<div class="row g-4">
+                                    <!-- Financial Review: saved values from FinancialService -->
+                                    <div class="col-12">
+                                        <h3 class="h5 mb-3"><?php esc_html_e('Financial Summary', 'projectpress'); ?></h3>
+                                        <?php
+                                        $review_currency = $financial_currency;
+                                        $review_symbols = ['GBP'=>'£', 'USD'=>'$', 'EUR'=>'€'];
+                                        $review_symbol = $review_symbols[$review_currency] ?? ($review_currency . ' ');
+                                        $review_money = static function (string $value) use ($review_symbol): string {
+                                            return $review_symbol . number_format_i18n((float)$value, 2);
+                                        };
+                                        $review_budget = (float)$financial_fields['budget_amount'];
+                                        $review_actual = (float)$financial_fields['actual_cost'];
+                                        $review_remaining = $review_budget - $review_actual;
+                                        $review_used = $review_budget > 0 ? ($review_actual / $review_budget) * 100 : null;
+                                        ?>
+                                        <?php if (!$financial_record): ?>
+                                            <div class="alert alert-info"><?php esc_html_e('No financial record has been saved for this project. The amounts below are initial defaults.', 'projectpress'); ?></div>
+                                        <?php endif; ?>
+                                        <div class="row g-3 mb-3">
+                                            <?php foreach ([
+                                                __('Project Budget', 'projectpress') => $review_money($financial_fields['budget_amount']),
+                                                __('Initial Actual Cost', 'projectpress') => $review_money($financial_fields['actual_cost']),
+                                                __('Remaining Budget', 'projectpress') => $review_money(number_format($review_remaining, 2, '.', '')),
+                                            ] as $label => $value): ?>
+                                                <div class="col-md-4"><div class="card bg-light h-100"><div class="card-body">
+                                                    <div class="small text-secondary mb-2"><?php echo esc_html($label); ?></div>
+                                                    <strong class="h5 mb-0 d-block"><?php echo esc_html($value); ?></strong>
+                                                </div></div></div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                        <div class="table-responsive"><table class="table table-bordered align-middle"><tbody>
+                                            <tr><th scope="row" style="width:35%;"><?php esc_html_e('Currency', 'projectpress'); ?></th><td><?php echo esc_html($review_currency); ?></td></tr>
+                                            <tr><th scope="row"><?php esc_html_e('Billable Amount', 'projectpress'); ?></th><td><?php echo esc_html($review_money($financial_fields['billable_amount'])); ?></td></tr>
+                                            <tr><th scope="row"><?php esc_html_e('Invoiced Amount', 'projectpress'); ?></th><td><?php echo esc_html($review_money($financial_fields['invoiced_amount'])); ?></td></tr>
+                                            <tr><th scope="row"><?php esc_html_e('Paid Amount', 'projectpress'); ?></th><td><?php echo esc_html($review_money($financial_fields['paid_amount'])); ?></td></tr>
+                                            <tr><th scope="row"><?php esc_html_e('Budget Used', 'projectpress'); ?></th><td><?php echo $review_used === null ? esc_html__('Not available (no budget)', 'projectpress') : esc_html(number_format_i18n($review_used, 1) . '%'); ?></td></tr>
+                                        </tbody></table></div>
+                                        <p class="small text-secondary mb-0"><?php esc_html_e('These figures reflect the saved financial record. Individual expenses, invoices and payments are managed in Costs & Budgets.', 'projectpress'); ?></p>
+                                    </div>
 										<!-- Project Information -->
 										<div class="col-12">
 											<h3 class="h5">
@@ -2398,7 +2544,7 @@ final class ProjectWizard {
 										echo absint($progress_stage);
 										echo " ";
 										echo esc_html__("of", "projectpress");
-										echo " 6";
+										echo " 7";
 									}
 									?>
 								</p>
@@ -2530,7 +2676,7 @@ final class ProjectWizard {
 							]
 						);
 					?>
-					<?php if ($stage < 6): ?>
+					<?php if ($stage < 7): ?>
 						<?php
 							echo FormFieldHelper::button(
 								sprintf(
@@ -2898,19 +3044,36 @@ final class ProjectWizard {
             }
         }
 
+        if ($is_wizard_save && !is_wp_error($result) && $result instanceof DomainProject &&
+            RequestHelper::integer($_POST, 'wizard_stage', 1) === 6) {
+            $financial_input = ['currency'=>strtoupper(RequestHelper::text($_POST, 'financial_currency', 'GBP'))];
+            foreach (['budget_amount','actual_cost','billable_amount','invoiced_amount','paid_amount'] as $key) {
+                $raw = RequestHelper::text($_POST, 'financial_'.$key, '0');
+                if (!preg_match('/^\d+(?:\.\d{1,2})?$/', $raw)) {
+                    $this->redirect_wizard_save_error(new \WP_Error('projectpress_financial_invalid',
+                        __('Enter valid non-negative financial amounts with up to two decimal places.', 'projectpress')), $result->get_id());
+                }
+                $financial_input[$key] = $raw;
+            }
+            $saved_financial = (new FinancialService())->save_for_project($result->get_id(), $financial_input);
+            if (is_wp_error($saved_financial)) {
+                $this->redirect_wizard_save_error($saved_financial, $result->get_id());
+            }
+        }
+
         if ($is_wizard_save) {
             if (is_wp_error($result) || !($result instanceof DomainProject)) {
                 $this->redirect_wizard_save_error($result, $id);
             }
 
             $wizard_stage = RequestHelper::integer($_POST, "wizard_stage", 1);
-            $wizard_stage = max(1, min(6, $wizard_stage));
+            $wizard_stage = max(1, min(7, $wizard_stage));
             $wizard_action = RequestHelper::key($_POST, "wizard_action", "save_exit");
             $wizard_status = max(absint($result->get_wizard()), $wizard_stage);
 
-            if ("complete" === $wizard_action && 6 === $wizard_stage) {
+            if ("complete" === $wizard_action && 7 === $wizard_stage) {
                 $wizard_status = 9;
-            } elseif ("next" === $wizard_action && $wizard_stage < 6) {
+            } elseif ("next" === $wizard_action && $wizard_stage < 7) {
                 $wizard_status = max($wizard_status, $wizard_stage);
             }
 
@@ -2923,7 +3086,7 @@ final class ProjectWizard {
             }
 
             if ("next" === $wizard_action && $wizard_status < 9) {
-                $next_stage = min(6, $wizard_stage + 1);
+                $next_stage = min(7, $wizard_stage + 1);
                 $url = admin_url("admin.php?page=projectpress&group=project-manager&tab=projects");
                 $url = add_query_arg([
                     "id" => absint($wizard_result->get_id()),
@@ -3413,7 +3576,7 @@ final class ProjectWizard {
      * @since 1.0.0
      */
     private function redirect_wizard_save_error($result, int $project_id): void {
-        $stage = max(1, min(6, RequestHelper::integer($_POST, "wizard_stage", 1)));
+        $stage = max(1, min(7, RequestHelper::integer($_POST, "wizard_stage", 1)));
         $message = is_wp_error($result)
             ? $result->get_error_message()
             : __("The project could not be saved.", "projectpress");
