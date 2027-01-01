@@ -22,6 +22,7 @@
   };
   const refresh = async () => {
     const uuid = input.value.trim();
+    if (!uuid) return;
     const state = await request('projectpress_sbom_manifest_status', { job_uuid: uuid });
     items.replaceChildren();
     const table = document.createElement('table'); table.className = 'table table-sm';
@@ -37,8 +38,11 @@
       retry.addEventListener('click', async () => {
         if (!window.confirm(`Retry ${item.package_name} using version ${version.value.trim()}?`)) return;
         retry.disabled = true;
-        try { await request('projectpress_sbom_manifest_retry_item', { job_uuid: uuid, item_id: String(item.id), version: version.value.trim() });
-          message.textContent = `${item.package_name} queued. Use Resume batch on the Import step.`; await refresh();
+        try {
+          await request('projectpress_sbom_manifest_retry_item', { job_uuid: uuid, item_id: String(item.id), version: version.value.trim() });
+          message.textContent = `${item.package_name} queued. Use Resume batch on the Import step.`;
+          root.dispatchEvent(new CustomEvent('projectpress:sbom-manifest-refresh', { bubbles: true }));
+          await refresh();
         } catch (error) { message.textContent = error.message; retry.disabled = false; }
       });
       action.append(retry); row.append(name, versionCell, action); body.append(row);
@@ -47,4 +51,10 @@
     if (!body.children.length) message.textContent = 'No failed or unresolved items in this job.';
   };
   load.addEventListener('click', () => refresh().catch(error => { message.textContent = error.message; }));
+  root.addEventListener('projectpress:sbom-manifest-job', event => {
+    const uuid = event.detail?.job_uuid;
+    if (!uuid) return;
+    input.value = uuid;
+    refresh().catch(error => { message.textContent = error.message; });
+  });
 })();
