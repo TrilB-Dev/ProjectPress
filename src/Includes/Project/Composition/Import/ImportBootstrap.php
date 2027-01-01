@@ -14,6 +14,7 @@ final class ImportBootstrap {
     public static function register(): void {
         if (self::$registered) { return; }
         self::$registered = true;
+        CanonicalIdentityAjaxController::register();
         $jobs = new ImportJobStore();
         $components = new ComponentLibraryRepository();
         $versions = new ComponentVersionRepository();
