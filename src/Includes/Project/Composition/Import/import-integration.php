@@ -18,6 +18,7 @@ add_action('admin_enqueue_scripts', static function () use ($pp_sbom_import_is_l
     wp_add_inline_script('projectpress-admin-component-import', 'window.ProjectPressSbomImport=' . wp_json_encode([
         'ajaxUrl' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('projectpress_sbom_import'),
     ]) . ';', 'before');
+    wp_enqueue_script('projectpress-admin-component-manifest', PROJECTPRESS_ASSETS_URL . '/js/admin.component-manifest.js', ['projectpress-admin-component-import'], PROJECTPRESS_VERSION, true);
 });
 add_action('admin_footer', static function () use ($pp_sbom_import_is_library): void {
     if (!$pp_sbom_import_is_library()) { return; }
