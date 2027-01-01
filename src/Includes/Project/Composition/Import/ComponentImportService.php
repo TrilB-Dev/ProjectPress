@@ -19,11 +19,7 @@ final class ComponentImportService {
         private ComponentService $service,
     ) {}
 
-    /**
-     * Imports one approved, exact registry version. Only explicit registry identities are matched.
-     * Does not resolve version constraints or assign a component to any project.
-     * @return array|WP_Error
-     */
+    /** Import one approved exact registry version; never assign projects or grant purchases. */
     public function import_approved(array $metadata): array|WP_Error {
         if (!current_user_can('manage_options') && !current_user_can('projectpress_projects_edit_others')) {
             return new WP_Error('projectpress_import_forbidden', 'You cannot import components.');
@@ -41,8 +37,13 @@ final class ComponentImportService {
             return new WP_Error('projectpress_import_identity', 'Invalid registry package identity.');
         }
 
-        // Existing schema stores registry identity on versions, not on the component.
-        // Only trust an exact ecosystem + package_name match on a version record.
+        $context = ['ecosystem' => $ecosystem, 'package_name' => $name, 'version' => $version];
+        $metadata = SPDXImportBridge::extend_metadata($metadata, $context);
+        // The identity is immutable even when optional extensions enrich the metadata.
+        $metadata['package_manager'] = $ecosystem;
+        $metadata['package_name'] = $name;
+        $metadata['version'] = $version;
+
         $matches = [];
         foreach ($this->components->all() as $component) {
             foreach ($this->versions->all_for_component($component->get_id()) as $existing) {
@@ -58,7 +59,6 @@ final class ComponentImportService {
         $component = $matches ? reset($matches) : null;
         $createdComponent = false;
         if (!$component) {
-            // Do not assume a similar slug is the same component.
             $slug = sanitize_title($ecosystem . '-' . $name);
             if ($this->components->find_by_slug($slug)) {
                 return new WP_Error('projectpress_import_slug_collision', 'Component slug already exists; manual review required.');
@@ -87,10 +87,8 @@ final class ComponentImportService {
             'release_date' => substr((string) ($metadata['release_date'] ?? ''), 0, 10),
             'metadata' => ['source_method' => (string) ($metadata['source_method'] ?? 'public_api')],
         ]);
-        if (is_wp_error($newVersion)) {
-            // Preserve the component for manual recovery; do not report full success.
-            return $newVersion;
-        }
+        if (is_wp_error($newVersion)) { return $newVersion; }
+        SPDXImportBridge::imported($component->get_id(), $newVersion->get_id(), $context);
         return [
             'status' => $createdComponent ? 'created_component_and_version' : 'created_version',
             'component_id' => $component->get_id(),
