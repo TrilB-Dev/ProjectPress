@@ -247,12 +247,14 @@ final class ProjectManager extends Manager {
 	 */
 	private Reporting $reporting;
 	private CostsBudgets $costs;
+	private ComponentLibrary $component_library;
 
 	/**
 	 * @var Composition
 	 * @since 1.0.0
 	 */
 	private Composition $composition;
+	private SBOM $sbom;
 
 	/**
 	 * Workspace tabs.
@@ -491,12 +493,14 @@ final class ProjectManager extends Manager {
 		 */
 		$this->reporting = new Reporting($this->projects, $permissions);
 		$this->costs = new CostsBudgets(null, $permissions);
+		$this->component_library = new ComponentLibrary();
 		/**
 		 * Initialize the composition manager
 		 * 
 		 * @since 1.0.0
 		 */
 		$this->composition = new Composition($this->projects, $permissions);
+		$this->sbom = new SBOM($this->projects, $permissions);
 		/**
 		 * Register the datatables
 		 * 
@@ -544,9 +548,14 @@ final class ProjectManager extends Manager {
 		add_action("admin_post_projectpress_workspace_delivery_delete", [$this->delivery, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_people_save", [$this->communication, "handle_save"]);
 		add_action("admin_post_projectpress_cost_expense_save", [$this->costs, "handle_expense_save"]);
+		add_action("admin_post_projectpress_component_save", [$this->component_library, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_people_delete", [$this->communication, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_composition_save", [$this->composition, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_composition_delete", [$this->composition, "handle_delete"]);
+		add_action("admin_post_projectpress_component_save", [$this->component_library, "handle_save"]);
+		add_action("admin_post_projectpress_component_assign", [$this->sbom, "handle_assignment_save"]);
+		add_action("admin_post_projectpress_component_assignment_change", [$this->sbom, "handle_assignment_change"]);
+		add_action("admin_post_projectpress_component_assignment_remove", [$this->sbom, "handle_assignment_remove"]);
 		add_action("admin_post_projectpress_workspace_milestone_save", [$this->milestones, "handle_save"]);
 		add_action("admin_post_projectpress_workspace_milestone_delete", [$this->milestones, "handle_delete"]);
 		add_action("admin_post_projectpress_workspace_collaboration_save", [$this->collaboration, "handle_save"]);
@@ -589,6 +598,8 @@ final class ProjectManager extends Manager {
 		$cost_assets = $this->assets("costs-budgets");
 		$backlog_assets = $this->assets("backlog");
 		$work_list_assets = $this->assets("work-list");
+		$component_library_assets = $this->assets("component-library");
+		$sbom_assets = $this->assets("sbom");
         $assets->register_group("project-manager", $projects_assets);
 		RoadmapHelper::register_assets($assets, "group", "project-manager");
         $assets->register_tab("projects", $projects_assets);
@@ -598,6 +609,7 @@ final class ProjectManager extends Manager {
 		$assets->register_tab("clients", $client_assets);
 		$assets->register_tab("labels", $label_assets);
 		$assets->register_tab("teams", $team_assets);
+		$assets->register_tab("components", $component_library_assets);
         $assets->register_tab("wizard", $wizard_assets);
 		$assets->register_project("tasks", $task_assets);
 		$assets->register_project("milestones", $milestone_assets);
@@ -608,6 +620,7 @@ final class ProjectManager extends Manager {
 		$assets->register_project("requirements", $work_list_assets);
 		$assets->register_project("features", $work_list_assets);
 		$assets->register_project("user-stories", $work_list_assets);
+		$assets->register_project("sbom", $sbom_assets);
 		//WizardHelper::register_assets($assets, "tab", "wizard");
 		WizardHelper::register_assets($assets, "group", "project-manager");
 		KanbanHelper::register_assets($assets, "p", "tasks");
@@ -624,6 +637,11 @@ final class ProjectManager extends Manager {
 		DataTablesHelper::register_assets($assets, 'p', 'requirements');
 		DataTablesHelper::register_assets($assets, 'p', 'features');
 		DataTablesHelper::register_assets($assets, 'p', 'user-stories');
+		DataTablesHelper::register_assets($assets, 'p', 'sbom');
+		DataTablesHelper::register_assets($assets, 'tab', 'components');
+		DataTablesHelper::register_assets($assets, 'p', 'sbom');
+		DataTablesHelper::register_assets($assets, 'tab', 'components');
+		DataTablesHelper::register_assets($assets, 'tab', 'components');
 
     }
 	/**
@@ -677,7 +695,7 @@ final class ProjectManager extends Manager {
 			wp_die(esc_html__("You are not authorised to view Project Manager.", "projectpress"));
 		}
 
-		$allowed_tabs = ["projects", "clients", "overview", "new", "edit", "categories", "tags", "types", "labels", "fields", "teams"];
+		$allowed_tabs = ["projects", "clients", "components", "overview", "new", "edit", "categories", "tags", "types", "labels", "fields", "teams"];
 		$allowed_wizard = ["", "new", "continue"];
 		$tab = $this->normalize_route(
 			"" !== $tab ? $tab : RequestHelper::get_key("tab", "projects"),
@@ -737,6 +755,9 @@ final class ProjectManager extends Manager {
 				break;
 			case "clients":
 				$this->clients->render_page_content();
+				break;
+			case "components":
+				$this->component_library->render();
 				break;
 			case "overview":
 				$this->render_workspace("overview", "");
@@ -893,6 +914,9 @@ final class ProjectManager extends Manager {
 				break;
 			case "composition":
 				$this->composition->render($this->project);
+				break;
+			case "sbom":
+				$this->sbom->render($this->project);
 				break;
 			case "tasks":
 				$this->tasks->render($this->project);

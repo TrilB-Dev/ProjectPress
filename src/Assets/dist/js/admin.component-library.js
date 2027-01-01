@@ -1,0 +1,1 @@
+(()=>{"use strict";document.querySelectorAll("[data-component-library]").forEach(e=>{e.querySelectorAll("[data-component-create-version]").forEach(o=>{o.addEventListener("click",()=>{const o=e.querySelector("[data-component-new-version]");o?.focus()})})})})();

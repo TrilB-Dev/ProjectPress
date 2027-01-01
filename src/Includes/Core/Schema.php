@@ -53,6 +53,11 @@ final class Schema {
         self::timesheets_table();
         self::project_notifications_table();
         self::components_table();
+        self::component_library_table();
+        self::component_versions_table();
+        self::project_component_assignments_table();
+        self::component_dependencies_table();
+        self::component_assets_table();
         self::packages_table();
         self::composition_assets_table();
         self::composition_licences_table();
@@ -994,6 +999,155 @@ final class Schema {
         });
 
         return "components";
+    }
+
+    /**
+     * Register the global component library table.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function component_library_table(): string {
+        Database::register_core_table("component_library", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "name varchar(191) NOT NULL,\n" .
+                "slug varchar(191) NOT NULL,\n" .
+                "description longtext DEFAULT NULL,\n" .
+                "type varchar(64) DEFAULT NULL,\n" .
+                "category varchar(64) DEFAULT NULL,\n" .
+                "supplier varchar(191) DEFAULT NULL,\n" .
+                "author varchar(191) DEFAULT NULL,\n" .
+                "publisher varchar(191) DEFAULT NULL,\n" .
+                "homepage_url text DEFAULT NULL,\n" .
+                "repository_url text DEFAULT NULL,\n" .
+                "status varchar(32) NOT NULL DEFAULT 'active',\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "UNIQUE KEY slug (slug),\n" .
+                "KEY type_status (type,status),\n" .
+                "KEY supplier (supplier)\n" .
+                ") {$charset};";
+        });
+        return "component_library";
+    }
+
+    /**
+     * Register the component versions table.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function component_versions_table(): string {
+        Database::register_core_table("component_versions", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "component_id bigint(20) unsigned NOT NULL,\n" .
+                "version varchar(191) NOT NULL,\n" .
+                "package_manager varchar(64) DEFAULT NULL,\n" .
+                "package_name varchar(191) DEFAULT NULL,\n" .
+                "purl varchar(512) DEFAULT NULL,\n" .
+                "download_url text DEFAULT NULL,\n" .
+                "release_date date DEFAULT NULL,\n" .
+                "licence_expression varchar(191) DEFAULT NULL,\n" .
+                "copyright_text text DEFAULT NULL,\n" .
+                "checksum_algorithm varchar(32) DEFAULT NULL,\n" .
+                "checksum varchar(191) DEFAULT NULL,\n" .
+                "metadata longtext DEFAULT NULL,\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "UNIQUE KEY component_version (component_id,version),\n" .
+                "KEY purl (purl(191)),\n" .
+                "KEY licence_expression (licence_expression),\n" .
+                "KEY package_lookup (package_manager,package_name)\n" .
+                ") {$charset};";
+        });
+        return "component_versions";
+    }
+
+    /**
+     * Register project component assignments.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function project_component_assignments_table(): string {
+        Database::register_core_table("project_component_assignments", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "project_id bigint(20) unsigned NOT NULL,\n" .
+                "component_version_id bigint(20) unsigned NOT NULL,\n" .
+                "usage_type varchar(64) NOT NULL DEFAULT 'runtime',\n" .
+                "scope varchar(64) NOT NULL DEFAULT 'project',\n" .
+                "is_direct tinyint(1) NOT NULL DEFAULT 1,\n" .
+                "notes text DEFAULT NULL,\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "UNIQUE KEY project_version_scope (project_id,component_version_id,scope),\n" .
+                "KEY project_lookup (project_id,is_direct),\n" .
+                "KEY version_lookup (component_version_id)\n" .
+                ") {$charset};";
+        });
+        return "project_component_assignments";
+    }
+
+    /**
+     * Register component dependency links.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function component_dependencies_table(): string {
+        Database::register_core_table("component_dependencies", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "source_version_id bigint(20) unsigned NOT NULL,\n" .
+                "target_version_id bigint(20) unsigned DEFAULT NULL,\n" .
+                "target_identifier varchar(512) DEFAULT NULL,\n" .
+                "relationship_type varchar(64) NOT NULL DEFAULT 'DEPENDS_ON',\n" .
+                "version_constraint varchar(191) DEFAULT NULL,\n" .
+                "is_optional tinyint(1) NOT NULL DEFAULT 0,\n" .
+                "created_by bigint(20) unsigned DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "UNIQUE KEY source_target_constraint (source_version_id,target_version_id,target_identifier(191),relationship_type),\n" .
+                "KEY source_lookup (source_version_id),\n" .
+                "KEY target_lookup (target_version_id)\n" .
+                ") {$charset};";
+        });
+        return "component_dependencies";
+    }
+
+    /**
+     * Register component asset/file metadata.
+     *
+     * @return string
+     * @since 1.0.0
+     */
+    public static function component_assets_table(): string {
+        Database::register_core_table("component_assets", static function (string $table_name, string $charset) {
+            return "CREATE TABLE {$table_name} (\n" .
+                "id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" .
+                "component_version_id bigint(20) unsigned NOT NULL,\n" .
+                "path varchar(512) DEFAULT NULL,\n" .
+                "filename varchar(191) DEFAULT NULL,\n" .
+                "media_type varchar(191) DEFAULT NULL,\n" .
+                "checksum_algorithm varchar(32) DEFAULT NULL,\n" .
+                "checksum varchar(191) DEFAULT NULL,\n" .
+                "metadata longtext DEFAULT NULL,\n" .
+                "created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n" .
+                "PRIMARY KEY (id),\n" .
+                "KEY version_lookup (component_version_id),\n" .
+                "KEY filename_lookup (filename)\n" .
+                ") {$charset};";
+        });
+        return "component_assets";
     }
 
     /**

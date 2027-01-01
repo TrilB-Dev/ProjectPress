@@ -56,6 +56,8 @@ const entries = {
   'admin.costs-budgets': './src/Assets/js/admin.costs-budgets.js',
   'admin.backlog': './src/Assets/js/admin.backlog.js',
   'admin.work-list': './src/Assets/js/admin.work-list.js',
+  'admin.component-library': './src/Assets/js/admin.component-library.js',
+  'admin.sbom': './src/Assets/js/admin.sbom.js',
   'admin.wizard': './src/Assets/js/admin.wizard.js',
   'admin.ajax': './src/Assets/js/admin.ajax.js',
   'admin.chart': './src/Assets/js/admin.chart.js',
