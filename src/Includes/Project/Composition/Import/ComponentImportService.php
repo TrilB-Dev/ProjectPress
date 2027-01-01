@@ -28,12 +28,18 @@ final class ComponentImportService {
         if (!$valid || strlen($name) > 191 || strlen($version) > 100) {
             return new WP_Error('projectpress_import_identity', 'Invalid registry package identity.');
         }
+        // All identity matching, component creation and version creation take place under
+        // one package-scoped advisory lock. The lock is released even on exceptions.
+        return ComponentImportLock::run($ecosystem, $name, function () use ($metadata, $ecosystem, $name, $version): array|WP_Error {
+            return $this->import_locked($metadata, $ecosystem, $name, $version);
+        });
+    }
+    private function import_locked(array $metadata, string $ecosystem, string $name, string $version): array|WP_Error {
         $context = ['ecosystem' => $ecosystem, 'package_name' => $name, 'version' => $version];
         $metadata = SPDXImportBridge::extend_metadata($metadata, $context);
         $metadata['package_manager'] = $ecosystem;
         $metadata['package_name'] = $name;
         $metadata['version'] = $version;
-
         $identities = new CanonicalIdentityRepository();
         $registered = $identities->find($ecosystem, $name);
         $matches = [];
@@ -57,9 +63,7 @@ final class ComponentImportService {
                 return new WP_Error('projectpress_import_identity_conflict', 'Registry identity conflicts with an existing component.');
             }
             if (!$component) {
-                foreach ($this->components->all() as $candidate) {
-                    if ($candidate->get_id() === $registeredId) { $component = $candidate; break; }
-                }
+                $component = $this->components->find($registeredId);
                 if (!$component) {
                     return new WP_Error('projectpress_import_missing_component', 'Canonical identity points to a missing component.');
                 }
@@ -82,7 +86,6 @@ final class ComponentImportService {
             if (is_wp_error($component)) { return $component; }
             $createdComponent = true;
         }
-        // Database uniqueness decides competing imports. Do not create versions on conflict.
         $binding = $identities->bind($ecosystem, $name, $component->get_id());
         if (is_wp_error($binding)) { return $binding; }
         $existingVersion = $this->versions->find_by_component_and_version($component->get_id(), $version);
