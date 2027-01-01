@@ -6,7 +6,7 @@
  * @subpackage Admin\Manager\Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
@@ -101,23 +101,78 @@ final class Labels extends Classifications {
             <div class="card-body p-0">
                 <div class="navbar">
                     <ul class="nav nav-tabs px-3 pt-3" role="tablist">
-                        <?php foreach ($tabs as $group => $taxonomies): ?>
-                            <?php foreach ($taxonomies as $taxonomy => $label): ?>
-                                <li class="nav-item" role="presentation">
-                                    <button
-                                        type="button"
-                                        class="nav-link <?php echo $taxonomy === $active_taxonomy ? "active" : ""; ?>"
-                                        id="projectpress-label-tab-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
-                                        data-bs-toggle="tab"
-                                        data-bs-target="#projectpress-label-pane-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
-                                        role="tab"
-                                        aria-selected="<?php echo $taxonomy === $active_taxonomy ? "true" : "false"; ?>"
-                                    >
-                                        <?php echo esc_html($label); ?>
-                                    </button>
-                                </li>
-                            <?php endforeach; ?>
+                        <?php
+                        $primary_taxonomies = [];
+                        $overflow_taxonomies = [];
+                        $overflow_started = false;
+                        foreach ($tabs as $taxonomies) {
+                            foreach ($taxonomies as $taxonomy => $label) {
+                                if ($overflow_started) {
+                                    $overflow_taxonomies[$taxonomy] = $label;
+                                } else {
+                                    $primary_taxonomies[$taxonomy] = $label;
+                                }
+                                if ("pp_content_tag" === $taxonomy) {
+                                    $overflow_started = true;
+                                }
+                            }
+                        }
+                        foreach ($primary_taxonomies as $taxonomy => $label):
+                            $definition = ProjectClassificationRegistry::get($taxonomy);
+                            $icon = sanitize_key((string) ($definition["icon"] ?? "tag"));
+                            ?>
+                            <li class="nav-item" role="presentation">
+                                <button
+                                    type="button"
+                                    class="nav-link d-inline-flex align-items-center gap-2 <?php echo $taxonomy === $active_taxonomy ? "active" : ""; ?>"
+                                    id="projectpress-label-tab-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#projectpress-label-pane-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
+                                    role="tab"
+                                    aria-selected="<?php echo $taxonomy === $active_taxonomy ? "true" : "false"; ?>"
+                                >
+                                    <?php echo FAHelper::icon($icon ?: "tag", ["aria-hidden" => "true"]); ?>
+                                    <?php echo esc_html($label); ?>
+                                </button>
+                            </li>
                         <?php endforeach; ?>
+                        <?php if (!empty($overflow_taxonomies)): ?>
+                            <?php
+                            $overflow_active = array_key_exists($active_taxonomy, $overflow_taxonomies);
+                            ?>
+                            <li class="nav-item dropdown" role="presentation">
+                                <button
+                                    type="button"
+                                    class="nav-link dropdown-toggle <?php echo $overflow_active ? "active" : ""; ?>"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                    aria-label="<?php esc_attr_e("More label types", "projectpress"); ?>"
+                                >
+                                    <?php echo FAHelper::icon("ellipsis", ["aria-hidden" => "true"]); ?>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <?php foreach ($overflow_taxonomies as $taxonomy => $label):
+                                        $definition = ProjectClassificationRegistry::get($taxonomy);
+                                        $icon = sanitize_key((string) ($definition["icon"] ?? "tag"));
+                                        ?>
+                                        <li>
+                                            <button
+                                                type="button"
+                                                class="dropdown-item d-flex align-items-center gap-2 <?php echo $taxonomy === $active_taxonomy ? "active" : ""; ?>"
+                                                id="projectpress-label-tab-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
+                                                data-bs-toggle="tab"
+                                                data-bs-target="#projectpress-label-pane-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
+                                                role="tab"
+                                                aria-selected="<?php echo $taxonomy === $active_taxonomy ? "true" : "false"; ?>"
+                                            >
+                                                <?php echo FAHelper::icon($icon ?: "tag", ["aria-hidden" => "true"]); ?>
+                                                <?php echo esc_html($label); ?>
+                                            </button>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </li>
+                        <?php endif; ?>
                     </ul>
                 </div>
                 <div class="tab-content p-3">
@@ -165,7 +220,7 @@ final class Labels extends Classifications {
                             >
                                 <div class="align-items-right justify-content-between gap-3 mb-3">
                                     <h3 class="h5 mb-0"><?php echo esc_html($label); ?></h3>
-                                    <div class="d-flex align-items-center gap-2">
+                                    <div class="d-flex align-items-center gap-2 justify-content-end">
                                         <?php if (in_array($taxonomy, ["pp_status", "pp_priority"], true)): ?>
                                             <?php echo FormFieldHelper::bootstrap_select(
                                                 "projectpress_" . sanitize_key($taxonomy) . "_available_filter",
@@ -187,7 +242,7 @@ final class Labels extends Classifications {
                                             data-bs-toggle="modal"
                                             data-bs-target="#projectpress-label-create-<?php echo esc_attr(sanitize_key($taxonomy)); ?>"
                                         >
-                                            <?php esc_html_e("Add", "projectpress"); ?>
+                                            <?php echo FAHelper::icon("plus") .' '. esc_html_e("Add", "projectpress"); ?>
                                         </button>
                                     </div>
                                 </div>

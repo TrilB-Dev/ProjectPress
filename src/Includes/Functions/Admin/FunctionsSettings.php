@@ -30,7 +30,14 @@ if (!defined("ABSPATH")) {
 final class FunctionsSettings {
     public function register_settings(): void {}
 
-    /** @return array<string, array<string, string>> Select values shared by forms and validation. */
+    /**
+     * Get allowed values for a specific settings group.
+     *
+     * @param string $group The settings group.
+     * @return array<string, array<string, string>> Allowed values for the group.
+     * @throws WP_Error If the group is not recognized.
+     * @since 1.0.0
+     */
     public static function allowed_values(string $group): array {
         if ("projects" === $group) {
             return [
@@ -47,7 +54,10 @@ final class FunctionsSettings {
                 ],
                 "project_slug_generation" => [
                     "from_name" => __("Generate from project name", "projectpress"),
-                    "from_name_with_manual_override" => __("Generate from name with authorised manual entry", "projectpress"),
+                    "from_name_with_manual_override" => __(
+                        "Generate from name with authorised manual entry",
+                        "projectpress",
+                    ),
                 ],
                 "frontend_landing_destination" => [
                     "projects" => __("Project directory", "projectpress"),
@@ -200,6 +210,7 @@ final class FunctionsSettings {
      * @param string $group Owning group.
      * @param mixed  $input Submitted values.
      * @return array|WP_Error Validated values or an explicit error.
+     * @since 1.0.0
      */
     public function sanitize_group(string $group, $input) {
         if (!is_array($input)) {
@@ -319,18 +330,22 @@ final class FunctionsSettings {
         $output = [];
         $choices = self::allowed_values($group);
         $defaults = Settings::get_group($group, []) ?? [];
-        $account_fields_submitted = "general" === $group && count(array_intersect(
-            array(
-                "client_account_numbers_enabled",
-                "client_account_number_format",
-                "client_account_number_prefix",
-                "client_account_number_start",
-                "client_account_number_length",
-                "client_account_number_next",
-                "client_account_number_manual",
-            ),
-            array_keys($input),
-        )) > 0;
+        $account_fields_submitted =
+            "general" === $group &&
+            count(
+                array_intersect(
+                    [
+                        "client_account_numbers_enabled",
+                        "client_account_number_format",
+                        "client_account_number_prefix",
+                        "client_account_number_start",
+                        "client_account_number_length",
+                        "client_account_number_next",
+                        "client_account_number_manual",
+                    ],
+                    array_keys($input),
+                ),
+            ) > 0;
         if ($account_fields_submitted) {
             $enabled = in_array(
                 $input["client_account_numbers_enabled"] ?? $defaults["client_account_numbers_enabled"],
@@ -412,14 +427,7 @@ final class FunctionsSettings {
                 $output[$key] = $number;
             } elseif (
                 "projects" === $group &&
-                in_array(
-                    $key,
-                    [
-                        "project_list_include_archived",
-                        "project_allow_calendar_overrides",
-                    ],
-                    true,
-                )
+                in_array($key, ["project_list_include_archived", "project_allow_calendar_overrides"], true)
             ) {
                 $value = array_key_exists($key, $input) ? $input[$key] : false;
                 $output[$key] = in_array($value, [true, 1, "1"], true);
@@ -542,12 +550,7 @@ final class FunctionsSettings {
                 "finance" === $group &&
                 in_array(
                     $key,
-                    [
-                        "currency_decimal_separator",
-                        "currency_thousands_separator",
-                        "tax_name",
-                        "default_currency",
-                    ],
+                    ["currency_decimal_separator", "currency_thousands_separator", "tax_name", "default_currency"],
                     true,
                 )
             ) {
@@ -569,24 +572,40 @@ final class FunctionsSettings {
                     $output[$key] = $value;
                 }
             } elseif (is_string($value)) {
-                $output[$key] = $key === "root_description"
-                    ? SanitizationHelper::textarea($value)
-                    : SanitizationHelper::text($value);
+                $output[$key] =
+                    $key === "root_description"
+                        ? SanitizationHelper::textarea($value)
+                        : SanitizationHelper::text($value);
             }
         }
         return $output;
     }
-
+    /**
+     * Handle invalid field error.
+     *
+     * @param string $key The field key.
+     * @return WP_Error The error object.
+     * @since 1.0.0
+     */
     private function invalid_field(string $key): WP_Error {
         return new WP_Error(
             "projectpress_settings_value_invalid",
             sprintf(__("Invalid setting: %s. No settings were saved.", "projectpress"), $key),
         );
     }
-
+    /**
+     * Save general settings.
+     *
+     * @since 1.0.0
+     */
     public function general_save(): void {
         $this->save_group("general", $redirect_tab);
     }
+    /**
+     * Save client account sequence settings.
+     *
+     * @since 1.0.0
+     */
     public function client_account_sequence_save(): void {
         if (!PermissionHelper::can_any(["manage_options", "projectpress_settings_general_edit"])) {
             wp_die(esc_html__("You are not allowed to change client account numbering.", "projectpress"));
@@ -636,34 +655,84 @@ final class FunctionsSettings {
                 : __("Failed to update the client account sequence.", "projectpress"),
         );
     }
+    /**
+     * Save projects settings.
+     *
+     * @since 1.0.0
+     */
     public function projects_save(): void {
         $this->save_group("projects");
     }
+    /**
+     * Save work settings.
+     *
+     * @since 1.0.0
+     */
     public function work_save(): void {
         $this->save_group("work");
     }
+    /**
+     * Save finance settings.
+     *
+     * @since 1.0.0
+     */
     public function finance_save(): void {
         $this->save_group("finance");
     }
+    /**
+     * Save layout settings.
+     *
+     * @since 1.0.0
+     */
     public function layout_save(): void {
         $this->save_group("layout");
     }
+    /**
+     * Save notifications settings.
+     *
+     * @since 1.0.0
+     */
     public function notifications_save(): void {
         $this->save_group("notifications");
     }
+    /**
+     * Save activity settings.
+     *
+     * @since 1.0.0
+     */
     public function activity_save(): void {
         $this->save_group("activity");
     }
+    /**
+     * Save content settings.
+     *
+     * @since 1.0.0
+     */
     public function content_save(): void {
         $this->save_group("content");
     }
+    /**
+     * Save reporting settings.
+     *
+     * @since 1.0.0
+     */
     public function reporting_save(): void {
         $this->save_group("reporting");
     }
+    /**
+     * Save API settings.
+     *
+     * @since 1.0.0
+     */
     public function api_save(): void {
         $this->save_group("api");
     }
-
+    /**
+     * Save settings based on the action specified in the request.
+     *
+     * @return void
+     * @since 1.0.0
+     */
     public function save_settings(): void {
         $action = SanitizationHelper::key(wp_unslash($_POST["action"] ?? ""));
         foreach (
@@ -689,7 +758,14 @@ final class FunctionsSettings {
         }
         wp_die(esc_html__("Unknown ProjectPress settings action.", "projectpress"));
     }
-
+    /**
+     * Save a specific group of settings.
+     *
+     * @param string $group The settings group to save.
+     * @param string|null $redirect_tab The tab to redirect to after saving.
+     *
+     * @since 1.0.0
+     */
     private function save_group(string $group, ?string $redirect_tab = null): void {
         if (!PermissionHelper::can_any(["manage_options", "projectpress_settings_" . $group . "_edit"])) {
             wp_die(esc_html__("You are not allowed to change these ProjectPress settings.", "projectpress"));
@@ -734,7 +810,11 @@ final class FunctionsSettings {
                 : __("Failed to save ProjectPress settings.", "projectpress"),
         );
     }
-
+    /**
+     * Save access settings.
+     *
+     * @since 1.0.0
+     */
     public function access_save(): void {
         if (!current_user_can("manage_options")) {
             wp_die(esc_html__("Only trusted administrators can change global role grants.", "projectpress"));
@@ -747,7 +827,15 @@ final class FunctionsSettings {
             is_wp_error($result) ? $result->get_error_message() : __("ProjectPress role grants saved.", "projectpress"),
         );
     }
-
+    /**
+     * Redirect after saving settings.
+     *
+     * @param string $tab The tab to redirect to.
+     * @param bool $success Whether the save was successful.
+     * @param string $message The message to display after redirect.
+     *
+     * @since 1.0.0
+     */
     private function redirect_after_save(string $tab, bool $success, string $message): void {
         wp_safe_redirect(
             UrlHelper::admin_page("projectpress", [

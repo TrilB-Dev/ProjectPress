@@ -53,7 +53,10 @@ final class Taxonomies {
                     "license",
                     "composition",
                     "sbom",
-                ]
+                ],
+                false,
+                [],
+                "circle-check"
             ),
             "pp_priority" => self::definition(
                 "Priorities", 
@@ -66,23 +69,34 @@ final class Taxonomies {
                     "issue",
                     "bug",
                     "test_case",
-                ]
+                ],
+                false,
+                [],
+                "signal"
             ),
             "pp_project_category" => self::definition(
                 "Project Categories", 
                 "project", 
                 $project_modules, 
-                true
+                true,
+                [],
+                "folder"
             ),
             "pp_project_tag" => self::definition(
                 "Project Tags", 
                 "project", 
-                $project_modules
+                $project_modules,
+                false,
+                [],
+                "tags"
             ),
             "pp_project_label" => self::definition(
                 "Project Labels", 
                 "project", 
-                $project_modules
+                $project_modules,
+                false,
+                [],
+                "tag"
             ),
             "pp_content_category" => self::definition(
                 "Content Categories", 
@@ -94,7 +108,8 @@ final class Taxonomies {
                     "pp_document",
                     "pp_update",
                     "pp_discussion",
-                ]
+                ],
+                "folder-tree"
             ),
             "pp_content_tag" => self::definition(
                 "Content Tags", 
@@ -106,7 +121,8 @@ final class Taxonomies {
                     "pp_document",
                     "pp_update",
                     "pp_discussion",
-                ]
+                ],
+                "hash"
             ),
         ];
 
@@ -160,6 +176,7 @@ final class Taxonomies {
      * @param array $modules
      * @param bool $hierarchical
      * @param array $post_types
+     * @param string $icon
      * @return array
      * @since 1.0.0
      */
@@ -169,13 +186,27 @@ final class Taxonomies {
         array $modules,
         bool $hierarchical = false,
         array $post_types = [],
+        string $icon = "",
     ): array {
+        if ("" === $icon) {
+            $icons = [
+                "project" => "folder",
+                "content" => "file-lines",
+                "governance" => "shield-halved",
+                "quality" => "bug",
+                "delivery" => "truck-fast",
+                "financial" => "money-bill",
+                "composition" => "cubes",
+            ];
+            $icon = $icons[$group] ?? "tag";
+        }
         return [
             "label" => $label,
             "group" => $group,
             "modules" => $modules,
             "hierarchical" => $hierarchical,
             "post_types" => $post_types,
+            "icon" => $icon,
             "show_in_labels" => true,
         ];
     }

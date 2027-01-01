@@ -172,7 +172,21 @@
         select.dataset.dropupAuto = select.dataset.dropupAuto || 'true';
         select.dataset.width = select.dataset.width || '100%';
 
-        if (window.BsCountryData && typeof window.BsCountryData.applySelectData === 'function') {
+        const hasCountryData =
+          Boolean(select.dataset.bscdType) ||
+          Boolean(select.dataset.bscdGroup) ||
+          Boolean(select.dataset.bscdFlags) ||
+          Boolean(select.dataset.bscdCurrencyFormat) ||
+          Boolean(select.dataset.bscdCurrencySymbols) ||
+          Boolean(select.dataset.bscdCurrencyCodeSymbol) ||
+          Boolean(select.dataset.bscdCurrencyFlags) ||
+          Boolean(select.dataset.bscdCurrencyFlagCodeSymbol);
+
+        if (
+          hasCountryData &&
+          window.BsCountryData &&
+          typeof window.BsCountryData.applySelectData === 'function'
+        ) {
           window.BsCountryData.applySelectData(select);
         }
 
