@@ -22,6 +22,7 @@ final class ImportBootstrap {
         $packagist = new PackagistRegistryAdapter();
         (new ImportAjaxController($jobs, new ManifestAnalyser()))->register();
         (new PersistentManifestAjaxController())->register();
+        (new ManifestItemRetryAjaxController())->register();
         (new VendorAjaxController())->register();
         (new RegistryAjaxController($npm, $packagist))->register();
         (new ImportMatchAjaxController($jobs, new ImportMatchPlanner($components, $versions)))->register();
