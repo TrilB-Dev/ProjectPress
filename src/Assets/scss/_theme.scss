@@ -17,6 +17,7 @@
     --projectpress-navy: #0b2251;
     --projectpress-paper: #f5f8fc;
     --projectpress-card: #ffffff;
+    --projectpress-card-header: #f7f7f708;
     --projectpress-line: #d4e0ed;
     --projectpress-header: #e8f2fb;
 
@@ -101,7 +102,7 @@
 
     --bs-focus-ring-color: rgba(21, 159, 224, 0.28);
 
-    --bs-card-cap-bg: var(--projectpress-header);
+    --bs-card-cap-bg: var(--projectpress-card-header);
 
     --bs-card-bg: var(--projectpress-card);
     --bs-card-bg-rgb: 255, 255, 255;
