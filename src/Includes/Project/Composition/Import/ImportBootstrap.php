@@ -24,6 +24,8 @@ final class ImportBootstrap {
         (new RegistryAjaxController($npm, $packagist))->register();
         (new ImportMatchAjaxController($jobs, new ImportMatchPlanner($components, $versions)))->register();
         $service = new ComponentService($components, $versions, new ProjectComponentRepository(), new ComponentDependencyRepository(), new ProjectRepository(), new ProjectPermissions());
-        (new ImportCommitAjaxController($jobs, new ComponentImportService($components, $versions, $service), $npm, $packagist))->register();
+        $importer = new ComponentImportService($components, $versions, $service);
+        (new ImportCommitAjaxController($jobs, $importer, $npm, $packagist))->register();
+        (new PersistentBatchAjaxController(new PersistentManifestProcessor(new PersistentManifestQueue(), $importer, $npm, $packagist)))->register();
     }
 }
