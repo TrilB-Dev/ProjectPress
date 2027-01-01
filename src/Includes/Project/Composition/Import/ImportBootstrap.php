@@ -1,26 +1,28 @@
 <?php
-/** Registers the SBOM import read-only AJAX controllers using the existing repositories. */
+/** Registers SBOM import AJAX controllers via existing ProjectPress admin integration. */
 namespace ProjectPress\Includes\Project\Composition\Import;
-
 use ProjectPress\Includes\Project\Composition\ComponentLibraryRepository;
 use ProjectPress\Includes\Project\Composition\ComponentVersionRepository;
-
+use ProjectPress\Includes\Project\Composition\ComponentService;
+use ProjectPress\Includes\Project\Composition\ProjectComponentRepository;
+use ProjectPress\Includes\Project\Composition\ComponentDependencyRepository;
+use ProjectPress\Includes\Project\Core\ProjectRepository;
+use ProjectPress\Includes\Project\Core\ProjectPermissions;
 if (!defined('ABSPATH')) { exit; }
-
 final class ImportBootstrap {
     private static bool $registered = false;
-
-    /** Invoke once from ProjectManager's existing constructor/bootstrap. */
     public static function register(): void {
         if (self::$registered) { return; }
         self::$registered = true;
-
         $jobs = new ImportJobStore();
         $components = new ComponentLibraryRepository();
         $versions = new ComponentVersionRepository();
-
+        $npm = new NpmRegistryAdapter();
+        $packagist = new PackagistRegistryAdapter();
         (new ImportAjaxController($jobs, new ManifestAnalyser()))->register();
-        (new RegistryAjaxController(new NpmRegistryAdapter(), new PackagistRegistryAdapter()))->register();
+        (new RegistryAjaxController($npm, $packagist))->register();
         (new ImportMatchAjaxController($jobs, new ImportMatchPlanner($components, $versions)))->register();
+        $service = new ComponentService($components, $versions, new ProjectComponentRepository(), new ComponentDependencyRepository(), new ProjectRepository(), new ProjectPermissions());
+        (new ImportCommitAjaxController($jobs, new ComponentImportService($components, $versions, $service), $npm, $packagist))->register();
     }
 }
