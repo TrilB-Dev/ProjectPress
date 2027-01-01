@@ -2,7 +2,6 @@
 /** SBOM import integration loaded by Composer's files autoloader. */
 if (!defined('ABSPATH')) { return; }
 
-// Register schemas early. The existing Database installer performs creation/migration.
 \ProjectPress\Includes\Project\Composition\Import\SBOMTables::register();
 
 add_action('admin_init', static function (): void {
@@ -30,4 +29,5 @@ add_action('admin_footer', static function () use ($pp_sbom_import_is_library): 
     if (!$pp_sbom_import_is_library()) { return; }
     if (!current_user_can('manage_options') && !current_user_can('projectpress_projects_edit_others')) { return; }
     \ProjectPress\Admin\Manager\Projects\ComponentImportWizard::render();
+    \ProjectPress\Admin\Manager\Projects\ComponentImportHistoryModal::render();
 });
