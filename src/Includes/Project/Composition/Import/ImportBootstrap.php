@@ -1,5 +1,5 @@
 <?php
-/** Registers SBOM import AJAX controllers via existing ProjectPress admin integration. */
+/** Registers SBOM import and entitlement AJAX controllers. */
 namespace ProjectPress\Includes\Project\Composition\Import;
 use ProjectPress\Includes\Project\Composition\ComponentLibraryRepository;
 use ProjectPress\Includes\Project\Composition\ComponentVersionRepository;
@@ -15,6 +15,7 @@ final class ImportBootstrap {
         if (self::$registered) { return; }
         self::$registered = true;
         CanonicalIdentityAjaxController::register();
+        (new EntitlementAjaxController())->register();
         $jobs = new ImportJobStore();
         $components = new ComponentLibraryRepository();
         $versions = new ComponentVersionRepository();
