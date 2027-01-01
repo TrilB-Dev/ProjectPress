@@ -28,6 +28,7 @@ add_action('admin_footer', static function () use ($pp_sbom_import_is_library): 
     \ProjectPress\Admin\Manager\Projects\ComponentImportHistoryModal::render();
     if (current_user_can('manage_options')) {
         \ProjectPress\Admin\Manager\Projects\ComponentVendorModal::render();
+        \ProjectPress\Admin\Manager\Projects\ComponentIdentityMigrationModal::render();
     }
     ?>
     <script>
