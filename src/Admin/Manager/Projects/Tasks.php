@@ -177,211 +177,212 @@ final class Tasks {
 		}
 		?>
 		<section class="ppw-page" data-ppw-page="tasks" data-ppw-default-view="list">
-			<div class="card card-body">
-				<div class="ppw-heading">
-					<div>
-						<h2><?php esc_html_e("Tasks", "projectpress"); ?></h2>
-						<p><?php esc_html_e("Manage project work", "projectpress"); ?></p>
-					</div>
-					<?php if (!$can_edit): ?>
-						<span class="badge text-bg-secondary"><?php esc_html_e("Read only", "projectpress"); ?></span>
-					<?php endif; ?>
-				</div>
-				<div class="ppw-toolbar">
-					<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
-						<?php echo FormFieldHelper::button(
-							__("List", "projectpress"),
-							[
-								"type" => "button",
-								"class" => "ppw-view-button is-active",
-								"data-ppw-switch" => "list",
-								"aria-pressed" => "true"
-							]
-						); ?>
-						<?php echo FormFieldHelper::button(
-							__("Board", "projectpress"),
-							[
-								"type" => "button",
-								"class" => "ppw-view-button",
-								"data-ppw-switch" => "board",
-								"aria-pressed" => "false"
-							]
-						); ?>
-						<?php echo FormFieldHelper::button(
-							__("Timeline", "projectpress"),
-							[
-								"type" => "button",
-								"class" => "ppw-view-button",
-								"data-ppw-switch" => "timeline",
-								"aria-pressed" => "false"
-							]
-						); ?>
-					</div>
-					<label class="ppw-search">
-						<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
-						<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
-					</label>
-					
-				</div>
-
-				<div class="ppw-panel" data-ppw-panel="list">
-					<?php if (empty($tasks)): ?>
-						<p class="text-secondary mb-0">
-							<?php esc_html_e("No tasks have been created for this project.", "projectpress"); ?>
-						</p>
-					<?php else: ?>
-						<div class="table-responsive">
-							<?php
-								$task_columns = [
-									[
-										"field" => "task_id",
-										"title" => __("Task ID", "projectpress"),
-										"visible" => false,
-										"searchable" => false,
-										"orderable" => false,
-									],
-									[
-										"field" => "title", 
-										"title" => __("Task", "projectpress"), 
-										"escape" => false, 
-										"defaultContent" => ""
-									],
-									[
-										"field" => "status", 
-										"title" => __("Status", "projectpress"), 
-										"escape" => false, 
-										"defaultContent" => ""
-									],
-									[
-										"field" => "priority", 
-										"title" => __("Priority", "projectpress"), 
-										"escape" => false, 
-										"defaultContent" => ""
-									],
-									[
-										"field" => "milestone", 
-										"title" => __("Milestone", "projectpress"), 
-										"defaultContent" => "—"
-									],
-									[
-										"field" => "assignee", 
-										"title" => __("Assignee", "projectpress"), 
-										"defaultContent" => __("Unassigned", "projectpress")
-									],
-									[
-										"field" => "start_date",
-										"title" => __("Start", "projectpress"),
-										"defaultContent" => "—",
-									],
-									[
-										"field" => "due_date", 
-										"title" => __("Due", "projectpress"), 
-										"defaultContent" => "—"
-									],
-								];
-								if ($can_edit) {
-									$task_columns[] = [
-										"field" => "actions",
-										"title" => __("Actions", "projectpress"),
-										"searchable" => false,
-										"orderable" => false,
-										"escape" => false,
-										"className" => "text-end",
-										"defaultContent" => "",
-									];
-								}
-								echo DataTablesHelper::table(
-									"projectpress-project-tasks-table",
-									$task_columns,
-									$datatable_rows,
-									[
-										"class" => "table align-middle mb-0",
-										"pageLength" => 25,
-										"responsive" => true,
-									]
-								);
-							?>
+			<div class="card">
+				<div class="card-header">
+					<div class="ppw-heading">
+						<div>
+							<h2><?php esc_html_e("Tasks", "projectpress"); ?></h2>
+							<p><?php esc_html_e("Manage project work", "projectpress"); ?></p>
 						</div>
-					<?php endif; ?>
+						<?php if (!$can_edit): ?>
+							<span class="badge text-bg-secondary"><?php esc_html_e("Read only", "projectpress"); ?></span>
+						<?php endif; ?>
+					</div>
 				</div>
-
-				<div class="ppw-panel" data-ppw-panel="board" hidden>
-					<?php
-						$status_choices = ProjectClassificationRegistry::choices("pp_status", "task");
-						KanbanHelper::render(
-							$task_rows,
-							$status_choices,
+				<div class="card-body">
+					<div class="ppw-toolbar">
+						<div class="ppw-view-switch" role="group" aria-label="<?php esc_attr_e("Display view", "projectpress"); ?>">
+							<?php echo FormFieldHelper::button(
+								__("List", "projectpress"),
+								[
+									"type" => "button",
+									"class" => "ppw-view-button is-active",
+									"data-ppw-switch" => "list",
+									"aria-pressed" => "true"
+								]
+							); ?>
+							<?php echo FormFieldHelper::button(
+								__("Board", "projectpress"),
+								[
+									"type" => "button",
+									"class" => "ppw-view-button",
+									"data-ppw-switch" => "board",
+									"aria-pressed" => "false"
+								]
+							); ?>
+							<?php echo FormFieldHelper::button(
+								__("Timeline", "projectpress"),
+								[
+									"type" => "button",
+									"class" => "ppw-view-button",
+									"data-ppw-switch" => "timeline",
+									"aria-pressed" => "false"
+								]
+							); ?>
+						</div>
+						<label class="ppw-search">
+							<span class="screen-reader-text"><?php esc_html_e("Search records", "projectpress"); ?></span>
+							<input class="form-control" type="search" data-ppw-search placeholder="<?php esc_attr_e("Search…", "projectpress"); ?>">
+						</label>
+						
+					</div>
+					<div class="ppw-panel" data-ppw-panel="list">
+						<?php if (empty($tasks)): ?>
+							<p class="text-secondary mb-0">
+								<?php esc_html_e("No tasks have been created for this project.", "projectpress"); ?>
+							</p>
+						<?php else: ?>
+							<div class="table-responsive">
+								<?php
+									$task_columns = [
+										[
+											"field" => "task_id",
+											"title" => __("Task ID", "projectpress"),
+											"visible" => false,
+											"searchable" => false,
+											"orderable" => false,
+										],
+										[
+											"field" => "title", 
+											"title" => __("Task", "projectpress"), 
+											"escape" => false, 
+											"defaultContent" => ""
+										],
+										[
+											"field" => "status", 
+											"title" => __("Status", "projectpress"), 
+											"escape" => false, 
+											"defaultContent" => ""
+										],
+										[
+											"field" => "priority", 
+											"title" => __("Priority", "projectpress"), 
+											"escape" => false, 
+											"defaultContent" => ""
+										],
+										[
+											"field" => "milestone", 
+											"title" => __("Milestone", "projectpress"), 
+											"defaultContent" => "—"
+										],
+										[
+											"field" => "assignee", 
+											"title" => __("Assignee", "projectpress"), 
+											"defaultContent" => __("Unassigned", "projectpress")
+										],
+										[
+											"field" => "start_date",
+											"title" => __("Start", "projectpress"),
+											"defaultContent" => "—",
+										],
+										[
+											"field" => "due_date", 
+											"title" => __("Due", "projectpress"), 
+											"defaultContent" => "—"
+										],
+									];
+									if ($can_edit) {
+										$task_columns[] = [
+											"field" => "actions",
+											"title" => __("Actions", "projectpress"),
+											"searchable" => false,
+											"orderable" => false,
+											"escape" => false,
+											"className" => "text-end",
+											"defaultContent" => "",
+										];
+									}
+									echo DataTablesHelper::table(
+										"projectpress-project-tasks-table",
+										$task_columns,
+										$datatable_rows,
+										[
+											"class" => "table align-middle mb-0",
+											"pageLength" => 25,
+											"responsive" => true,
+										]
+									);
+								?>
+							</div>
+						<?php endif; ?>
+					</div>
+					<div class="ppw-panel" data-ppw-panel="board" hidden>
+						<?php
+							$status_choices = ProjectClassificationRegistry::choices("pp_status", "task");
+							KanbanHelper::render(
+								$task_rows,
+								$status_choices,
+								[
+									"project_id" => $project->get_id(),
+									"classification_module" => "task",
+									"can_edit" => $can_edit,
+									"update_url" => admin_url("admin-ajax.php"),
+									"nonce" => wp_create_nonce("projectpress_kanban_move"),
+									"action" => "projectpress_kanban_move",
+									"id" => "pp-kanban-project-" . absint($project->get_id()),
+								],
+							);
+						?>
+					</div>
+					<div class="ppw-panel" data-ppw-panel="timeline" hidden>
+						<?php
+						$roadmap_items = [];
+						foreach ($tasks as $task) {
+							$start = $task->get_start_date() ? substr($task->get_start_date(), 0, 10) : "";
+							$end = $task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "";
+							$roadmap_items[] = [
+								"id" => "task:" . $task->get_id(),
+								"entity_type" => "task",
+								"entity_id" => $task->get_id(),
+								"parent_id" => $task->get_parent_task_id()
+									? "task:" . $task->get_parent_task_id()
+									: "",
+								"title" => $task->get_title(),
+								"start" => $start,
+								"end" => $end,
+								"status" => $task->get_status(),
+								"group" => $this->humanise($task->get_status()),
+								"assignee" => $task->get_assignee_id() ? (string) get_the_author_meta("display_name", $task->get_assignee_id()) : __("Unassigned", "projectpress"),
+								"progress" => "done" === $task->get_status() ? 100 : ("in_progress" === $task->get_status() ? 50 : 0),
+								"colour" => "#1461c2",
+								"scheduled" => "" !== $start && "" !== $end,
+								"editable" => $can_edit,
+								"type" => "task",
+							];
+						}
+						echo RoadmapHelper::render(
+							"projectpress-tasks-roadmap-" . absint($project->get_id()),
+							$roadmap_items,
 							[
-								"project_id" => $project->get_id(),
-								"classification_module" => "task",
-								"can_edit" => $can_edit,
-								"update_url" => admin_url("admin-ajax.php"),
-								"nonce" => wp_create_nonce("projectpress_kanban_move"),
-								"action" => "projectpress_kanban_move",
-								"id" => "pp-kanban-project-" . absint($project->get_id()),
+								"title" => __("Task Timeline", "projectpress"),
+								"editable" => $can_edit,
+								"zoom" => "month",
+								"group_by" => "none",
+								"save_action" => "projectpress_roadmap_save",
+								"nonce_action" => "projectpress_roadmap_save",
+								"save_callback" => static function (string $id, string $start, string $end) use ($project): bool|\WP_Error {
+									$parts = explode(":", $id, 2);
+									if (2 !== count($parts) || "task" !== $parts[0]) {
+										return new \WP_Error("projectpress_task_timeline_invalid", __("Invalid task.", "projectpress"));
+									}
+									$repository = new TaskRepository();
+									$task = $repository->find(absint($parts[1]));
+									if (!$task || $task->get_project_id() !== $project->get_id()) {
+										return new \WP_Error("projectpress_task_timeline_not_found", __("Task not found.", "projectpress"));
+									}
+									$permissions = new ProjectPermissions();
+									$service = new TaskService(
+										$repository,
+										\ProjectPress\Includes\Project\ProjectManager::get_instance()->repository(),
+										$permissions,
+									);
+									$result = $service->update($task, ["start_date" => $start, "due_date" => $end]);
+									return is_wp_error($result) ? $result : true;
+								},
 							],
 						);
-					?>
-				</div>
-
-				<div class="ppw-panel" data-ppw-panel="timeline" hidden>
-					<?php
-					$roadmap_items = [];
-					foreach ($tasks as $task) {
-						$start = $task->get_start_date() ? substr($task->get_start_date(), 0, 10) : "";
-						$end = $task->get_due_date() ? substr($task->get_due_date(), 0, 10) : "";
-						$roadmap_items[] = [
-							"id" => "task:" . $task->get_id(),
-							"entity_type" => "task",
-							"entity_id" => $task->get_id(),
-							"parent_id" => $task->get_parent_task_id()
-								? "task:" . $task->get_parent_task_id()
-								: "",
-							"title" => $task->get_title(),
-							"start" => $start,
-							"end" => $end,
-							"status" => $task->get_status(),
-							"group" => $this->humanise($task->get_status()),
-							"assignee" => $task->get_assignee_id() ? (string) get_the_author_meta("display_name", $task->get_assignee_id()) : __("Unassigned", "projectpress"),
-							"progress" => "done" === $task->get_status() ? 100 : ("in_progress" === $task->get_status() ? 50 : 0),
-							"colour" => "#1461c2",
-							"scheduled" => "" !== $start && "" !== $end,
-							"editable" => $can_edit,
-							"type" => "task",
-						];
-					}
-					echo RoadmapHelper::render(
-						"projectpress-tasks-roadmap-" . absint($project->get_id()),
-						$roadmap_items,
-						[
-							"title" => __("Task Timeline", "projectpress"),
-							"editable" => $can_edit,
-							"zoom" => "month",
-							"group_by" => "none",
-							"save_action" => "projectpress_roadmap_save",
-							"nonce_action" => "projectpress_roadmap_save",
-							"save_callback" => static function (string $id, string $start, string $end) use ($project): bool|\WP_Error {
-								$parts = explode(":", $id, 2);
-								if (2 !== count($parts) || "task" !== $parts[0]) {
-									return new \WP_Error("projectpress_task_timeline_invalid", __("Invalid task.", "projectpress"));
-								}
-								$repository = new TaskRepository();
-								$task = $repository->find(absint($parts[1]));
-								if (!$task || $task->get_project_id() !== $project->get_id()) {
-									return new \WP_Error("projectpress_task_timeline_not_found", __("Task not found.", "projectpress"));
-								}
-								$permissions = new ProjectPermissions();
-								$service = new TaskService(
-									$repository,
-									\ProjectPress\Includes\Project\ProjectManager::get_instance()->repository(),
-									$permissions,
-								);
-								$result = $service->update($task, ["start_date" => $start, "due_date" => $end]);
-								return is_wp_error($result) ? $result : true;
-							},
-						],
-					);
-					?>
+						?>
+					</div>
 				</div>
 			</div>
 		</section>
