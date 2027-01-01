@@ -21,6 +21,7 @@ add_action('admin_enqueue_scripts', static function () use ($pp_sbom_import_is_l
     ]) . ';', 'before');
     wp_enqueue_script('projectpress-admin-component-manifest', PROJECTPRESS_ASSETS_URL . '/js/admin.component-manifest.js', ['projectpress-admin-component-import'], PROJECTPRESS_VERSION, true);
     wp_enqueue_script('projectpress-admin-component-manifest-retry', PROJECTPRESS_ASSETS_URL . '/js/admin.component-manifest-retry.js', ['projectpress-admin-component-manifest'], PROJECTPRESS_VERSION, true);
+    wp_enqueue_script('projectpress-admin-component-manifest-results', PROJECTPRESS_ASSETS_URL . '/js/admin.component-manifest-results.js', ['projectpress-admin-component-manifest'], PROJECTPRESS_VERSION, true);
 });
 add_action('admin_footer', static function () use ($pp_sbom_import_is_library): void {
     if (!$pp_sbom_import_is_library()) { return; }
