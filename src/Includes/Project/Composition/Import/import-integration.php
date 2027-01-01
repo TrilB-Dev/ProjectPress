@@ -25,6 +25,9 @@ add_action('admin_footer', static function () use ($pp_sbom_import_is_library): 
     if (!current_user_can('manage_options') && !current_user_can('projectpress_projects_edit_others')) { return; }
     \ProjectPress\Admin\Manager\Projects\ComponentImportWizard::render();
     \ProjectPress\Admin\Manager\Projects\ComponentImportHistoryModal::render();
+    if (current_user_can('manage_options')) {
+        \ProjectPress\Admin\Manager\Projects\ComponentVendorModal::render();
+    }
     ?>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
