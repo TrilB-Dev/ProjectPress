@@ -5,6 +5,21 @@ use ProjectPress\Includes\Core\WP\Database;
 if (!defined('ABSPATH')) { exit; }
 final class SBOMTables {
     public static function register(): void {
+        // One canonical component per registry/package identity, independent of version.
+        // Existing component records are NOT automatically merged or deleted.
+        Database::register_plugin_table('component_registry_identities', static function (string $table, string $charset): string {
+            return "CREATE TABLE {$table} (
+                id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+                ecosystem varchar(32) NOT NULL,
+                package_name varchar(191) NOT NULL,
+                component_id bigint(20) unsigned NOT NULL,
+                created_at datetime NOT NULL,
+                updated_at datetime NOT NULL,
+                PRIMARY KEY (id),
+                UNIQUE KEY canonical_identity (ecosystem,package_name),
+                KEY component_id (component_id)
+            ) {$charset};";
+        });
         Database::register_plugin_table('component_vendors', static function (string $table, string $charset): string {
             return "CREATE TABLE {$table} (
                 id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
