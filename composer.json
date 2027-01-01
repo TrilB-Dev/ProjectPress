@@ -5,7 +5,8 @@
     "license": "GPL-2.0-or-later",
     "autoload": {
         "files": [
-            "src/Includes/Plugins/PluginsInterface.php"
+            "src/Includes/Plugins/PluginsInterface.php",
+            "src/Includes/Project/Composition/Import/import-integration.php"
         ],
         "psr-4": {
             "ProjectPress\\Admin\\": "src/Admin/",
@@ -14,20 +15,10 @@
             "ProjectPress\\Includes\\": "src/Includes/",
             "ProjectPress\\Public\\": "src/Public/"
         },
-        "classmap": [
-            "src/Plugin.php"
-        ],
-        "exclude-from-classmap": [
-            "src/Includes/Plugins/"
-        ]
+        "classmap": ["src/Plugin.php"],
+        "exclude-from-classmap": ["src/Includes/Plugins/"]
     },
-    "authors": [
-        {
-            "name": "Anthony Bluthner",
-            "email": "mrtrilb@trilb.dev",
-            "homepage": "https://trilb.dev"
-        }
-    ],
+    "authors": [{"name": "Anthony Bluthner", "email": "mrtrilb@trilb.dev", "homepage": "https://<scrubbed-url-domain>"}],
     "require": {
         "php": ">=8.3",
         "defuse/php-encryption": "^2.4",
@@ -55,11 +46,7 @@
         "test:unit": "php ./vendor/bin/phpunit --configuration phpunit.xml.dist --testsuite unit",
         "lint": "php ./vendor/bin/phpcs --standard=phpcs.xml.dist",
         "lint:docs": "php ./vendor/bin/phpcs --standard=WordPress-Docs --extensions=php src Test",
-        "check": [
-            "@test",
-            "@lint",
-            "@lint:docs"
-        ]
+        "check": ["@test", "@lint", "@lint:docs"]
     },
     "config": {
         "allow-plugins": {
