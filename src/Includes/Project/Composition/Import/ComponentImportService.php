@@ -28,22 +28,27 @@ final class ComponentImportService {
         if (!$valid || strlen($name) > 191 || strlen($version) > 100) {
             return new WP_Error('projectpress_import_identity', 'Invalid registry package identity.');
         }
-        // All identity matching, component creation and version creation take place under
-        // one package-scoped advisory lock. The lock is released even on exceptions.
-        return ComponentImportLock::run($ecosystem, $name, function () use ($metadata, $ecosystem, $name, $version): array|WP_Error {
-            return $this->import_locked($metadata, $ecosystem, $name, $version);
-        });
-    }
-    private function import_locked(array $metadata, string $ecosystem, string $name, string $version): array|WP_Error {
         $context = ['ecosystem' => $ecosystem, 'package_name' => $name, 'version' => $version];
+        // Extension filters execute before the transaction; notifications execute after commit.
         $metadata = SPDXImportBridge::extend_metadata($metadata, $context);
         $metadata['package_manager'] = $ecosystem;
         $metadata['package_name'] = $name;
         $metadata['version'] = $version;
+        $result = ComponentImportLock::run($ecosystem, $name, function () use ($metadata, $ecosystem, $name, $version): array|WP_Error {
+            return ComponentImportTransaction::run(function () use ($metadata, $ecosystem, $name, $version): array|WP_Error {
+                return $this->import_locked($metadata, $ecosystem, $name, $version);
+            });
+        });
+        if (is_array($result) && in_array($result['status'] ?? '', ['created_version', 'created_component_and_version'], true)) {
+            // Import has committed; SPDX failure cannot roll back catalogue records.
+            SPDXImportBridge::imported((int) $result['component_id'], (int) $result['version_id'], $context);
+        }
+        return $result;
+    }
+    private function import_locked(array $metadata, string $ecosystem, string $name, string $version): array|WP_Error {
         $identities = new CanonicalIdentityRepository();
         $registered = $identities->find($ecosystem, $name);
         $matches = [];
-        // Legacy records must still be checked until a conflict-free backfill is completed.
         foreach ($this->components->all() as $candidate) {
             foreach ($this->versions->all_for_component($candidate->get_id()) as $existing) {
                 $row = $existing->to_array();
@@ -102,7 +107,6 @@ final class ComponentImportService {
             'metadata' => ['source_method' => (string) ($metadata['source_method'] ?? 'public_api')],
         ]);
         if (is_wp_error($newVersion)) { return $newVersion; }
-        SPDXImportBridge::imported($component->get_id(), $newVersion->get_id(), $context);
         return [
             'status' => $createdComponent ? 'created_component_and_version' : 'created_version',
             'component_id' => $component->get_id(),
