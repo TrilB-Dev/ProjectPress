@@ -126,6 +126,9 @@ final class Taxonomies {
             "pp_environment_type" => ["Environment Types", "delivery", ["environment"], false, []],
             "pp_invoice_type" => ["Invoice Types", "financial", ["invoice"], false, []],
             "pp_expense_type" => ["Expense Types", "financial", ["expense"], false, []],
+            "pp_expense_category" => ["Expense Categories", "financial", ["expense"], false, []],
+            "pp_budget_type" => ["Budget Types", "financial", ["project", "milestone", "task", "expense"], false, []],
+            "pp_revenue_category" => ["Revenue Categories", "financial", ["quote", "invoice", "payment"], false, []],
             "pp_component_type" => ["Component Types", "composition", ["component"], false, []],
             "pp_package_type" => ["Package Types", "composition", ["package"], false, []],
             "pp_asset_type" => ["Asset Types", "composition", ["asset"], false, []],
@@ -142,6 +145,10 @@ final class Taxonomies {
 
         $definitions["pp_status"]["show_in_labels"] = true;
         $definitions["pp_priority"]["show_in_labels"] = true;
+        $definitions["pp_expense_type"]["show_in_labels"] = true;
+        $definitions["pp_expense_category"]["show_in_labels"] = true;
+        $definitions["pp_budget_type"]["show_in_labels"] = true;
+        $definitions["pp_revenue_category"]["show_in_labels"] = true;
 
         return $definitions;
     }
