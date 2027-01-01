@@ -6,7 +6,7 @@
  * @subpackage Admin/Manager/Projects
  * @since 1.0.0
  */
-
+//prettier-ignore
 namespace ProjectPress\Admin\Manager\Projects;
 
 use DateTimeInterface;
@@ -413,6 +413,11 @@ final class ProjectManager extends Manager {
 		 * @since 1.0.0
 		 */
 		$this->tasks = new Tasks($this->projects, $permissions);
+		/**
+		 * Initialize the task wizard
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->task_wizard = new TaskWizard($this->projects, $permissions);
 		/**
 		 * Initialize the milestones manager
@@ -492,7 +497,17 @@ final class ProjectManager extends Manager {
 		 * @since 1.0.0
 		 */
 		$this->reporting = new Reporting($this->projects, $permissions);
+		/**
+		 * Initialize the costs and budgets manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->costs = new CostsBudgets(null, $permissions);
+		/**
+		 * Initialize the component library manager
+		 * 
+		 * @since 1.0.0
+		 */
 		$this->component_library = new ComponentLibrary();
 		/**
 		 * Initialize the composition manager
@@ -500,7 +515,12 @@ final class ProjectManager extends Manager {
 		 * @since 1.0.0
 		 */
 		$this->composition = new Composition($this->projects, $permissions);
-		$this->sbom = new SBOM($this->projects, $permissions);
+		/**
+		 * Initialize the SBOM manager
+		 * 
+		 * @since 1.0.0
+		 */
+		$this->sbom = new SBOM($this->projects->repository(), $permissions);
 		/**
 		 * Register the datatables
 		 * 

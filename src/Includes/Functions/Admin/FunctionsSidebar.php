@@ -156,12 +156,6 @@ final class FunctionsSidebar {
                         "capability" => "projectpress_projects_edit_others",
                     ],
                     [
-                        "label" => __("Component Library", "projectpress"),
-                        "icon" => "fa-solid fa-cubes",
-                        "link" => "projectpress&group=project-manager&tab=components",
-                        "capability" => "projectpress_projects_edit_others",
-                    ],
-                    [
                         "label" => __("Teams", "projectpress"),
                         "icon" => "fa-solid fa-users",
                         "link" => "projectpress&group=project-manager&tab=teams",

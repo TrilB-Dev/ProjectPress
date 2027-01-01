@@ -21,21 +21,64 @@ use ProjectPress\Includes\Project\Composition\SBOMService;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\Core\ProjectRepository;
-use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
 
 if (!defined("ABSPATH")) {
 	exit();
 }
 
 final class SBOM {
+	/**
+	 * Component library repository.
+	 * 
+	 * @var ComponentLibraryRepository
+	 * @since 1.0.0
+	 */
 	private ComponentLibraryRepository $components;
+	/**
+	 * Component version repository.
+	 * 
+	 * @var ComponentVersionRepository
+	 * @since 1.0.0
+	 */
 	private ComponentVersionRepository $versions;
+	/**
+	 * Project component repository.
+	 * 
+	 * @var ProjectComponentRepository
+	 * @since 1.0.0
+	 */
 	private ProjectComponentRepository $assignments;
+	/**
+	 * Component service.
+	 * 
+	 * @var ComponentService
+	 * @since 1.0.0
+	 */
 	private ComponentService $service;
+	/**
+	 * Project permissions.
+	 * 
+	 * @var ProjectPermissions
+	 * @since 1.0.0
+	 */
 	private ProjectPermissions $permissions;
-
-	public function __construct(?DomainProjectManager $projects = null, ?ProjectPermissions $permissions = null) {
-		$projects = $projects ?? DomainProjectManager::get_instance();
+	/**
+	 * Project repository.
+	 *
+	 * @var ProjectRepository
+	 * @since 1.0.0
+	 */
+	private ProjectRepository $projects;
+	/**
+	 * Constructor.
+	 *
+	 * @param ProjectRepository|null $projects Project repository.
+	 * @param ProjectPermissions|null $permissions Project permissions instance.
+	 * @return void
+	 * @since 1.0.0
+	 */
+	public function __construct(?ProjectRepository $projects = null, ?ProjectPermissions $permissions = null) {
+		$this->projects = $projects ?? new ProjectRepository();
 		$this->components = new ComponentLibraryRepository();
 		$this->versions = new ComponentVersionRepository();
 		$this->assignments = new ProjectComponentRepository();
@@ -45,14 +88,20 @@ final class SBOM {
 			$this->versions,
 			$this->assignments,
 			new ComponentDependencyRepository(),
-			$projects->repository(),
+			$this->projects,
 			$this->permissions,
 		);
 	}
-
+	/**
+	 * Render the SBOM for a project.
+	 *
+	 * @param Project $project Project instance.
+	 * @return void
+	 * @since 1.0.0
+	 */
 	public function render(Project $project): void {
 		$snapshot = (new SBOMService(
-			\ProjectPress\Includes\Project\ProjectManager::get_instance()->repository(),
+			$this->projects,
 			$this->permissions,
 		))->snapshot($project->get_id()) ?? [];
 		$assignments = $this->assignments->for_project($project->get_id());
@@ -111,8 +160,14 @@ final class SBOM {
 						<?php echo DataTablesHelper::table(
 							"projectpress-project-sbom-table",
 							[
-								["field" => "component", "title" => __("Component", "projectpress"), "defaultContent" => ""],
-								["field" => "version", "title" => __("Assigned Version", "projectpress"), "defaultContent" => ""],
+								[
+									"field" => "component", 
+									"title" => __("Component", "projectpress"), 
+									"defaultContent" => ""
+								],
+								[
+									"field" => "version", 
+									"title" => __("Assigned Version", "projectpress"), "defaultContent" => ""],
 								["field" => "licence", "title" => __("Licence", "projectpress"), "defaultContent" => ""],
 								["field" => "type", "title" => __("Type", "projectpress"), "defaultContent" => ""],
 								["field" => "usage", "title" => __("Usage", "projectpress"), "defaultContent" => ""],
@@ -145,7 +200,13 @@ final class SBOM {
 			$this->render_change_modal($assignment);
 		}
 	}
-
+	/**
+	 * Render the assignment modal for a project.
+	 *
+	 * @param Project $project Project instance.
+	 * @return void
+	 * @since 1.0.0
+	 */
 	private function render_assignment_modal(Project $project): void {
 		$components = $this->components->all();
 		$choices = ["" => __("Select a component", "projectpress")];
@@ -185,7 +246,12 @@ final class SBOM {
 		<script type="application/json" id="projectpress-component-version-data"><?php echo wp_kses_post(wp_json_encode($this->version_options())); ?></script>
 		<?php
 	}
-
+	/**
+	 * Get version options for components.
+	 *
+	 * @return array Version options.
+	 * @since 1.0.0
+	 */
 	private function version_options(): array {
 		$options = [];
 		foreach ($this->components->all() as $component) {
@@ -199,7 +265,13 @@ final class SBOM {
 		}
 		return $options;
 	}
-
+	/**
+	 * Render the change modal for a component assignment.
+	 *
+	 * @param ComponentAssignment $assignment Component assignment instance.
+	 * @return void
+	 * @since 1.0.0
+	 */
 	private function render_change_modal($assignment): void {
 		$component_version = $this->versions->find($assignment->get_component_version_id());
 		$component_id = $component_version ? $component_version->get_component_id() : 0;
@@ -230,7 +302,12 @@ final class SBOM {
 		</div>
 		<?php
 	}
-
+	/**
+	 * Handle saving a component assignment.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
 	public function handle_assignment_save(): void {
 		check_admin_referer("projectpress_component_assign");
 		$project_id = absint(wp_unslash($_POST["project_id"] ?? 0));
@@ -244,6 +321,12 @@ final class SBOM {
 		$this->redirect_sbom($project_id, $result);
 	}
 
+	/**
+	 * Handle changing a component assignment.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
 	public function handle_assignment_change(): void {
 		check_admin_referer("projectpress_component_assignment_change");
 		$project_id = absint(wp_unslash($_POST["project_id"] ?? 0));
@@ -265,6 +348,12 @@ final class SBOM {
 		exit();
 	}
 
+	/**
+	 * Handle removing a component assignment.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
 	public function handle_assignment_remove(): void {
 		check_admin_referer("projectpress_component_assignment_remove");
 		$project_id = absint(wp_unslash($_POST["project_id"] ?? 0));
