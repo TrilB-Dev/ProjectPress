@@ -103,6 +103,9 @@
 
     --bs-card-cap-bg: var(--projectpress-header);
 
+    --bs-card-bg: var(--projectpress-card);
+    --bs-card-bg-rgb: 255, 255, 255;
+
     &[data-bs-theme="dark"],
     [data-bs-theme="dark"] & {
         --bs-primary: var(--projectpress-purple-light);
