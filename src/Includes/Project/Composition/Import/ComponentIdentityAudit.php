@@ -2,23 +2,18 @@
 /** Read-only preflight for enforcing global registry identity uniqueness. */
 namespace ProjectPress\Includes\Project\Composition\Import;
 
+use ProjectPress\Includes\Functions\Helpers\DBHelper;
+
 if (!defined('ABSPATH')) { exit; }
 
 final class ComponentIdentityAudit {
-    /**
-     * Return collisions which must be resolved before a global unique constraint is applied.
-     * Never modifies existing component records.
-     */
+    /** Return cross-component registry identity collisions without modifying data. */
     public static function inspect(): array {
         global $wpdb;
-        $table = $wpdb->prefix . 'projectpress_component_versions';
-        // Use the registered DB helper's table naming where available instead of assuming a prefix.
-        if (class_exists(\ProjectPress\Includes\Functions\Helpers\DBHelper::class)
-            && method_exists(\ProjectPress\Includes\Functions\Helpers\DBHelper::class, 'get_table_name')) {
-            $table = \ProjectPress\Includes\Functions\Helpers\DBHelper::get_table_name('component_versions');
+        $table = DBHelper::table_name('component_versions');
+        if (!preg_match('/^[A-Za-z0-9_]+$/', $table)) {
+            return ['error' => 'Invalid component versions table name.'];
         }
-        $table = str_replace('`', '', (string) $table);
-        if (!preg_match('/^[A-Za-z0-9_]+$/', $table)) { return ['error' => 'Invalid component versions table name.']; }
         $duplicates = $wpdb->get_results(
             "SELECT package_manager, package_name, COUNT(DISTINCT component_id) AS component_count, GROUP_CONCAT(DISTINCT component_id ORDER BY component_id) AS component_ids
              FROM `{$table}`
