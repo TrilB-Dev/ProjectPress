@@ -1,0 +1,29 @@
+.projectpress-admin .pp-work-list {
+	.pp-work-filters {
+		input {
+			flex: 2 1 240px;
+			min-width: 0;
+		}
+
+		select {
+			flex: 1 1 160px;
+			min-width: 150px;
+		}
+	}
+
+	.pp-work-table {
+		border: 1px solid #dce4ef;
+		border-radius: .75rem;
+		overflow: hidden;
+		box-shadow: 0 4px 18px rgba(18, 48, 88, .05);
+	}
+
+	.pp-work-description {
+		color: #64748b;
+		max-width: 360px;
+	}
+
+	[data-work-row][hidden] {
+		display: none !important;
+	}
+}

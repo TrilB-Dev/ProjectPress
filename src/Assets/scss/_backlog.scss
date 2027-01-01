@@ -1,0 +1,86 @@
+.projectpress-admin .pp-backlog {
+	--pp-backlog-border: #dbe4ef;
+
+	.pp-backlog-toolbar {
+		input {
+			flex: 2 1 240px;
+			min-width: 0;
+		}
+
+		select {
+			flex: 1 1 155px;
+			min-width: 145px;
+		}
+	}
+
+	.pp-backlog-board {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(235px, 1fr));
+		gap: 1rem;
+		overflow-x: auto;
+	}
+
+	.pp-backlog-board[hidden],
+	[data-backlog-item][hidden] {
+		display: none !important;
+	}
+
+	.pp-backlog-lane {
+		background: #f2f6fb;
+		border: 1px solid var(--pp-backlog-border);
+		border-radius: .75rem;
+		min-height: 300px;
+		min-width: 0;
+
+		header {
+			display: flex;
+			justify-content: space-between;
+			gap: .75rem;
+			padding: 1rem;
+			border-bottom: 1px solid var(--pp-backlog-border);
+
+			h3 {
+				font-size: .95rem;
+				font-weight: 700;
+				margin: 0;
+			}
+		}
+	}
+
+	.pp-backlog-lane-items {
+		display: flex;
+		flex-direction: column;
+		gap: .75rem;
+		padding: .75rem;
+	}
+
+	.pp-backlog-card {
+		display: flex;
+		flex-direction: column;
+		gap: .4rem;
+		background: #fff;
+		border: 1px solid var(--pp-backlog-border);
+		border-left: 3px solid #1461c2;
+		border-radius: .55rem;
+		padding: .85rem;
+
+		strong {
+			color: #1e3859;
+		}
+	}
+
+	@media (max-width: 1200px) {
+		.pp-backlog-board {
+			grid-template-columns: repeat(4, minmax(245px, 1fr));
+		}
+	}
+
+	@media (max-width: 575.98px) {
+		.pp-backlog-toolbar {
+			input,
+			select {
+				flex: 1 1 100%;
+			}
+		}
+	}
+}

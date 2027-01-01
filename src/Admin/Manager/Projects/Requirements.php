@@ -12,6 +12,8 @@ namespace ProjectPress\Admin\Manager\Projects;
 use ProjectPress\Includes\Functions\Helpers\RequestHelper;
 use ProjectPress\Includes\Functions\Helpers\FormFieldHelper;
 use ProjectPress\Includes\Functions\Helpers\ClassificationBadgeHelper;
+use ProjectPress\Includes\Functions\Helpers\DataTablesHelper;
+use ProjectPress\Includes\Project\Core\ProjectClassificationRegistry;
 use ProjectPress\Includes\Project\Core\Project;
 use ProjectPress\Includes\Project\Core\ProjectPermissions;
 use ProjectPress\Includes\Project\ProjectManager as DomainProjectManager;
@@ -60,52 +62,60 @@ final class Requirements {
 	 */
 	public function render(Project $project): void {
 		$items = $this->repository->for_project($project->get_id());
-		$can_edit = $this->permissions->can_edit($project);
+		$rows = [];
+		foreach ($items as $item) {
+			$rows[] = [
+				"id" => "#" . $item->get_id(),
+				"title" => $item->get_title(),
+				"description" => wp_trim_words((string) $item->get("description", ""), 22),
+				"priority" => ClassificationBadgeHelper::render("pp_priority", $item->get_priority()),
+				"status" => ClassificationBadgeHelper::render("pp_status", $item->get_status()),
+				"priority_slug" => $item->get_priority(),
+				"status_slug" => $item->get_status(),
+			];
+		}
 		?>
-		<div class="row g-4">
-			<div class="col-12">
-				<div class="card card-body">
-					<h2 class="h4">
-						<?php esc_html_e("Requirements", "projectpress"); ?>
-					</h2>
-
-					<?php if (empty($items)): ?>
-						<p class="text-secondary">
-							<?php esc_html_e("No requirements have been created for this project.", "projectpress"); ?>
-						</p>
-					<?php endif; ?>
-
-					<?php foreach ($items as $item): ?>
-						<div class="border rounded p-3 mb-3">
-							<strong>
-								<?php echo esc_html($item->get_title()); ?>
-							</strong>
-
-							<div>
-								<?php echo ClassificationBadgeHelper::render("pp_status", $item->get_status()); ?>
-								<?php echo ClassificationBadgeHelper::render("pp_priority", $item->get_priority()); ?>
-							</div>
-
-							<?php if ($can_edit): ?>
-								<form
-									class="mt-2"
-									method="post"
-									action="<?php echo esc_url(admin_url("admin-post.php")); ?>"
-								>
-									<?php echo FormFieldHelper::input( 'action', 'projectpress_workspace_requirement_delete', array( 'type' => 'hidden' ) ); ?>
-									<?php echo FormFieldHelper::input( 'project_id', (string) $project->get_id(), array( 'type' => 'hidden' ) ); ?>
-									<?php echo FormFieldHelper::input( 'requirement_id', (string) $item->get_id(), array( 'type' => 'hidden' ) ); ?>
-									<?php wp_nonce_field("projectpress_workspace_requirement_delete"); ?>
-
-									<?php echo FormFieldHelper::button( __( "Delete", "projectpress" ), array( 'type' => 'submit', 'class' => 'btn-sm btn-outline-danger' ) ); ?>
-								</form>
-							<?php endif; ?>
-						</div>
-					<?php endforeach; ?>
+		<section class="pp-work-list" data-pp-work-list>
+			<header class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+				<div>
+					<h2 class="h4 mb-1"><i class="fa-solid fa-clipboard-list me-2 text-primary" aria-hidden="true"></i><?php esc_html_e("Requirements", "projectpress"); ?></h2>
+					<p class="text-secondary mb-0"><?php esc_html_e("Browse and filter project requirements.", "projectpress"); ?></p>
 				</div>
+				<span class="badge text-bg-light fs-6"><?php echo esc_html((string) count($rows)); ?></span>
+			</header>
+			<div class="pp-work-filters d-flex flex-wrap gap-2 mb-3">
+				<input type="search" class="form-control" data-work-search placeholder="<?php esc_attr_e("Search requirements...", "projectpress"); ?>">
+				<select class="form-select" data-work-status>
+					<option value=""><?php esc_html_e("All statuses", "projectpress"); ?></option>
+					<?php foreach (ProjectClassificationRegistry::choices("pp_status", "requirement") as $slug => $label): ?>
+						<option value="<?php echo esc_attr($slug); ?>"><?php echo esc_html($label); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<select class="form-select" data-work-priority>
+					<option value=""><?php esc_html_e("All priorities", "projectpress"); ?></option>
+					<?php foreach (ProjectClassificationRegistry::choices("pp_priority", "requirement") as $slug => $label): ?>
+						<option value="<?php echo esc_attr($slug); ?>"><?php echo esc_html($label); ?></option>
+					<?php endforeach; ?>
+				</select>
 			</div>
-
-		</div>
+			<div class="card pp-work-table">
+				<?php echo DataTablesHelper::table(
+					"projectpress-project-requirements-table",
+					[
+						["field" => "id", "title" => __("ID", "projectpress"), "defaultContent" => ""],
+						["field" => "title", "title" => __("Requirement", "projectpress"), "defaultContent" => ""],
+						["field" => "description", "title" => __("Description", "projectpress"), "defaultContent" => ""],
+						["field" => "priority", "title" => __("Priority", "projectpress"), "escape" => false, "defaultContent" => ""],
+						["field" => "status", "title" => __("Status", "projectpress"), "escape" => false, "defaultContent" => ""],
+						["field" => "priority_slug", "title" => __("Priority Slug", "projectpress"), "visible" => false, "searchable" => false],
+						["field" => "status_slug", "title" => __("Status Slug", "projectpress"), "visible" => false, "searchable" => false],
+					],
+					$rows,
+					["class" => "table table-hover align-middle mb-0", "pageLength" => 25, "responsive" => true],
+				); ?>
+			</div>
+			<p class="small text-secondary mt-3" data-work-count aria-live="polite"></p>
+		</section>
 		<?php
 	}
 	/**

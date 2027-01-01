@@ -587,6 +587,8 @@ final class ProjectManager extends Manager {
 		$wizard_assets = $this->assets("wizard");
 		$overview_assets = $this->assets("overviews");
 		$cost_assets = $this->assets("costs-budgets");
+		$backlog_assets = $this->assets("backlog");
+		$work_list_assets = $this->assets("work-list");
         $assets->register_group("project-manager", $projects_assets);
 		RoadmapHelper::register_assets($assets, "group", "project-manager");
         $assets->register_tab("projects", $projects_assets);
@@ -602,6 +604,10 @@ final class ProjectManager extends Manager {
 		$assets->register_project("members", $team_assets);
 		$assets->register_project("overview", $overview_assets);
 		$assets->register_project("cost", $cost_assets);
+		$assets->register_project("backlog", $backlog_assets);
+		$assets->register_project("requirements", $work_list_assets);
+		$assets->register_project("features", $work_list_assets);
+		$assets->register_project("user-stories", $work_list_assets);
 		//WizardHelper::register_assets($assets, "tab", "wizard");
 		WizardHelper::register_assets($assets, "group", "project-manager");
 		KanbanHelper::register_assets($assets, "p", "tasks");
@@ -614,6 +620,10 @@ final class ProjectManager extends Manager {
 		ChartJSHelper::register_assets($assets, 'p', 'overview');
 		ChartJSHelper::register_assets($assets, 'p', 'planning');
 		ChartJSHelper::register_assets($assets, 'p', 'cost');
+		DataTablesHelper::register_assets($assets, 'p', 'backlog');
+		DataTablesHelper::register_assets($assets, 'p', 'requirements');
+		DataTablesHelper::register_assets($assets, 'p', 'features');
+		DataTablesHelper::register_assets($assets, 'p', 'user-stories');
 
     }
 	/**

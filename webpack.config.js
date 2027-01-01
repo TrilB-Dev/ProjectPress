@@ -54,6 +54,8 @@ const entries = {
   'admin.project.teams': './src/Assets/js/admin.project.teams.js',
   'admin.project.wizard': './src/Assets/js/admin.project.wizard.js',
   'admin.costs-budgets': './src/Assets/js/admin.costs-budgets.js',
+  'admin.backlog': './src/Assets/js/admin.backlog.js',
+  'admin.work-list': './src/Assets/js/admin.work-list.js',
   'admin.wizard': './src/Assets/js/admin.wizard.js',
   'admin.ajax': './src/Assets/js/admin.ajax.js',
   'admin.chart': './src/Assets/js/admin.chart.js',
