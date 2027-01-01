@@ -2,6 +2,7 @@
 /** SBOM import integration loaded by Composer's files autoloader. */
 if (!defined('ABSPATH')) { return; }
 \ProjectPress\Includes\Project\Composition\Import\SBOMTables::register();
+\ProjectPress\Includes\Project\Composition\Import\SPDXPluginIntegration::register();
 add_action('admin_init', static function (): void {
     \ProjectPress\Includes\Project\Composition\Import\ImportBootstrap::register();
 });
