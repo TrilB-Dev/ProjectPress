@@ -1,5 +1,5 @@
 <?php
-/** Registers SBOM import and entitlement AJAX controllers. */
+/** Registers SBOM import, export and entitlement AJAX controllers. */
 namespace ProjectPress\Includes\Project\Composition\Import;
 use ProjectPress\Includes\Project\Composition\ComponentLibraryRepository;
 use ProjectPress\Includes\Project\Composition\ComponentVersionRepository;
@@ -17,6 +17,7 @@ final class ImportBootstrap {
         CanonicalIdentityAjaxController::register();
         (new EntitlementAjaxController())->register();
         (new SubscriptionRenewalAjaxController())->register();
+        (new ProjectSPDXExportAjaxController())->register();
         $jobs = new ImportJobStore();
         $components = new ComponentLibraryRepository();
         $versions = new ComponentVersionRepository();
