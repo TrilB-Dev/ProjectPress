@@ -69,6 +69,13 @@
     resume.disabled = !['approved', 'processing'].includes(state.job.status);
     return state;
   };
+  // External navigation from Import History must update the wizard's internal job UUID,
+  // not merely the retry panel's input. This is a separate event to avoid recursion.
+  root.addEventListener('projectpress:sbom-open-job', event => {
+    const job = event.detail?.job_uuid;
+    if (!job || busy) return;
+    selectJob(job).catch(error => { progress.textContent = error.message; });
+  });
   upload.addEventListener('click', async () => {
     if (busy || !file.files.length) { analyse.textContent = 'Choose a manifest file first.'; return; }
     busy = true; upload.disabled = true; approve.disabled = true; resume.disabled = true;
