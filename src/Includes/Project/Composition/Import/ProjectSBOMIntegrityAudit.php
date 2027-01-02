@@ -1,5 +1,5 @@
 <?php
-/** Read-only integrity checks for project component assignments. */
+/** Read-only integrity and current entitlement checks for project component assignments. */
 namespace ProjectPress\Includes\Project\Composition\Import;
 
 use ProjectPress\Includes\Project\Composition\ProjectComponentRepository;
@@ -17,6 +17,7 @@ final class ProjectSBOMIntegrityAudit {
         $assignments = (new ProjectComponentRepository())->for_project($projectId);
         $versions = new ComponentVersionRepository();
         $components = new ComponentLibraryRepository();
+        $guard = new ComponentAssignmentGuard($components, $versions);
         $issues = [];
         $seen = [];
         $valid = 0;
@@ -38,6 +39,14 @@ final class ProjectSBOMIntegrityAudit {
                 $issues[] = ['assignment_id' => $assignmentId, 'version_id' => $versionId, 'code' => 'duplicate_version_scope'];
             }
             $seen[$key] = true;
+            $rights = $guard->check($projectId, $versionId);
+            if (is_wp_error($rights)) {
+                $issues[] = ['assignment_id' => $assignmentId, 'version_id' => $versionId,
+                    'code' => 'entitlement_invalid', 'reason' => $rights->get_error_message()];
+            } elseif ((string) ($rights['scope'] ?? '') !== (string) ($assignment->to_array()['scope'] ?? '')) {
+                $issues[] = ['assignment_id' => $assignmentId, 'version_id' => $versionId,
+                    'code' => 'entitlement_scope_changed'];
+            }
             $valid++;
         }
         return ['project_id' => $projectId, 'assignment_count' => count($assignments), 'valid_count' => $valid,
