@@ -37,16 +37,25 @@ final class ProjectSPDXExportAdapter {
             $describes[] = $spdxId;
             $relationships[] = ['spdxElementId' => 'SPDXRef-DOCUMENT', 'relationshipType' => 'DESCRIBES', 'relatedSpdxElement' => $spdxId];
         }
+        // Namespace must be a unique, valid URI; never ship a placeholder hostname.
+        $namespace = trailingslashit(home_url('/')) . 'spdx/project/' . $projectId . '/' . wp_generate_uuid4();
         $document = new Document([
             'spdxVersion' => 'SPDX-2.3', 'dataLicense' => 'CC0-1.0', 'SPDXID' => 'SPDXRef-DOCUMENT',
             'name' => 'ProjectPress Project ' . $projectId,
-            'documentNamespace' => 'https://<scrubbed-url-domain>/spdx/project/' . $projectId . '/' . wp_generate_uuid4(),
+            'documentNamespace' => esc_url_raw($namespace),
             'creationInfo' => ['creators' => ['Tool: ProjectPress'], 'created' => gmdate('Y-m-d\TH:i:s\Z')],
             'documentDescribes' => $describes,
             'packages' => array_values($packages), 'relationships' => $relationships,
         ]);
         try {
-            return (new ExportService())->serialize_from_document($document);
+            $result = (new ExportService())->serialize_from_document($document);
+            if (empty($result['validation']['valid'])) {
+                return new WP_Error('spdx_validation_failed', 'The generated SPDX document failed structural validation.', $result['validation'] ?? []);
+            }
+            if (empty($result['json']) || !is_string($result['json'])) {
+                return new WP_Error('spdx_empty_export', 'The SPDX serializer returned an empty document.');
+            }
+            return $result;
         } catch (\Throwable $error) {
             return new WP_Error('spdx_export_failed', 'SPDX export failed: ' . $error->getMessage());
         }
