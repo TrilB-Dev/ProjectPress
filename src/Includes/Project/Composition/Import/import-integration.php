@@ -23,6 +23,7 @@ add_action('admin_enqueue_scripts', static function () use ($pp_sbom_import_is_l
     wp_enqueue_script('projectpress-admin-component-manifest-retry', PROJECTPRESS_ASSETS_URL . '/js/admin.component-manifest-retry.js', ['projectpress-admin-component-manifest'], PROJECTPRESS_VERSION, true);
     wp_enqueue_script('projectpress-admin-component-manifest-results', PROJECTPRESS_ASSETS_URL . '/js/admin.component-manifest-results.js', ['projectpress-admin-component-manifest'], PROJECTPRESS_VERSION, true);
     wp_enqueue_script('projectpress-admin-import-history-filters', PROJECTPRESS_ASSETS_URL . '/js/admin.component-import-history-filters.js', ['projectpress-admin-component-import'], PROJECTPRESS_VERSION, true);
+    wp_enqueue_script('projectpress-admin-import-history-retry', PROJECTPRESS_ASSETS_URL . '/js/admin.component-import-history-retry.js', ['projectpress-admin-component-manifest-retry'], PROJECTPRESS_VERSION, true);
     if (current_user_can('manage_options')) {
         wp_enqueue_script('projectpress-admin-component-entitlements', PROJECTPRESS_ASSETS_URL . '/js/admin.component-entitlements.js', ['projectpress-admin-component-import', 'projectpress-bootstrap'], PROJECTPRESS_VERSION, true);
         wp_enqueue_script('projectpress-admin-commercial-views', PROJECTPRESS_ASSETS_URL . '/js/admin.component-commercial-views.js', ['projectpress-admin-component-entitlements'], PROJECTPRESS_VERSION, true);
