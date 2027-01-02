@@ -3,6 +3,7 @@
 namespace ProjectPress\Includes\Project\Composition\Import;
 use ProjectPress\Includes\Plugins\SPDX\Includes\Domain\Document;
 use ProjectPress\Includes\Plugins\SPDX\Includes\Export\ExportService;
+use ProjectPress\Includes\Project\Composition\ComponentDependencyRepository;
 use WP_Error;
 if (!defined('ABSPATH')) { exit; }
 final class ProjectSPDXExportAdapter {
@@ -12,7 +13,7 @@ final class ProjectSPDXExportAdapter {
         if (!class_exists(Document::class) || !class_exists(ExportService::class)) {
             return new WP_Error('spdx_unavailable', 'The SPDX export plugin is not available.');
         }
-        $packages = []; $relationships = []; $describes = [];
+        $packages = []; $relationships = []; $describes = []; $versionIds = [];
         foreach (($snapshot['components'] ?? []) as $item) {
             if (!is_array($item)) { continue; }
             $component = $item['component'] ?? [];
@@ -34,10 +35,25 @@ final class ProjectSPDXExportAdapter {
                 'licenseDeclared' => $licence !== '' ? $licence : 'NOASSERTION',
                 'copyrightText' => !empty($version['copyright_text']) ? sanitize_textarea_field($version['copyright_text']) : 'NOASSERTION',
             ];
+            $versionIds[$versionId] = $spdxId;
             $describes[] = $spdxId;
             $relationships[] = ['spdxElementId' => 'SPDXRef-DOCUMENT', 'relationshipType' => 'DESCRIBES', 'relatedSpdxElement' => $spdxId];
         }
-        // Namespace must be a unique, valid URI; never ship a placeholder hostname.
+        // Only emit relationships where both component versions belong to this project snapshot.
+        // External or unresolved dependencies are not silently invented as SPDX packages.
+        $dependencies = new ComponentDependencyRepository();
+        $edges = [];
+        foreach ($versionIds as $sourceVersionId => $sourceSpdxId) {
+            foreach ($dependencies->for_source((int) $sourceVersionId) as $dependency) {
+                $targetVersionId = $dependency->get_target_version_id();
+                if (!$targetVersionId || !isset($versionIds[$targetVersionId])) { continue; }
+                $targetSpdxId = $versionIds[$targetVersionId];
+                $key = $sourceSpdxId . '>' . $targetSpdxId;
+                if (isset($edges[$key])) { continue; }
+                $edges[$key] = true;
+                $relationships[] = ['spdxElementId' => $sourceSpdxId, 'relationshipType' => 'DEPENDS_ON', 'relatedSpdxElement' => $targetSpdxId];
+            }
+        }
         $namespace = trailingslashit(home_url('/')) . 'spdx/project/' . $projectId . '/' . wp_generate_uuid4();
         $document = new Document([
             'spdxVersion' => 'SPDX-2.3', 'dataLicense' => 'CC0-1.0', 'SPDXID' => 'SPDXRef-DOCUMENT',
