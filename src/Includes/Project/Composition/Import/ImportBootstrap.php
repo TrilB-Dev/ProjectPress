@@ -16,6 +16,7 @@ final class ImportBootstrap {
         self::$registered = true;
         CanonicalIdentityAjaxController::register();
         (new EntitlementAjaxController())->register();
+        (new SubscriptionRenewalAjaxController())->register();
         $jobs = new ImportJobStore();
         $components = new ComponentLibraryRepository();
         $versions = new ComponentVersionRepository();
