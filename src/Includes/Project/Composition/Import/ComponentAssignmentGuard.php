@@ -19,16 +19,16 @@ final class ComponentAssignmentGuard {
         $data = $component->to_array();
         $classified = sanitize_key((string) ($data['commercial_model'] ?? ''));
         $records = $this->entitlements->for_component($component->get_id());
-        // An explicit stored classification takes precedence over purchase records.
         if ($classified !== '') {
             $decision = $this->entitlements->check($component->get_id(), $projectId, $classified, $versionId);
             return !empty($decision['allowed']) ? $decision : new WP_Error('projectpress_entitlement_denied', (string) ($decision['reason'] ?? 'Usage rights denied.'));
         }
         if (!$records) { return new WP_Error('projectpress_entitlement_unclassified', 'Classify component usage rights before assigning it.'); }
-        // Multiple purchases can legitimately have different scopes/models. Never
-        // infer a single model from the first record; evaluate every stored right.
+        // An unclassified component must never inherit global free access merely
+        // because an unrelated purchase record contains the free model.
         $models = array_unique(array_filter(array_map(static fn(array $row): string => (string) ($row['commercial_model'] ?? ''), $records)));
         foreach ($models as $model) {
+            if ($model === ComponentEntitlementPolicy::FREE) { continue; }
             $decision = $this->entitlements->check($component->get_id(), $projectId, $model, $versionId);
             if (!empty($decision['allowed'])) { return $decision; }
         }
