@@ -29,13 +29,19 @@ final class SubscriptionRenewalAjaxController {
         if ($dt->getTimestamp() <= time()) {
             wp_send_json_error(['message' => 'Renewal expiry must be in the future.'], 400);
         }
-        // An administrator must explicitly verify payment before marking active.
-        $verified = (string) wp_unslash($_POST['verified'] ?? '') === 'yes';
-        if (!$verified) { wp_send_json_error(['message' => 'Confirm that the renewal has been verified.'], 400); }
+        if ((string) wp_unslash($_POST['verified'] ?? '') !== 'yes') {
+            wp_send_json_error(['message' => 'Confirm that the renewal has been verified.'], 400);
+        }
+        // Recheck before saving; nullable valid_until must not be used as an equality WHERE predicate.
+        $latest = DBHelper::get_by_id('component_entitlements', $id);
+        if (!$latest || $latest['status'] === 'revoked' || $latest['commercial_model'] !== 'subscription'
+            || ($latest['valid_until'] ?? null) !== ($row['valid_until'] ?? null)) {
+            wp_send_json_error(['message' => 'Subscription changed. Reload before renewing.'], 409);
+        }
         $ok = DBHelper::update('component_entitlements', [
             'valid_until' => $date, 'purchase_reference' => $reference,
             'status' => 'active', 'updated_at' => current_time('mysql', true),
-        ], ['id' => $id, 'commercial_model' => 'subscription', 'status' => $row['status'], 'valid_until' => $row['valid_until']]);
+        ], ['id' => $id, 'commercial_model' => 'subscription', 'status' => $row['status']]);
         if (!$ok) { wp_send_json_error(['message' => 'Renewal could not be saved.'], 409); }
         wp_send_json_success(['id' => $id, 'valid_until' => $date, 'status' => 'active']);
     }
