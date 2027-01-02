@@ -24,12 +24,26 @@ final class ProjectSPDXExportAjaxController {
         if (!$project || !$permissions->can_edit($project)) {
             wp_send_json_error(['message' => 'Project not found or access denied.'], 403);
         }
+        $integrity = (new ProjectSBOMIntegrityAudit())->inspect($projectId);
+        if (is_wp_error($integrity)) {
+            wp_send_json_error(['message' => $integrity->get_error_message()], 422);
+        }
+        if (!empty($integrity['issue_count'])) {
+            wp_send_json_error([
+                'message' => 'Project SBOM contains missing or duplicate component references. Resolve these before exporting.',
+                'integrity' => $integrity,
+            ], 422);
+        }
         $service = new ComponentService(
             new ComponentLibraryRepository(), new ComponentVersionRepository(),
             new ProjectComponentRepository(), new ComponentDependencyRepository(),
             $projects, $permissions
         );
-        $result = (new ProjectSPDXExportAdapter())->export($projectId, $service->snapshot($projectId));
+        $snapshot = $service->snapshot($projectId);
+        if (($snapshot['total'] ?? -1) !== ($integrity['valid_count'] ?? -2)) {
+            wp_send_json_error(['message' => 'Project assignments changed while preparing the export. Please retry.'], 409);
+        }
+        $result = (new ProjectSPDXExportAdapter())->export($projectId, $snapshot);
         if (is_wp_error($result)) {
             wp_send_json_error(['message' => $result->get_error_message()], 422);
         }
